@@ -1516,16 +1516,6 @@
             landmark: true,
             noShadow: true,
         }, // 南韓：李舜臣龜船（移到濟州島北側外海，離任何海岸線至少 0.9 度，確實在開闊海面上；使用者反饋船下的白影不需要，拿掉）
-        {
-            src: 'critters/temple-of-heaven.svg',
-            lon: 114.0,
-            lat: 36.0,
-            mode: 'still',
-            face: 'F',
-            iso: 'building',
-            deco: true,
-            landmark: true,
-        }, // 中國：天壇：上次修正後離紫禁城仍只差 0.64 度，實測要縮放到跟長城/紫禁城同框後再深縮 8 格才會冒出來，再拉大到確實跟兩者都有安全距離（實測一放大就會一起出現）
         { src: 'critters/dragon-dance.svg', lon: 108.0, lat: 30.0, mode: 'still', face: 'F', iso: 'building', deco: true }, // 中國：舞龍
         { src: 'critters/beaver.svg', lon: -95.0, lat: 54.0, mode: 'still', iso: 'small', isoK: 2.2, sea: true, deco: true }, // 加拿大：海狸（1.8 還是不夠大，調到 2.2）
         { src: 'critters/mountie.svg', lon: -106.0, lat: 50.45, mode: 'still', face: 'F', iso: 'person', isoK: 1.3, deco: true }, // 加拿大：皇家騎警（isoK 1.3 放大）
@@ -1782,6 +1772,16 @@
         { src: 'critters/ruins-of-st-paul.svg', lon: 113.54, lat: 22.2, mode: 'still', face: 'F', iso: 'building', deco: true, landmark: true }, // 中國：澳門大三巴牌坊
         { src: 'critters/lijiang-old-town.svg', lon: 100.23, lat: 26.87, mode: 'still', face: 'F', iso: 'building', sea: true, deco: true, landmark: true }, // 中國：雲南麗江古城
         { src: 'critters/pingyao-ancient-city.svg', lon: 112.17, lat: 37.2, mode: 'still', face: 'F', iso: 'building', deco: true, landmark: true }, // 中國：山西平遙古城
+        {
+            src: 'critters/temple-of-heaven.svg',
+            lon: 114.0,
+            lat: 36.0,
+            mode: 'still',
+            face: 'F',
+            iso: 'building',
+            deco: true,
+            landmark: true,
+        }, // 中國：天壇：上次修正後離紫禁城仍只差 0.64 度，實測要縮放到跟長城/紫禁城同框後再深縮 8 格才會冒出來，再拉大到確實跟兩者都有安全距離（實測一放大就會一起出現）
         { src: 'critters/jiayuguan-pass.svg', lon: 98.3, lat: 39.81, mode: 'still', face: 'F', iso: 'building', deco: true, landmark: true }, // 中國：甘肅嘉峪關
         { src: 'critters/qinghai-lake.svg', lon: 100.2, lat: 36.9, mode: 'still', face: 'F', iso: 'nature', sea: true, deco: true, landmark: true }, // 中國：青海湖
         { src: 'critters/canton-tower.svg', lon: 113.32, lat: 23.11, mode: 'still', face: 'F', iso: 'tower', isoK: 0.85, sea: true, deco: true, landmark: true }, // 中國：廣州塔（1.1 太大，調到 0.85）
