@@ -7054,7 +7054,11 @@
         const ui = uiRects(['#chips', '#hud']);
         rects.push(...ui);
         // 小角色的基準大小（小角色比市場動物大一點，世界視角也看得出在做什麼）
-        const csz = Math.max(24, Math.min(44, 16 + k * 5));
+        // 視窗等比例縮小係數：桌機（≥900px）維持 1 倍不變；手機 / 窄螢幕按 W/900 比例等比縮小，
+        // 這樣同一張裝飾圖在 390px 手機上占的螢幕比例跟桌機上大致一致（原本沒有這個機制，所有裝置都算同一個 24~44px，
+        // 導致山岳、建築這類本來就比較大的圖示在手機上看起來特別突兀）；加 0.55 的下限避免窄螢幕上縮到看不清楚
+        const cszScale = Math.max(0.55, Math.min(1, W / 900));
+        const csz = Math.max(24, Math.min(44, 16 + k * 5)) * cszScale;
         // 原住民小人（一個國家一組）：整組一起找離國家最近、不被動物 / 建築 / 旗幟 / 介面蓋住的空位。
         // 電腦版：在旗幟排版之前先找，找到後把這塊地方登記成「動物」的佔位框，旗幟就會避開（和市場動物一樣）。
         // 手機版：旗幟排成左右兩欄、不會避讓別人，所以要等旗幟排好再找空位，找不到就在畫面上找最近的空地（會畫一條虛線連回國家）
@@ -8130,15 +8134,6 @@
             '傳說生物',
         ]);
         const lodTips = window.CRITTER_TIPS || {};
-        // 手機版特定地標縮小：這幾座山放大 isoK 後在小螢幕上比例明顯過大（桌機看起來還好，是因為同樣的 px 大小在窄螢幕占比更高），只對這幾個額外乘一個手機限定的縮小係數
-        const MOBILE_SHRINK = new Set([
-            'critters/everest.svg',
-            'critters/kilimanjaro.svg',
-            'critters/table-mountain.svg',
-            'critters/aconcagua.svg',
-            'critters/denali.svg',
-        ]);
-        const MOBILE_SHRINK_K = 0.65;
         const critterPri = (c) => {
             if (LOD_DEMOTE.has(c.d.src)) return 0;
             if (LOD_FORCE.has(c.d.src)) return 5;
@@ -8154,7 +8149,7 @@
             // 小人如果陸地放不下，會縮小（fs[2]）並把三個人往中間靠攏（fs[3]）到放得下
             const size = folk && fs ? csz * fs[2] : csz,
                 sp = folk && fs ? fs[3] : 1,
-                z = size * c.d.s * (!desktopMQ.matches && MOBILE_SHRINK.has(c.d.src) ? MOBILE_SHRINK_K : 1);
+                z = size * c.d.s;
             const [x0, y0] = screenXY(c.d.lon, c.d.lat);
             // 原住民小人以位置點為中心，各自往旁邊挪開一點，三個人才不會疊在一起
             const x = x0 + (folk && fs ? ((c.d.ox || 0) * sp + fs[0]) * size : 0),
