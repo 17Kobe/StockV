@@ -3157,16 +3157,57 @@
         return null;
     }
     // 凍結版畫成 px×px 的點陣圖（對齊方式同 <image> 的 xMidYMax meet），PNG Blob URL；建好之前是 Promise
+    // ---------- Blob 快照 LRU ----------
+    // 每張 SVG 會按畫面大小做 64/128/256/512 四種尺寸的快照，存成 blob: URL。
+    // 地圖縮放一次就有一批圖切到新尺寸，舊的 blob 如果不 revoke，Chrome 的 GPU 記憶體會一直漲
+    // （144Hz + 內顯 + 數百張 SVG 時尤其明顯：合成器把每張都當 layer 留著），一段時間後 GPU 行程會凍住整個分頁。
+    // 這裡設全域上限 BMP_LRU_MAX，超過就把最久沒用到的 blob revoke 掉。只動 blob: URL，data:/http: 的 info.still 不碰。
+    const BMP_LRU_MAX = 300;
+    const bmpLru = new Map(); // 鍵：`${url}|${px}`；值：{ info, px, url }；Map 的插入順序就是 LRU 順序
+    function touchBmp(key) {
+        const v = bmpLru.get(key);
+        if (v) {
+            bmpLru.delete(key);
+            bmpLru.set(key, v);
+        }
+    }
+    function registerBmp(url, info, px, blobUrl) {
+        const key = `${url}|${px}`;
+        bmpLru.set(key, { info, px, url, blobUrl });
+        while (bmpLru.size > BMP_LRU_MAX) {
+            const oldestKey = bmpLru.keys().next().value;
+            const v = bmpLru.get(oldestKey);
+            bmpLru.delete(oldestKey);
+            // 淘汰：釋放 blob、把對應 info.bmp 的 entry 刪掉，下次用到時會重建
+            if (v && v.blobUrl && v.blobUrl.startsWith('blob:')) {
+                try {
+                    URL.revokeObjectURL(v.blobUrl);
+                } catch (e) {
+                    // revoke 失敗沒救：不影響功能，但至少記一下
+                    console.warn('revokeObjectURL failed for', v.blobUrl, e);
+                }
+            }
+            if (v && v.info && v.info.bmp) v.info.bmp.delete(v.px);
+        }
+    }
     function bitmapOf(url, info, px) {
         const got = info.bmp.get(px);
-        if (typeof got === 'string') return got;
+        if (typeof got === 'string') {
+            touchBmp(`${url}|${px}`);
+            return got;
+        }
         if (!got)
             info.bmp.set(
                 px,
                 new Promise((res) =>
                     queueAsset(async () => {
                         const fin = (u) => {
-                            info.bmp.set(px, u || info.still); // 畫不出來就用凍結版 SVG
+                            const stored = u || info.still; // 畫不出來就用凍結版 SVG
+                            info.bmp.set(px, stored);
+                            // 只有真的新建的 blob: URL 才進 LRU；info.still 是 data: URL 不用管
+                            if (u && typeof u === 'string' && u.startsWith('blob:')) {
+                                registerBmp(url, info, px, u);
+                            }
                             res();
                             refreshHrefs(url);
                         };
