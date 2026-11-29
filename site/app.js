@@ -4,6 +4,39 @@
 
     const $t = I18n.t; // 多語系：以繁體中文原文當 key（見 i18n.js）
 
+    // 診斷用：?no=clouds,sea,aurora,wfx,live,biolum 可以在網址列關掉特定特效（逗號分隔），
+    // 用來二分測試是哪個特效拖垮 GPU 行程。例：?no=clouds 關雲，?no=sea,clouds 兩個都關。
+    // 關掉的特效在 console 會印 "[FX_OFF] 已關閉：..." 方便確認
+    const FX_OFF = (() => {
+        const set = new Set();
+        try {
+            const raw = new URLSearchParams(location.search).get('no') || '';
+            for (const k of raw.split(',').map((s) => s.trim().toLowerCase())) if (k) set.add(k);
+        } catch (e) {
+            console.warn('[FX_OFF] 解析 ?no= 失敗', e);
+        }
+        if (set.size) console.log('[FX_OFF] 已關閉：', [...set].join(', '));
+        return set;
+    })();
+    // 對應關係：關掉特效時，順便把那張全螢幕 canvas display:none 掉，
+    // 讓瀏覽器 compositor 不再把它當一個獨立的合成層（省 GPU texture 槽）
+    // live 不對應 canvas，是 #map 裡的 SMIL 動畫，由 stepLive 自己處理
+    const FX_CANVAS = { clouds: '#clouds', sea: '#sea', aurora: '#aurora', wfx: '#wfx' };
+    // DOM ready 之後把關掉的 canvas 藏起來（document.querySelector 要等解析到 <canvas> 之後；
+    // 這段程式在 </body> 前的 <script> 執行時 DOM 已就緒，直接查即可）
+    if (FX_OFF.size) {
+        const hide = () => {
+            for (const [key, sel] of Object.entries(FX_CANVAS)) {
+                if (!FX_OFF.has(key)) continue;
+                const el = document.querySelector(sel);
+                if (el) el.style.display = 'none';
+            }
+            // biolum 和 aurora 共用 #aurora，關 biolum 不要藏 canvas（極光還要用）
+        };
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hide, { once: true });
+        else hide();
+    }
+
     const TOPO_URL = 'https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json';
     // 行情資料由 iKDx-realtime 專案統一抓取並發佈（quotes.json 各國指數 / 商品 / 匯率 / 殖利率，tw-top.json 台股市值排行）。
     // 本機要改用別的來源時，在 index.html 先設定 window.STOCKV_DATA_BASE
@@ -2898,6 +2931,7 @@
        其餘由主迴圈以 fxFps 節流。動畫關閉 / 系統要求減少動態時只在地圖移動時畫靜態的一張 */
     const SEA = { t: 0, acc: 0 };
     function drawSea(dt, sync) {
+        if (FX_OFF.has('sea')) return;
         if (!window.Sea || !Sea.ready() || !W || !projection) return;
         const live = state.anim && !reduceMotion.matches;
         let step = 0;
@@ -3292,6 +3326,7 @@
     }
     // 主迴圈每次 tick 呼叫：同步 <use> 位置，並以 LIVE_FPS 推進 #map 的 SMIL 時間
     function stepLive(dt) {
+        if (FX_OFF.has('live')) return;
         if (!liveImgs.size || stillMode) return;
         for (const img of liveImgs) syncLive(img);
         smilT += dt;
@@ -4341,6 +4376,7 @@
         return Math.min(1, cv * 1.2);
     }
     function drawClouds(dt) {
+        if (FX_OFF.has('clouds')) return;
         if (!cctx || !W || !projection) {
             cloudHits.length = 0;
             return;
@@ -4469,6 +4505,7 @@
         ];
     }
     function drawAurora(dt) {
+        if (FX_OFF.has('aurora')) return;
         const A = AURORA;
         if (!A.cv) {
             A.cv = $('#aurora');
@@ -4571,6 +4608,7 @@
         return c;
     }
     function drawBiolum(dt) {
+        if (FX_OFF.has('biolum') || FX_OFF.has('aurora')) return; // 藍眼淚和極光共用 canvas，關極光時也必須關
         const A = AURORA; // 共用 canvas / ctx / acc / t
         if (!A.cv || !W || !projection) return;
         if (!A.freshFrame) return; // 這幀極光沒有真的清版重畫，藍眼淚也跟著跳過，不然會疊加變亮
@@ -4821,6 +4859,7 @@
     }
 
     function drawWeather(dt) {
+        if (FX_OFF.has('wfx')) return;
         // 畫在獨立的 #wfx canvas：疊在 #map 上面（烏雲要蓋過 101 等地標才自然），最後把卡片所在的區域挖空，手機畫面上才不會擋到卡片的數值
         const WT = WEATHER_T;
         if (!WT.cv) {
