@@ -487,7 +487,6 @@
             landmark: true,
         }, // 大峽谷
         { src: 'critters/yellowstone.svg', lon: -110.6, lat: 44.5, mode: 'still', face: 'F', iso: 'nature', deco: true, landmark: true }, // 黃石公園
-        { src: 'critters/acropolis.svg', lon: 22.4, lat: 38.6, mode: 'still', face: 'F', iso: 'building', deco: true, landmark: true }, // 雅典衛城
         {
             src: 'critters/milan-cathedral.svg',
             lon: 9.19,
@@ -8096,7 +8095,6 @@
             'critters/niagara-falls.svg',
             'critters/titanic.svg',
             'critters/empire-state.svg',
-            'critters/acropolis.svg',
             'critters/rushmore.svg',
         ]);
         // 使用者指定「全球縮小視角一定要出現」的清單：優先度比 LOD_MEGA 還高，用來把原本被動物
