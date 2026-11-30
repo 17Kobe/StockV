@@ -631,7 +631,11 @@ body.lowfx #stage *,body.lowfx #stage *::before{animation-play-state:paused!impo
    裝飾動物圖片是用 <image href="critters/xxx.svg"> 外部參照載入的，裡面的 SMIL 動畫不受
    JS 的 requestAnimationFrame 節流控制，只有真的從渲染樹拿掉才會讓瀏覽器停止解碼動畫，
    省下持續的 CPU / GPU 負擔 */
+/* [診斷] 2026-11-27：懷疑這條規則造成切 tab 回來瞬間 compositor 要同時重建 7 張全螢幕 canvas +
+   #map 上百張 SVG 貼圖，GPU 行程被壓垮，整個 Chrome 卡住。先註解掉做 A/B 測試。
+   如果註解後「切 tab 回來不再卡」= 確認是這條；真正的修法再改成 visibility:hidden 或分幀恢復。
 body.tab-hidden #map,body.tab-hidden #borders,body.tab-hidden #terrain,body.tab-hidden #sea,body.tab-hidden #aurora,body.tab-hidden #clouds,body.tab-hidden #wfx,body.tab-hidden #fx{display:none!important}
+*/
 
 /* ---------- 嵌入模式（?embed=1）：只留股市地圖，隱藏概況卡與圖層列（也就沒有旅遊等其它圖層、設定按鈕） ---------- */
 html.embed #rail,html.embed #hud{display:none}
