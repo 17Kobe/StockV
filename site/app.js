@@ -2945,30 +2945,10 @@
         const { sunLon, decl } = sunParams();
         Sea.render({ t: state.t, S0, time: SEA.t, dt: step, sunLon, decl, wakes: seaWakes() });
     }
-    // 海上的小角色（船、鯨魚、海豚…）：移動中的拖出尾流，停著的周圍一圈圈漣漪；動得快的優先
+    // 海上的小角色（船、鯨魚、海豚…）本來會拖出尾流 / 停著冒漣漪；
+    // 斜俯視角下水波方向、位置都難對齊，整體效果不好，統一關閉，船就只是船
     function seaWakes() {
-        const out = [];
-        for (const c of critters) {
-            if (!c.vis || !c.d.sea || !(c.seaAmp > 0.02)) continue;
-            const z = c.size,
-                sp = Math.hypot(c.vx || 0, c.vy || 0),
-                mv = Math.min(1, sp / (z * 0.1));
-            // 完全靜止（mode:'still'，從沒移動過）時沒有真正的速度向量可用，
-            // 原本固定退回 dx:1（朝右），跟船身實際畫的朝向（face + dir 決定左右翻面）無關，
-            // 才會出現航向跟水面光束方向對不上的情況；改成照船身實際朝向退回
-            const faceDx = c.face === 'F' ? 1 : c.face === 'R' ? c.dir : -c.dir;
-            out.push({
-                x: c.sx + c.x,
-                y: c.sy + c.y - z * 0.02,
-                dx: sp > 0 ? c.vx / sp : faceDx,
-                dy: sp > 0 ? c.vy / sp : 0,
-                size: z * 0.45,
-                speed: mv < 0.05 ? 0 : mv,
-                amp: c.seaAmp,
-                ph: c.ph,
-            });
-        }
-        return out.sort((a, b) => b.speed * b.size - a.speed * a.size);
+        return [];
     }
 
     /* ---------- 遊戲風元件用的 SVG 定義 ---------- */
@@ -4093,7 +4073,8 @@
             }
             const lift = Math.max(0, Math.min(1, -hop / (R * 0.35)));
             c.shadow.setAttribute('transform', `scale(${(1 - lift * 0.4).toFixed(3)})`);
-            c.shadow.style.opacity = c.d.noShadow ? '0' : (c.d.sea ? 0.42 * wake : 0.45 * (1 - lift * 0.5) * op).toFixed(2);
+            // 海上生物：船是斜俯視、常常多艘共用一個 shadow，固定橢圓怎麼擺都對不齊，直接關掉只留 WebGL 水波
+            c.shadow.style.opacity = c.d.noShadow || c.d.sea ? '0' : (0.45 * (1 - lift * 0.5) * op).toFixed(2);
             c.body.style.opacity = op.toFixed(2);
             // 夜間暗化：依晨昏線壓低亮度（海上生物依浮沉位置估算當前經緯）
             {
@@ -8326,8 +8307,9 @@
                 setQ(c.rail, 'width', vw * k);
                 setQ(c.rail, 'height', vh * k);
             }
-            setQ(c.shadow, 'rx', z * (c.d.sea ? 0.46 : 0.36));
-            setQ(c.shadow, 'ry', z * (c.d.sea ? 0.12 : 0.1));
+            // 海上生物的白色水波影子（softWake）只貼在船身正下方一小塊，不蓋過 WebGL 的水波；陸上陰影維持原本比例
+            setQ(c.shadow, 'rx', z * (c.d.sea ? 0.22 : 0.36));
+            setQ(c.shadow, 'ry', z * (c.d.sea ? 0.06 : 0.1));
             setQ(c.shadow, 'cy', -z * 0.03);
         }
     }

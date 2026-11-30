@@ -217,7 +217,7 @@ void main() {
     cov = max(cov, k);
   }
 
-  // 船 / 海洋生物的水波
+  // 船 / 海洋生物的水波：移動時只畫 Kelvin 尾流的兩條 V 字臂，停止時只畫一圈往外擴散的漣漪
   float wake = 0.0;
   for (int i = 0; i < MAXW; i++) {
     if (i >= uNW) break;
@@ -237,11 +237,7 @@ void main() {
         float w0 = s * 0.2 + ap * 0.36; // Kelvin 尾流約 19.5°
         float arm = abs(abs(across) - w0), aw = s * 0.06 + ap * 0.05;
         float armI = exp(-arm * arm / (aw * aw)) * fu * (0.75 + 0.25 * sin(ap / s * 9.0 - uTime * 5.0));
-        float inside = smoothstep(w0, w0 * 0.55, abs(across)) * smoothstep(0.0, s * 0.4, along);
-        float trans = pow(max(0.0, sin(ap / (s * 0.24) * 6.2832 - uTime * 6.0)), 3.0) * inside * fu * 0.45;
-        float cw = s * 0.12 + ap * 0.07;
-        float core = exp(-across * across / (cw * cw)) * exp(-ap / (L * 0.28)) * (0.65 + 0.35 * n.x);
-        w += (armI + trans + core * 1.1) * b.y;
+        w += armI * b.y;
       }
     }
     float r = length(d);
