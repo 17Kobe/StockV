@@ -8914,10 +8914,33 @@
         applyStill();
         // 分頁真的被背景化（切到別的視窗 / 最小化）時，整個地圖 SVG 跟所有 canvas 直接拿掉渲染，
         // 不只是停掉程式碼驅動的動畫——這樣瀏覽器才會真的停止解碼裝飾動物圖片裡的 SMIL 動畫
-        document.body.classList.toggle('tab-hidden', document.hidden);
-        document.addEventListener('visibilitychange', () => {
-            document.body.classList.toggle('tab-hidden', document.hidden);
-        });
+        // 切回分頁時不要 8 層一起恢復：依序顯示（style.css 的 reveal-1~3），每階段間隔 REVEAL_GAP 毫秒
+        const REVEAL_STEPS = 3,
+            REVEAL_GAP = 80,
+            REVEAL_FADE = 300; // 要比 style.css 的 reveal-fade（.22s）久一點，等淡入播完才拿掉 revealing
+        let revealTimer = 0;
+        const setTabHidden = (hidden, staged) => {
+            clearTimeout(revealTimer);
+            const cl = document.body.classList;
+            for (let i = 1; i <= REVEAL_STEPS; i++) cl.remove('reveal-' + i);
+            cl.remove('revealing');
+            cl.toggle('tab-hidden', hidden);
+            if (hidden || !staged) return;
+            let step = 1;
+            cl.add('revealing', 'reveal-1');
+            const next = () => {
+                cl.remove('reveal-' + step);
+                if (++step > REVEAL_STEPS) {
+                    revealTimer = setTimeout(() => cl.remove('revealing'), REVEAL_FADE);
+                    return;
+                }
+                cl.add('reveal-' + step);
+                revealTimer = setTimeout(next, REVEAL_GAP);
+            };
+            revealTimer = setTimeout(next, REVEAL_GAP);
+        };
+        setTabHidden(document.hidden, false); // 剛載入頁面時不需要分階段
+        document.addEventListener('visibilitychange', () => setTabHidden(document.hidden, true));
         I18n.applyDom();
         const [cfg, topo] = await Promise.all([fetchJSON('markets.json'), d3.json(TOPO_URL)]);
         localizeCfg(cfg);
@@ -9022,6 +9045,9 @@
         }, 4000);
         document.addEventListener('visibilitychange', async () => {
             if (!document.hidden) {
+                // 先等圖層分階段顯示完（約 REVEAL_STEPS * REVEAL_GAP 毫秒）再更新報價，兩件事不要撞在同一時間
+                await new Promise((r) => setTimeout(r, REVEAL_STEPS * REVEAL_GAP + REVEAL_FADE));
+                if (document.hidden) return; // 等的期間又切走了，下次切回來會再更新
                 const old = state.quotes;
                 await Promise.all([loadQuotes(), loadTwTop(), loadTops(), loadEcon(), loadFng()]);
                 animateQuotes(old);

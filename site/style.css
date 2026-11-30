@@ -635,6 +635,15 @@ body.lowfx #stage *,body.lowfx #stage *::before{animation-play-state:paused!impo
    #map 上百張 SVG 貼圖，GPU 行程被壓垮，整個 Chrome 卡住。先註解掉做 A/B 測試。
    如果註解後「切 tab 回來不再卡」= 確認是這條；真正的修法再改成 visibility:hidden 或分幀恢復。
 body.tab-hidden #map,body.tab-hidden #borders,body.tab-hidden #terrain,body.tab-hidden #sea,body.tab-hidden #aurora,body.tab-hidden #clouds,body.tab-hidden #wfx,body.tab-hidden #fx{display:none!important}
+/* 切回分頁時分階段把圖層顯示回來（app.js setTabHidden）：8 層同一幀一起恢復，瀏覽器要在一瞬間重新光柵化整張地圖，
+   圖多的時候會把 GPU 塞住。順序：地形 + 國界 → 地圖圖示（#map）→ 海面（WebGL）→ 雲 / 極光 / 天氣特效 */
+body.reveal-1 #map,body.reveal-1 #sea,body.reveal-1 #aurora,body.reveal-1 #clouds,body.reveal-1 #wfx,body.reveal-1 #fx{display:none!important}
+body.reveal-2 #sea,body.reveal-2 #aurora,body.reveal-2 #clouds,body.reveal-2 #wfx,body.reveal-2 #fx{display:none!important}
+body.reveal-3 #aurora,body.reveal-3 #clouds,body.reveal-3 #wfx,body.reveal-3 #fx{display:none!important}
+/* 分階段顯示時，各層用淡入出現（不是突然跳出來）。只有切回分頁的那段時間才有 body.revealing，頁面剛載入時不受影響；
+   地形和國界不淡入，先以原樣出現當底圖 */
+@keyframes reveal-fade{from{opacity:0}}
+body.revealing #map,body.revealing #sea,body.revealing #aurora,body.revealing #clouds,body.revealing #wfx,body.revealing #fx{animation:reveal-fade .22s ease-out backwards}
 */
 
 /* ---------- 嵌入模式（?embed=1）：只留股市地圖，隱藏概況卡與圖層列（也就沒有旅遊等其它圖層、設定按鈕） ---------- */
