@@ -3463,6 +3463,7 @@
         if (Math.floor(t / 60) !== walkStep._nightMin) {
             walkStep._nightMin = Math.floor(t / 60);
             scheduleTerrain();
+            updateLandmarkNight();
         }
         for (const m of state.maps) {
             const w = walkers.get(m.s);
@@ -6916,6 +6917,15 @@
             g.append('text').attr('class', 'lm-t').text(lm.label);
         }
     }
+    // 地標的夜間暗化：和動物同一套公式（最暗 0.5），只套在圖示上、不影響名稱文字
+    function landmarkNightFilter(lm) {
+        const nb = nightBrightAt(lm.lon, lm.lat);
+        return nb < 1 ? `brightness(${(0.5 + nb * 0.5).toFixed(2)}) hue-rotate(${Math.round((1 - nb) * -15)}deg)` : null;
+    }
+    // 晨昏線每 60 秒才更新一次，不會觸發 layoutLandmarks，所以另外提供給計時器呼叫
+    function updateLandmarkNight() {
+        for (const lm of state.landmarks) d3.select(lm.el).select('.lm-i').styleQ('filter', landmarkNightFilter(lm));
+    }
     // 地標不論哪個篩選都在地圖上（被概況卡、篩選列蓋住或在畫面外就先收起來）
     function layoutLandmarks(rects, ui) {
         const k = state.t.k,
@@ -6930,6 +6940,7 @@
             const g = d3.select(lm.el).styleQ('display', hide ? 'none' : null);
             if (hide) continue;
             g.attrQ('transform', `translate(${x},${y})`);
+            g.select('.lm-i').styleQ('filter', landmarkNightFilter(lm));
             g.select('.lm-sh')
                 .attrQ('rx', z * 0.5)
                 .attrQ('ry', z * 0.16)
