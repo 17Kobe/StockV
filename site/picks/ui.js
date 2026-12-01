@@ -78,10 +78,10 @@ function build() {
         <button class="chip gbtn" data-tab="diff" aria-pressed="false"><span class="ci">💹</span>${t('價差')}</button>
         <button class="chip gbtn" data-tab="div" aria-pressed="false"><span class="ci">💰</span>${t('股利')}</button>
         <span class="csep pk-vsep" aria-hidden="true"></span>
-        <button class="chip gbtn" data-view="card" aria-pressed="false"><span class="ci">${ICON.card}</span>${t('卡片')}</button>
-        <button class="chip gbtn" data-view="list" aria-pressed="false"><span class="ci">${ICON.list}</span>${t('列表')}</button>
+        <button class="chip gbtn" data-view="card" aria-pressed="false" aria-label="${t('卡片')}" title="${t('卡片')}"><span class="ci">${ICON.card}</span></button>
+        <button class="chip gbtn" data-view="list" aria-pressed="false" aria-label="${t('列表')}" title="${t('列表')}"><span class="ci">${ICON.list}</span></button>
         <span class="csep" aria-hidden="true"></span>
-        <button class="chip gbtn" data-act="reload" aria-label="${t('重新整理')}"><span class="ci">${ICON.reload}</span>${t('更新')}</button>
+        <button class="chip gbtn" data-act="reload" aria-label="${t('更新')}" title="${t('更新')}"><span class="ci">${ICON.reload}</span></button>
         <span class="pk-status" aria-live="polite"></span>
       </nav>
     </div>

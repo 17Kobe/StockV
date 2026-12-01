@@ -8,7 +8,6 @@ const ZONE = {
 const CANDLE = { up: '#d41c1c', upB: '#af0b0b', dn: '#65b206', dnB: '#4f9900', flat: '#999' };
 const BUY = '#ee3333',
     SELL = '#01aa00';
-const AXIS_W = 22;
 
 let uid = 0;
 const f1 = (v) => (Math.round(v * 10) / 10).toFixed(1);
@@ -19,9 +18,11 @@ function limitOf(list, method, dflt) {
     return p && p.limit !== '' && p.limit != null && !isNaN(+p.limit) ? +p.limit : dflt;
 }
 
-function frame(w, h, n, min, max, padT = 4, padB = 4) {
-    const pw = w - AXIS_W;
-    const ix = n > 1 ? (pw - 12) / (n - 1) : 0;
+// Y 軸刻度文字直接疊在圖上（同 iKDx ticks.padding 負值），繪圖區吃滿整個寬度；
+// padR 為右側留給刻度文字的空白，避免最後一個點被刻度蓋住
+function frame(w, h, n, min, max, padT = 4, padB = 4, padR = 10) {
+    const pw = w;
+    const ix = n > 1 ? (pw - 6 - padR) / (n - 1) : 0;
     return {
         pw,
         x: (i) => 6 + i * ix,
@@ -155,7 +156,7 @@ export function kSvg(s, w, h, dark, n = 26) {
     const pad = (max - min) * 0.06 || 1;
     min -= pad;
     max += pad;
-    const F = frame(w, h, rows.length, min, max, 6, 14);
+    const F = frame(w, h, rows.length, min, max, 6, 14, 8);
     const idx = new Map(rows.map((r, i) => [String(r[0]), i]));
     const bw = Math.max(2, Math.min(10, F.ix * 0.62));
     let out = svgOpen(w, h, 'kline');
