@@ -1,0 +1,264 @@
+/* ================= 個股（自選股）圖層 =================
+   背景沿用全球市場的地形圖（只留 #terrain，動畫與特效都關掉，見 style.css 的 #stage.layer-picks），
+   卡片外框用全球市場國家卡片的金色雙線框，內容與配色沿用 iKDx（亮 / 暗兩套） */
+#picks{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;color:var(--pk-text);font-family:var(--font);
+  --pk-up:#ee3333;--pk-dn:#01aa00;--pk-up-bg:rgba(210,45,45,.84);--pk-dn-bg:rgba(20,150,20,.82);
+  --pk-card:rgba(255,255,255,.96);--pk-solid:#fff;--pk-card-2:#f5f5f5;--pk-text:#333;--pk-text-2:#666;--pk-text-3:#999;--pk-border:#e8e8e8;
+  --pk-panel:#eff3f6;--pk-input:#f8f9fa;--pk-primary:#1890ff;--pk-brand:#fde500;--pk-brand-t:#322b0d;
+  --pk-shadow:0 2px 8px rgba(0,0,0,.25);
+}
+#picks[hidden]{display:none}
+#picks[data-theme="dark"]{
+  --pk-up:#ff5555;--pk-dn:#33dd55;--pk-up-bg:rgba(220,40,40,.5);--pk-dn-bg:rgba(0,160,0,.5);
+  --pk-card:rgba(30,30,30,.95);--pk-solid:#1e1e1e;--pk-card-2:#2a2a2a;--pk-text:#e0e0e0;--pk-text-2:#aaa;--pk-text-3:#777;--pk-border:#333;
+  --pk-panel:#161616;--pk-input:#2a2a2a;--pk-primary:#409eff;--pk-brand:#ffd600;--pk-brand-t:#322b0d;
+}
+/* 綠漲紅跌（設定裡切換，和全球市場共用） */
+#picks.greenup{--pk-up:#01aa00;--pk-dn:#ee3333;--pk-up-bg:rgba(20,150,20,.82);--pk-dn-bg:rgba(210,45,45,.84)}
+#picks[data-theme="dark"].greenup{--pk-up:#33dd55;--pk-dn:#ff5555;--pk-up-bg:rgba(0,160,0,.5);--pk-dn-bg:rgba(220,40,40,.5)}
+#picks button{font:inherit;color:inherit;cursor:pointer;-webkit-user-select:none;user-select:none}
+.pk-up{color:var(--pk-up)!important}.pk-dn{color:var(--pk-dn)!important}
+
+/* ---------- 頂部：搜尋（電腦版，仿 Google 地圖左上角）+ 篩選列（沿用全球市場的膠囊按鈕） ---------- */
+.pk-top{flex:none;position:relative;z-index:3;display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 10px 6px;pointer-events:none}
+.pk-top > *{pointer-events:auto}
+.pk-chips{display:flex;align-items:center;gap:7px;overflow-x:auto;scrollbar-width:none;min-width:0;flex:1;padding:2px 2px 4px}
+.pk-chips::-webkit-scrollbar{display:none}
+.pk-chips .chip{flex:none}
+#picks .pk-chips .chip{color:var(--cream)}
+#picks .pk-chips .chip.on{color:var(--ink)}
+.pk-chips .chip.soon{opacity:.75}
+.pk-chips .chip .ci svg{width:16px;height:16px;display:block}
+.pk-status{flex:none;font-size:12px;font-weight:700;color:var(--gold-l);white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.8);padding:0 4px}
+.pk-search{display:none}
+.pk-search-box{display:flex;align-items:center;height:46px;border-radius:24px;background:var(--pk-card);box-shadow:0 2px 6px rgba(0,0,0,.35),0 0 0 1px rgba(0,0,0,.08);padding:0 6px 0 18px;gap:6px}
+.pk-search-box input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--pk-text);font:inherit;font-size:15px}
+.pk-search-box input::placeholder{color:var(--pk-text-3)}
+.pk-search .pk-search-box input::-webkit-search-cancel-button{display:none}
+.pk-search-box button{width:36px;height:36px;border-radius:50%;border:0;background:transparent;display:grid;place-items:center;color:var(--pk-text-2)}
+.pk-search-box button:hover{background:var(--pk-card-2)}
+.pk-search-box svg{width:20px;height:20px}
+.pk-results{margin-top:6px;border-radius:14px;background:var(--pk-card);box-shadow:0 4px 16px rgba(0,0,0,.4);max-height:min(60vh,520px);overflow:auto;overscroll-behavior:contain}
+.pk-results[hidden]{display:none}
+
+/* 搜尋結果（電腦版下拉 / 手機版全頁共用） */
+.pk-stabs{display:flex;gap:6px;padding:10px 12px 6px;position:sticky;top:0;background:inherit;z-index:1}
+.pk-stab{border:1px solid var(--pk-border);background:var(--pk-card-2);color:var(--pk-text-2);border-radius:999px;padding:3px 12px;font-size:13px;font-weight:700}
+.pk-stab.on{background:var(--pk-primary);border-color:var(--pk-primary);color:#fff}
+.pk-sres{list-style:none;margin:0;padding:0 0 8px}
+.pk-sres li{display:flex;align-items:center;gap:10px;padding:8px 14px;border-top:1px solid var(--pk-border);cursor:pointer}
+.pk-sres li:hover{background:var(--pk-card-2)}
+.pk-sres li.added{cursor:default;opacity:.6}
+.pk-sres .lg{width:28px;height:28px;flex:none;border-radius:7px;overflow:hidden;display:grid;place-items:center}
+.pk-sres .lg svg{width:100%;height:100%}
+.pk-sres .tp{flex:none;font-size:11px;font-weight:700;padding:1px 6px;border-radius:6px;color:#fff;background:rgb(64,158,255)}
+.pk-sres .tp.us{background:#f56c6c}.pk-sres .tp.fund{background:#e6a23c}.pk-sres .tp.etf{background:#7c3aed}
+.pk-sres .pk-snm{flex:1;min-width:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk-sres .id{font-size:13px;color:var(--pk-text-3)}
+.pk-sres .add{flex:none;width:30px;height:30px;border-radius:50%;border:0;background:var(--pk-brand);color:var(--pk-brand-t);font-weight:900;font-size:18px;line-height:1}
+.pk-sres li.added .add{background:var(--pk-card-2);color:var(--pk-text-3);font-size:11px;width:auto;padding:0 8px;border-radius:12px}
+.pk-sempty{padding:18px;text-align:center;color:var(--pk-text-3);font-size:13px}
+
+/* ---------- 內容區 ---------- */
+.pk-body{flex:1;min-height:0;position:relative;z-index:1;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:2px 8px calc(90px + env(safe-area-inset-bottom))}
+.pk-empty{margin:40px auto;max-width:320px;text-align:center;padding:20px;border-radius:14px}
+.pk-empty p{margin:6px 0;font-size:14px}
+
+/* ---------- 卡片外框：全球市場國家卡片的金色雙線框 ---------- */
+.pk-card{
+  position:relative;overflow:hidden;border-radius:12px;margin-bottom:6px;
+  border:1px solid var(--rim);background:var(--pk-card);
+  box-shadow:0 0 0 1px var(--outline),inset 0 0 0 1px rgba(6,11,21,.35),0 3px 8px rgba(0,0,0,.45);
+  contain:layout paint;
+}
+/* 左側色帶：同國家卡片的漲跌色帶 */
+.pk-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--pk-text-3);z-index:2}
+.pk-card.up::before{background:var(--pk-up)}.pk-card.dn::before{background:var(--pk-dn)}
+.pk-card.busy .pk-price{opacity:.65}
+.pk-card.err .pk-date::after{content:' ⚠️';font-size:11px}
+
+/* 動作按鈕：手機版藏在左側，右滑露出（iKDx 的 SwipeCell 左側 230px） */
+.pk-acts{position:absolute;left:0;top:0;bottom:0;width:230px;display:flex;z-index:0}
+.pk-acts button{flex:1;border:0;font-size:15px;font-weight:700;color:#fff;writing-mode:horizontal-tb;padding:0 2px;line-height:1.15}
+.pk-acts .a-trade{background:#e74c3c}.pk-acts .a-policy{background:#f39c12}
+.pk-acts .a-del{background:#eee;color:#666!important}.pk-acts .a-more{background:#ffe8af;color:#a05a00!important}
+.pk-main{position:relative;z-index:1;display:flex;background:var(--pk-solid);height:88px;padding-left:4px;touch-action:pan-y;will-change:transform;transition:transform .22s ease}
+.pk-main.drag{transition:none}
+.pk-cardbar{display:none}
+
+/* 名稱欄（iKDx StockName：左邊名稱 / 代號，右邊股價 / 漲跌 / 日期，底部損益條） */
+.pk-ncol{flex:none;width:162px;display:flex;flex-direction:column;padding:5px 4px 0 2px}
+.pk-nrow{flex:1;display:flex;min-height:0}
+.pk-nl{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.pk-nr{flex:none;width:72px;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:1px}
+.pk-nmrow{display:flex;align-items:center;justify-content:center;gap:3px;max-width:100%}
+.pk-logo{flex:none;width:20px;height:20px;border-radius:5px;overflow:hidden;display:grid;place-items:center}
+.pk-logo svg{width:100%;height:100%;display:block}
+.pk-name{position:relative;border:0;font-size:16px;font-weight:700;color:#fff!important;background:rgb(64,158,255);border-radius:10px;padding:3px 5px;letter-spacing:1px;line-height:1.15;max-width:100%;white-space:nowrap;overflow:visible;text-align:center}
+.pk-name.us{background:#f56c6c}.pk-name.fund{background:#e6a23c}.pk-name.idx{background:#919191}.pk-name.crypto{background:#f3c60d}
+.pk-name.ml{font-size:13px;letter-spacing:.5px;line-height:1.1}
+.pk-name.long{font-size:13px;letter-spacing:0}
+.pk-name .nt{display:block;overflow:hidden;text-overflow:ellipsis;max-width:86px}
+.pk-sig{position:absolute;top:-5px;right:-6px;font-size:11px;font-weight:700;line-height:13px;padding:0 3px;border-radius:6px;letter-spacing:0;white-space:nowrap;z-index:2}
+.signal-buy{background:#ff2828;color:#fff;border:1px solid #fff}
+.signal-sell{background:#04ef27;color:#fff;border:1px solid #fff}
+.signal-pre-buy,.signal-pre-small-buy{background:#ffefef;color:#ff2828;border:1px solid #ff2828}
+.signal-pre-sell,.signal-pre-small-sell{background:#eaffea;color:#00cd1f;border:1px solid #04ef27}
+.signal-cancel,.signal-cancel-buy,.signal-cancel-sell{background:#ebebeb;color:#999;border:1px dashed #c0c0c0;text-decoration:line-through}
+.signal-cancel-buy{color:#cc3333}.signal-cancel-sell{color:#00991a}
+#picks[data-theme="dark"] .signal-cancel-buy{background:#3a3a3a;color:#ff8080;border-color:#555}
+#picks[data-theme="dark"] .signal-cancel-sell{background:#3a3a3a;color:#6c6;border-color:#555}
+.pk-idrow{display:flex;align-items:center;gap:4px}
+.pk-id{font-size:13px;color:var(--pk-text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.pk-id.long{font-size:10px}
+.pk-op{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--pk-border);background:var(--pk-card);font-size:12px;font-weight:700;display:grid;place-items:center;padding:0;line-height:1}
+.pk-op.op-long{color:#6dd600}.pk-op.op-half{color:#26c1ff}.pk-op.op-trade{color:#ffa443}.pk-op.op-none{color:#bbb}
+.pk-price{font-size:17px;font-weight:700;font-family:var(--num);font-variant-numeric:tabular-nums;line-height:1.1;white-space:nowrap;color:var(--pk-text)}
+.pk-price small{font-size:.72em}
+.pk-chg{font-size:12px;font-weight:700;font-family:var(--num);display:flex;align-items:center;gap:2px;padding:0 3px;border-radius:4px;white-space:nowrap}
+.pk-chg.big.pk-up{background:var(--pk-up-bg);color:#fff!important}
+.pk-chg.big.pk-dn{background:var(--pk-dn-bg);color:#fff!important}
+#picks[data-theme="dark"] .pk-chg.big.pk-up{color:#ffd6d6!important}
+#picks[data-theme="dark"] .pk-chg.big.pk-dn{color:#d6ffd6!important}
+.pk-date{font-size:13px;color:var(--pk-text-3);white-space:nowrap}
+/* 損益條：以 0 為中心，正報酬往右（金）、負報酬往左（藍灰） */
+.pk-profit{position:relative;flex:none;height:14px;margin:2px 0 3px;border:0;border-radius:3px;background:rgba(0,0,0,.08);display:flex;align-items:center;gap:4px;padding:0 4px;font-size:11px;overflow:hidden;width:100%}
+#picks[data-theme="dark"] .pk-profit{background:rgba(255,255,255,.1)}
+.pk-profit i{position:absolute;top:0;bottom:0;border-radius:2px}
+.pk-profit i.pos{background:linear-gradient(90deg,#f5c800,#ffd700,#ffe55a)}
+.pk-profit i.neg{background:linear-gradient(270deg,#5a7a9a,#3d5f80,#2d4d6e)}
+.pk-profit::after{content:'';position:absolute;left:50%;top:1px;bottom:1px;width:1px;background:rgba(255,255,255,.7)}
+.pk-profit span,.pk-profit b,.pk-profit em{position:relative;z-index:1;white-space:nowrap;color:var(--pk-text)!important;text-shadow:0 0 2px var(--pk-solid),0 0 2px var(--pk-solid)}
+.pk-profit span{color:var(--pk-text-2)!important}
+.pk-profit b{font-size:12px}
+.pk-profit em{margin-left:auto;font-style:normal;font-size:10px;font-weight:700}
+
+/* 圖表欄：KD → RSI → K 線三頁，左滑切換 */
+.pk-ccol{flex:1;min-width:0;position:relative;display:flex;flex-direction:column}
+.pk-chart{flex:1;min-height:0;position:relative;overflow:hidden}
+.pk-track{display:flex;height:100%;transition:transform .25s ease;will-change:transform}
+.pk-track.drag{transition:none}
+.pk-pane{flex:none;width:100%;height:100%}
+.pk-svg{display:block}
+.pk-dots{position:absolute;right:4px;top:3px;display:flex;gap:3px;pointer-events:none}
+.pk-dots i{width:4px;height:4px;border-radius:50%;background:var(--pk-text-3);opacity:.45}
+.pk-dots i.on{opacity:1;background:var(--pk-primary)}
+/* 四個指標標籤（EPS、本益比、ROE、殖利率），每張圖都疊在左邊 */
+.pk-metrics{position:absolute;left:2px;top:2px;display:flex;flex-direction:column;gap:3px;z-index:2}
+.pk-mt{display:flex;align-items:center;justify-content:space-between;gap:2px;width:68px;height:18px;border:0;border-radius:10px;padding:0 4px;font-size:12px;font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.2);font-family:var(--num);white-space:nowrap}
+.pk-mt .l{font-size:9px;opacity:.85;color:#222326;font-family:var(--font);white-space:nowrap;letter-spacing:0}
+.pk-mt .v small{font-size:9px}
+.pk-mt.eps{background:rgba(231,255,251,.9);color:rgb(62,207,188)}
+.pk-mt.peRatio{background:rgba(241,255,209,.9);color:rgb(81,177,35)}
+.pk-mt.roe{background:rgba(255,241,208,.9);color:rgb(237,172,15)}
+.pk-mt.dividendYield{background:rgba(235,246,255,.9);color:rgb(48,152,241)}
+#picks[data-theme="dark"] .pk-mt.eps{background:rgba(38,63,64,.94);color:#5eead4;box-shadow:inset 0 0 0 1px rgba(94,234,212,.28),0 1px 4px rgba(0,0,0,.35)}
+#picks[data-theme="dark"] .pk-mt.peRatio{background:rgba(55,66,44,.94);color:#bef264;box-shadow:inset 0 0 0 1px rgba(190,242,100,.26),0 1px 4px rgba(0,0,0,.35)}
+#picks[data-theme="dark"] .pk-mt.roe{background:rgba(67,60,42,.94);color:#fcd34d;box-shadow:inset 0 0 0 1px rgba(252,211,77,.26),0 1px 4px rgba(0,0,0,.35)}
+#picks[data-theme="dark"] .pk-mt.dividendYield{background:rgba(45,57,72,.94);color:#93c5fd;box-shadow:inset 0 0 0 1px rgba(147,197,253,.28),0 1px 4px rgba(0,0,0,.35)}
+#picks[data-theme="dark"] .pk-mt .l{color:inherit;opacity:.72}
+.pk-mt.slot3{margin-top:63px}
+
+/* ---------- 新增股票的浮動泡泡（手機版右下角） ---------- */
+.pk-fab{position:absolute;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:4;width:60px;height:60px;border-radius:50%;border:0;
+  background:rgba(255,224,102,.95);color:#322b0d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+  font-size:13px;font-weight:700;box-shadow:0 0 0 1px var(--outline),0 0 0 3px var(--rim),0 6px 14px rgba(0,0,0,.5)}
+.pk-fab svg{width:30px;height:30px}
+.pk-fab:active{transform:scale(.95)}
+
+/* ---------- 列表模式（仿 iKDx WatchList 表格） ---------- */
+.pk-tablewrap{border-radius:12px;border:1px solid var(--rim);box-shadow:0 0 0 1px var(--outline),0 4px 12px rgba(0,0,0,.45);background:var(--pk-card);overflow:auto;max-height:100%;max-width:100%;width:max-content}
+.pk-table{border-collapse:separate;border-spacing:0;font-size:13px;white-space:nowrap}
+.pk-table th,.pk-table td{padding:7px 10px;border-bottom:1px solid var(--pk-border);text-align:right;font-family:var(--num)}
+.pk-table th{position:sticky;top:0;z-index:2;background:var(--pk-card-2);font-family:var(--font);font-size:12px;color:var(--pk-text-2);cursor:pointer;user-select:none}
+.pk-table th.sorted{color:var(--pk-primary)}
+.pk-table th:first-child,.pk-table td:first-child{position:sticky;left:0;z-index:1;text-align:left;background:var(--pk-card);font-family:var(--font)}
+.pk-table th:first-child{z-index:3;background:var(--pk-card-2)}
+.pk-table tbody tr{cursor:pointer}
+.pk-table tbody tr:hover td{background:var(--pk-card-2)}
+.pk-table .tn{display:flex;align-items:center;gap:6px}
+.pk-table .tn b{font-size:14px}
+.pk-table .tn small{color:var(--pk-text-3)}
+.pk-table .tn .pk-logo{width:18px;height:18px}
+.pk-table .sigt{font-size:11px;font-weight:700;padding:0 3px;border-radius:5px}
+@media (max-width:899px){
+  .pk-table td:first-child{max-width:150px}
+  .pk-table .tn b{overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .pk-table .tn small{display:none}
+}
+
+/* ---------- 對話框（手機底部滑出，電腦置中） ---------- */
+.pk-dlg{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end;justify-content:center;color:var(--pk-text);font-family:var(--font)}
+.pk-dlg .bk{position:absolute;inset:0;background:rgba(5,10,20,.55)}
+.pk-dlg .bx{position:relative;width:min(520px,100%);max-height:88dvh;display:flex;flex-direction:column;background:var(--pk-panel);border:1px solid var(--rim);border-bottom:0;border-radius:16px 16px 0 0;
+  box-shadow:0 0 0 1px var(--outline),0 -6px 24px rgba(0,0,0,.6);animation:pkRise .22s ease-out}
+.pk-dlg.wide .bx{width:min(760px,100%)}
+.pk-dlg.full .bx{height:92dvh}
+@keyframes pkRise{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.pk-dlg .pk-hd{flex:none;display:flex;align-items:center;gap:8px;padding:14px 50px 10px 16px;border-bottom:1px solid var(--pk-border)}
+.pk-dlg .pk-hd h3{margin:0;font-size:17px;color:var(--pk-text);display:flex;align-items:center;gap:8px;min-width:0}
+.pk-dlg .pk-hd h3 small{font-size:12px;color:var(--pk-text-3);font-weight:500}
+.pk-dlg .xx{position:absolute;top:10px;right:10px;width:32px;height:32px;border-radius:50%;border:0;background:var(--pk-card-2);color:var(--pk-text-2);font-size:15px}
+.pk-dlg .ct{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:12px 16px calc(16px + env(safe-area-inset-bottom))}
+.pk-dlg .ft{flex:none;display:flex;gap:8px;padding:10px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--pk-border)}
+.pk-btn{flex:1;border:0;border-radius:10px;padding:10px;font-weight:700;background:var(--pk-card-2);color:var(--pk-text)}
+.pk-btn.pri{background:var(--pk-primary);color:#fff}
+.pk-btn.warn{background:#e74c3c;color:#fff}
+.pk-btn.brand{background:var(--pk-brand);color:var(--pk-brand-t)}
+.pk-btn.sm{flex:none;padding:5px 10px;font-size:13px;border-radius:8px}
+.pk-sec{margin:0 0 14px}
+.pk-sec h4{margin:0 0 8px;font-size:14px;color:var(--pk-text-2);display:flex;align-items:center;gap:8px}
+.pk-sec h4 .pk-btn{margin-left:auto}
+.pk-kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.pk-kv div{background:var(--pk-card);border:1px solid var(--pk-border);border-radius:10px;padding:7px 10px}
+.pk-kv span{display:block;font-size:11px;color:var(--pk-text-3)}
+.pk-kv b{font-size:16px;font-family:var(--num)}
+.pk-rows{display:flex;flex-direction:column;gap:6px}
+.pk-row{display:flex;align-items:center;gap:6px;background:var(--pk-card);border:1px solid var(--pk-border);border-radius:10px;padding:6px 8px;flex-wrap:wrap}
+.pk-row label{font-size:11px;color:var(--pk-text-3);display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.pk-row input,.pk-row select,.pk-dlg textarea,.pk-field{font:inherit;font-size:14px;color:var(--pk-text);background:var(--pk-input);border:1px solid var(--pk-border);border-radius:8px;padding:6px 8px;min-width:0;width:100%}
+.pk-row .del{flex:none;width:30px;height:30px;border-radius:50%;border:0;background:transparent;color:#e74c3c;font-size:16px}
+.pk-dlg textarea{min-height:80px;resize:vertical}
+.pk-note{font-size:12px;color:var(--pk-text-3);line-height:1.6;margin:6px 0 0}
+.pk-tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 7px;border-radius:7px;margin:2px 3px 2px 0;background:var(--pk-card-2);color:var(--pk-text-2)}
+.pk-tag.buy{background:#ee3333;color:#fff}.pk-tag.sell{background:#01aa00;color:#fff}
+.pk-seg{display:flex;gap:6px;flex-wrap:wrap}
+.pk-seg button{border:1px solid var(--pk-border);background:var(--pk-card);border-radius:999px;padding:4px 12px;font-weight:700;font-size:13px;color:var(--pk-text-2)}
+.pk-seg button.on{background:var(--pk-primary);border-color:var(--pk-primary);color:#fff}
+.pk-chartbox{background:var(--pk-card);border:1px solid var(--pk-border);border-radius:10px;padding:4px;margin-bottom:8px;position:relative}
+.pk-chartbox .cap{position:absolute;left:8px;top:4px;font-size:11px;font-weight:700;color:var(--pk-text-3)}
+.pk-tbl{width:100%;border-collapse:collapse;font-size:13px}
+.pk-tbl th,.pk-tbl td{padding:5px 6px;border-bottom:1px solid var(--pk-border);text-align:right;font-family:var(--num)}
+.pk-tbl th{color:var(--pk-text-3);font-weight:600;font-family:var(--font)}
+.pk-tbl th:first-child,.pk-tbl td:first-child{text-align:left}
+.pk-menu{display:flex;flex-direction:column;gap:8px}
+.pk-menu .pk-btn{text-align:left}
+.pk-toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translate(-50%,10px);z-index:40;background:rgba(20,20,20,.88);color:#fff;font-size:14px;font-weight:700;padding:8px 16px;border-radius:20px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:90vw;text-align:center}
+.pk-toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- 電腦版：左上角搜尋框 + 卡片像監視器牆一樣由上而下、由左而右排列 ---------- */
+@media (min-width:900px){
+  .pk-top{padding:12px 12px 8px;align-items:flex-start}
+  .pk-search{display:block;flex:none;width:336px;position:relative}
+  .pk-chips{padding-top:6px}
+  .pk-fab{display:none}
+  .pk-body{padding:4px 12px 12px;overflow:hidden}
+  .pk-grid{height:100%;display:grid;grid-auto-flow:column;grid-auto-columns:390px;grid-template-rows:repeat(var(--pk-rows,4),var(--pk-card-h,170px));gap:10px;
+    overflow-x:auto;overflow-y:hidden;align-content:start;justify-content:start;padding-bottom:6px;scrollbar-width:thin}
+  .pk-grid .pk-card{margin:0;height:100%;display:flex;flex-direction:column}
+  .pk-acts{display:none}
+  .pk-cardbar{flex:none;display:flex;align-items:center;gap:4px;height:28px;padding:0 6px 0 10px;border-bottom:1px solid var(--pk-border);background:var(--pk-card-2)}
+  .pk-cardbar .cb{flex:none;white-space:nowrap;border:0;background:transparent;border-radius:6px;padding:2px 6px;font-size:12px;font-weight:700;color:var(--pk-text-2)}
+  .pk-cardbar .cb:hover{background:var(--pk-card)}
+  .pk-cardbar .cb.on{background:var(--pk-primary);color:#fff}
+  .pk-cardbar .sp{flex:1}
+  .pk-cardbar .cb.a-trade{color:#e74c3c}.pk-cardbar .cb.a-policy{color:#f39c12}.pk-cardbar .cb.a-more{color:#c98a00}
+  .pk-main{flex:1;height:auto;transition:none;touch-action:auto}
+  .pk-ncol{width:168px}
+  .pk-dots{display:none}
+  .pk-body.list{overflow:auto}
+  .pk-dlg{align-items:center}
+  .pk-dlg .bx{border-bottom:1px solid var(--rim);border-radius:16px;max-height:86vh}
+  .pk-dlg.full .bx{height:86vh}
+  .pk-toast{bottom:40px}
+}

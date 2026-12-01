@@ -1,0 +1,331 @@
+// 自選股的狀態與計算流程（對應 iKDx 的 user-stock-list-store）：
+// 清單存在 IndexedDB 的 stock-info；股價歷史與週線指標由 calc-weekly-policy-worker 讀寫 stock-data；
+// 交易損益、基本面指標分別交給 calc-trade-worker、calc-stats-worker 計算
+import { workerPoolManager } from './workers/worker-pool.js';
+import { getAllFromDb, getFromDb, putToDb, deleteFromDb } from './libs/idb-lib.js';
+import {
+    fetchNewDaily,
+    fetchRealtime,
+    fetchFundamentals,
+    fetchUsdDaily,
+    lastClose,
+    isUS,
+    isSettlementTime,
+    marketOpen,
+} from './data.js';
+
+const hc = navigator.hardwareConcurrency || 4;
+const mk = (file) => () => new Worker(new URL(`./workers/${file}`, import.meta.url), { type: 'module' });
+const policyPool = workerPoolManager.getPool('policy', mk('calc-weekly-policy-worker.js'), Math.max(2, Math.min(4, hc - 1)));
+const tradePool = workerPoolManager.getPool('trade', mk('calc-trade-worker.js'), 2);
+const statsPool = workerPoolManager.getPool('stats', mk('calc-stats-worker.js'), 2);
+
+// 新增股票時的預設策略（同 iKDx addStockToList）
+export const DEFAULT_POLICY = () => ({
+    buy: [
+        { method: 'kd_gold', limit: 60 },
+        { method: 'kd_w', limit: 2 },
+        { method: 'previous_buy_down', limit: 5 },
+        { method: 'kd_k_value', limit: 25 },
+    ],
+    sell: [
+        { method: 'rsi_m', limit: 2 },
+        { method: 'kd_dead', limit: 80 },
+        { method: 'rsi_over_bought', limit: 90 },
+        { method: 'earn', limit: 0 },
+        { method: 'previous_sell_up', limit: 5 },
+        { method: 'rsi_value', limit: 90 },
+    ],
+    sell1_ratio: 0,
+    sell2_ratio: 0.2,
+    operationType: 'long',
+});
+
+const CHART_WEEKS = 60; // stock-info 只留圖表會用到的週數，開頁時不用等 worker 就能先畫
+const stocks = new Map();
+const listeners = new Set();
+let usdDaily = null;
+
+export const on = (fn) => (listeners.add(fn), () => listeners.delete(fn));
+const emit = (id) => listeners.forEach((fn) => fn(id));
+
+const plain = (s) => JSON.parse(JSON.stringify(s, (k, v) => (k.startsWith('_') ? undefined : v)));
+const save = (s) => putToDb('stock-info', plain(s)).catch((e) => console.warn('[picks] 儲存失敗', s.id, e));
+
+export const get = (id) => stocks.get(id);
+export const list = () => [...stocks.values()].filter((s) => !s.hidden).sort((a, b) => (a.order || 0) - (b.order || 0));
+export const has = (id) => stocks.has(id) && !stocks.get(id).hidden;
+
+export async function init() {
+    const rows = await getAllFromDb('stock-info');
+    rows.forEach((s) => stocks.set(s.id, s));
+    if (!rows.length) {
+        const seeded = await getFromDb('meta', 'seeded').catch(() => null);
+        if (!seeded) await seedDefaults();
+    }
+    emit();
+}
+
+// 第一次使用：載入 iKDx 的範例清單（default_stock_list_simple.json）
+async function seedDefaults() {
+    try {
+        const r = await fetch(new URL('./default_stock_list.json', import.meta.url));
+        const obj = await r.json();
+        for (const s of Object.values(obj)) {
+            const item = { ...s, policy: { settings: s.policy?.settings || DEFAULT_POLICY() }, addedAt: new Date().toISOString() };
+            stocks.set(item.id, item);
+            await save(item);
+        }
+    } catch (e) {
+        console.warn('[picks] 載入預設清單失敗', e);
+    }
+    await putToDb('meta', { key: 'seeded', at: Date.now() }).catch(() => {});
+}
+
+export async function add(stock) {
+    const ex = stocks.get(stock.id);
+    if (ex && !ex.hidden) return { ok: false, msg: '已在自選清單中' };
+    const order = Math.max(0, ...[...stocks.values()].map((s) => s.order || 0)) + 1000;
+    const item = ex
+        ? { ...ex, hidden: false, order }
+        : {
+              id: stock.id,
+              name: stock.name,
+              type: stock.type,
+              currency: isUS(stock.type) ? 'USD' : 'TWD',
+              industryCategory: stock.industryCategory || [],
+              addedAt: new Date().toISOString(),
+              order,
+              policy: { settings: DEFAULT_POLICY() },
+          };
+    stocks.set(item.id, item);
+    await save(item);
+    emit();
+    refresh([item.id]);
+    return { ok: true, msg: '已加入自選清單' };
+}
+
+export async function remove(id) {
+    stocks.delete(id);
+    await deleteFromDb('stock-info', id).catch(() => {});
+    await deleteFromDb('stock-data', id).catch(() => {});
+    emit();
+}
+
+// dir：'top' | 'bottom' | -1（上移）| 1（下移）
+export async function move(id, dir) {
+    const arr = list();
+    const i = arr.findIndex((s) => s.id === id);
+    if (i < 0) return;
+    const [s] = arr.splice(i, 1);
+    const j = dir === 'top' ? 0 : dir === 'bottom' ? arr.length : Math.max(0, Math.min(arr.length, i + dir));
+    arr.splice(j, 0, s);
+    arr.forEach((x, k) => (x.order = (k + 1) * 1000));
+    await Promise.all(arr.map(save));
+    emit();
+}
+
+export async function setNote(id, note) {
+    const s = stocks.get(id);
+    if (!s) return;
+    s.note = note;
+    await save(s);
+    emit(id);
+}
+
+export async function setPolicy(id, settings) {
+    const s = stocks.get(id);
+    if (!s) return;
+    s.policy = { ...(s.policy || {}), settings };
+    await save(s);
+    emit(id);
+    await refreshOne(id, { force: true });
+}
+
+// 交易記錄：holding（買進）、priceDiffHistory（賣出，含成本與來源批次）
+export async function setTrade(id, holding, priceDiffHistory) {
+    const s = stocks.get(id);
+    if (!s) return;
+    const sum = (f) => priceDiffHistory.reduce((a, t) => a + f(t), 0);
+    const st = {
+        totalShares: sum((t) => +t.shares || 0),
+        totalCost: sum((t) => t.cost || 0),
+        totalRevenue: sum((t) => (+t.price || 0) * (+t.shares || 0)),
+    };
+    st.profit = st.totalRevenue - st.totalCost;
+    st.returnRate = st.totalCost > 0 ? (st.profit / st.totalCost) * 100 : 0;
+    s.trade = { ...(s.trade || {}), holding, priceDiffHistory, priceDiffHistoryStats: st };
+    await calcHolding(s);
+    await save(s);
+    emit(id);
+}
+
+async function calcHolding(s) {
+    if (!s.trade?.holding?.length) {
+        if (s.trade) s.trade.holdingStats = null;
+        return;
+    }
+    const usd = s.currency === 'USD';
+    if (usd && !usdDaily) usdDaily = await fetchUsdDaily();
+    try {
+        const r = await tradePool.executeTask('calcHoldingMetrics', {
+            holding: plain(s.trade.holding),
+            lastPrice: s.lastPrice || 0,
+            lastPriceChange: s.lastPriceChange || 0,
+            lastPriceDate: s.lastPriceDate || '',
+            lastPriceTime: s.lastPriceTime || '',
+            currency: s.currency || 'TWD',
+            usdDailyData: usd ? usdDaily || [] : [],
+            usdWeeklyData: [],
+        });
+        if (r?.success) s.trade.holdingStats = r.result;
+    } catch (e) {
+        console.warn('[picks] 持股計算失敗', s.id, e);
+    }
+}
+
+async function calcMetric(s, daily) {
+    if (['crypto', 'currency', 'index'].includes(s.type)) return;
+    try {
+        const fund = await fetchFundamentals(s.id);
+        const r = await statsPool.executeTask('calcSingleMeticData', {
+            stock: {
+                id: s.id,
+                type: s.type,
+                lastPrice: s.lastPrice,
+                data: { eps: fund.eps, roe: fund.roe, dividend: fund.dividend, daily: daily || [], weekly: s.data?.weekly || [] },
+            },
+        });
+        if (r?.success) s.metric = r.data;
+    } catch (e) {
+        console.warn('[picks] 指標計算失敗', s.id, e);
+    }
+}
+
+function applyPolicyResult(s, r, rtTime) {
+    const daily = r.daily || [];
+    const last = daily.at(-1),
+        prev = daily.at(-2);
+    if (last) {
+        const c = lastClose(last),
+            p = lastClose(prev);
+        s.lastPrice = c;
+        s.lastPriceChange = p != null ? Math.round((c - p) * 10000) / 10000 : 0;
+        s.lastPriceChangePercent = p ? Math.round(((c - p) / p) * 10000) / 100 : 0;
+        s.lastPriceDate = String(last[0]);
+        s.lastPriceTime = rtTime || (isUS(s.type) ? '05:00:00' : '13:30:00');
+    }
+    const w = (a) => (Array.isArray(a) ? a.slice(-CHART_WEEKS) : []);
+    s.data = {
+        weekly: w(r.weekly),
+        weeklyKdj: w(r.weeklyKdj),
+        weeklyRsi: w(r.weeklyRsi),
+        weeklyBollinger: w(r.weeklyBollinger),
+        weeklyMA60: w(r.weeklyMA60),
+        maxWeeklyRsi: r.maxWeeklyRsi ?? null,
+    };
+    if (r.policy) s.policy = { ...(s.policy || {}), rawHistory: r.policy.rawHistory, history: r.policy.history, stats: r.policy.stats };
+    s.signalBadge = r.signalBadge || null;
+    s.signalBadgeReason = r.signalBadgeReason || [];
+}
+
+/**
+ * 更新一支股票：抓新日線 → worker 算週線 KD/RSI/策略 → 疊上即時價 → 持股損益 → 基本面指標
+ * force：策略設定改了，沒有新資料也要重算
+ */
+export async function refreshOne(id, { force = false } = {}) {
+    const s = stocks.get(id);
+    if (!s) return;
+    s._busy = true;
+    s._err = null;
+    emit(id);
+    try {
+        let rec = await getFromDb('stock-data', id).catch(() => null);
+        const lastDate = rec?.daily?.length ? String(rec.daily.at(-1)[0]) : '';
+        const { rows, full } = await fetchNewDaily(id, lastDate);
+        if (full && rec) {
+            await deleteFromDb('stock-data', id);
+            rec = null;
+        }
+        const settings = s.policy?.settings || null;
+        let result = null;
+        if (rows.length || force || !rec?.weekly?.length || !s.data?.weeklyKdj?.length) {
+            if (!rows.length && !rec?.daily?.length) throw new Error('沒有股價資料');
+            result = await policyPool.executeTask(
+                'calcSinglePolicy',
+                { stockId: id, newDailyData: rows, policySettings: settings, type: 'priceChange', star: 0 },
+                120000,
+            );
+            if (!result?.success) throw new Error(result?.error || '計算失敗');
+        }
+        // 即時價：比最後一根日線新（或同一天但還在盤中）才疊上去，不寫入 stock-data
+        const lastD = String((result?.daily || rec?.daily || []).at(-1)?.[0] || '');
+        const rt = await fetchRealtime(id);
+        let rtTime = '';
+        if (rt && lastD) {
+            const d = String(rt[0]);
+            const t = rt[6] || '';
+            if (d > lastD || (d === lastD && !isSettlementTime(s.type, t))) {
+                const r2 = await policyPool.executeTask('calcSinglePolicy', {
+                    stockId: id,
+                    newDailyData: [rt.slice(0, 6)],
+                    policySettings: settings,
+                    isRealtime: true,
+                    skipSave: true,
+                });
+                if (r2?.success) {
+                    result = r2;
+                    rtTime = t;
+                }
+            }
+        }
+        if (result) applyPolicyResult(s, result, rtTime);
+        await calcHolding(s);
+        await calcMetric(s, result?.daily);
+        s._at = Date.now();
+        await save(s);
+    } catch (e) {
+        console.warn('[picks] 更新失敗', id, e);
+        s._err = e.message || String(e);
+    } finally {
+        s._busy = false;
+        emit(id);
+    }
+}
+
+// 同時最多更新 3 支，避免一次塞爆網路與 worker
+let running = null;
+export function refresh(ids) {
+    const queue = (ids || list().map((s) => s.id)).slice();
+    const run = async () => {
+        const next = async () => {
+            const id = queue.shift();
+            if (!id) return;
+            await refreshOne(id);
+            await next();
+        };
+        await Promise.all([next(), next(), next()]);
+    };
+    if (!ids) {
+        if (running) return running;
+        running = run().finally(() => (running = null));
+        return running;
+    }
+    return run();
+}
+
+// 盤中只更新開盤中市場的股票（即時價）
+export function refreshOpen() {
+    const ids = list()
+        .filter((s) => marketOpen(s.type))
+        .map((s) => s.id);
+    return ids.length ? refresh(ids) : Promise.resolve();
+}
+
+export function anyMarketOpen() {
+    return list().some((s) => marketOpen(s.type));
+}
+
+// 給詳情對話框用：完整的 stock-data（日線、週線、指標）
+export const getStockData = (id) => getFromDb('stock-data', id).catch(() => null);
+export { fetchFundamentals };

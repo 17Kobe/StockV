@@ -1,0 +1,273 @@
+{
+    "2330": {
+        "id": "2330",
+        "order": 1000,
+        "name": "台積電",
+        "type": "twse",
+        "policy": {
+            "settings": {
+                "buy": [
+                    {
+                        "method": "kd_gold",
+                        "limit": 37
+                    },
+                    {
+                        "method": "kd_w",
+                        "limit": 2
+                    },
+                    {
+                        "method": "previous_buy_down",
+                        "limit": 5
+                    },
+                    {
+                        "method": "kd_k_value",
+                        "limit": 68
+                    }
+                ],
+                "sell": [
+                    {
+                        "method": "rsi_m",
+                        "limit": 2
+                    },
+                    {
+                        "method": "kd_dead",
+                        "limit": 85
+                    },
+                    {
+                        "method": "rsi_over_bought",
+                        "limit": 96
+                    },
+                    {
+                        "method": "earn",
+                        "limit": 0
+                    },
+                    {
+                        "method": "previous_sell_up",
+                        "limit": 5
+                    }
+                ],
+                "sell1_ratio": 0,
+                "sell2_ratio": 0.1,
+                "operationType": "long"
+            }
+        },
+        "trade": {
+            "holding": [
+                {
+                    "price": 900,
+                    "shares": 10,
+                    "type": "buy",
+                    "date": "2025-01-10"
+                }
+            ]
+        }
+    },
+    "NVDA": {
+        "id": "NVDA",
+        "order": 2000,
+        "name": "輝達",
+        "type": "us_stock",
+        "currency": "USD",
+        "policy": {
+            "settings": {
+                "buy": [
+                    {
+                        "method": "kd_gold",
+                        "limit": 43
+                    },
+                    {
+                        "method": "kd_w",
+                        "limit": 2
+                    },
+                    {
+                        "method": "previous_buy_down",
+                        "limit": 5
+                    },
+                    {
+                        "method": "kd_k_value",
+                        "limit": 30
+                    }
+                ],
+                "sell": [
+                    {
+                        "method": "rsi_m",
+                        "limit": 2
+                    },
+                    {
+                        "method": "kd_dead",
+                        "limit": 85
+                    },
+                    {
+                        "method": "rsi_over_bought",
+                        "limit": 97
+                    },
+                    {
+                        "method": "earn",
+                        "limit": 0
+                    },
+                    {
+                        "method": "previous_sell_up",
+                        "limit": 5
+                    },
+                    {
+                        "method": "rsi_value",
+                        "limit": 94
+                    }
+                ],
+                "sell1_ratio": 0,
+                "sell2_ratio": 0.25,
+                "operationType": "trade"
+            }
+        },
+        "trade": {
+            "holding": [
+                {
+                    "price": 100,
+                    "shares": 5,
+                    "type": "buy",
+                    "date": "2025-02-03"
+                }
+            ]
+        }
+    },
+    "F0HKG05X22": {
+        "id": "F0HKG05X22",
+        "order": 3000,
+        "name": "安聯台灣科技基金",
+        "type": "fund",
+        "policy": {
+            "settings": {
+                "buy": [
+                    {
+                        "method": "kd_gold",
+                        "limit": 62
+                    },
+                    {
+                        "method": "kd_w",
+                        "limit": 2
+                    },
+                    {
+                        "method": "previous_buy_down",
+                        "limit": 5
+                    },
+                    {
+                        "method": "annual_fixed_date_buy",
+                        "limit": "09/25"
+                    },
+                    {
+                        "method": "kd_k_value",
+                        "limit": 83
+                    }
+                ],
+                "sell": [
+                    {
+                        "method": "rsi_m",
+                        "limit": 2
+                    },
+                    {
+                        "method": "kd_dead",
+                        "limit": 86
+                    },
+                    {
+                        "method": "rsi_over_bought",
+                        "limit": 94
+                    },
+                    {
+                        "method": "earn",
+                        "limit": 0
+                    },
+                    {
+                        "method": "previous_sell_up",
+                        "limit": 5
+                    }
+                ],
+                "sell1_ratio": 0,
+                "sell2_ratio": 0.1,
+                "operationType": "half"
+            }
+        },
+        "trade": {
+            "holding": [
+                {
+                    "price": 60,
+                    "shares": 50,
+                    "type": "buy",
+                    "date": "2025-03-15"
+                }
+            ]
+        }
+    },
+    "USD": {
+        "id": "USD",
+        "order": 10000,
+        "name": "美元匯率",
+        "type": "currency",
+        "hidden": true,
+        "policy": {
+            "settings": {
+                "buy": [
+                    {
+                        "method": "kd_gold",
+                        "limit": 39
+                    },
+                    {
+                        "method": "kd_w",
+                        "limit": 2
+                    },
+                    {
+                        "method": "previous_buy_down",
+                        "limit": 5
+                    }
+                ],
+                "sell": [
+                    {
+                        "method": "rsi_m",
+                        "limit": 2
+                    },
+                    {
+                        "method": "kd_dead",
+                        "limit": 77
+                    },
+                    {
+                        "method": "rsi_over_bought",
+                        "limit": 97
+                    },
+                    {
+                        "method": "earn",
+                        "limit": 0
+                    },
+                    {
+                        "method": "previous_sell_up",
+                        "limit": 5
+                    }
+                ],
+                "sell1_ratio": 0.33,
+                "sell2_ratio": 1,
+                "operationType": ""
+            }
+        }
+    },
+    "TAIEX": {
+        "id": "TAIEX",
+        "order": 11000,
+        "name": "加權指數",
+        "type": "index",
+        "hidden": true
+    },
+    "SP500": {
+        "id": "SP500",
+        "order": 12000,
+        "name": "S&P 500",
+        "type": "index",
+        "hidden": true,
+        "currency": "USD"
+    },
+    "SOX": {
+        "id": "SOX",
+        "order": 13000,
+        "name": "費城半導體",
+        "type": "index",
+        "hidden": true,
+        "currency": "USD"
+    }
+}

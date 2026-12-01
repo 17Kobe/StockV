@@ -76,7 +76,8 @@
             desc: $t('指數、商品、匯率、債券、利率、經濟數據、地緣'),
             ready: true,
         },
-        { k: 'picks', icon: '📊', label: $t('個股'), title: $t('個股'), desc: $t('個股報價、走勢與公司資訊') },
+        // 個股：自選股（iKDx 移過來的），程式在 site/picks/（ES module），切換圖層時以 'stockv:layer' 事件通知
+        { k: 'picks', icon: '📊', label: $t('個股'), title: $t('個股'), desc: $t('個股報價、走勢與公司資訊'), ready: true },
         { k: 'balance', icon: '⚖️', label: $t('資產負債'), title: $t('資產負債'), desc: $t('資產、負債與淨值') },
     ];
     // 左側圖層列的簡單線條圖示（取代 emoji，風格更統一乾淨）：key 對應 LAYERS 的 k
@@ -4056,6 +4057,8 @@
             if (!document.hidden) walkRaf = requestAnimationFrame(walkStep);
             return;
         }
+        // 個股圖層只把地形當靜態背景：不跑動物、海面、雲、天氣等動畫（離開時 switchLayer 會再 startWalk）
+        if (state.layer === 'picks') return;
         fxViewMoved = state.t !== fxLastT || W !== fxLastW || H !== fxLastH;
         fxLastT = state.t;
         fxLastW = W;
@@ -9152,12 +9155,18 @@
     function onMapLayer() {
         return state.layer === 'stocks' || state.layer === 'adventure';
     }
+    // 個股圖層的背景視角：亞太（陸地多，有地色、樹與喜馬拉雅山的雪地；手機的「全球」視角幾乎都是太平洋）
+    const PICKS_REGION = 'asia';
     // 切換圖層。冒險沿用原本「遊戲」篩選的視角與顯示規則（activeRegion = 'game'）；
     // 回到全球市場時還原使用者上次選的篩選
     function setLayer(k) {
         state.layer = k;
         store.set('layer', k);
         $('#stage')?.classList.toggle('layer-adventure', k === 'adventure');
+        // 個股圖層：地圖只當背景（留地形，動物、旗幟、海面與天氣特效都收起來，見 style.css 的 .layer-picks）
+        $('#stage')?.classList.toggle('layer-picks', k === 'picks');
+        document.documentElement.dataset.layer = k;
+        window.dispatchEvent(new CustomEvent('stockv:layer', { detail: { layer: k } }));
         document.querySelectorAll('#layers .rl').forEach((b) => {
             const on = b.dataset.k === k;
             b.classList.toggle('on', on);
@@ -9166,11 +9175,12 @@
     }
     function switchLayer(k, animate) {
         setLayer(k);
-        state.activeRegion = k === 'adventure' ? 'game' : marketRegion();
+        state.activeRegion = k === 'adventure' ? 'game' : k === 'picks' ? PICKS_REGION : marketRegion();
         updateChips();
         applyRegion(animate);
         renderHud();
         scheduleLayout();
+        if (k !== 'picks') startWalk(); // 個股圖層會停掉動畫主迴圈（見 walkStep），回到地圖要重新啟動
     }
     // 全球市場要顯示的篩選：自動選區域，或使用者上次手動選的（舊版存過 'game' 的話回退到全球）
     function marketRegion() {
@@ -9472,6 +9482,7 @@
         if (a.dataset.act === 'color') {
             state.redUp = !state.redUp;
             store.set('redUp', state.redUp);
+            window.dispatchEvent(new Event('stockv:prefs')); // 個股圖層（site/picks）跟著換漲跌顏色
             refreshView();
         }
         if (a.dataset.act === 'anim') {
@@ -9570,7 +9581,9 @@
             state.activeRegion = hash;
             layer = 'stocks';
         } else if (hash === 'adventure') layer = 'adventure';
+        else if (hash === 'picks') layer = 'picks';
         if (layer === 'adventure') state.activeRegion = 'game';
+        else if (layer === 'picks') state.activeRegion = PICKS_REGION;
 
         buildSvg();
         buildRail();
