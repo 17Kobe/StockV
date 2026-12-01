@@ -1,0 +1,237 @@
+/* ROE 對話框（移植 iKDx DialogRoe.vue 的 scoped 樣式；共用的 dialog-common 樣式在 ikdx-base.css） */
+.ikx-roe {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+/* iKDx 沒有 border-box 重設，照原本 content-box 算高度 */
+.ikx-roe .chart-section {
+    height: 180px;
+    box-sizing: content-box;
+}
+.ikx-roe .chart-section canvas {
+    display: block;
+}
+
+.ikx .ikx-roe .info-title {
+    color: rgba(237, 172, 15, 0.9);
+}
+
+.ikx-roe .stats-label {
+    max-width: 320px;
+    white-space: nowrap;
+    overflow: visible;
+}
+
+.ikx .ikx-roe .stats-value.highlight {
+    color: rgba(237, 172, 15, 1);
+}
+
+/* 表格 */
+.ikx-roe .year-separator td {
+    border-top: 1px solid #ddd;
+    padding-top: 6px;
+}
+.dark .ikx-roe .year-separator td {
+    border-top-color: #444;
+}
+
+.ikx-roe .col-date {
+    text-align: left;
+    padding-left: 8px !important;
+}
+
+.ikx-roe .col-value {
+    text-align: right;
+    padding-right: 8px !important;
+}
+
+/* 數值顏色（iKDx scoped 的 !important 規則，FCF 的數字與徽章文字也會套到） */
+.ikx-roe .high {
+    color: #ff6b6b !important;
+    font-weight: 600;
+}
+
+.ikx-roe .medium {
+    color: #ffa94d !important;
+}
+
+.ikx-roe .negative {
+    color: #51cf66 !important;
+}
+
+.ikx-roe .positive {
+    color: #ff6b6b !important;
+}
+
+.ikx-roe .col-cumulative {
+    color: #4dabf7 !important;
+}
+
+/* FCF 區域 */
+.ikx-roe .fcf-stats-section {
+    padding: 10px 14px;
+    background: #f5f5f5;
+    border-top: 1px solid #eee;
+    flex-shrink: 0;
+}
+.dark .ikx-roe .fcf-stats-section {
+    background: #1e1e1e;
+    border-top-color: #333;
+}
+
+.ikx-roe .fcf-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 4px;
+}
+
+.ikx-roe .fcf-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: rgba(102, 187, 106, 0.9);
+}
+
+.ikx-roe .fcf-badge {
+    font-size: 13px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: 600;
+}
+.ikx-roe .fcf-badge.positive {
+    background: rgba(102, 187, 106, 0.2);
+    color: #66bb6a;
+}
+.ikx-roe .fcf-badge.negative {
+    background: rgba(239, 83, 80, 0.2);
+    color: #ef5350;
+}
+
+.ikx-roe .fcf-info {
+    font-size: 13px;
+    color: #666;
+    margin-bottom: 8px;
+}
+.dark .ikx-roe .fcf-info {
+    color: #888;
+}
+
+.ikx-roe .fcf-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+}
+
+.ikx-roe .fcf-item {
+    display: flex;
+    gap: 4px;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+}
+
+.ikx-roe .fcf-date {
+    color: #666;
+}
+.dark .ikx-roe .fcf-date {
+    color: #888;
+}
+
+.ikx-roe .fcf-value.positive {
+    color: #66bb6a;
+}
+.ikx-roe .fcf-value.negative {
+    color: #ef5350;
+}
+
+/* ===== 電腦版 / 寬容器：圖較高、FCF 列表與統計攤開、整頁一起捲 ===== */
+@container ikx (min-width: 720px) {
+    .ikx-roe {
+        flex: none;
+    }
+    .ikx-roe > .scrollable-content {
+        overflow: visible;
+        flex: none;
+        min-height: auto;
+    }
+    .ikx-roe .chart-section {
+        height: 300px;
+        padding: 12px 16px;
+    }
+
+    .ikx-roe .fcf-stats-section {
+        padding: 12px 18px;
+    }
+    .ikx-roe .fcf-list {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 6px 18px;
+    }
+    .ikx-roe .fcf-item {
+        font-size: 13px;
+        justify-content: space-between;
+        padding: 4px 10px;
+        border-radius: 6px;
+        background: rgba(102, 187, 106, 0.06);
+    }
+
+    .ikx-roe .info-section {
+        padding: 10px 18px;
+    }
+    .ikx-roe .stats-section {
+        display: grid;
+        grid-template-columns: repeat(4, auto minmax(0, 1fr));
+        column-gap: 10px;
+        row-gap: 6px;
+        padding: 12px 18px;
+    }
+    .ikx-roe .stats-row {
+        display: contents;
+    }
+    .ikx-roe .stats-row > span:empty {
+        display: none;
+    }
+    .ikx-roe .stats-label,
+    .ikx-roe .stats-label.left {
+        min-width: 0;
+        align-self: center;
+    }
+    .ikx-roe .stats-value {
+        min-width: 0;
+        padding-right: 12px;
+        align-self: center;
+    }
+    /* 第一行：最新 / 累積 / 近四季；第二行：近 5 年 中位數 / 最大 / 平均 / 最小 */
+    .ikx-roe [data-k='last'] { order: 1; }
+    .ikx-roe [data-k='value'] { order: 2; }
+    .ikx-roe [data-k='t4q'] { order: 3; }
+    .ikx-roe [data-k='median'] { order: 4; }
+    .ikx-roe [data-k='max'] { order: 5; }
+    .ikx-roe [data-k='mean'] { order: 6; }
+    .ikx-roe [data-k='min'] { order: 7; }
+    .ikx-roe .stats-label[data-k='median'] {
+        grid-column-start: 1;
+    }
+
+    .ikx-roe .table-base th,
+    .ikx-roe .table-base td {
+        padding: 7px 18px;
+    }
+    .ikx-roe .table-base .col-date {
+        padding-left: 18px !important;
+    }
+    .ikx-roe .table-base .col-value {
+        padding-right: 18px !important;
+    }
+}
+
+/* 很寬的容器（詳情頁分頁攤滿螢幕）：統計格不要拉得太開 */
+@container ikx (min-width: 1000px) {
+    .ikx-roe .stats-section {
+        grid-template-columns: repeat(4, auto minmax(80px, 170px));
+        column-gap: 16px;
+        justify-content: start;
+    }
+}

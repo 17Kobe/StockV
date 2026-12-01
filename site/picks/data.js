@@ -1,7 +1,7 @@
-// 個股頁的資料來源：iKDx-realtime 統一抓取並發佈的 public/data（已開放 CORS）。
-// 爬蟲搬到 iKDx-realtime 之前，歷史資料還在 ikdx.pages.dev，所以依序嘗試兩個來源，
-// 以 index.json 讀得到的那個為準（之後 index.json 搬過去就自動改用 iKDx-realtime）。
-// 本機要改用別的來源時，在 index.html 先設定 window.PICKS_DATA_BASE
+// ???鞈?靘?嚗KDx-realtime 蝯曹???銝衣雿? public/data嚗歇? CORS嚗?
+// ?祈?砍 iKDx-realtime 銋?嚗風?脰?????ikdx.pages.dev嚗?隞乩?摨?閰血??皞?
+// 隞?index.json 霈敺??皞?銋? index.json ?祇??餃停?芸??寧 iKDx-realtime嚗?
+// ?祆?閬?典??皞?嚗 index.html ?身摰?window.PICKS_DATA_BASE
 import { getFromDb, putToDb } from './libs/idb-lib.js';
 
 const REALTIME_BASE = 'https://ikdx-realtime.pages.dev/data/';
@@ -17,13 +17,13 @@ async function getJson(url, { noStore = false } = {}) {
     const r = await fetch(url, noStore ? { cache: 'no-store' } : undefined);
     if (!r.ok) throw Object.assign(new Error(`HTTP ${r.status} ${url}`), { status: r.status });
     const ct = r.headers.get('content-type') || '';
-    // Pages 對不存在的路徑可能回 200 + HTML（SPA fallback），當成不存在
+    // Pages 撠?摮?楝敺?賢? 200 + HTML嚗PA fallback嚗??嗆?銝???
     if (!ct.includes('json')) throw Object.assign(new Error(`not json ${url}`), { status: 404 });
     return r.json();
 }
 
-// 依目前的來源順序抓 data/ 底下的檔案，第一個成功的為準。
-// index.json 已確認的來源回 404 就代表檔案真的不存在，不再去問下一個來源
+// 靘??靘?????data/ 摨???獢?蝚砌??????箸???
+// index.json 撌脩Ⅱ隤?靘???404 撠曹誨銵冽?獢???摮嚗????銝??皞?
 export async function fetchData(path, opts) {
     let lastErr;
     for (const base of baseOrder) {
@@ -37,7 +37,7 @@ export async function fetchData(path, opts) {
     throw lastErr;
 }
 
-/* ---------- master index（每支股票有哪些增量檔） ---------- */
+/* ---------- master index嚗??航蟡冽??芯?憓?瑼? ---------- */
 let indexCache = null,
     indexAt = 0;
 export async function getMasterIndex(force = false) {
@@ -52,14 +52,14 @@ export async function getMasterIndex(force = false) {
                 return idx;
             }
         } catch (e) {
-            /* 換下一個來源 */
+            /* ??銝??皞?*/
         }
     }
     return indexCache;
 }
 
 /**
- * 取得比 lastDate 新的日線。沒有快取（lastDate 空）或差距太久時回傳 all.json 全部（full=true，呼叫端要清掉舊快取）
+ * ??瘥?lastDate ?啁??亦????翰??lastDate 蝛綽??榆頝云銋?? all.json ?券嚗ull=true嚗?怎垢閬???敹怠?嚗?
  * @returns {Promise<{rows:Array, full:boolean}>}
  */
 export async function fetchNewDaily(id, lastDate) {
@@ -67,8 +67,8 @@ export async function fetchNewDaily(id, lastDate) {
     const entry = idx?.stocks?.[id];
     if (lastDate && entry) {
         if (entry.latest && entry.latest <= lastDate) return { rows: [], full: false };
-        // files：{"1":"20261130.json","5":"20261126.json",...}，檔名是起始日，內容是起始日到最新的日線；
-        // 挑「起始日 <= lastDate 的最新一個」就能完整銜接
+        // files嚗"1":"20261130.json","5":"20261126.json",...}嚗??韏瑕??伐??批捆?航絲憪?唳??啁??亦?嚗?
+        // ?絲憪 <= lastDate ???唬??停?賢??湧???
         const files = Object.values(entry.files || {})
             .map((f) => String(f))
             .filter((f) => /^\d{8}\.json$/.test(f))
@@ -79,7 +79,7 @@ export async function fetchNewDaily(id, lastDate) {
                 const rows = await fetchData(`${id}/${pick}`);
                 if (Array.isArray(rows)) return { rows: rows.filter((r) => String(r[0]) > lastDate), full: false };
             } catch (e) {
-                /* 改抓 all.json */
+                /* ?寞? all.json */
             }
         }
     }
@@ -87,13 +87,13 @@ export async function fetchNewDaily(id, lastDate) {
     if (!Array.isArray(all) || !all.length) return { rows: [], full: false };
     if (lastDate) {
         const newer = all.filter((r) => String(r[0]) > lastDate);
-        // 中間沒有斷層就當增量用；否則整份重算
+        // 銝剝?瘝??瑕惜撠梁憓??剁??血??港遢??
         return { rows: newer, full: false };
     }
     return { rows: all, full: true };
 }
 
-/* ---------- 即時報價（iKDx-realtime 發佈，盤中每 10 分鐘更新）：["20261130",o,h,l,c,vol,"13:30:00"] ---------- */
+/* ---------- ?單??勗嚗KDx-realtime ?潔?嚗銝剜? 10 ???湔嚗?["20261130",o,h,l,c,vol,"13:30:00"] ---------- */
 export async function fetchRealtime(id) {
     try {
         const row = await getJson(`${REALTIME_BASE}${encodeURIComponent(id)}/realtime.json?t=${Date.now()}`, { noStore: true });
@@ -104,10 +104,10 @@ export async function fetchRealtime(id) {
     }
 }
 
-/* ---------- 基本面（EPS / ROE / 股利 / 本益比 / 殖利率），12 小時內用快取 ---------- */
-const FUND_FILES = ['eps', 'roe', 'dividend', 'per', 'dividend_yield'];
+/* ---------- ?箸?ｇ?EPS / ROE / ?∪ / ?祉?瘥?/ 畾??嚗?2 撠??抒敹怠? ---------- */
+const FUND_FILES = ['eps', 'roe', 'dividend', 'per', 'dividend_yield', 'revenue', 'gross_margin', 'net_margin', 'fcf', 'pbr'];
 export async function fetchFundamentals(id, force = false) {
-    const key = `fund:${id}`;
+    const key = `fund2:${id}`;
     const cached = await getFromDb('meta', key).catch(() => null);
     if (!force && cached && Date.now() - cached.at < 12 * 3600 * 1000) return cached.data;
     const data = {};
@@ -117,7 +117,7 @@ export async function fetchFundamentals(id, force = false) {
                 const v = await fetchData(`${id}/${f}.json`);
                 if (Array.isArray(v)) data[f] = v;
             } catch (e) {
-                /* 這支沒有這種資料 */
+                /* ?瘝??車鞈? */
             }
         }),
     );
@@ -125,7 +125,7 @@ export async function fetchFundamentals(id, force = false) {
     return data;
 }
 
-/* ---------- 未來展望（只有部分熱門個股有 outlook.json），12 小時內用快取 ---------- */
+/* ---------- ?芯?撅?嚗??????outlook.json嚗?12 撠??抒敹怠? ---------- */
 export async function fetchOutlook(id) {
     const key = `outlook:${id}`;
     const cached = await getFromDb('meta', key).catch(() => null);
@@ -135,13 +135,13 @@ export async function fetchOutlook(id) {
         const v = await fetchData(`${id}/outlook.json`);
         if (v && Array.isArray(v.years)) data = v;
     } catch (e) {
-        /* 沒有展望資料 */
+        /* 瘝?撅?鞈? */
     }
     await putToDb('meta', { key, at: Date.now(), data }).catch(() => {});
     return data;
 }
 
-/* ---------- 美元匯率（美股持股換算台幣用），一天更新一次 ---------- */
+/* ---------- 蝢??舐?嚗??⊥??⊥?蝞撟?嚗?銝憭拇?唬?甈?---------- */
 export async function fetchUsdDaily() {
     const cached = await getFromDb('meta', 'usd').catch(() => null);
     if (cached && Date.now() - cached.at < 12 * 3600 * 1000) return cached.daily;
@@ -152,12 +152,12 @@ export async function fetchUsdDaily() {
             return daily;
         }
     } catch (e) {
-        /* 沒有匯率就用 1 */
+        /* 瘝??舐?撠梁 1 */
     }
     return cached?.daily || [];
 }
 
-/* ---------- 可加入的股票清單（只列出有資料的代碼，iKDx 的白名單即 index.json 的 stocks） ---------- */
+/* ---------- ?臬??亦??∠巨皜嚗?????隞?Ⅳ嚗KDx ????index.json ??stocks嚗?---------- */
 export async function fetchAllStocks() {
     const cached = await getFromDb('meta', 'all-stocks').catch(() => null);
     if (cached && Date.now() - cached.at < 24 * 3600 * 1000 && cached.list?.length) return cached.list;
@@ -180,7 +180,7 @@ export async function fetchAllStocks() {
     return uniq.length ? uniq : cached?.list || [];
 }
 
-/* ---------- 開盤時段 ---------- */
+/* ---------- ??挾 ---------- */
 function zoned(tz) {
     const p = Object.fromEntries(
         new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false })
@@ -200,7 +200,7 @@ export function marketOpen(type) {
     return WEEKDAY.has(z.wd) && z.m >= 540 && z.m <= 815;
 }
 
-// 收盤結算時間（非即時）：台股 13:30，美股以台灣時間 04:00（夏令）/ 05:00（冬令）表示
+// ?嗥蝯???嚗??單?嚗??啗 13:30嚗??∩誑?啁?? 04:00嚗?隞歹?/ 05:00嚗隞歹?銵函內
 export function isSettlementTime(type, time) {
     if (!time) return true;
     if (isUS(type)) return time === '04:00:00' || time === '05:00:00' || time >= '16:00:00';

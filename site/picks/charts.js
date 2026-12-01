@@ -195,38 +195,3 @@ export function kSvg(s, w, h, dark, n = 26) {
     out += `<text x="${F.pw - 4}" y="${h - 2}" text-anchor="end" font-size="11" font-weight="700">${m60 != null ? `<tspan fill="#e67e22">MA60 ${fmt(m60)}</tspan> ` : ''}<tspan fill="${Z.axis}">收 ${fmt(lastC)}</tspan></text>`;
     return out + '</svg>';
 }
-
-// 簡單的歷史折線（EPS、ROE、本益比、殖利率對話框用）：rows = [[date, value], ...]
-export function seriesSvg(rows, w, h, color, { bars = false, unit = '' } = {}) {
-    const data = (rows || []).filter((r) => r && typeof r[1] === 'number');
-    if (data.length < 2) return empty(w, h);
-    const vals = data.map((r) => r[1]);
-    let min = Math.min(0, ...vals),
-        max = Math.max(...vals);
-    if (max === min) max = min + 1;
-    const padL = 6,
-        padR = 40,
-        padT = 10,
-        padB = 18;
-    const x = (i) => padL + (i * (w - padL - padR)) / (data.length - 1);
-    const y = (v) => padT + ((max - v) / (max - min)) * (h - padT - padB);
-    let out = svgOpen(w, h, 'series');
-    out += `<line x1="${padL}" x2="${w - padR}" y1="${y(0).toFixed(1)}" y2="${y(0).toFixed(1)}" stroke="rgba(127,127,127,.35)"/>`;
-    if (bars) {
-        const bw = Math.max(2, ((w - padL - padR) / data.length) * 0.7);
-        data.forEach((r, i) => {
-            const y0 = y(0),
-                y1 = y(r[1]);
-            out += `<rect x="${(x(i) - bw / 2).toFixed(1)}" y="${Math.min(y0, y1).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1, Math.abs(y1 - y0)).toFixed(1)}" fill="${color}" opacity=".85"/>`;
-        });
-    } else {
-        out += `<polyline points="${data.map((r, i) => `${x(i).toFixed(1)},${y(r[1]).toFixed(1)}`).join(' ')}" fill="none" stroke="${color}" stroke-width="2"/>`;
-    }
-    const lab = (v) => `${Math.abs(v) >= 100 ? Math.round(v) : f1(v)}${unit}`;
-    out += `<text x="${w - 2}" y="${(y(max) + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="#999">${lab(max)}</text>`;
-    out += `<text x="${w - 2}" y="${(y(min) + 4).toFixed(1)}" text-anchor="end" font-size="11" fill="#999">${lab(min)}</text>`;
-    const d0 = String(data[0][0]).slice(0, 7),
-        d1 = String(data.at(-1)[0]).slice(0, 7);
-    out += `<text x="${padL}" y="${h - 3}" font-size="10" fill="#999">${d0}</text><text x="${w - padR}" y="${h - 3}" text-anchor="end" font-size="10" fill="#999">${d1}</text>`;
-    return out + '</svg>';
-}

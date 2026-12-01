@@ -4,15 +4,14 @@
 import * as store from './store.js';
 import * as D from './dialogs.js';
 import * as A from './analysis.js';
-import { seriesSvg } from './charts.js';
 import { fetchOutlook } from './data.js';
+import { openPick } from './views/open.js';
 import {
     t,
     esc,
     num,
     fmtNum,
     fmtPct,
-    fmtMoney,
     fmtPriceDate,
     priceHtml,
     dirClass,
@@ -21,7 +20,6 @@ import {
     themeStyle,
     cssVar,
     fmtVol,
-    metricVal,
     isETF,
     isDark,
 } from './util.js';
@@ -74,6 +72,7 @@ export async function openDetail(s, tab) {
         tab: tab || sessionStorage.getItem('pkDetailTab') || 'hold',
         close(silent) {
             if (!wrap.isConnected) return;
+            st.view?.destroy();
             wrap.remove();
             ro?.disconnect();
             document.removeEventListener('keydown', onKey);
@@ -237,8 +236,8 @@ function onClick(st, e) {
                     : t('近 16 週出現兩個相近的高點（差距 5% 內、間隔 3 週以上），中間回撤 3% 以上，收盤跌破中間低點（頸線）才確認。')
             }`,
         );
-    } else if (a === 'trade') D.tradeDialog(s);
-    else if (a === 'policyEdit') D.policyDialog(s);
+    } else if (a === 'trade') openPick('trade', s.id);
+    else if (a === 'policyEdit') openPick('policy', s.id);
 }
 function infoDialog(title, msg) {
     D.openInfo(title, msg);
@@ -563,14 +562,11 @@ function bindChart(st) {
 }
 
 /* ================= 分頁 ================= */
+// 持倉明細 / 策略回測 / EPS / 本益比 / ROE / 殖利率：直接嵌入從 iKDx 移植的同一份畫面（views/*.js 的 mount），
+// 和點卡片開出來的視窗是同一份程式，只是不畫標題列
+const VIEW_TABS = { hold: 'holding', policy: 'policy-result', eps: 'eps', pe: 'pe', roe: 'roe', div: 'dividend' };
 const TAB_FN = {
-    hold: tabHold,
-    policy: (st) => `${D.policyResultHtml(store.get(st.s.id) || st.s)}<button class="pk-btn pri" data-a="policyEdit" style="width:100%">🎯 ${t('編輯策略')}</button>`,
     outlook: tabOutlook,
-    eps: (st) => tabQuarter(st, 'eps'),
-    roe: (st) => tabQuarter(st, 'roe'),
-    pe: tabPe,
-    div: tabDiv,
     season: tabSeason,
 };
 let tabSeq = 0;
@@ -578,8 +574,17 @@ async function renderTab(st) {
     const el = st.wrap.querySelector('.pd-tab');
     if (!el) return;
     const seq = ++tabSeq;
+    st.view?.destroy();
+    st.view = null;
     el.innerHTML = `<p class="pk-note">${t('載入中…')}</p>`;
+    el.classList.toggle('pd-tab-view', !!VIEW_TABS[st.tab]);
     try {
+        if (VIEW_TABS[st.tab]) {
+            const m = await import(`./views/${VIEW_TABS[st.tab]}.js`);
+            if (seq !== tabSeq || !el.isConnected) return;
+            st.view = m.mount(el, st.s.id);
+            return;
+        }
         const html = await TAB_FN[st.tab](st);
         if (seq !== tabSeq || !el.isConnected) return;
         el.innerHTML = html;
@@ -601,48 +606,6 @@ const chartBox = (st, id, fn, cap = '') => {
     st.charts[id] = fn;
     return `<div class="pk-chartbox">${cap ? `<span class="cap">${cap}</span>` : ''}<div data-chart="${id}"></div></div>`;
 };
-
-/* ---------- 持倉明細：波段分析 + 持股 + 交易 ---------- */
-function tabHold(st) {
-    const s = store.get(st.s.id) || st.s;
-    // 同 iKDx：週線近 6 年（312 週）+ 日線近一年
-    const series = A.priceSeries((st.rec?.weekly || st.rows).slice(-312), st.daily.slice(-252));
-    const dd = A.maxDrawdown(series);
-    const wv = A.waveSegments(series);
-    const pos = A.lastBuyPosition(dd, s.trade?.holding);
-    const seg = (title, x, down) =>
-        x
-            ? `<div class="pd-wave"><div><b>${title}</b>${x.ongoing ? `<span class="pd-ongo">${t('進行中')}</span>` : ''}<small>${x.startDate}（${fmtP(x.startPrice)}）→ ${x.endDate || x.troughDate}（${fmtP(x.endPrice ?? x.troughPrice)}）</small></div><em class="${down ? 'pk-dn' : 'pk-up'}">${down ? '-' : '+'}${x.pct.toFixed(1)}%</em></div>`
-            : '';
-    const h = s.trade?.holdingStats;
-    const buys = (s.trade?.holding || []).slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
-    const sells = (s.trade?.priceDiffHistory || []).slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
-    const ps = s.trade?.priceDiffHistoryStats;
-    return `<div class="pd-grid">
-      <div class="pk-sec"><h4>📉 ${t('波段分析')}</h4>
-        ${dd ? seg(t('歷史最大跌幅'), { startDate: dd.peakDate, startPrice: dd.peakPrice, endDate: dd.troughDate, endPrice: dd.troughPrice, pct: dd.pct }, true) : `<p class="pk-note">${t('資料不足')}</p>`}
-        ${seg(t('此波跌幅'), wv.lastDown, true)}${seg(t('此波漲幅'), wv.lastUp, false)}
-        ${pos ? `<div class="pd-wave"><div><b>${t('最近買進位置')}</b><small>${esc(pos.date)}　${fmtP(pos.price)}　${t('位於最大跌幅區間的 {p}%', { p: pos.pct.toFixed(0) })}</small></div><em>${pos.tier === 'high' ? t('相對高位') : pos.tier === 'mid' ? t('回檔中') : t('接近深跌')}</em></div>` : ''}
-        <p class="pk-note">${t('以近 6 年收盤價計算；此波漲跌以 10% 反轉為一個波段（ZigZag）。')}</p></div>
-      <div class="pk-sec"><h4>💰 ${t('持股')}<button class="pk-btn sm brand" data-a="trade">📒 ${t('交易記錄')}</button></h4>
-        ${
-            h?.totalShares
-                ? kv([
-                      [t('持有股數'), fmtNum(h.totalShares, 4)],
-                      [t('平均成本'), fmtNum(h.avgCostPrice, 2)],
-                      [t('本金'), fmtNum(h.principal, 0)],
-                      [t('市值'), fmtNum(h.marketValue, 0)],
-                      [t('未實現損益'), fmtMoney(h.profit), dirClass(h.profit)],
-                      [t('報酬率'), fmtPct(h.returnRate), dirClass(h.returnRate)],
-                      [t('今日增減'), fmtMoney(h.recentChange), dirClass(h.recentChange)],
-                      [t('已實現價差'), ps ? fmtMoney(ps.profit) : '-', dirClass(ps?.profit)],
-                  ])
-                : `<p class="pk-note">${t('目前沒有持股（沒有成本、市值與買進明細）')}</p>`
-        }
-        ${buys.length ? `<table class="pk-tbl" style="margin-top:8px"><thead><tr><th>${t('買進日')}</th><th>${t('成交價')}</th><th>${t('股數')}</th><th>${t('報酬率')}</th></tr></thead><tbody>${buys.map((b) => { const rr = s.lastPrice && b.price ? ((s.lastPrice - b.price) / b.price) * 100 : null; return `<tr><td>${esc(b.date || '')}</td><td>${fmtNum(+b.price)}</td><td>${fmtNum(+b.shares, 4)}</td><td class="${dirClass(rr)}">${fmtPct(rr)}</td></tr>`; }).join('')}</tbody></table>` : ''}
-        ${sells.length ? `<h4 style="margin-top:12px">${t('賣出記錄')}</h4><table class="pk-tbl"><thead><tr><th>${t('日期')}</th><th>${t('賣價')}</th><th>${t('股數')}</th><th>${t('價差')}</th><th>${t('報酬率')}</th></tr></thead><tbody>${sells.map((r) => `<tr><td>${esc(r.date || '')}</td><td>${fmtNum(r.price)}</td><td>${fmtNum(r.shares, 4)}</td><td class="${dirClass(r.profit)}">${fmtMoney(r.profit)}</td><td class="${dirClass(r.returnRate)}">${fmtPct(r.returnRate)}</td></tr>`).join('')}</tbody></table>` : ''}
-      </div></div>`;
-}
 
 /* ---------- 未來展望（outlook.json） ---------- */
 function tabOutlook(st) {
@@ -708,108 +671,6 @@ function outlookSvg(yrs, price, w, h) {
     });
     if (num(price)) o += `<line x1="${L}" x2="${w - R}" y1="${Y(price)}" y2="${Y(price)}" stroke="${C.up}" stroke-dasharray="3,3"/><text x="${w - 2}" y="${Y(price) + 4}" text-anchor="end" font-size="11" font-weight="700" fill="${C.up}">${fmtP(price)}</text>`;
     return o + '</svg>';
-}
-
-/* ---------- EPS / ROE：每季長條、年增率、年累計 ---------- */
-async function tabQuarter(st, kind) {
-    const fund = await store.fetchFundamentals(st.s.id);
-    const q = A.quarterTable(fund[kind]);
-    if (!q.rows.length) return `<p class="pk-note">${t('這支股票沒有這項資料')}</p>`;
-    const unit = kind === 'roe' ? '%' : '';
-    const color = kind === 'roe' ? 'rgb(237,172,15)' : 'rgb(62,207,188)';
-    const s = store.get(st.s.id) || st.s;
-    const qn = (d) => `${d.slice(0, 4)} Q${Math.ceil(+d.slice(5, 7) / 3)}`;
-    return `<div class="pk-sec">${kv([
-        [kind === 'roe' ? t('今年累計 ROE') : t('今年累計 EPS'), `${fmtNum(q.thisYear)}${unit}`],
-        [t('去年全年'), `${fmtNum(q.lastYear)}${unit}`],
-        [t('近四季'), `${fmtNum(q.ttm)}${unit}`],
-        [`${t('最新一季')}（${qn(q.latest.date)}）`, `${fmtNum(q.latest.v)}${unit}`],
-        ...(kind === 'eps' ? [[t('本益比（股價 ÷ 近四季）'), q.ttm > 0 && s.lastPrice ? (s.lastPrice / q.ttm).toFixed(1) : '-']] : []),
-    ])}</div>
-    ${chartBox(st, kind, (w) => seriesSvg(q.rows.slice(-24).map((r) => [r.date, r.v]), w, 200, color, { bars: true, unit }), kind === 'roe' ? t('每季 ROE') : t('每季 EPS'))}
-    <div class="pk-sec"><table class="pk-tbl"><thead><tr><th>${t('季別')}</th><th>${kind === 'roe' ? 'ROE' : 'EPS'}</th><th>${t('年增率')}</th><th>${t('年累計')}</th></tr></thead><tbody>${q.rows
-        .slice(-16)
-        .reverse()
-        .map((r) => `<tr><td>${qn(r.date)}</td><td>${fmtNum(r.v)}${unit}</td><td class="${dirClass(r.yoy)}">${fmtPct(r.yoy, 1)}</td><td>${fmtNum(r.ytd)}${unit}</td></tr>`)
-        .join('')}</tbody></table></div>`;
-}
-
-/* ---------- 本益比河流圖 ---------- */
-async function tabPe(st) {
-    const fund = await store.fetchFundamentals(st.s.id);
-    const weekly = st.rec?.weekly || st.rows;
-    const rv = A.peRiver(weekly, fund.eps);
-    if (!rv) return `<p class="pk-note">${t('EPS 資料不足，無法畫本益比河流圖')}</p>`;
-    const per = Array.isArray(fund.per) ? fund.per.at(-1) : null;
-    const curPe = /^\d{4}$/.test(st.s.id) && per ? per[1] : rv.cur.pe;
-    const ttm = rv.cur.eps;
-    const lvl = rv.pct >= 80 ? ['偏貴', 'pk-up'] : rv.pct <= 20 ? ['便宜', 'pk-dn'] : ['合理', ''];
-    const zonesAll = [...rv.zones, rv.zones.at(-1) + rv.step];
-    return `<div class="pk-sec">${kv([
-        [t('目前本益比'), num(curPe) ? curPe.toFixed(1) : '-'],
-        [t('近 5 年中位數'), rv.median.toFixed(1)],
-        [t('近 5 年區間'), `${rv.min.toFixed(1)} ~ ${rv.max.toFixed(1)}`],
-        [t('歷史百分位'), `${rv.pct.toFixed(0)}%（${t(lvl[0])}）`, lvl[1]],
-        [t('近四季 EPS'), fmtNum(ttm)],
-    ])}</div>
-    ${chartBox(st, 'pe', (w) => riverSvg(rv, w, 240), t('本益比河流圖（近 5 年，每月最後一週收盤 ÷ 當時近四季 EPS）'))}
-    <div class="pk-sec"><table class="pk-tbl"><thead><tr><th>${t('倍數')}</th><th>${t('對應股價（近四季 EPS × 倍數）')}</th><th>${t('與目前股價')}</th></tr></thead><tbody>${zonesAll
-        .map((z) => {
-            const p = ttm * z;
-            const diff = st.s.lastPrice ? ((p - st.s.lastPrice) / st.s.lastPrice) * 100 : null;
-            return `<tr><td>${z} ${t('倍')}</td><td>${fmtP(p)}</td><td class="${dirClass(diff)}">${fmtPct(diff, 1)}</td></tr>`;
-        })
-        .join('')}</tbody></table></div>`;
-}
-const RIVER = ['rgba(130,70,100,.7)', 'rgba(38,100,170,.7)', 'rgba(28,140,110,.7)', 'rgba(200,170,40,.7)', 'rgba(210,110,35,.7)', 'rgba(170,60,70,.7)'];
-function riverSvg(rv, w, h) {
-    const zs = [...rv.zones, rv.zones.at(-1) + rv.step];
-    const pts = rv.pts;
-    const vals = [...pts.map((p) => p.close), ...pts.map((p) => p.eps * zs.at(-1)), ...pts.map((p) => p.eps * zs[0])];
-    const max = Math.max(...vals) * 1.03,
-        min = Math.max(0, Math.min(...vals) * 0.95);
-    const L = 6,
-        R = 52,
-        T = 8,
-        B = 18;
-    const X = (i) => L + (i * (w - L - R)) / (pts.length - 1);
-    const Y = (v) => T + ((max - v) / (max - min)) * (h - T - B);
-    const C = colors();
-    let o = `<svg width="${w}" height="${h}">`;
-    const lineAt = (z) => pts.map((p, i) => `${X(i).toFixed(1)},${Y(p.eps * z).toFixed(1)}`);
-    for (let k = zs.length - 1; k >= 1; k--) {
-        o += `<polygon points="${[...lineAt(zs[k]), ...lineAt(zs[k - 1]).reverse()].join(' ')}" fill="${RIVER[k]}"/>`;
-    }
-    zs.forEach((z, k) => {
-        o += `<polyline points="${lineAt(z).join(' ')}" fill="none" stroke="${RIVER[k].replace('.7)', '1)')}" stroke-width="1"/><text x="${w - 2}" y="${(Y(pts.at(-1).eps * z) + 4).toFixed(1)}" text-anchor="end" font-size="10.5" fill="${C.text}">${z}${t('倍')}</text>`;
-    });
-    o += `<polyline points="${pts.map((p, i) => `${X(i).toFixed(1)},${Y(p.close).toFixed(1)}`).join(' ')}" fill="none" stroke="${isDark() ? '#fff' : '#222'}" stroke-width="2.2"/>`;
-    o += `<text x="${L}" y="${h - 4}" font-size="10.5" fill="${C.text}">${dashDate(pts[0].date).slice(0, 7)}</text><text x="${w - R}" y="${h - 4}" text-anchor="end" font-size="10.5" fill="${C.text}">${dashDate(pts.at(-1).date).slice(0, 7)}</text>`;
-    return o + '</svg>';
-}
-
-/* ---------- 殖利率 ---------- */
-async function tabDiv(st) {
-    const fund = await store.fetchFundamentals(st.s.id);
-    const dt = A.dividendTable(fund.dividend, st.daily);
-    const s = store.get(st.s.id) || st.s;
-    const cur = metricVal(s, 'dividendYield');
-    if (!dt.rows.length) return `<div class="pk-sec">${kv([[t('目前殖利率'), num(cur) ? `${cur.toFixed(1)}%` : '-']])}</div><p class="pk-note">${t('沒有配息資料')}</p>`;
-    const cy = String(new Date().getFullYear());
-    const full = dt.years.filter(([y]) => y < cy).slice(-5);
-    const avg5 = full.length ? full.reduce((a, [, v]) => a + v.yld, 0) / full.length : null;
-    const thisYear = dt.years.find(([y]) => y === cy)?.[1];
-    return `<div class="pk-sec">${kv([
-        [t('目前殖利率'), num(cur) ? `${cur.toFixed(1)}%` : '-'],
-        [t('近 5 年平均殖利率'), num(avg5) ? `${avg5.toFixed(1)}%` : '-'],
-        [t('今年已配息'), thisYear ? fmtNum(thisYear.amt, 3) : '-'],
-        [t('最近一次'), `${dashDate(dt.rows[0].ex)}　${fmtNum(dt.rows[0].amt, 3)}`],
-    ])}</div>
-    ${chartBox(st, 'div', (w) => seriesSvg(dt.years.slice(-12).map(([y, v]) => [`${y}-12-31`, v.yld]), w, 180, 'rgb(48,152,241)', { bars: true, unit: '%' }), t('每年現金殖利率（各次配息 ÷ 除息前收盤，加總）'))}
-    <div class="pk-sec"><table class="pk-tbl"><thead><tr><th>${t('除息日')}</th><th>${t('現金股利')}</th><th>${t('發放日')}</th><th>${t('除息前股價')}</th><th>${t('殖利率')}</th></tr></thead><tbody>${dt.rows
-        .slice(0, 24)
-        .map((r) => `<tr><td>${dashDate(r.ex)}</td><td>${fmtNum(r.amt, 4)}</td><td>${esc(r.pay || '-')}</td><td>${fmtP(r.price)}</td><td>${num(r.yld) ? `${r.yld.toFixed(2)}%` : '-'}</td></tr>`)
-        .join('')}</tbody></table></div>`;
 }
 
 /* ---------- 季節性 ---------- */

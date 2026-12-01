@@ -1,0 +1,46 @@
+/* 移植 iKDx 對話框的外殼（views/shell.js）：手機照 iKDx（Dialog 置中 / ActionSheet 底部滑出），電腦放大成視窗 */
+.ikx-ov{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:16px;font-family:var(--font,system-ui)}
+.ikx-ov .ikx-bk{position:absolute;inset:0;background:rgba(0,0,0,.6);cursor:pointer}
+.ikx-box{position:relative;display:flex;flex-direction:column;width:100%;max-width:380px;max-height:80vh;max-height:80dvh;overflow:hidden;
+  background:#fff;color:#333;border-radius:10px;box-shadow:0 4px 24px rgba(0,0,0,.15);animation:ikxPop .18s ease-out}
+.ikx-box.dark{background:#1a1a1a;color:#e0e0e0;box-shadow:0 4px 24px rgba(0,0,0,.6)}
+@keyframes ikxPop{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}
+.ikx-body{flex:1;min-height:0;display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+  container-type:inline-size;container-name:ikx}
+/* sheet：底部滑出，最下面是「關閉」列（Vant ActionSheet cancel） */
+.ikx-sheet{align-items:flex-end;padding:0}
+.ikx-sheet .ikx-box{max-width:100%;max-height:80svh;border-radius:16px 16px 0 0;background:#eff3f6;animation:ikxRise .22s ease-out}
+.ikx-sheet .ikx-box.dark{background:#1e1e1e}
+@keyframes ikxRise{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.ikx-cancel{flex:none;border:0;border-top:8px solid rgba(0,0,0,.04);background:#fff;color:#646566;font:inherit;font-size:16px;padding:12px 0 calc(12px + env(safe-area-inset-bottom));cursor:pointer}
+.ikx-box.dark .ikx-cancel{background:#1a1a1a;color:#888;border-top-color:#121212}
+/* 詳情頁分頁裡的嵌入模式 */
+.ikx-embed{display:flex;flex-direction:column;background:#fff;color:#333}
+.ikx-embed.dark{background:#1a1a1a;color:#e0e0e0}
+.ikx-embed > .ikx-body{overflow:visible}
+.ikx-embed .scrollable-content{overflow:visible;flex:none}
+/* 確認框 / 選單 */
+.ikx-confirm-ov{z-index:45}
+.ikx-confirm{padding:18px 16px 14px}
+.ikx-confirm p{margin:0 0 16px;font-size:15px;line-height:1.6;text-align:center}
+.ikx-confirm-btns{display:flex;gap:10px}
+.ikx-btn{flex:1;border:0;border-radius:8px;padding:10px;font:inherit;font-weight:600;cursor:pointer;background:#f2f3f5;color:#333}
+.ikx-box.dark .ikx-btn{background:#2a2a2a;color:#e0e0e0}
+.ikx-btn.primary,.ikx-box.dark .ikx-btn.primary{background:#1989fa;color:#fff}.ikx-btn.danger,.ikx-box.dark .ikx-btn.danger{background:#ee0a24;color:#fff}
+.ikx-as-title{padding:14px 16px 8px;text-align:center;font-weight:600;font-size:14px;color:#969799}
+.ikx-as-item{display:block;width:100%;border:0;border-bottom:1px solid rgba(0,0,0,.05);background:#fff;color:#323233;font:inherit;font-size:16px;padding:14px 16px;cursor:pointer;text-align:center}
+.ikx-box.dark .ikx-as-item{background:#1a1a1a;color:#e0e0e0;border-bottom-color:#2a2a2a}
+.ikx-as-item small{display:block;font-size:12px;color:#969799;margin-top:2px}
+.ikx-as-item.danger{color:#ee0a24}
+.ikx-as-item:disabled{opacity:.4}
+.ikx-xfloat{display:none!important}
+
+/* 電腦版：放大成置中視窗，寬度由 --ikx-w 決定（sm 480 / md 640 / lg 860 / xl 1120），高度最多 88vh */
+@media (min-width:900px){
+  .ikx-ov{padding:24px}
+  .ikx-box{max-width:min(var(--ikx-w,640px),94vw);max-height:88vh;border-radius:14px}
+  .ikx-sheet{align-items:center}
+  .ikx-sheet .ikx-box{max-width:min(var(--ikx-w,640px),94vw);max-height:88vh;border-radius:14px}
+  .ikx-cancel{display:none}
+  .ikx-xfloat{display:inline-flex!important;position:absolute!important;top:10px;right:12px;z-index:5;width:34px!important;height:34px!important}
+}

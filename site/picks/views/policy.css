@@ -1,0 +1,261 @@
+/* 移植 iKDx SheetStockPolicy.vue（scoped style + styles/main.scss 的 body.dark .sheet-content 覆寫） */
+.ikx-pol, .ikx-pol *, .ikx-pol *::before, .ikx-pol *::after { box-sizing: border-box; }
+.ikx-pol [hidden] { display: none !important; }
+.ikx-pol button, .ikx-pol select, .ikx-pol input { font-family: inherit; }
+
+/* ActionSheet 內容（捲動交給外殼 .ikx-body） */
+.ikx-pol.sheet-content { padding: 16px; color: #323233; }
+.ikx-pol .policy-section:last-child { margin-bottom: 0; }
+
+/* 標題區 */
+.ikx-pol .sheet-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid #f0f0f0; }
+.ikx-pol .header-icon { font-size: 24px; }
+.ikx-pol .header-info h3 { font-size: 16px; font-weight: 600; color: #333; margin: 0; }
+
+/* 策略區塊 - 白色卡片 */
+.ikx-pol .policy-section { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06); min-width: 0; }
+.ikx-pol .section-header { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid #f0f0f0; }
+.ikx-pol .section-title { font-size: 15px; font-weight: 600; color: #333; }
+
+/* 操作方式選項 */
+.ikx-pol .operation-options { display: flex; gap: 12px; }
+.ikx-pol .operation-item { flex: 1; display: flex; align-items: center; justify-content: center; gap: 4px; padding: 12px 8px; border-radius: 12px; cursor: pointer; transition: all 0.2s ease; border: 2px solid transparent; position: relative; white-space: nowrap; user-select: none; }
+.ikx-pol .operation-label { font-size: 14px; font-weight: 600; }
+.ikx-pol .check-icon { font-size: 14px; flex-shrink: 0; }
+.ikx-pol .op-long { background: #e3fbe7; color: #21936a; }
+.ikx-pol .op-long.active { background: #43d39e; color: #fff; border-color: #21936a; box-shadow: 0 4px 12px rgba(67, 211, 158, 0.18); }
+.ikx-pol .op-half { background: #e6f2ff; color: #2563eb; }
+.ikx-pol .op-half.active { background: #60a5fa; color: #fff; border-color: #2563eb; box-shadow: 0 4px 12px rgba(96, 165, 250, 0.18); }
+.ikx-pol .op-trade { background: #fff6e3; color: #e67c30; }
+.ikx-pol .op-trade.active { background: #ffb86b; color: #fff; border-color: #e67c30; box-shadow: 0 4px 12px rgba(255, 184, 107, 0.18); }
+.ikx-pol .op-none { background: #f5f5f5; color: #8c8c8c; }
+.ikx-pol .op-none.active { background: #d9d9d9; color: #595959; border-color: #8c8c8c; box-shadow: 0 4px 12px rgba(140, 140, 140, 0.12); }
+
+.ikx-pol .operation-section { border-left: 4px solid #722ed1; }
+.ikx-pol .operation-section .section-title { color: #722ed1; }
+
+/* 分批賣出（操作方式下方） */
+.ikx-pol .ratio-row { display: flex; gap: 12px; margin-top: 16px; padding-top: 12px; border-top: 1px dashed #e8e8e8; }
+
+.ikx-pol .buy-section { border-left: 4px solid #1890ff; }
+.ikx-pol .buy-section .section-title { color: #1890ff; }
+.ikx-pol .sell-section { border-left: 4px solid #fa8c16; }
+.ikx-pol .sell-section .section-title { color: #fa8c16; }
+
+.ikx-pol .ratio-item { flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.ikx-pol .ratio-label { font-size: 13px; color: #666; }
+.ikx-pol .ratio-select { width: 100%; height: 40px; padding: 0 32px 0 12px; border: 1px solid #e8e8e8; border-radius: 8px; background: #fafafa; font-size: 14px; color: #333; cursor: pointer; appearance: none; -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23999' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 12px center; }
+.ikx-pol .ratio-select:focus { outline: none; border-color: #1989fa; background-color: #fff; }
+
+/* 策略記錄行 */
+.ikx-pol .policy-items { display: flex; flex-direction: column; gap: 10px; }
+.ikx-pol .policy-row { display: flex; align-items: center; gap: 8px; padding: 4px 12px; background: #fafafa; border: 1px solid #e8e8e8; border-radius: 8px; }
+.ikx-pol .policy-row-new { background: rgba(22, 119, 255, 0.08); border-color: transparent; outline: 2px solid rgba(22, 119, 255, 0.45); }
+.ikx-pol .policy-inputs { flex: 1; display: flex; gap: 8px; align-items: center; min-width: 0; }
+.ikx-pol .input-group { display: flex; align-items: center; gap: 4px; }
+.ikx-pol .policy-select { flex: 1; min-width: 100px; height: 32px; padding: 0 8px; background: #fff; border: 1px solid #e8e8e8; border-radius: 6px; cursor: pointer; justify-content: space-between; }
+.ikx-pol .policy-select:active { background: #f5f5f5; }
+.ikx-pol .policy-name { font-size: 13px; color: #333; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ikx-pol .policy-arrow { font-size: 14px; color: #999; }
+.ikx-pol .limit-group { height: 32px; padding: 0 8px; background: #fff; border: 1px solid #e8e8e8; border-radius: 6px; flex-shrink: 0; cursor: pointer; }
+.ikx-pol .limit-group:active { background: #f0f0f0; }
+.ikx-pol .input-label { font-size: 12px; color: #666; white-space: nowrap; }
+.ikx-pol .limit-value { min-width: 36px; font-size: 13px; font-weight: 500; color: #1989fa; text-align: right; }
+.ikx-pol .input-unit { font-size: 11px; color: #999; white-space: nowrap; }
+
+/* 刪除按鈕 */
+.ikx-pol .remove-btn { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; background: #fff0f0; border: 1px solid #ffccc7; border-radius: 6px; color: #ff4d4f; font-size: 18px; font-weight: bold; cursor: pointer; transition: all 0.2s; flex-shrink: 0; padding: 0; }
+.ikx-pol .remove-btn:active { background: #ffccc7; }
+
+/* 新增按鈕 */
+.ikx-pol .add-btn { width: 100%; height: 42px; display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 12px; border-radius: 8px; font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.2s; }
+.ikx-pol .add-btn.buy { background: #e6f7ff; border: 1px dashed #91d5ff; color: #1890ff; }
+.ikx-pol .add-btn.buy:active { background: #bae7ff; }
+.ikx-pol .add-btn.sell { background: #fff7e6; border: 1px dashed #ffd591; color: #fa8c16; }
+.ikx-pol .add-btn.sell:active { background: #ffe7ba; }
+
+/* 暗色（scoped） */
+.dark .ikx-pol .sheet-header { background: #333; border-bottom-color: #444; margin: -16px -16px 16px; padding: 12px 16px; border-radius: 0; }
+.dark .ikx-pol .sheet-header .header-info h3 { color: #e0e0e0; }
+.dark .ikx-pol .policy-section { background: #222; }
+.dark .ikx-pol .section-header { border-bottom-color: #3a3a3a; }
+.dark .ikx-pol .section-title { color: #c0c0c0; }
+.dark .ikx-pol .policy-row-new { background: rgba(22, 119, 255, 0.15); border-color: transparent; outline: 2px solid rgba(22, 119, 255, 0.55); }
+
+/* ========== 交易頻率選擇 ========== */
+.ikx-pol .freq-section { margin-bottom: 14px; }
+.ikx-pol .freq-label { font-size: 13px; color: #666; margin-bottom: 8px; font-weight: 500; }
+.ikx-pol .freq-options { display: flex; gap: 8px; }
+.ikx-pol .freq-item { flex: 1; display: flex; align-items: center; justify-content: center; gap: 4px; height: 36px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; border: 2px solid transparent; transition: all 0.18s ease; white-space: nowrap; user-select: none; }
+.ikx-pol .freq-low { background: #e6fffb; color: #08979c; }
+.ikx-pol .freq-low.active { background: #36cfc9; color: #fff; border-color: #08979c; box-shadow: 0 3px 10px rgba(54, 207, 201, 0.22); }
+.ikx-pol .freq-mid { background: #e6f4ff; color: #1677ff; }
+.ikx-pol .freq-mid.active { background: #4096ff; color: #fff; border-color: #1677ff; box-shadow: 0 3px 10px rgba(64, 150, 255, 0.22); }
+.ikx-pol .freq-high { background: #f9f0ff; color: #722ed1; }
+.ikx-pol .freq-high.active { background: #9254de; color: #fff; border-color: #722ed1; box-shadow: 0 3px 10px rgba(146, 84, 222, 0.22); }
+
+.ikx-pol .freq-days-row { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed #e8e8e8; }
+.ikx-pol .freq-days-item { display: flex; align-items: center; gap: 8px; }
+.ikx-pol .freq-days-label { font-size: 12px; color: #888; flex-shrink: 0; min-width: 102px; white-space: nowrap; }
+.ikx-pol .freq-days-inputs { flex: 1; display: flex; align-items: center; gap: 4px; min-width: 0; }
+.ikx-pol .freq-days-input { flex: 1; min-width: 0; max-width: 72px; height: 32px; padding: 0 6px; border: 1px solid #e0e0e0; border-radius: 6px; font-size: 13px; color: #333; background: #fafafa; text-align: center; -moz-appearance: textfield; appearance: textfield; }
+.ikx-pol .freq-days-input::-webkit-outer-spin-button, .ikx-pol .freq-days-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.ikx-pol .freq-days-input:focus { outline: none; border-color: #1989fa; background: #fff; }
+.ikx-pol .freq-days-input::placeholder { color: #ccc; font-size: 11px; }
+.ikx-pol .freq-days-sep { font-size: 13px; color: #bbb; flex-shrink: 0; }
+
+.dark .ikx-pol .freq-label { color: #aaa; }
+.dark .ikx-pol .freq-low { background: #0d3b3b; color: #5cdbd3; }
+.dark .ikx-pol .freq-mid { background: #0a2a4a; color: #69b1ff; }
+.dark .ikx-pol .freq-high { background: #200d3b; color: #b37feb; }
+.dark .ikx-pol .freq-days-row { border-top-color: #3a3a3a; }
+.dark .ikx-pol .freq-days-label { color: #777; }
+.dark .ikx-pol .freq-days-input { background: #2a2a2a; border-color: #444; color: #ddd; }
+.dark .ikx-pol .freq-days-input:focus { border-color: #4096ff; background: #333; }
+
+/* ========== 最佳策略計算 ========== */
+.ikx-pol .optimize-section { border-left: 4px solid #13c2c2; }
+.ikx-pol .optimize-section .section-title { color: #13c2c2; }
+.ikx-pol .optimize-btn { width: 100%; height: 44px; display: flex; align-items: center; justify-content: center; gap: 6px; border: none; border-radius: 8px; background: linear-gradient(135deg, #13c2c2, #1890ff); color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+.ikx-pol .optimize-btn:active { opacity: 0.85; }
+.ikx-pol .optimize-btn:disabled { opacity: 0.7; cursor: not-allowed; }
+.ikx-pol .optimize-loading { display: flex; align-items: center; gap: 6px; }
+/* Vant loading 圖示 */
+.ikx-pol .spin-icon { display: inline-block; width: 1em; height: 1em; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: ikxPolSpin 0.9s linear infinite; flex-shrink: 0; }
+@keyframes ikxPolSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+.ikx-pol .optimize-hint { font-size: 11px; color: #999; margin: 8px 2px 0; line-height: 1.5; }
+.ikx-pol .optimize-result { margin-top: 14px; padding-top: 14px; border-top: 1px dashed #e8e8e8; }
+.ikx-pol .result-title { display: flex; align-items: center; justify-content: space-between; font-size: 14px; font-weight: 600; color: #333; margin-bottom: 12px; }
+.ikx-pol .result-evaluated { font-size: 11px; font-weight: 400; color: #999; }
+.ikx-pol .result-policies { display: flex; gap: 12px; margin-bottom: 12px; }
+.ikx-pol .result-policy-col { flex: 1; min-width: 0; }
+.ikx-pol .result-col-title { font-size: 12px; font-weight: 600; margin-bottom: 6px; padding-bottom: 4px; border-bottom: 1px solid #f0f0f0; }
+.ikx-pol .result-col-title.buy { color: #1890ff; }
+.ikx-pol .result-col-title.sell { color: #fa8c16; }
+.ikx-pol .result-policy-row { display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 3px 0; font-size: 12px; }
+.ikx-pol .result-policy-name { color: #555; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ikx-pol .result-policy-limit { color: #1989fa; font-weight: 600; flex-shrink: 0; }
+.ikx-pol .result-stats { background: #fafafa; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; }
+.ikx-pol .result-stats-note { font-size: 11px; color: #888; line-height: 1.55; padding-bottom: 8px; margin-bottom: 6px; border-bottom: 1px dashed #e0e0e0; }
+.ikx-pol .result-stats-note b { color: #ff6a00; font-weight: 600; }
+.dark .ikx-pol .result-stats-note { color: #aaa; border-bottom-color: #3a3a3a; }
+.dark .ikx-pol .result-stats-note b { color: #ffb066; }
+.ikx-pol .result-stat-row { display: flex; align-items: center; justify-content: space-between; padding: 3px 0; font-size: 13px; }
+.ikx-pol .result-stat-label { color: #666; }
+.ikx-pol .result-stat-value { font-weight: 600; color: #333; }
+.ikx-pol .result-stat-value.positive { color: #ee3333; }
+.ikx-pol .result-stat-value.negative { color: #01aa00; }
+.ikx-pol .apply-btn { width: 100%; height: 44px; border: none; border-radius: 8px; background: linear-gradient(135deg, #43d39e, #21936a); color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+.ikx-pol .apply-btn:active { opacity: 0.85; }
+
+/* ========== 目前策略 ========== */
+.ikx-pol .current-section { border-left: 4px solid #7c3aed; }
+.ikx-pol .current-section .section-title { color: #7c3aed; }
+.ikx-pol .current-loading { display: flex; align-items: center; gap: 5px; font-size: 13px; color: #7c3aed; font-weight: 500; }
+.ikx-pol .current-no-stats { font-size: 12px; color: #bbb; text-align: center; padding: 8px 0 4px; }
+.ikx-pol .current-skeleton { display: flex; flex-direction: column; gap: 10px; padding: 4px 0; }
+.ikx-pol .skeleton-line { height: 14px; border-radius: 6px; background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%); background-size: 200% 100%; animation: ikxPolShimmer 1.2s infinite; }
+.ikx-pol .skeleton-line.wide { width: 100%; }
+.ikx-pol .skeleton-line.medium { width: 70%; }
+@keyframes ikxPolShimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+.ikx-pol .result-policy-empty { font-size: 12px; color: #bbb; padding: 2px 0; }
+
+.dark .ikx-pol .current-loading { color: #a78bfa; }
+.dark .ikx-pol .current-no-stats { color: #555; }
+.dark .ikx-pol .skeleton-line { background: linear-gradient(90deg, #2a2a2a 25%, #333 50%, #2a2a2a 75%); background-size: 200% 100%; }
+.dark .ikx-pol .optimize-hint { color: #888; }
+.dark .ikx-pol .result-title { color: #e0e0e0; }
+.dark .ikx-pol .result-col-title { border-bottom-color: #3a3a3a; }
+.dark .ikx-pol .result-policy-name { color: #bbb; }
+.dark .ikx-pol .result-stats { background: #2a2a2a; }
+.dark .ikx-pol .result-stat-label { color: #aaa; }
+/* 同 iKDx：這條在 scoped style 裡排在 .positive/.negative 之後，暗色時數值一律淺灰 */
+.dark .ikx-pol .result-stat-value { color: #e0e0e0; }
+.dark .ikx-pol .optimize-result { border-top-color: #3a3a3a; }
+
+/* ========== 暗色：iKDx styles/main.scss（body.dark .sheet-content …，權重高於 scoped） ========== */
+.ikx.dark .ikx-pol.sheet-content { background: #1e1e1e; color: #e0e0e0; }
+.ikx.dark .ikx-pol .sheet-header { border-bottom-color: #2a2a2a; }
+.ikx.dark .ikx-pol .header-info h3 { color: #e0e0e0; }
+.ikx.dark .ikx-pol .section-header { border-bottom-color: #2a2a2a; }
+.ikx.dark .ikx-pol .section-title { color: #e0e0e0; }
+.ikx.dark .ikx-pol .input-label, .ikx.dark .ikx-pol .input-unit { color: #aaa; }
+.ikx.dark .ikx-pol .add-btn.buy { background: #1a2e40; border-color: #2a5080; color: #66b1ff; }
+.ikx.dark .ikx-pol .add-btn.sell { background: #2a1e10; border-color: #6a3a10; color: #ffaa55; }
+.ikx.dark .ikx-pol .buy-section { border-left-color: #4a9fff; }
+.ikx.dark .ikx-pol .buy-section .section-title { color: #4a9fff; }
+.ikx.dark .ikx-pol .sell-section { border-left-color: #ffaa55; }
+.ikx.dark .ikx-pol .sell-section .section-title { color: #ffaa55; }
+.ikx.dark .ikx-pol .policy-section { background: #1a1a1a; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3); }
+.ikx.dark .ikx-pol .operation-section { border-left-color: #7c4dcc; }
+.ikx.dark .ikx-pol .operation-section .section-title { color: #b07ce8; }
+.ikx.dark .ikx-pol .ratio-row { border-top-color: #333; }
+.ikx.dark .ikx-pol .ratio-label { color: #aaa; }
+.ikx.dark .ikx-pol .ratio-select { background-color: #1a1a1a; border-color: #444; color: #e0e0e0; }
+.ikx.dark .ikx-pol .ratio-select option { background: #1a1a1a; color: #e0e0e0; }
+.ikx.dark .ikx-pol .policy-row { background: #252525; border-color: #333; }
+.ikx.dark .ikx-pol .policy-select { background: #1a1a1a; border-color: #444; }
+.ikx.dark .ikx-pol .policy-name { color: #ccc; }
+.ikx.dark .ikx-pol .policy-arrow { color: #666; }
+.ikx.dark .ikx-pol .limit-value { color: #e0e0e0; }
+.ikx.dark .ikx-pol .limit-group { background: #1a1a1a; border-color: #444; }
+.ikx.dark .ikx-pol .remove-btn { background: #2a1010; border-color: #5a2020; color: #ff8080; }
+.ikx.dark .ikx-pol .op-long { background: #112a1c; color: #43d39e; }
+.ikx.dark .ikx-pol .op-half { background: #101e36; color: #60a5fa; }
+.ikx.dark .ikx-pol .op-trade { background: #251608; color: #ffb86b; }
+.ikx.dark .ikx-pol .op-none { background: #1a1a1a; color: #888; }
+.ikx.dark .ikx-pol .op-long.active { background: #1a4a30; color: #43d39e; border-color: #21936a; }
+.ikx.dark .ikx-pol .op-half.active { background: #1a2e50; color: #60a5fa; border-color: #2563eb; }
+.ikx.dark .ikx-pol .op-trade.active { background: #3a2010; color: #ffb86b; border-color: #e67c30; }
+.ikx.dark .ikx-pol .op-none.active { background: #2a2a2a; color: #aaa; border-color: #555; }
+
+/* 嵌入模式：沒有 sheet 的底色，補上同樣的底色讓白色卡片浮出來 */
+.ikx-embed .ikx-pol.sheet-content { background: #eff3f6; }
+.ikx.ikx-embed.dark .ikx-pol.sheet-content { background: #1e1e1e; }
+
+/* ========== 電腦版（容器 ≥720px）：持有策略在上，買 / 賣並排，試算 / 最佳策略並排 ========== */
+@container ikx (min-width: 720px) {
+  .ikx-pol.sheet-content { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 16px; padding: 20px 20px 4px; }
+  .ikx-pol .sheet-header, .ikx-pol .operation-section { grid-column: 1 / -1; }
+  .ikx-pol .sheet-header { padding-right: 44px; }
+  .dark .ikx-pol .sheet-header { margin: -20px -20px 16px; padding: 14px 64px 14px 20px; }
+  .ikx-pol .header-info h3 { font-size: 17px; }
+  .ikx-pol .policy-section:last-child { margin-bottom: 16px; }
+  .ikx-pol .operation-body { display: flex; align-items: flex-end; gap: 20px; }
+  .ikx-pol .operation-options { flex: 1.25; }
+  .ikx-pol .ratio-row { flex: 1; margin-top: 0; padding-top: 0; border-top: 0; padding-left: 20px; border-left: 1px dashed #e8e8e8; }
+  .ikx.dark .ikx-pol .ratio-row { border-left-color: #333; }
+  .ikx-pol .operation-item { padding: 9px 8px; }
+  .ikx-pol .policy-items { margin-top: 12px; }
+  .ikx-pol .policy-select:hover, .ikx-pol .limit-group:hover { border-color: #1989fa; }
+  .ikx-pol .operation-item:hover, .ikx-pol .freq-item:hover { filter: brightness(0.97); }
+  .ikx.dark .ikx-pol .operation-item:hover, .ikx.dark .ikx-pol .freq-item:hover { filter: brightness(1.15); }
+  .ikx-pol .freq-days-input { max-width: 96px; }
+}
+
+/* ========== 選擇器（取代 Vant Picker） ========== */
+.ikx-pol-pick { z-index: 42; }
+.ikx-ov.ikx-pol-pick .ikx-cancel, .ikx-ov.ikx-pol-pick .ikx-xfloat { display: none !important; }
+.ikx-pol-pick .ikx-box { background: var(--van-picker-background, #fff); }
+.ikx-pol-picker { background: var(--van-picker-background, #fff); user-select: none; padding-bottom: env(safe-area-inset-bottom); }
+.ikx-pol-picker .pp-toolbar { display: flex; align-items: center; justify-content: space-between; height: 44px; background: var(--van-picker-toolbar-background, transparent); }
+.ikx-pol-picker .pp-toolbar button { height: 100%; padding: 0 16px; border: 0; background: none; font: inherit; font-size: 14px; cursor: pointer; }
+.ikx-pol-picker .pp-toolbar button:active { opacity: 0.6; }
+.ikx-pol-picker .pp-cancel { color: var(--van-picker-cancel-action-color, #969799); }
+.ikx-pol-picker .pp-confirm { color: var(--van-picker-confirm-action-color, #1989fa); }
+.ikx-pol-picker .pp-title { flex: 1; text-align: center; font-weight: 600; font-size: 16px; color: var(--van-picker-title-color, #323233); }
+.ikx-pol-picker .pp-columns { position: relative; overflow: hidden; }
+.ikx-pol-picker .pp-list { height: 100%; overflow-y: auto; scroll-snap-type: y mandatory; overscroll-behavior: contain; scrollbar-width: none; outline: none; }
+.ikx-pol-picker .pp-list::-webkit-scrollbar { display: none; }
+.ikx-pol-picker .pp-opt { height: 44px; display: flex; align-items: center; justify-content: center; padding: 0 4px; font-size: 16px; color: var(--van-picker-option-text-color, #323233); scroll-snap-align: center; cursor: pointer; white-space: nowrap; }
+.ikx-pol-picker .pp-opt.sel { color: var(--van-picker-option-selected-text-color, #323233); font-weight: 500; }
+.ikx-pol-picker .pp-mask { position: absolute; inset: 0; pointer-events: none;
+  background-image: linear-gradient(180deg, var(--van-picker-background, #fff), transparent), linear-gradient(0deg, var(--van-picker-background, #fff), transparent);
+  background-repeat: no-repeat; background-position: top, bottom; background-size: 100% 110px; opacity: 0.9; }
+.ikx-pol-picker .pp-frame { position: absolute; left: 16px; right: 16px; pointer-events: none; border-top: 1px solid #ebedf0; border-bottom: 1px solid #ebedf0; }
+.ikx.dark .ikx-pol-picker .pp-frame { border-color: #3a3a3a; }
+@media (min-width: 900px) {
+  .ikx-pol-pick .ikx-box { max-width: 380px; }
+}

@@ -1,0 +1,720 @@
+/* iKDx 的主題變數與 Dialog 共用樣式（由 iKDx src/styles/theme-light.scss、theme-dark.scss、dialog-common.scss 轉過來，範圍限定在 .ikx） */
+.ikx {
+    /* === 全域背景 === */
+    --bg-color: #eff3f6;
+    --van-background: #eff3f6;
+    --van-background-color: #eff3f6;
+    --van-popup-background: #eff3f6;
+    --van-search-content-background: #ffffff;
+    --van-search-background: #eff3f6;
+    --page-bg: #eff3f6;
+
+    /* === 文字色 === */
+    --text-color: #000000;
+    --text-primary: #333;
+    --text-secondary: #666;
+    --text-tertiary: #999;
+    --text-disabled: #bbb;
+    --text-placeholder: #c8c9cc;
+    --text-on-dark: #ffffff;
+
+    /* === 語義色 — 漲跌 === */
+    --color-rise: #ee3333;
+    --color-rise-light: #ff4d4f;
+    --color-rise-bg: rgba(238, 51, 51, 0.1);
+    --color-rise-border: #ee3333;
+    --color-fall: #01aa00;
+    --color-fall-light: #52c41a;
+    --color-fall-bg: rgba(1, 170, 0, 0.1);
+    --color-fall-border: #01aa00;
+
+    /* === 語義色 — 主色 / 連結 === */
+    --color-primary: #1890ff;
+    --color-primary-light: #409eff;
+    --color-primary-bg: rgba(24, 144, 255, 0.08);
+    --color-link: #1989fa;
+
+    /* === 語義色 — 警告 / 橘 === */
+    --color-warning: #fa8c16;
+    --color-warning-light: #ff9800;
+    --color-warning-bg: rgba(250, 140, 22, 0.08);
+    --color-orange: #e67e22;
+
+    /* === 語義色 — 危險 / 紅 === */
+    --color-danger: #e74c3c;
+    --color-danger-light: #ff6b6b;
+    --color-danger-bg: rgba(231, 76, 60, 0.08);
+
+    /* === 語義色 — 成功 / 綠 === */
+    --color-success: #27ae60;
+    --color-success-light: #4caf50;
+    --color-success-bg: rgba(39, 174, 96, 0.08);
+
+    /* === 品牌金色 === */
+    --color-brand: #fde500;
+    --color-brand-text: #322b0d;
+    --color-brand-border: #ffd600;
+    --color-brand-gradient: linear-gradient(135deg, #e6c200 0%, #ff8c00 100%);
+    --color-star: #ffd600;
+
+    /* === 藍色週期 / 橘色一次性（收支類型） === */
+    --color-periodic: #3498db;
+    --color-periodic-bg: rgba(52, 152, 219, 0.08);
+    --color-periodic-border: rgba(52, 152, 219, 0.3);
+    --color-onetime: #e67e22;
+    --color-onetime-bg: rgba(230, 126, 34, 0.08);
+    --color-onetime-border: rgba(230, 126, 34, 0.3);
+
+    /* === 圖表色（收入/支出） === */
+    --chart-income: rgb(54, 162, 235);
+    --chart-income-bg: rgba(54, 162, 235, 0.2);
+    --chart-expense: rgb(255, 99, 132);
+    --chart-expense-bg: rgba(255, 99, 132, 0.2);
+
+    /* === 背景色 === */
+    --card-bg: #ffffff;
+    --card-bg-hover: #fafafa;
+    --card-bg-active: #f5f5f5;
+    --bg-secondary: #f5f5f5;
+    --bg-tertiary: #f9f9f9;
+    --bg-muted: #f7f7f7;
+    --bg-light: #f8f8f8;
+    --bg-input: #f8f9fa;
+
+    /* === 邊框色 === */
+    --border-color: #e8e8e8;
+    --border-color-light: #f0f0f0;
+    --border-color-dark: #ddd;
+    --divider-color: #eee;
+
+    /* === 陰影 === */
+    --shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.06);
+    --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.08);
+    --shadow-lg: 0 8px 25px rgba(0, 0, 0, 0.15);
+    --shadow-brand: 0 2px 8px rgba(255, 217, 0, 0.08);
+
+    /* === 標籤底色（Tag Background） === */
+    --tag-blue-bg: #e6f7ff;
+    --tag-blue-border: #91d5ff;
+    --tag-orange-bg: #fff7e6;
+    --tag-orange-border: #ffd591;
+    --tag-red-bg: #fff0f0;
+    --tag-red-border: #ffccc7;
+    --tag-green-bg: #eaffea;
+    --tag-green-border: #b7eb8f;
+
+    /* === Dialog / 彈窗（亮色模式） === */
+    --dialog-bg: rgba(255, 255, 255, 0.98);
+    --dialog-surface: #f7f7f7;
+    --dialog-surface-hover: #eeeeee;
+    --dialog-border: rgba(0, 0, 0, 0.08);
+    --dialog-text: #1a1a1a;
+    --dialog-text-secondary: #444444;
+    --dialog-text-muted: #888;
+    --dialog-close-color: #888;
+
+    /* === 拖曳把手 / 圖示淺色 === */
+    --icon-muted: #bbb;
+    --icon-light: #ccc;
+
+    /* === 紫色（政策標籤） === */
+    --color-purple: #722ed1;
+    --color-purple-light: #834beb;
+
+    /* === 社群登入 === */
+    --color-facebook: #1877f2;
+    --color-google-text: #3c4043;
+
+    /* === Premium 咖啡色 === */
+    --color-premium: #8b4513;
+
+    /* === Vant 元件 === */
+    --van-action-sheet-max-height: 80svh;
+    --van-overlay-background: rgba(0, 0, 0, 0.3);
+    --van-radius-sm: 8px;
+    --van-toast-font-size: 16px;
+
+    /* === van-dialog 亮色風格變數 === */
+    --van-dialog-background: rgba(255, 255, 255, 0.98);
+    --van-dialog-header-font-size: 16px;
+    --van-dialog-header-line-height: 24px;
+    --van-dialog-header-padding-top: 16px;
+    --van-dialog-header-font-weight: 600;
+    --van-dialog-message-padding: 20px;
+    --van-dialog-message-font-size: 14px;
+    --van-dialog-message-line-height: 1.6;
+    --van-dialog-border-radius: 12px;
+    --van-dialog-width: 90%;
+    --van-dialog-font-size: 14px;
+    --van-dialog-transition: 0.3s;
+    --van-dialog-radius: 12px;
+
+    /* dialog 文字顏色（亮色） */
+    --van-dialog-header-text-color: #1a1a1a;
+    --van-dialog-message-text-color: #444444;
+    --van-dialog-confirm-button-text-color: #ee0a24;
+    --van-dialog-cancel-button-text-color: #888888;
+}
+.ikx.dark {
+    /* iOS Safari overlay scrollbar 需要根層設定 color-scheme 才能顯示淡色 thumb */
+    color-scheme: dark;
+
+    /* === 全域背景 === */
+    --bg-color: #121212;
+    --van-background: #121212;
+    --van-background-color: #121212;
+    --van-popup-background: #1a1a1a;
+    --van-search-content-background: #2a2a2a;
+    --van-search-background: #121212;
+    --page-bg: #121212;
+
+    /* === 文字色 === */
+    --text-color: #ffffff;
+    --text-primary: #e0e0e0;
+    --text-secondary: #aaaaaa;
+    --text-tertiary: #777777;
+    --text-disabled: #555555;
+    --text-placeholder: #555555;
+    --text-on-dark: #ffffff;
+
+    /* === 語義色 — 漲跌（暗色模式稍微調亮） === */
+    --color-rise: #ff4d4f;
+    --color-rise-light: #ff6b6b;
+    --color-rise-bg: rgba(255, 77, 79, 0.15);
+    --color-rise-border: #ff4d4f;
+    --color-fall: #52c41a;
+    --color-fall-light: #73d13d;
+    --color-fall-bg: rgba(82, 196, 26, 0.15);
+    --color-fall-border: #52c41a;
+
+    /* === 語義色 — 主色 / 連結 === */
+    --color-primary: #409eff;
+    --color-primary-light: #66b1ff;
+    --color-primary-bg: rgba(64, 158, 255, 0.15);
+    --color-link: #409eff;
+
+    /* === 語義色 — 警告 / 橘 === */
+    --color-warning: #ff9800;
+    --color-warning-light: #ffb74d;
+    --color-warning-bg: rgba(255, 152, 0, 0.15);
+    --color-orange: #f0932b;
+
+    /* === 語義色 — 危險 / 紅 === */
+    --color-danger: #ff6b6b;
+    --color-danger-light: #ff8a8a;
+    --color-danger-bg: rgba(255, 107, 107, 0.15);
+
+    /* === 語義色 — 成功 / 綠 === */
+    --color-success: #4caf50;
+    --color-success-light: #66bb6a;
+    --color-success-bg: rgba(76, 175, 80, 0.15);
+
+    /* === 品牌金色（暗色模式金色更亮） === */
+    --color-brand: #ffd600;
+    --color-brand-text: #ffd600;
+    --color-brand-border: #e6c200;
+    --color-brand-gradient: linear-gradient(135deg, #b8960a 0%, #cc7000 100%);
+    --color-star: #ffd600;
+
+    /* === 藍色週期 / 橘色一次性（收支類型） === */
+    --color-periodic: #5dade2;
+    --color-periodic-bg: rgba(93, 173, 226, 0.15);
+    --color-periodic-border: rgba(93, 173, 226, 0.4);
+    --color-onetime: #f0932b;
+    --color-onetime-bg: rgba(240, 147, 43, 0.15);
+    --color-onetime-border: rgba(240, 147, 43, 0.4);
+
+    /* === 圖表色（收入/支出，暗色稍微調亮） === */
+    --chart-income: rgb(74, 182, 255);
+    --chart-income-bg: rgba(74, 182, 255, 0.25);
+    --chart-expense: rgb(255, 119, 152);
+    --chart-expense-bg: rgba(255, 119, 152, 0.25);
+
+    /* === 背景色 === */
+    --card-bg: #1e1e1e;
+    --card-bg-hover: #2a2a2a;
+    --card-bg-active: #333333;
+    --bg-secondary: #1a1a1a;
+    --bg-tertiary: #222222;
+    --bg-muted: #1c1c1c;
+    --bg-light: #252525;
+    --bg-input: #2a2a2a;
+
+    /* === 邊框色 === */
+    --border-color: #333333;
+    --border-color-light: #2a2a2a;
+    --border-color-dark: #444444;
+    --divider-color: #2a2a2a;
+
+    /* === 陰影（暗色模式陰影更深） === */
+    --shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.4);
+    --shadow-lg: 0 8px 25px rgba(0, 0, 0, 0.6);
+    --shadow-brand: 0 2px 8px rgba(255, 217, 0, 0.12);
+
+    /* === 標籤底色（Tag Background，暗色低飽和度） === */
+    --tag-blue-bg: rgba(24, 144, 255, 0.15);
+    --tag-blue-border: rgba(24, 144, 255, 0.3);
+    --tag-orange-bg: rgba(250, 140, 22, 0.15);
+    --tag-orange-border: rgba(250, 140, 22, 0.3);
+    --tag-red-bg: rgba(255, 77, 79, 0.15);
+    --tag-red-border: rgba(255, 77, 79, 0.3);
+    --tag-green-bg: rgba(82, 196, 26, 0.15);
+    --tag-green-border: rgba(82, 196, 26, 0.3);
+
+    /* === 深色 Dialog / 彈窗 === */
+    --dialog-bg: rgba(18, 18, 18, 0.97);
+    --dialog-surface: #1e1e1e;
+    --dialog-surface-hover: #2a2a2a;
+    --dialog-border: rgba(255, 255, 255, 0.08);
+    --dialog-text: #e0e0e0;
+    --dialog-text-secondary: #aaaaaa;
+    --dialog-text-muted: #777777;
+    --dialog-close-color: #777;
+
+    /* === 拖曳把手 / 圖示淺色 === */
+    --icon-muted: #555;
+    --icon-light: #444;
+
+    /* === 紫色（政策標籤） === */
+    --color-purple: #9d4edd;
+    --color-purple-light: #b07ce8;
+
+    /* === 社群登入 === */
+    --color-facebook: #4293f5;
+    --color-google-text: #cccccc;
+
+    /* === Premium 咖啡色 === */
+    --color-premium: #c4763c;
+
+    /* === Vant 元件 === */
+    --van-action-sheet-max-height: 80svh;
+    --van-overlay-background: rgba(0, 0, 0, 0.6);
+    --van-radius-sm: 8px;
+    --van-toast-font-size: 16px;
+
+    /* === NumberKeyboard 深色鍵盤 === */
+    --van-number-keyboard-background: #1a1a1a;
+    --van-number-keyboard-key-background: #2c2c2c;
+    --van-number-keyboard-key-active-color: #444444;
+    --van-number-keyboard-title-color: #e0e0e0;
+    --van-number-keyboard-close-button-color: #66b1ff;
+
+    /* === ActionSheet 深色文字 === */
+    --van-action-sheet-cancel-text-color: #888888;
+    --van-action-sheet-item-text-color: #e0e0e0;
+    --van-action-sheet-subname-color: #777777;
+    --van-action-sheet-close-icon-color: #888888;
+
+    /* === van-dialog 深色風格變數 === */
+    --van-dialog-background: rgba(18, 18, 18, 0.97);
+    --van-dialog-header-text-color: #e0e0e0;
+    --van-dialog-message-text-color: #aaaaaa;
+    --van-dialog-confirm-button-text-color: #ff6b6b;
+    --van-dialog-cancel-button-text-color: #777777;
+
+    /* === 自訂 Dialog 深色變數 === */
+    --dialog-bg: rgba(18, 18, 18, 0.97);
+    --dialog-surface: #252525;
+    --dialog-surface-hover: #2a2a2a;
+    --dialog-border: rgba(255, 255, 255, 0.1);
+    --dialog-text: #e0e0e0;
+    --dialog-text-secondary: #aaaaaa;
+    --dialog-text-muted: #777;
+    --dialog-close-color: #777;
+
+    /* === Popup 深色背景 === */
+    --van-popup-background: #1e1e1e;
+
+    /* === Picker 深色風格變數 === */
+    --van-picker-background: #1e1e1e;
+    --van-picker-title-color: #e0e0e0;
+    --van-picker-option-text-color: #d0d0d0;
+    --van-picker-option-selected-text-color: #ffffff;
+    --van-picker-option-disabled-opacity: 0.45;
+    --van-picker-action-color: #66b1ff;
+    --van-picker-confirm-action-color: #66b1ff;
+    --van-picker-cancel-action-color: #888888;
+    --van-picker-toolbar-background: #252525;
+    --van-picker-loading-icon-color: #66b1ff;
+}
+@charset "UTF-8";
+.ikx {
+  /**
+   * Dialog/Sheet 共用樣式
+   * 統一 Dialog 和 Sheet 組件的基礎樣式
+   * 預設為亮模式，深色模式透過 .dark 父類別覆蓋
+   */
+}
+.ikx .dialog-overlay-base {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  padding: 16px;
+}
+.ikx .dialog-container-base {
+  background: #ffffff;
+  border-radius: 10px;
+  width: 100%;
+  max-width: 380px;
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.15);
+}
+.ikx.dark .dialog-container-base {
+  background: #1a1a1a;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.6);
+}
+.ikx .dialog-container-base--sm {
+  max-width: 340px;
+}
+.ikx .dialog-container-base--lg {
+  max-width: 420px;
+}
+.ikx .stats-section {
+  padding: 8px 14px;
+  background: #f5f5f5;
+  flex-shrink: 0;
+}
+.ikx.dark .stats-section {
+  background: #1e1e1e;
+}
+.ikx .stats-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  padding: 2px 0;
+  gap: 12px;
+}
+.ikx .stats-label {
+  color: #666;
+  font-size: 12px;
+  flex: 1 1 0;
+  text-align: left;
+  min-width: 60px;
+}
+.ikx .stats-label.left {
+  text-align: left;
+  min-width: 90px;
+}
+.ikx.dark .stats-label {
+  color: #aaa;
+}
+.ikx .stats-value {
+  color: #222;
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+  flex: 1 1 0;
+  text-align: right;
+  min-width: 60px;
+  white-space: nowrap;
+}
+.ikx .stats-value.right {
+  text-align: right;
+}
+.ikx .stats-value.highlight {
+  color: rgb(77, 182, 172);
+  font-weight: 600;
+}
+.ikx .stats-value.highlight-yellow {
+  color: #b8860b;
+  font-weight: 600;
+}
+.ikx .stats-value.positive {
+  color: #e03131;
+}
+.ikx .stats-value.negative {
+  color: #2f9e44;
+}
+.ikx .stats-value.high {
+  color: #2f9e44;
+}
+.ikx .stats-value.medium {
+  color: #e67700;
+}
+.ikx.dark .stats-value {
+  color: #fff;
+}
+.ikx.dark .stats-value.highlight-yellow {
+  color: #fff3a4;
+}
+.ikx.dark .stats-value.positive {
+  color: #ff6b6b;
+}
+.ikx.dark .stats-value.negative {
+  color: #51cf66;
+}
+.ikx.dark .stats-value.high {
+  color: #51cf66;
+}
+.ikx.dark .stats-value.medium {
+  color: #ffd93d;
+}
+.ikx .chart-section {
+  padding: 10px;
+  height: 150px;
+  flex-shrink: 0;
+  background: #f8f8f8;
+}
+.ikx.dark .chart-section {
+  background: #151515;
+}
+.ikx .scrollable-content {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  min-height: 0;
+  -webkit-overflow-scrolling: touch;
+}
+.ikx .scrollable-content::-webkit-scrollbar {
+  width: 6px;
+}
+.ikx .scrollable-content::-webkit-scrollbar-track {
+  background: #f0f0f0;
+}
+.ikx .scrollable-content::-webkit-scrollbar-thumb {
+  background: #ccc;
+  border-radius: 3px;
+}
+.ikx.dark .scrollable-content::-webkit-scrollbar-track {
+  background: #1a1a1a;
+}
+.ikx.dark .scrollable-content::-webkit-scrollbar-thumb {
+  background: #555;
+}
+.ikx .info-section {
+  padding: 10px 14px;
+  background: #f0f0f0;
+  border-bottom: 1px solid #ddd;
+  flex-shrink: 0;
+}
+.ikx.dark .info-section {
+  background: #222;
+  border-bottom-color: #333;
+}
+.ikx .info-title {
+  font-size: 13px;
+  margin-bottom: 2px;
+  color: #333;
+}
+.ikx.dark .info-title {
+  color: #eee;
+}
+.ikx .info-subtitle {
+  font-size: 13px;
+  color: #888;
+}
+.ikx .table-section {
+  flex-shrink: 0;
+}
+.ikx .table-section::-webkit-scrollbar {
+  width: 6px;
+}
+.ikx .table-section::-webkit-scrollbar-track {
+  background: #f0f0f0;
+}
+.ikx .table-section::-webkit-scrollbar-thumb {
+  background: #ccc;
+  border-radius: 3px;
+}
+.ikx.dark .table-section::-webkit-scrollbar-track {
+  background: #1a1a1a;
+}
+.ikx.dark .table-section::-webkit-scrollbar-thumb {
+  background: #555;
+}
+.ikx .table-base {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.ikx .table-base thead {
+  position: sticky;
+  top: 0;
+  background: #eeeeee;
+  z-index: 1;
+}
+.ikx .table-base th {
+  padding: 6px 4px;
+  color: #333;
+  font-weight: 600;
+  text-align: center;
+}
+.ikx .table-base td {
+  padding: 4px;
+  color: #444;
+  font-size: 13px;
+  text-align: center;
+}
+.ikx .table-base tbody tr:hover {
+  background: rgba(0, 0, 0, 0.03);
+}
+.ikx.dark .table-base thead {
+  background: #2a2a2a;
+}
+.ikx.dark .table-base th {
+  color: #fff;
+}
+.ikx.dark .table-base td {
+  color: #ccc;
+}
+.ikx.dark .table-base tbody tr:hover {
+  background: rgba(255, 255, 255, 0.03);
+}
+.ikx .date-section {
+  padding: 8px 14px;
+  background: #f5f5f5;
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: #888;
+}
+.ikx.dark .date-section {
+  background: #1a1a1a;
+}
+.ikx .date-value {
+  color: #333;
+  font-variant-numeric: tabular-nums;
+}
+.ikx.dark .date-value {
+  color: #fff;
+}
+.ikx .loading,
+.ikx .no-data {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: #999;
+  font-size: 12px;
+}
+.ikx.dark .loading,
+.ikx.dark .no-data {
+  color: #666;
+}
+.ikx .text-positive {
+  color: #e03131 !important;
+}
+.ikx.dark .text-positive {
+  color: #ff6b6b !important;
+}
+.ikx .text-negative {
+  color: #2f9e44 !important;
+}
+.ikx.dark .text-negative {
+  color: #51cf66 !important;
+}
+.ikx .text-highlight {
+  color: rgb(77, 182, 172) !important;
+  font-weight: 600;
+}
+.ikx .text-muted {
+  color: #888 !important;
+}
+.ikx .dialog-embedded {
+  display: flex;
+  flex-direction: column;
+}
+.ikx .dialog-embed-inner {
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+}
+.ikx.dark .dialog-embed-inner {
+  background: #1a1a1a;
+}
+.ikx .dialog-embed-inner .scrollable-content {
+  overflow-y: visible;
+  height: auto;
+  flex: none;
+  min-height: auto;
+}
+@media (min-width: 768px) {
+  .ikx .dialog-container-base {
+    max-width: 680px;
+    min-width: 560px;
+  }
+  .ikx .dialog-container-base--sm {
+    max-width: 480px;
+    min-width: 380px;
+  }
+  .ikx .dialog-container-base--lg {
+    max-width: 800px;
+    min-width: 640px;
+  }
+}
+
+/* 全域 Dialog 標題列 / 關閉鈕（iKDx theme-light.scss） */
+.ikx .dialog-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    background: #ffffff;
+    border-bottom: 1px solid #eee;
+    flex-shrink: 0;
+}
+
+.ikx.dark .dialog-header {
+    background: #252525;
+    border-bottom-color: #333;
+}
+
+.ikx .dialog-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #222;
+}
+
+.ikx.dark .dialog-title {
+    color: #fff;
+}
+
+.ikx .dialog-close {
+    font-size: 18px;
+    width: 40px;
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.06);
+    border-radius: 50%;
+    color: #666;
+    cursor: pointer;
+    position: relative;
+    flex-shrink: 0;
+    transition: background 0.18s;
+    line-height: 1;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.ikx.dark .dialog-close {
+    background: rgba(255, 255, 255, 0.12);
+    color: #aaa;
+}
+
+.ikx .dialog-close::before {
+    content: '';
+    position: absolute;
+    inset: -4px;
+}
+.ikx .dialog-close:active {
+    background: rgba(0, 0, 0, 0.12);
+    color: #222;
+}
+
+.ikx.dark .dialog-close:active {
+    background: rgba(255, 255, 255, 0.25);
+    color: #fff;
+}
+

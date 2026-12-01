@@ -1,0 +1,459 @@
+/* EPS 對話框（移植 iKDx DialogEps.vue 的 scoped SCSS；共用的 dialog-common 樣式在 ikdx-base.css） */
+.ikx-eps {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+/* 圖表區塊高度覆寫（共用預設 150px）；iKDx 沒有 border-box 重設，照原本 content-box 算高度 */
+.ikx-eps .chart-section {
+    height: 180px;
+    box-sizing: content-box;
+}
+.ikx-eps .chart-section canvas {
+    display: block;
+}
+
+.ikx-eps .chart-section.revenue-chart {
+    height: 180px;
+    border-top: 1px solid #eee;
+    padding: 6px 10px 12px;
+}
+.dark .ikx-eps .chart-section.revenue-chart {
+    border-top-color: #333;
+}
+
+.ikx-eps .chart-title {
+    font-size: 12px;
+    color: #666;
+    margin-bottom: 4px;
+    padding-left: 4px;
+}
+.dark .ikx-eps .chart-title {
+    color: #aaa;
+}
+
+/* 說明標題顏色覆寫（綠色） */
+.ikx .ikx-eps .info-title {
+    color: rgba(81, 207, 102, 0.9);
+}
+
+/* 表格欄位樣式 */
+.ikx-eps .year-separator td {
+    border-top: 1px solid #ddd;
+    padding-top: 6px;
+}
+.dark .ikx-eps .year-separator td {
+    border-top-color: #444;
+}
+
+.ikx-eps .col-date {
+    text-align: left;
+    padding-left: 8px !important;
+    white-space: nowrap;
+    min-width: 88px;
+}
+
+.ikx-eps .col-value {
+    text-align: right;
+    padding-right: 8px !important;
+}
+
+.ikx-eps .col-cumulative {
+    color: #4dabf7 !important;
+}
+
+/* 數值顏色（iKDx scoped 的 !important 規則，連月營收同比/環比也會套到） */
+.ikx-eps .positive {
+    color: #ff6b6b !important;
+}
+
+.ikx-eps .negative {
+    color: #51cf66 !important;
+}
+
+/* 表格操作區 */
+.ikx-eps .table-actions {
+    padding: 8px 12px;
+    background: #f5f5f5;
+    border-bottom: 1px solid #eee;
+}
+.dark .ikx-eps .table-actions {
+    background: #222;
+    border-bottom-color: #333;
+}
+
+.ikx-eps .btn-add {
+    width: 100%;
+    padding: 8px 12px;
+    background: rgba(81, 207, 102, 0.2);
+    border: 1px solid rgba(81, 207, 102, 0.4);
+    color: rgba(81, 207, 102, 1);
+    border-radius: 6px;
+    font-size: 13px;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.ikx-eps .btn-add:hover {
+    background: rgba(81, 207, 102, 0.3);
+    border-color: rgba(81, 207, 102, 0.6);
+}
+.ikx-eps .btn-add:active {
+    transform: scale(0.98);
+}
+
+/* 編輯表單 */
+.ikx-eps .edit-form {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+.ikx-eps .input-date,
+.ikx-eps .input-value {
+    flex: 1;
+    min-width: 0;
+    padding: 6px 8px;
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    color: #222;
+    font-size: 13px;
+    font-family: inherit;
+}
+.dark .ikx-eps .input-date,
+.dark .ikx-eps .input-value {
+    background: #1a1a1a;
+    border-color: #444;
+    color: #fff;
+    color-scheme: dark;
+}
+.ikx-eps .input-date:focus,
+.ikx-eps .input-value:focus {
+    outline: none;
+    border-color: rgba(81, 207, 102, 0.6);
+}
+
+.ikx-eps .btn-save,
+.ikx-eps .btn-cancel {
+    padding: 6px 12px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+}
+.ikx-eps .btn-save {
+    background: rgba(81, 207, 102, 0.8);
+    border: none;
+    color: #fff;
+}
+.ikx-eps .btn-save:hover {
+    background: rgba(81, 207, 102, 1);
+}
+.ikx-eps .btn-cancel {
+    background: transparent;
+    border: 1px solid #ccc;
+    color: #666;
+}
+.dark .ikx-eps .btn-cancel {
+    border-color: #555;
+    color: #aaa;
+}
+.ikx-eps .btn-cancel:hover {
+    border-color: #777;
+    color: #ccc;
+}
+
+/* 操作欄位 */
+.ikx-eps .col-actions {
+    text-align: center;
+    width: 52px;
+    padding: 4px 2px !important;
+    white-space: nowrap;
+}
+
+.ikx-eps .btn-edit,
+.ikx-eps .btn-delete {
+    background: transparent;
+    border: none;
+    color: #888;
+    font-size: 18px;
+    font-family: inherit;
+    cursor: pointer;
+    padding: 2px 4px;
+    margin: 0 1px;
+    transition: all 0.2s;
+}
+.ikx-eps .btn-edit:hover {
+    color: rgba(81, 207, 102, 1);
+    transform: scale(1.1);
+}
+.ikx-eps .btn-delete:hover {
+    color: #ff6b6b;
+    transform: scale(1.1);
+}
+.ikx-eps .btn-edit:active,
+.ikx-eps .btn-delete:active {
+    transform: scale(0.95);
+}
+
+/* 營收統計區域 */
+.ikx-eps .revenue-stats-section {
+    padding: 10px 14px;
+    background: #f5f5f5;
+    border-top: 1px solid #eee;
+    flex-shrink: 0;
+}
+.dark .ikx-eps .revenue-stats-section {
+    background: #1e1e1e;
+    border-top-color: #333;
+}
+
+.ikx-eps .revenue-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 4px;
+}
+
+.ikx-eps .revenue-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: rgba(100, 181, 246, 0.9);
+}
+
+.ikx-eps .revenue-info {
+    font-size: 13px;
+    color: #666;
+    margin-bottom: 8px;
+}
+.dark .ikx-eps .revenue-info {
+    color: #888;
+}
+
+.ikx-eps .monthly-revenue-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    background: rgba(100, 181, 246, 0.08);
+    border: 1px solid rgba(100, 181, 246, 0.18);
+    border-radius: 10px;
+}
+
+.ikx-eps .monthly-revenue-main {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.ikx-eps .monthly-revenue-label {
+    font-size: 12px;
+    color: #9e9e9e;
+}
+
+.ikx-eps .monthly-revenue-date {
+    font-size: 12px;
+    color: #555;
+}
+.dark .ikx-eps .monthly-revenue-date {
+    color: #cfd8dc;
+}
+
+.ikx-eps .monthly-revenue-value {
+    font-size: 16px;
+    font-weight: 700;
+    color: rgba(100, 181, 246, 1);
+    font-variant-numeric: tabular-nums;
+}
+
+.ikx-eps .monthly-revenue-metrics {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.ikx-eps .monthly-revenue-metric {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+}
+
+.ikx-eps .metric-label {
+    color: #888;
+}
+
+.ikx-eps .metric-value {
+    font-weight: 600;
+}
+.ikx-eps .metric-value.positive {
+    color: #7bd88f;
+}
+.ikx-eps .metric-value.negative {
+    color: #ff8a80;
+}
+.ikx-eps .metric-value.neutral {
+    color: #cfd8dc;
+}
+
+.ikx-eps .revenue-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+}
+
+.ikx-eps .revenue-item {
+    display: flex;
+    gap: 4px;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+}
+
+.ikx-eps .revenue-year {
+    color: #888;
+}
+
+.ikx-eps .revenue-value {
+    color: rgba(100, 181, 246, 1);
+    font-weight: 600;
+}
+
+/* ===== 電腦版 / 寬容器：兩張圖並排、圖較高，統計改成 4 欄網格，整頁一起捲 ===== */
+@container ikx (min-width: 720px) {
+    .ikx-eps {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        flex: none;
+        align-content: start;
+    }
+    .ikx-eps > .scrollable-content {
+        display: contents;
+    }
+    .ikx-eps > * ,
+    .ikx-eps > .scrollable-content > * {
+        grid-column: 1 / -1;
+    }
+    .ikx-eps .chart-section {
+        height: 280px;
+        padding: 12px 14px;
+    }
+    .ikx-eps.has-rev-chart > .eps-chart {
+        grid-column: 1;
+    }
+    .ikx-eps.has-rev-chart .chart-section.revenue-chart {
+        grid-column: 2;
+        border-top: 0;
+        border-left: 1px solid #eee;
+        height: 262px;
+        padding: 6px 14px 12px;
+    }
+    .dark .ikx-eps.has-rev-chart .chart-section.revenue-chart {
+        border-left-color: #333;
+    }
+
+    .ikx-eps .revenue-stats-section {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        column-gap: 18px;
+        align-items: center;
+        padding: 12px 18px;
+    }
+    .ikx-eps .monthly-revenue-summary {
+        grid-row: 1 / span 3;
+        margin-bottom: 0;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+        min-width: 260px;
+    }
+    .ikx-eps .revenue-list {
+        gap: 6px 18px;
+    }
+    .ikx-eps .revenue-item {
+        font-size: 13px;
+    }
+
+    .ikx-eps .info-section {
+        padding: 10px 18px;
+    }
+    .ikx-eps .stats-section {
+        display: grid;
+        grid-template-columns: repeat(4, auto minmax(0, 1fr));
+        column-gap: 10px;
+        row-gap: 6px;
+        padding: 12px 18px;
+    }
+    .ikx-eps .stats-row {
+        display: contents;
+    }
+    .ikx-eps .stats-row > span:empty {
+        display: none;
+    }
+    .ikx-eps .stats-label,
+    .ikx-eps .stats-label.left {
+        min-width: 0;
+        white-space: nowrap;
+        align-self: center;
+    }
+    .ikx-eps .stats-value {
+        min-width: 0;
+        padding-right: 12px;
+        align-self: center;
+    }
+    /* 第一行：最新 / 累積 / 近四季；第二行：近 5 年 中位數 / 最大 / 平均 / 最小 */
+    .ikx-eps [data-k='last'] { order: 1; }
+    .ikx-eps [data-k='value'] { order: 2; }
+    .ikx-eps [data-k='t4q'] { order: 3; }
+    .ikx-eps [data-k='median'] { order: 4; }
+    .ikx-eps [data-k='max'] { order: 5; }
+    .ikx-eps [data-k='mean'] { order: 6; }
+    .ikx-eps [data-k='min'] { order: 7; }
+    .ikx-eps .stats-label[data-k='median'] {
+        grid-column-start: 1;
+    }
+
+    .ikx-eps .table-actions {
+        padding: 10px 18px;
+    }
+    .ikx-eps .btn-add {
+        width: auto;
+        min-width: 240px;
+    }
+    .ikx-eps .edit-form {
+        max-width: 560px;
+    }
+    .ikx-eps .table-base th,
+    .ikx-eps .table-base td {
+        padding: 7px 18px;
+    }
+    .ikx-eps .table-base td.col-date,
+    .ikx-eps .table-base th.col-date {
+        padding-left: 18px !important;
+    }
+    .ikx-eps .table-base td.col-value,
+    .ikx-eps .table-base th.col-value {
+        padding-right: 18px !important;
+    }
+    .ikx-eps .col-actions {
+        width: 90px;
+    }
+}
+
+/* 很寬的容器（詳情頁分頁攤滿螢幕）：統計格不要拉得太開 */
+@container ikx (min-width: 1000px) {
+    .ikx-eps .stats-section {
+        grid-template-columns: repeat(4, auto minmax(80px, 170px));
+        column-gap: 16px;
+        justify-content: start;
+    }
+}

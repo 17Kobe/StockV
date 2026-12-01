@@ -1,0 +1,1056 @@
+/* 移植 iKDx SheetStockTrade.vue 的 scoped style + main.scss 的暗色覆寫（views/trade.js） */
+.ikx-trade {
+    padding: 16px;
+    color: #333;
+}
+.ikx-trade.kb-open {
+    padding-bottom: 280px;
+}
+/* 嵌入時沒有 ActionSheet 的底色，補上讓白色卡片分得出來 */
+.ikx-trade.embedded {
+    background: #eff3f6;
+}
+.ikx-trade.embedded.kb-open {
+    padding-bottom: 300px;
+}
+.ikx-trade button {
+    font-family: inherit;
+}
+
+/* 標題區 */
+.ikx-trade .sheet-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #f0f0f0;
+}
+.ikx-trade .header-icon {
+    font-size: 24px;
+}
+.ikx-trade .header-info {
+    flex: 1;
+    min-width: 0;
+}
+.ikx-trade .header-info h3 {
+    font-size: 16px;
+    font-weight: 600;
+    color: #333;
+    margin: 0;
+}
+
+/* 還原按鈕 */
+.ikx-trade .undo-btn {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 12px;
+    background: #f0f5ff;
+    border: 1px solid #adc6ff;
+    border-radius: 6px;
+    color: #1890ff;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    flex-shrink: 0;
+}
+.ikx-trade .undo-btn:active {
+    background: #d6e4ff;
+}
+.ikx-trade .undo-btn.disabled {
+    background: #f5f5f5;
+    border-color: #d9d9d9;
+    color: #bfbfbf;
+    cursor: not-allowed;
+}
+.ikx-trade .undo-icon {
+    font-size: 16px;
+    font-weight: bold;
+}
+.ikx-trade .undo-text {
+    font-size: 12px;
+}
+
+/* 交易區塊 */
+.ikx-trade .trade-section {
+    background: #fff;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+    min-width: 0;
+}
+.ikx-trade .trade-section:last-child {
+    margin-bottom: 0;
+}
+.ikx-trade .section-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #f0f0f0;
+}
+.ikx-trade .section-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: #333;
+}
+.ikx-trade .buy-section {
+    border-left: 4px solid #1890ff;
+}
+.ikx-trade .buy-section .section-title {
+    color: #1890ff;
+}
+.ikx-trade .sell-section {
+    border-left: 4px solid #fa8c16;
+}
+.ikx-trade .sell-section .section-title {
+    color: #fa8c16;
+}
+
+/* 交易記錄行 */
+.ikx-trade .trade-items {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 4px;
+}
+.ikx-trade .trade-group {
+    display: flex;
+    flex-direction: column;
+}
+.ikx-trade .trade-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 12px;
+    background: #fafafa;
+    border: 1px solid #e8e8e8;
+    border-radius: 0 0 8px 8px;
+    border-top: none;
+    margin-bottom: 6px;
+}
+.ikx-trade .trade-row.no-date {
+    border-radius: 8px;
+    border-top: 1px solid #e8e8e8;
+}
+.ikx-trade .trade-date-badge {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 12px 5px;
+    background: #fafafa;
+    border: 1px solid #e8e8e8;
+    border-bottom: 1px solid #e0e0e0;
+    border-radius: 8px 8px 0 0;
+    font-size: 11px;
+    color: #999;
+    cursor: pointer;
+}
+.ikx-trade .trade-date-badge .date-icon {
+    font-size: 12px;
+    color: #aaa;
+}
+.ikx-trade .trade-inputs {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+.ikx-trade .input-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.ikx-trade .field-group {
+    flex: 1;
+    min-width: 0;
+    position: relative;
+}
+.ikx-trade .input-label {
+    font-size: 12px;
+    color: #666;
+    white-space: nowrap;
+}
+.ikx-trade .input-unit {
+    font-size: 12px;
+    color: #666;
+    white-space: nowrap;
+}
+
+/* 輸入框（Vant Field） */
+.ikx-trade .tr-field {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    padding: 6px 8px;
+    background: #fff;
+    border: 1px solid #e8e8e8;
+    border-radius: 6px;
+    cursor: pointer;
+    box-sizing: border-box;
+}
+.ikx-trade .tr-field input {
+    width: 100%;
+    min-width: 0;
+    height: 24px;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    font: inherit;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 24px;
+    color: #1989fa;
+    caret-color: #1989fa;
+}
+.ikx-trade .tr-field input::placeholder {
+    color: #c8c9cc;
+    font-weight: 400;
+}
+.ikx-trade .tr-field.keyboard-active {
+    border-color: #1677ff;
+    background: #e6f4ff;
+}
+@media (pointer: fine) {
+    .ikx-trade .tr-field {
+        cursor: text;
+    }
+    .ikx-trade .tr-field:focus-within {
+        border-color: #1677ff;
+        background: #e6f4ff;
+    }
+}
+
+/* 更多選項按鈕 */
+.ikx-trade .more-btn {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    background: #e6f7ff;
+    border: 1px solid #91d5ff;
+    border-radius: 8px;
+    color: #1890ff;
+    font-size: 24px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.2s;
+    flex-shrink: 0;
+    line-height: 1;
+}
+.ikx-trade .more-btn:active {
+    background: #fff7cc;
+    opacity: 0.8;
+}
+
+/* 新增按鈕 */
+.ikx-trade .add-btn {
+    width: 100%;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 12px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.ikx-trade .add-btn.buy {
+    background: #e6f7ff;
+    border: 1px dashed #91d5ff;
+    color: #1890ff;
+}
+.ikx-trade .add-btn.buy:active {
+    background: #bae7ff;
+}
+.ikx-trade .add-btn.sell {
+    background: #fff7e6;
+    border: 1px dashed #ffd591;
+    color: #fa8c16;
+}
+.ikx-trade .add-btn.sell:active {
+    background: #ffe7ba;
+}
+.ikx-trade .add-btn.disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+.ikx-trade .add-icon {
+    font-size: 16px;
+    font-weight: bold;
+}
+.ikx-trade .copy-sell-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    margin-top: 10px;
+    padding: 10px;
+    font-size: 14px;
+    color: #fa8c16;
+    background: #fff7e6;
+    border: 1px dashed #ffd591;
+    border-radius: 8px;
+    cursor: pointer;
+}
+.ikx-trade .copy-sell-btn:active {
+    background: #ffe7ba;
+}
+
+/* 來源選擇（Vant Checkbox shape=square） */
+.ikx-trade .source-selection {
+    padding: 12px;
+    background: #fafafa;
+    border: 1px solid #e8e8e8;
+    border-radius: 8px;
+}
+.ikx-trade .source-label {
+    font-size: 13px;
+    color: #666;
+    margin-bottom: 8px;
+    display: block;
+}
+.ikx-trade .source-options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.ikx-trade .tr-checkbox {
+    display: flex;
+    align-items: flex-start;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    outline: none;
+}
+.ikx-trade .tr-cb-icon {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #c8c9cc;
+    box-sizing: border-box;
+    color: transparent;
+    transition: background-color 0.2s, border-color 0.2s;
+}
+.ikx-trade .tr-checkbox.checked .tr-cb-icon {
+    background: #1989fa;
+    border-color: #1989fa;
+    color: #fff;
+}
+.ikx-trade .tr-checkbox:focus-visible .tr-cb-icon {
+    box-shadow: 0 0 0 2px rgba(25, 137, 250, 0.35);
+}
+.ikx-trade .tr-cb-label {
+    margin-left: 8px;
+    font-size: 13px;
+    color: #333;
+    line-height: 1.4;
+}
+.ikx-trade .src-price {
+    color: #1890ff;
+    font-weight: 600;
+}
+.ikx-trade .src-held {
+    color: #52a000;
+    font-weight: 600;
+}
+.ikx-trade .src-sold {
+    color: #fa8c16;
+    font-weight: 600;
+}
+
+/* 統計區塊 */
+.ikx-trade .section-summary {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px dashed #e8e8e8;
+}
+.ikx-trade .summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 0;
+    font-size: 13px;
+    color: #666;
+}
+.ikx-trade .summary-row.highlight {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid #e8e8e8;
+}
+.ikx-trade .summary-value {
+    font-weight: 600;
+    color: #333;
+}
+.ikx-trade .summary-value.profit {
+    color: #52c41a;
+}
+.ikx-trade .summary-value.loss {
+    color: #ff4d4f;
+}
+.ikx-trade .no-holding-tip {
+    font-size: 14px;
+}
+
+/* 賣出明細（收合） */
+.ikx-trade .sell-records {
+    margin-top: 10px;
+    font-size: 13px;
+    color: #666;
+}
+.ikx-trade .sell-records summary {
+    cursor: pointer;
+    padding: 4px 0;
+    user-select: none;
+}
+.ikx-trade .sell-record {
+    padding: 6px 10px;
+    margin-top: 6px;
+    background: #fafafa;
+    border: 1px solid #e8e8e8;
+    border-radius: 8px;
+}
+.ikx-trade .sr-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+}
+.ikx-trade .sr-date {
+    color: #999;
+    font-size: 12px;
+}
+.ikx-trade .sr-sub {
+    font-size: 12px;
+    color: #888;
+    margin-top: 2px;
+}
+
+/* 新增列持久高亮（鍵盤關閉前持續顯示） */
+.ikx-trade .trade-group-new .trade-row {
+    background: rgba(22, 119, 255, 0.07);
+    border-radius: 6px;
+    outline: 1px solid rgba(22, 119, 255, 0.35);
+}
+
+/* ========== 暗色模式（scoped + main.scss body.dark .sheet-content 覆寫） ========== */
+.ikx-trade.dark {
+    background: #1e1e1e;
+    color: #e0e0e0;
+}
+.ikx-trade.dark .sheet-header {
+    background: #333;
+    border-bottom-color: #2a2a2a;
+    margin: -16px -16px 16px;
+    padding: 12px 16px;
+    border-radius: 0;
+}
+.ikx-trade.dark .header-info h3 {
+    color: #e0e0e0;
+}
+.ikx-trade.dark .undo-btn {
+    background: #1e3a5c;
+    border-color: #2a5a8c;
+    color: #66b1ff;
+}
+.ikx-trade.dark .undo-btn.disabled {
+    background: #222;
+    border-color: #333;
+    color: #555;
+}
+.ikx-trade.dark .trade-section {
+    background: #1a1a1a;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+}
+.ikx-trade.dark .section-header {
+    border-bottom-color: #2a2a2a;
+}
+.ikx-trade.dark .section-title {
+    color: #e0e0e0;
+}
+.ikx-trade.dark .buy-section {
+    border-left-color: #4a9fff;
+}
+.ikx-trade.dark .buy-section .section-title {
+    color: #4a9fff;
+}
+.ikx-trade.dark .sell-section {
+    border-left-color: #ffaa55;
+}
+.ikx-trade.dark .sell-section .section-title {
+    color: #ffaa55;
+}
+.ikx-trade.dark .trade-row {
+    background: #252525;
+    border-color: #333;
+}
+.ikx-trade.dark .trade-row.no-date {
+    border-top: 1px solid #333;
+}
+.ikx-trade.dark .trade-date-badge {
+    background: #2a2a2a;
+    border-color: #3a3a3a;
+    border-bottom-color: #3a3a3a;
+    color: #777;
+}
+.ikx-trade.dark .trade-date-badge .date-icon {
+    color: #666;
+}
+.ikx-trade.dark .input-label,
+.ikx-trade.dark .input-unit {
+    color: #aaa;
+}
+.ikx-trade.dark .tr-field {
+    background: #2a2a2a;
+    border-color: #444;
+}
+.ikx-trade.dark .tr-field input {
+    color: #66b1ff;
+    caret-color: #66b1ff;
+}
+.ikx-trade.dark .tr-field input::placeholder {
+    color: #666;
+}
+.ikx-trade.dark .tr-field.keyboard-active {
+    border-color: #4a80c4;
+    background: #1a2e40;
+}
+@media (pointer: fine) {
+    .ikx-trade.dark .tr-field:focus-within {
+        border-color: #4a80c4;
+        background: #1a2e40;
+    }
+}
+.ikx-trade.dark .more-btn {
+    background: #1a2e40;
+    border-color: #2a4a66;
+    color: #66a8ff;
+}
+.ikx-trade.dark .add-btn.buy {
+    background: #1a2e40;
+    border-color: #2a5080;
+    color: #66b1ff;
+}
+.ikx-trade.dark .add-btn.sell,
+.ikx-trade.dark .copy-sell-btn {
+    background: #2a1e10;
+    border-color: #6a3a10;
+    color: #ffaa55;
+}
+.ikx-trade.dark .source-selection {
+    background: #1a1a1a;
+    border-color: #333;
+}
+.ikx-trade.dark .source-label {
+    color: #aaa;
+}
+.ikx-trade.dark .tr-cb-label {
+    color: #ccc;
+}
+.ikx-trade.dark .tr-cb-icon {
+    border-color: #555;
+}
+.ikx-trade.dark .tr-checkbox.checked .tr-cb-icon {
+    border-color: #1989fa;
+}
+.ikx-trade.dark .section-summary {
+    border-top-color: #333;
+}
+.ikx-trade.dark .summary-row {
+    color: #888;
+}
+.ikx-trade.dark .summary-value {
+    color: #ccc;
+}
+.ikx-trade.dark .summary-value.profit {
+    color: #52c41a;
+}
+.ikx-trade.dark .summary-value.loss {
+    color: #ff4d4f;
+}
+.ikx-trade.dark .summary-row.highlight {
+    border-top-color: #333;
+}
+.ikx-trade.dark .no-holding-tip {
+    color: #666;
+}
+.ikx-trade.dark .sell-records {
+    color: #888;
+}
+.ikx-trade.dark .sell-record {
+    background: #252525;
+    border-color: #333;
+}
+.ikx-trade.dark .sr-date {
+    color: #777;
+}
+.ikx-trade.dark .trade-group-new .trade-row {
+    background: rgba(22, 119, 255, 0.14);
+    outline: 1px solid rgba(22, 119, 255, 0.45);
+}
+
+/* ========== 電腦版：買進、賣出兩欄並排 ========== */
+@container ikx (min-width: 720px) {
+    .ikx-trade {
+        padding: 20px 24px 24px;
+    }
+    .ikx-trade.dark .sheet-header {
+        margin: -20px -24px 18px;
+        padding: 14px 24px;
+    }
+    .ikx-trade .header-info h3 {
+        font-size: 18px;
+    }
+    .ikx-trade .trade-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 16px;
+        align-items: start;
+    }
+    .ikx-trade .trade-section {
+        margin-bottom: 0;
+        padding: 18px 20px;
+    }
+    .ikx-trade .trade-inputs {
+        gap: 14px;
+    }
+    .ikx-trade .tr-field input {
+        font-size: 15px;
+    }
+    .ikx-trade .input-label,
+    .ikx-trade .input-unit {
+        font-size: 13px;
+    }
+    .ikx-trade .add-btn {
+        height: 40px;
+    }
+    .ikx-trade .add-btn:hover:not(.disabled),
+    .ikx-trade .copy-sell-btn:hover {
+        filter: brightness(0.97);
+    }
+    .ikx-trade.dark .add-btn:hover:not(.disabled),
+    .ikx-trade.dark .copy-sell-btn:hover {
+        filter: brightness(1.2);
+    }
+    .ikx-trade .more-btn:hover,
+    .ikx-trade .trade-date-badge:hover {
+        filter: brightness(0.97);
+    }
+    .ikx-trade .source-options {
+        max-height: 320px;
+        overflow-y: auto;
+    }
+}
+@container ikx (min-width: 1000px) {
+    .ikx-trade .trade-grid {
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+        gap: 20px;
+    }
+}
+/* sheet 開著時 toast 要浮在上面 */
+body:has(.ikx-trade) .pk-toast {
+    z-index: 70;
+}
+
+/* ========== 數字鍵盤（Vant NumberKeyboard theme=custom, extra-key=".", 完成） ========== */
+.ikx-trade-kb {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 60;
+    width: 100%;
+    padding-bottom: calc(22px + env(safe-area-inset-bottom));
+    background: #f2f3f5;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+    transform: translateY(100%);
+    visibility: hidden;
+    transition: transform 0.3s, visibility 0.3s;
+    font-family: var(--font, system-ui);
+}
+.ikx-trade-kb.show {
+    transform: none;
+    visibility: visible;
+}
+.ikx-trade-kb .kb-body {
+    display: flex;
+    padding: 6px 0 0 6px;
+}
+.ikx-trade-kb .kb-keys {
+    display: flex;
+    flex: 3;
+    flex-wrap: wrap;
+}
+.ikx-trade-kb .kb-sidebar {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+}
+.ikx-trade-kb .kb-wrap {
+    position: relative;
+    flex: 1;
+    flex-basis: 33%;
+    box-sizing: border-box;
+    padding: 0 6px 6px 0;
+}
+.ikx-trade-kb .kb-wrap.wider {
+    flex-basis: 66%;
+}
+.ikx-trade-kb .kb-key {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 48px;
+    font-size: 28px;
+    line-height: 1.5;
+    color: #323233;
+    background: #fff;
+    border-radius: 8px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+.ikx-trade-kb .kb-key.active {
+    background: #ebedf0;
+}
+.ikx-trade-kb .kb-key.large {
+    position: absolute;
+    top: 0;
+    right: 6px;
+    bottom: 6px;
+    left: 0;
+    height: auto;
+}
+.ikx-trade-kb .kb-key.del {
+    font-size: 16px;
+}
+.ikx-trade-kb .kb-key.blue {
+    color: #fff;
+    background: #1989fa;
+    font-size: 16px;
+}
+.ikx-trade-kb .kb-key.blue.active {
+    opacity: 0.7;
+    background: #1989fa;
+}
+.ikx-trade-kb.dark {
+    background: #1a1a1a;
+}
+.ikx-trade-kb.dark .kb-key {
+    background: #2c2c2c;
+    color: #e0e0e0;
+}
+.ikx-trade-kb.dark .kb-key.active {
+    background: #444;
+}
+.ikx-trade-kb.dark .kb-key.blue {
+    background: #1989fa;
+    color: #fff;
+}
+
+/* ========== 計算機 ========== */
+.ikx-trade-calc.calc-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 60;
+    font-family: var(--font, system-ui);
+}
+.ikx-trade-calc .calc-panel {
+    width: 100%;
+    max-width: 480px;
+    box-sizing: border-box;
+    background: #fff;
+    color: #333;
+    border-radius: 20px 20px 0 0;
+    padding: 12px 16px calc(32px + env(safe-area-inset-bottom));
+    box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.15);
+    user-select: none;
+    animation: ikxTradeRise 0.22s ease-out;
+}
+.ikx-trade-calc .calc-panel.dark {
+    background: #1e1e1e;
+    color: #f0f0f0;
+}
+.ikx-trade-calc .calc-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+}
+.ikx-trade-calc .calc-title {
+    font-size: 15px;
+    font-weight: 600;
+    opacity: 0.8;
+}
+.ikx-trade-calc .calc-close {
+    font-size: 18px;
+    opacity: 0.5;
+    cursor: pointer;
+    padding: 4px 8px;
+}
+.ikx-trade-calc .calc-display {
+    background: rgba(0, 0, 0, 0.05);
+    border-radius: 12px;
+    padding: 10px 16px;
+    margin-bottom: 12px;
+    min-height: 64px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: flex-end;
+}
+.ikx-trade-calc .calc-panel.dark .calc-display {
+    background: rgba(255, 255, 255, 0.06);
+}
+.ikx-trade-calc .calc-expr {
+    font-size: 22px;
+    font-weight: 600;
+    word-break: break-all;
+    text-align: right;
+    line-height: 1.3;
+    color: inherit;
+}
+.ikx-trade-calc .calc-expr.is-error {
+    color: #e53935;
+}
+.ikx-trade-calc .calc-preview {
+    font-size: 14px;
+    color: #888;
+    margin-top: 2px;
+}
+.ikx-trade-calc .calc-keys {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+}
+.ikx-trade-calc .calc-key {
+    height: 56px;
+    border: none;
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 20px;
+    font-weight: 500;
+    cursor: pointer;
+    background: rgba(0, 0, 0, 0.06);
+    color: inherit;
+    transition: background 0.15s;
+    -webkit-tap-highlight-color: transparent;
+}
+.ikx-trade-calc .calc-panel.dark .calc-key {
+    background: rgba(255, 255, 255, 0.08);
+    color: #f0f0f0;
+}
+.ikx-trade-calc .calc-key:active {
+    background: rgba(0, 0, 0, 0.14);
+}
+.ikx-trade-calc .calc-panel.dark .calc-key:active {
+    background: rgba(255, 255, 255, 0.18);
+}
+.ikx-trade-calc .calc-key.func {
+    background: rgba(0, 0, 0, 0.1);
+    font-size: 16px;
+}
+.ikx-trade-calc .calc-panel.dark .calc-key.func {
+    background: rgba(255, 255, 255, 0.12);
+}
+.ikx-trade-calc .calc-key.op {
+    color: #ff9800;
+    font-weight: 700;
+}
+.ikx-trade-calc .calc-key.equal {
+    background: #ffd60d;
+    color: #222;
+    font-weight: 700;
+    font-size: 24px;
+}
+.ikx-trade-calc .calc-key.equal:active {
+    background: #e0c800;
+}
+.ikx-trade-calc .calc-panel.dark .calc-key.equal {
+    background: #ffd60d;
+    color: #222;
+}
+@keyframes ikxTradeRise {
+    from {
+        transform: translateY(40px);
+        opacity: 0;
+    }
+    to {
+        transform: none;
+        opacity: 1;
+    }
+}
+
+/* ========== 日期選擇器（Vant Popup + DatePicker） ========== */
+.ikx-trade-date {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    font-family: var(--font, system-ui);
+}
+.ikx-trade-date .dp-mask {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.7);
+}
+.ikx-trade-date .dp-popup {
+    position: relative;
+    width: 100%;
+    background: #fff;
+    padding-bottom: env(safe-area-inset-bottom);
+    animation: ikxTradeRise 0.22s ease-out;
+    user-select: none;
+}
+.ikx-trade-date .dp-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 44px;
+}
+.ikx-trade-date .dp-toolbar button {
+    height: 100%;
+    padding: 0 16px;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+}
+.ikx-trade-date .dp-cancel {
+    color: #969799;
+}
+.ikx-trade-date .dp-confirm {
+    color: #1989fa;
+}
+.ikx-trade-date .dp-title {
+    max-width: 50%;
+    font-weight: 600;
+    font-size: 16px;
+    line-height: 20px;
+    color: #323233;
+    text-align: center;
+}
+.ikx-trade-date .dp-columns {
+    position: relative;
+    display: flex;
+    height: 264px;
+}
+.ikx-trade-date .dp-col {
+    flex: 1;
+    overflow-y: auto;
+    scroll-snap-type: y mandatory;
+    scrollbar-width: none;
+    overscroll-behavior: contain;
+}
+.ikx-trade-date .dp-col::-webkit-scrollbar {
+    display: none;
+}
+.ikx-trade-date .dp-pad {
+    height: 110px;
+}
+.ikx-trade-date .dp-opt {
+    height: 44px;
+    line-height: 44px;
+    text-align: center;
+    font-size: 16px;
+    color: #323233;
+    scroll-snap-align: center;
+    cursor: pointer;
+}
+.ikx-trade-date .dp-opt.selected {
+    font-weight: 500;
+}
+.ikx-trade-date .dp-shade {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.4)),
+        linear-gradient(0deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.4));
+    background-repeat: no-repeat;
+    background-position: top, bottom;
+    background-size: 100% 110px;
+}
+.ikx-trade-date .dp-frame {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    top: 110px;
+    height: 44px;
+    pointer-events: none;
+    border-top: 1px solid #ebedf0;
+    border-bottom: 1px solid #ebedf0;
+}
+.ikx-trade-date.dark .dp-popup {
+    background: #1e1e1e;
+}
+.ikx-trade-date.dark .dp-toolbar {
+    background: #252525;
+}
+.ikx-trade-date.dark .dp-title {
+    color: #e0e0e0;
+}
+.ikx-trade-date.dark .dp-cancel {
+    color: #888;
+}
+.ikx-trade-date.dark .dp-confirm {
+    color: #66b1ff;
+}
+.ikx-trade-date.dark .dp-opt {
+    color: #d0d0d0;
+}
+.ikx-trade-date.dark .dp-opt.selected {
+    color: #fff;
+}
+.ikx-trade-date.dark .dp-shade {
+    background-image: linear-gradient(180deg, rgba(30, 30, 30, 0.9), rgba(30, 30, 30, 0.4)),
+        linear-gradient(0deg, rgba(30, 30, 30, 0.9), rgba(30, 30, 30, 0.4));
+}
+.ikx-trade-date.dark .dp-frame {
+    border-color: #3a3a3a;
+}
+
+/* 電腦：右上角有 shell 的 ✕；計算機、日期選擇器置中 */
+@media (min-width: 900px) {
+    .ikx-sheet .ikx-trade .sheet-header {
+        padding-right: 44px;
+    }
+    .ikx-trade-calc.calc-overlay,
+    .ikx-trade-date {
+        align-items: center;
+    }
+    .ikx-trade-calc .calc-panel {
+        max-width: 400px;
+        border-radius: 20px;
+        padding-bottom: 20px;
+    }
+    .ikx-trade-date .dp-popup {
+        max-width: 420px;
+        border-radius: 14px;
+        overflow: hidden;
+    }
+}

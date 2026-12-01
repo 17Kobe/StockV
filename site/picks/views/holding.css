@@ -1,0 +1,216 @@
+/* 持倉明細（移植 iKDx DialogTradeHolding.vue 的 scoped 樣式；電腦版用 container query 改排版） */
+.ikx-hold{flex:1;min-height:0;display:flex;flex-direction:column}
+.ikx-hold,.ikx-hold *{box-sizing:border-box}
+.ikx-hold .hold-loading{padding:40px 20px}
+.ikx-hold.is-embedded{flex:none}
+
+/* ==================== 走勢圖區塊 ==================== */
+.ikx-hold .trend-chart-section{padding:8px 10px 4px;background:#f8f8f8;border-bottom:1px solid #eee;flex-shrink:0}
+.dark .ikx-hold .trend-chart-section{background:#151515;border-bottom-color:#2a2a2a}
+.ikx-hold .trend-chart-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;flex-wrap:nowrap;gap:6px}
+.ikx-hold .trend-chart-title{font-size:13px;color:#888;display:flex;flex-direction:column;gap:1px}
+.dark .ikx-hold .trend-chart-title{color:#666}
+.ikx-hold .trend-date-range{font-size:11px;color:#aaa;font-weight:400}
+.ikx-hold .trend-date-range:empty{display:none}
+.dark .ikx-hold .trend-date-range{color:#555}
+.ikx-hold .trend-radio-group{display:flex;gap:18px;align-items:center;flex:none}
+.ikx-hold .trend-label{font-size:13px;font-weight:600}
+.ikx-hold .market-value-label{color:#ff9800}
+.ikx-hold .principal-label{color:#66bb6a}
+.ikx-hold .price-diff-label{color:#4fc3f7}
+
+/* Vant Checkbox（圓形 20px，勾選時填 checked-color） */
+.ikx-hold .hold-cb{display:flex;align-items:center;cursor:pointer;user-select:none;-webkit-user-select:none;font-size:13px;position:relative}
+.ikx-hold .hold-cb input{position:absolute;opacity:0;width:0;height:0;margin:0;pointer-events:none}
+.ikx-hold .hold-cb-icon{flex:none;position:relative;width:20px;height:20px;border:1px solid #c8c9cc;border-radius:50%;transition:background-color .2s,border-color .2s}
+.ikx-hold .hold-cb-icon::after{content:'';position:absolute;left:6px;top:2.5px;width:5px;height:10px;border:solid transparent;border-width:0 2px 2px 0;transform:rotate(45deg);transition:border-color .2s}
+.ikx-hold .hold-cb input:checked + .hold-cb-icon{background:var(--cb);border-color:var(--cb)}
+.ikx-hold .hold-cb input:checked + .hold-cb-icon::after{border-color:#fff}
+.ikx-hold .hold-cb input:focus-visible + .hold-cb-icon{outline:2px solid var(--cb);outline-offset:2px}
+.ikx-hold .hold-cb-label{margin-left:3px;color:#323233;line-height:20px;white-space:nowrap}
+.dark .ikx-hold .hold-cb-label{color:#aaa}
+.dark .ikx-hold .hold-cb-icon{border-color:#5c5c5c}
+
+.ikx-hold .trend-chart-canvas-wrap{height:200px;position:relative;cursor:grab;user-select:none;touch-action:none}
+.ikx-hold .trend-chart-canvas-wrap:active{cursor:grabbing}
+.ikx-hold .trend-chart-canvas-wrap canvas{width:100%!important;height:200px!important;display:block}
+
+/* ==================== 統計區域 ==================== */
+.ikx-hold .stats-section{margin-top:4px}
+.ikx-hold .stats-highlight-row{display:flex;gap:8px;padding:10px 10px 6px}
+.ikx-hold .stats-highlight-card{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 8px;border-radius:10px;background:#f5f5f5;gap:3px}
+.dark .ikx-hold .stats-highlight-card{background:#252525}
+.ikx-hold .stats-highlight-card.positive{background:rgba(220,38,38,.08)}
+.ikx-hold .stats-highlight-card.negative{background:rgba(34,139,84,.08)}
+.dark .ikx-hold .stats-highlight-card.positive{background:rgba(220,38,38,.15)}
+.dark .ikx-hold .stats-highlight-card.negative{background:rgba(34,139,84,.12)}
+.ikx-hold .shc-label{font-size:11px;color:#888;font-weight:500}
+.dark .ikx-hold .shc-label{color:#666}
+.ikx-hold .shc-value{font-size:16px;font-weight:700;color:#444;font-variant-numeric:tabular-nums}
+.dark .ikx-hold .shc-value{color:#ccc}
+.ikx-hold .stats-highlight-card.positive .shc-value{color:#dc2626}
+.ikx-hold .stats-highlight-card.negative .shc-value{color:#16a34a}
+.dark .ikx-hold .stats-highlight-card.positive .shc-value{color:#ff6b6b}
+.dark .ikx-hold .stats-highlight-card.negative .shc-value{color:#4ade80}
+
+.ikx-hold .stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#f0f0f0;margin:0 10px 10px;border-radius:10px;overflow:hidden}
+.dark .ikx-hold .stats-grid{background:#2a2a2a}
+.ikx-hold .stats-cell{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:#fff;gap:6px}
+.dark .ikx-hold .stats-cell{background:#1e1e1e}
+.ikx-hold .sc-label{font-size:12px;color:#999;white-space:nowrap}
+.dark .ikx-hold .sc-label{color:#666}
+.ikx-hold .sc-value{font-size:13px;font-weight:600;color:#333;text-align:right;font-variant-numeric:tabular-nums}
+.dark .ikx-hold .sc-value{color:#ccc}
+
+/* ==================== 波段分析 ==================== */
+.ikx-hold .wave-analysis-section{margin:10px 10px 4px;display:flex;flex-direction:column;gap:8px}
+.ikx-hold .wave-cards{display:flex;flex-direction:column;gap:8px}
+.ikx-hold .wave-section-title{font-size:13px;font-weight:600;color:#888}
+.dark .ikx-hold .wave-section-title{color:#666}
+.ikx-hold .wave-ongoing-tag{font-size:11px;color:#0288d1;font-weight:400}
+.dark .ikx-hold .wave-ongoing-tag{color:#4fc3f7}
+.ikx-hold .wave-card{padding:10px 12px;border-radius:10px;background:#f5f5f5;display:flex;flex-direction:column;gap:4px}
+.dark .ikx-hold .wave-card{background:#252525}
+.ikx-hold .wave-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ikx-hold .wave-card-label{font-size:12px;color:#999;font-weight:500}
+.dark .ikx-hold .wave-card-label{color:#777}
+.ikx-hold .wave-card-value{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;color:#444}
+.dark .ikx-hold .wave-card-value{color:#ccc}
+.ikx-hold .wave-card-value.positive{color:#dc2626}
+.ikx-hold .wave-card-value.negative{color:#16a34a}
+.dark .ikx-hold .wave-card-value.positive{color:#ff6b6b}
+.dark .ikx-hold .wave-card-value.negative{color:#4ade80}
+.ikx-hold .wave-card-sub{font-size:11px;color:#aaa;font-variant-numeric:tabular-nums}
+.dark .ikx-hold .wave-card-sub{color:#666}
+/* 加碼位置提示：三級徽章 */
+.ikx-hold .tier-badge{font-size:12px;padding:3px 10px;border-radius:6px}
+.ikx-hold .tier-badge.tier-high{background:rgba(255,152,0,.14);color:#e68900}
+.ikx-hold .tier-badge.tier-mid{background:rgba(79,195,247,.16);color:#0288d1}
+.ikx-hold .tier-badge.tier-low{background:rgba(102,187,106,.16);color:#388e3c}
+.dark .ikx-hold .tier-badge.tier-high{background:rgba(255,152,0,.22);color:#ffb74d}
+.dark .ikx-hold .tier-badge.tier-mid{background:rgba(79,195,247,.22);color:#4fc3f7}
+.dark .ikx-hold .tier-badge.tier-low{background:rgba(102,187,106,.22);color:#81c784}
+
+.ikx-hold .scrollable-content{flex:1;overflow-y:auto;overflow-x:hidden;min-height:0;-webkit-overflow-scrolling:touch}
+
+/* ==================== 表格 ==================== */
+.ikx-hold .table-section{flex-shrink:0;padding:0 10px 12px}
+.ikx-hold .table-header-row{display:flex;align-items:center;padding:7px 6px;background:#f0f0f0;border-radius:8px 8px 0 0;font-size:12px;font-weight:600;color:#888}
+.dark .ikx-hold .table-header-row{background:#2a2a2a;color:#666}
+.ikx-hold .th-date{flex:2.2}
+.ikx-hold .th-action{flex:1;text-align:center}
+.ikx-hold .th-val{flex:1.5;text-align:right}
+.ikx-hold .table-body{border:1px solid #f0f0f0;border-top:none;border-radius:0 0 8px 8px;overflow:hidden}
+.dark .ikx-hold .table-body{border-color:#2a2a2a}
+.ikx-hold .table-row{display:flex;align-items:center;padding:8px 6px;border-bottom:1px solid #f8f8f8}
+.dark .ikx-hold .table-row{border-bottom-color:#2a2a2a}
+.ikx-hold .table-row:last-child{border-bottom:none}
+.ikx-hold .table-row.row-even{background:rgba(0,0,0,.015)}
+.dark .ikx-hold .table-row.row-even{background:rgba(255,255,255,.025)}
+.ikx-hold .td-date{flex:2.2;font-size:13px;color:#666;font-variant-numeric:tabular-nums}
+.dark .ikx-hold .td-date{color:#888}
+.ikx-hold .td-action{flex:1;text-align:center}
+.ikx-hold .td-val{flex:1.5;font-size:13px;font-weight:600;color:#333;text-align:right;font-variant-numeric:tabular-nums}
+.dark .ikx-hold .td-val{color:#ccc}
+.ikx-hold .unit-text{font-size:11px;font-weight:400;color:#aaa}
+.ikx-hold .action-badge{display:inline-block;padding:3px 10px;border-radius:6px;font-size:12px;font-weight:600}
+.ikx-hold .decimal-text{font-variant-numeric:tabular-nums}
+.ikx-hold .decimal-text__unit{font-size:.75em}
+
+/* 持倉表格（5 欄）：窄螢幕壓縮字級與間距 */
+.ikx-hold .holding-table .table-header-row,.ikx-hold .holding-table .table-row{padding-left:4px;padding-right:4px}
+.ikx-hold .holding-table .th-date,.ikx-hold .holding-table .td-date{flex:0 0 auto;width:76px;font-size:12px}
+.ikx-hold .holding-table .th-action,.ikx-hold .holding-table .td-action{flex:0 0 auto;width:34px}
+.ikx-hold .holding-table .th-val,.ikx-hold .holding-table .td-val{flex:1 1 0;min-width:0;white-space:nowrap}
+.ikx-hold .holding-table .td-val{font-size:12px}
+.ikx-hold .holding-table .th-rate,.ikx-hold .holding-table .td-rate{flex:0 0 auto;width:62px}
+.ikx-hold .holding-table .unit-text{font-size:11px}
+.ikx-hold .holding-table .action-badge{padding:2px 6px;font-size:11px}
+.ikx-hold .action-badge.action-buy{background:rgba(220,38,38,.12);color:#dc2626}
+.ikx-hold .action-badge.action-sell{background:rgba(22,163,74,.12);color:#16a34a}
+.dark .ikx-hold .action-badge.action-buy{background:rgba(220,38,38,.22);color:#ff6b6b}
+.dark .ikx-hold .action-badge.action-sell{background:rgba(22,163,74,.2);color:#4ade80}
+
+.ikx-hold .empty-holding-state{min-height:100px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px 24px 24px}
+.ikx-hold .empty-holding-title{font-size:18px;font-weight:700;color:#333}
+.dark .ikx-hold .empty-holding-title{color:#eee}
+.ikx-hold .empty-holding-desc{margin-top:8px;max-width:260px;font-size:13px;line-height:1.6;color:#999}
+.dark .ikx-hold .empty-holding-desc{color:#666}
+.ikx-hold .no-data{text-align:center;color:#999;padding:24px 20px;font-size:13px}
+.dark .ikx-hold .no-data{color:#666}
+
+/* ==================== 成本 / 股價圖 ==================== */
+.ikx-hold .chart-section{background:#f5f5f5;padding:8px 8px 0 8px;margin-bottom:8px;border-radius:8px;min-height:180px;height:180px;max-height:200px;display:flex;align-items:center;justify-content:center}
+.dark .ikx-hold .chart-section{background:#181818}
+.ikx-hold .chart-sticky{position:sticky;top:0;z-index:2}
+/* 手機版兩張圖照 iKDx 直接排在捲動區裡（成本圖才能一路黏在頂端） */
+.ikx-hold .hold-charts{display:contents}
+.ikx-hold .cost-canvas-wrap{position:relative;width:100%;height:180px;flex:none}
+.ikx-hold .chart-section canvas{width:100%!important;height:180px!important;max-height:200px;background:transparent;display:block}
+/* 嵌入詳情頁時外層頁面捲動，不黏頂（避免蓋住下方內容） */
+.ikx-hold.is-embedded .chart-sticky{position:relative;top:auto}
+
+/* ==================== 目前 / 賣出記錄 切換 ==================== */
+.ikx-hold .holding-view-toggle{display:flex;gap:0;border-bottom:1px solid #eee;background:#f8f8f8;flex-shrink:0}
+.dark .ikx-hold .holding-view-toggle{background:#1a1a1a;border-bottom-color:#2a2a2a}
+.ikx-hold .hvt-btn{flex:1;padding:8px 0;font:inherit;font-size:13px;font-weight:600;color:#999;background:transparent;border:none;border-bottom:2px solid transparent;cursor:pointer;transition:color .15s,border-color .15s}
+.ikx-hold .hvt-btn:disabled{opacity:.4;cursor:default}
+.ikx-hold .hvt-btn.active{color:#1677ff;border-bottom-color:#1677ff}
+.dark .ikx-hold .hvt-btn{color:#666}
+.dark .ikx-hold .hvt-btn.active{color:#4fc3f7;border-bottom-color:#4fc3f7}
+
+/* ==================== 賣出記錄 ==================== */
+.ikx-hold .history-view{display:flex;flex-direction:column}
+.ikx-hold .hist-header-row .th-val:last-child{color:#999}
+.ikx-hold .td-val.positive{color:#e02020}
+.ikx-hold .td-val.negative{color:#22a050}
+.dark .ikx-hold .td-val.positive{color:#ff6b6b}
+.dark .ikx-hold .td-val.negative{color:#4ade80}
+
+/* ==================== 電腦版（容器 ≥720px） ==================== */
+@container ikx (min-width: 720px){
+  .ikx-hold .wave-analysis-section{margin:14px 14px 6px}
+  .ikx-hold .wave-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .ikx-hold .wave-card{padding:12px 14px}
+  .ikx-hold .wave-card-label{font-size:13px}
+  .ikx-hold .wave-card-value{font-size:16px}
+  .ikx-hold .wave-card-sub{font-size:12px}
+  .ikx-hold .tier-badge{font-size:13px}
+
+  /* 兩張圖並排、加高 */
+  .ikx-hold .hold-charts{display:grid;grid-template-columns:3fr 2fr;gap:12px;padding:8px 14px 4px;align-items:stretch}
+  .ikx-hold .trend-chart-section{border:none;border-radius:10px;padding:10px 12px 6px;display:flex;flex-direction:column}
+  .ikx-hold .trend-chart-canvas-wrap{height:auto;flex:1;min-height:280px}
+  .ikx-hold .trend-chart-canvas-wrap canvas{position:absolute;inset:0;height:100%!important}
+  .ikx-hold .chart-section{height:auto;min-height:320px;max-height:none;margin:0;padding:10px 10px 6px;border-radius:10px;position:relative;top:auto;align-items:stretch}
+  .ikx-hold .cost-canvas-wrap{height:auto;flex:1;align-self:stretch}
+  .ikx-hold .chart-section canvas{position:absolute;inset:0;height:100%!important;max-height:none}
+  .ikx-hold .hold-charts > .chart-section:only-child{grid-column:1 / -1}
+
+  /* 統計：醒目卡片 + 數據格一排 */
+  .ikx-hold .stats-section{display:grid;grid-template-columns:2fr 3fr;align-items:stretch;gap:10px;padding:10px 14px;margin-top:6px}
+  .ikx-hold .stats-highlight-row{padding:0}
+  .ikx-hold .stats-highlight-card{padding:14px 10px}
+  .ikx-hold .shc-label{font-size:12px}
+  .ikx-hold .shc-value{font-size:20px}
+  .ikx-hold .stats-grid{margin:0;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr}
+  .ikx-hold .stats-cell{flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;padding:10px 12px}
+  .ikx-hold .sc-value{font-size:14px;text-align:left;white-space:nowrap}
+
+  /* 表格加寬 */
+  .ikx-hold .table-section{padding:4px 14px 16px}
+  .ikx-hold .table-header-row{padding:9px 14px;font-size:13px}
+  .ikx-hold .table-row{padding:10px 14px}
+  .ikx-hold .td-date,.ikx-hold .td-val{font-size:14px}
+  .ikx-hold .holding-table .table-header-row,.ikx-hold .holding-table .table-row{padding-left:14px;padding-right:14px}
+  .ikx-hold .holding-table .th-date,.ikx-hold .holding-table .td-date{flex:1.4 1 0;width:auto;font-size:14px}
+  .ikx-hold .holding-table .th-action,.ikx-hold .holding-table .td-action{flex:0.8 1 0;width:auto}
+  .ikx-hold .holding-table .th-rate,.ikx-hold .holding-table .td-rate{flex:1 1 0;width:auto}
+  .ikx-hold .holding-table .td-val{font-size:14px}
+  .ikx-hold .holding-table .action-badge{padding:3px 10px;font-size:12px}
+  .ikx-hold .unit-text,.ikx-hold .holding-table .unit-text{font-size:12px}
+
+  .ikx-hold .history-view .trend-chart-section{margin:4px 14px 8px}
+  .ikx-hold .history-view .trend-chart-canvas-wrap{min-height:260px}
+  .ikx-hold .empty-holding-state{min-height:160px}
+}

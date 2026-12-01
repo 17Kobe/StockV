@@ -237,7 +237,7 @@
 .pk-tbl th:first-child,.pk-tbl td:first-child{text-align:left}
 .pk-menu{display:flex;flex-direction:column;gap:8px}
 .pk-menu .pk-btn{text-align:left}
-.pk-toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translate(-50%,10px);z-index:40;background:rgba(20,20,20,.88);color:#fff;font-size:14px;font-weight:700;padding:8px 16px;border-radius:20px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:90vw;text-align:center}
+.pk-toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translate(-50%,10px);z-index:60;background:rgba(20,20,20,.88);color:#fff;font-size:14px;font-weight:700;padding:8px 16px;border-radius:20px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:90vw;text-align:center}
 .pk-toast.show{opacity:1;transform:translate(-50%,0)}
 
 /* ================= 個股詳情頁（iKDx StockDetail 風格） ================= */
@@ -289,6 +289,7 @@
 .pd-tabs button{flex:none;border:0;background:transparent;padding:11px 12px 9px;font-size:15px;font-weight:700;color:var(--pk-text-3);border-bottom:3px solid transparent}
 .pd-tabs button.on{color:#f0b93a;border-bottom-color:#f0b93a}
 .pd-tab{padding:12px}
+.pd-tab.pd-tab-view{padding:0}
 .pd-grid{display:grid;gap:12px}
 .pd-wave{display:flex;align-items:center;gap:10px;background:var(--pk-card);border:1px solid var(--pk-border);border-radius:12px;padding:10px 12px;margin-bottom:8px}
 .pd-wave > div{flex:1;min-width:0}

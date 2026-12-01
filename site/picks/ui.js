@@ -4,6 +4,8 @@
 import * as store from './store.js';
 import * as D from './dialogs.js';
 import { openDetail, closeDetail } from './detail.js';
+import { openPick } from './views/open.js';
+import { closeAllViews } from './views/shell.js';
 import { kdSvg, rsiSvg, kSvg } from './charts.js';
 import { fetchAllStocks } from './data.js';
 import {
@@ -383,10 +385,10 @@ function onBodyClick(e) {
     switch (act) {
         case 'trade':
             closeActs();
-            return D.tradeDialog(s);
+            return openPick('trade', s.id);
         case 'policy':
             closeActs();
-            return D.policyDialog(s);
+            return openPick('policy', s.id);
         case 'del':
             closeActs();
             return D.deleteDialog(s);
@@ -401,11 +403,11 @@ function onBodyClick(e) {
         case 'detail':
             return openDetail(s);
         case 'result':
-            return D.policyResultDialog(s);
+            return openPick('result', s.id);
         case 'holding':
-            return D.holdingDialog(s);
+            return openPick(s.trade?.holdingStats?.totalShares ? 'holding' : 'trade', s.id);
         case 'metric':
-            return D.metricDialog(s, a.dataset.m);
+            return openPick(a.dataset.m, s.id);
         case 'chart':
             return D.chartDialog(s, CHARTS[chartIdx(s.id)]);
     }
@@ -573,6 +575,7 @@ function deactivate() {
     ui.active = false;
     clearInterval(ui.timer);
     closeAllDialogs();
+    closeAllViews();
     closeDetail();
     if (el) el.hidden = true;
 }

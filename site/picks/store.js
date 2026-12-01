@@ -184,7 +184,8 @@ async function calcHolding(s) {
     }
 }
 
-async function calcMetric(s, daily) {
+// weekly 要用完整的 312 週（同 iKDx），只用 stock-info 的 60 週會讓「近 5 年」統計失真
+async function calcMetric(s, daily, weekly) {
     if (['crypto', 'currency', 'index'].includes(s.type)) return;
     try {
         const fund = await fetchFundamentals(s.id);
@@ -193,7 +194,7 @@ async function calcMetric(s, daily) {
                 id: s.id,
                 type: s.type,
                 lastPrice: s.lastPrice,
-                data: { eps: fund.eps, roe: fund.roe, dividend: fund.dividend, daily: daily || [], weekly: s.data?.weekly || [] },
+                data: { eps: fund.eps, roe: fund.roe, dividend: fund.dividend, daily: daily || [], weekly: weekly?.length ? weekly : s.data?.weekly || [] },
             },
         });
         if (r?.success) s.metric = r.data;
@@ -237,6 +238,7 @@ function applyPolicyResult(s, r, rtTime) {
         weeklyRsi: w(r.weeklyRsi),
         weeklyBollinger: w(r.weeklyBollinger),
         weeklyMA60: w(r.weeklyMA60),
+        dailyTail: Array.isArray(r.daily) ? r.daily.slice(-5) : [], // 含盤中即時價的最近幾天日線
         maxWeeklyRsi: r.maxWeeklyRsi ?? null,
     };
     if (r.policy) s.policy = { ...(s.policy || {}), rawHistory: r.policy.rawHistory, history: r.policy.history, stats: r.policy.stats };
@@ -297,7 +299,7 @@ export async function refreshOne(id, { force = false } = {}) {
         }
         if (result) applyPolicyResult(s, result, rtTime);
         await calcHolding(s);
-        await calcMetric(s, result?.daily);
+        await calcMetric(s, result?.daily || rec?.daily?.slice(-252), result?.weekly || rec?.weekly?.slice(-312));
         s._at = Date.now();
         await save(s);
     } catch (e) {
@@ -345,3 +347,45 @@ export function anyMarketOpen() {
 // 給詳情對話框用：完整的 stock-data（日線、週線、指標）
 export const getStockData = (id) => getFromDb('stock-data', id).catch(() => null);
 export { fetchFundamentals };
+
+/** 直接叫 Worker（移植 iKDx 對話框用）：pool = 'policy' | 'trade' | 'stats' */
+export function runTask(pool, method, params, timeout) {
+    const p = { policy: policyPool, trade: tradePool, stats: statsPool }[pool];
+    if (!p) throw new Error(`沒有 ${pool} worker pool`);
+    return p.executeTask(method, params, timeout);
+}
+/** Worker pool 的同時執行數（最佳策略搜尋分批用） */
+export const poolSize = (pool) => ({ policy: policyPool, trade: tradePool, stats: statsPool })[pool]?.maxWorkers || 1;
+
+export { fetchUsdDaily };
+
+const tailMerge = (full, recent) => {
+    if (!recent?.length) return full || [];
+    const cut = String(recent[0][0]);
+    return [...(full || []).filter((r) => String(r[0]) < cut), ...recent];
+};
+/**
+ * 組出跟 iKDx store 的 stock 物件同樣形狀的資料（移植的對話框直接讀 stock.data.xxx）：
+ * data.daily（近一年日線）、weekly / weeklyKdj / weeklyRsi / weeklyBollinger / weeklyMA60（近 6 年）、
+ * eps / roe / dividend / per / dividend_yield / revenue / gross_margin / net_margin / fcf / pbr（public/data/<id>/*.json 原樣）
+ */
+export async function getIkdxStock(id) {
+    const s = stocks.get(id);
+    if (!s) return null;
+    const [rec, fund] = await Promise.all([getStockData(id), fetchFundamentals(id).catch(() => ({}))]);
+    const d = s.data || {};
+    const w = (k) => tailMerge(rec?.[k], d[k]).slice(-312);
+    return {
+        ...JSON.parse(JSON.stringify(s, (k, v) => (k.startsWith('_') ? undefined : v))),
+        data: {
+            daily: tailMerge(rec?.daily, d.dailyTail).slice(-252),
+            weekly: w('weekly'),
+            weeklyKdj: w('weeklyKdj'),
+            weeklyRsi: w('weeklyRsi'),
+            weeklyBollinger: w('weeklyBollinger'),
+            weeklyMA60: w('weeklyMA60'),
+            maxWeeklyRsi: d.maxWeeklyRsi ?? null,
+            ...fund,
+        },
+    };
+}

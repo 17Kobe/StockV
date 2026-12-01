@@ -1,0 +1,321 @@
+/* 移植 iKDx DialogPolicyResult.vue 的 scoped 樣式（手機版 = iKDx ≤600px 的樣子），電腦版用 @container ikx 改排版 */
+.ikx-box.dialog-policy-result { min-height: 320px; }
+@media (max-width: 899px) {
+    .ikx-box.dialog-policy-result { max-width: 390px; }
+}
+
+.ikx .ikx-pr.scrollable-content {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+.ikx-embed .ikx-pr.scrollable-content { overflow: visible; height: auto; flex: none; min-height: auto; }
+
+/* ===== 上方摘要：左（操作 + 統計）/ 右（賣出比例 + 規則） ===== */
+.ikx .ikx-pr .policy-summary-section {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    gap: 0;
+    width: 100%;
+    padding: 0;
+    background: #f9f9f9;
+    border-bottom: 1px solid #eee;
+    flex-shrink: 0;
+    min-height: 160px;
+}
+.ikx.dark .ikx-pr .policy-summary-section {
+    background: linear-gradient(180deg, #1e1e1e 0%, #1a1a1a 100%);
+    border-bottom-color: #333;
+}
+.ikx .ikx-pr .policy-summary-left {
+    width: 45%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    border-bottom: 1px solid #eee;
+    padding: 16px 0 8px 0;
+    box-sizing: border-box;
+}
+.ikx .ikx-pr .policy-summary-right {
+    width: 55%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    border-bottom: 1px solid #eee;
+    padding: 16px 0 8px 0;
+    box-sizing: border-box;
+}
+.ikx.dark .ikx-pr .policy-summary-left,
+.ikx.dark .ikx-pr .policy-summary-right { border-bottom-color: #333; }
+.ikx .ikx-pr .policy-op { display: flex; flex-direction: column; align-items: center; }
+
+.ikx .ikx-pr .operation-badge-display {
+    font-size: 32px;
+    font-weight: 800;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 10px;
+    background: #e8e8e8;
+    color: #aaa;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+.ikx.dark .ikx-pr .operation-badge-display { background: #2a2a2a; color: #888; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3); }
+.ikx .ikx-pr .operation-badge-display.op-long {
+    background: linear-gradient(135deg, #4caf50 0%, #6dd600 100%);
+    color: #fff;
+    box-shadow: 0 4px 16px rgba(109, 214, 0, 0.4);
+}
+.ikx .ikx-pr .operation-badge-display.op-half {
+    background: linear-gradient(135deg, #2196f3 0%, #26c1ff 100%);
+    color: #fff;
+    box-shadow: 0 4px 16px rgba(38, 193, 255, 0.4);
+}
+.ikx .ikx-pr .operation-badge-display.op-trade {
+    background: linear-gradient(135deg, #ff9800 0%, #ffa443 100%);
+    color: #fff;
+    box-shadow: 0 4px 16px rgba(255, 164, 67, 0.4);
+}
+.ikx .ikx-pr .operation-description { font-size: 13px; color: #666; text-align: center; line-height: 1.5; }
+.ikx.dark .ikx-pr .operation-description { color: #888; }
+
+/* 策略統計 */
+.ikx .ikx-pr .policy-stats-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px 12px;
+    background: rgba(0, 0, 0, 0.04);
+    border-radius: 8px;
+    margin-top: 8px;
+    box-sizing: border-box;
+}
+.ikx.dark .ikx-pr .policy-stats-info { background: rgba(255, 255, 255, 0.05); }
+.ikx .ikx-pr .stats-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    padding: 0;
+    gap: 4px;
+}
+.ikx .ikx-pr .stats-label { flex: none; color: #666; }
+.ikx.dark .ikx-pr .stats-label { color: #aaa; }
+.ikx .ikx-pr .stats-value { font-weight: 600; color: #222; }
+.ikx.dark .ikx-pr .stats-value { color: #fff; }
+.ikx .ikx-pr .stats-value.positive,
+.ikx.dark .ikx-pr .stats-value.positive { color: #f28b82; }
+.ikx .ikx-pr .stats-value.negative,
+.ikx.dark .ikx-pr .stats-value.negative { color: #82d125; }
+
+/* iKDx DecimalText */
+.ikx .ikx-pr .decimal-text { font-variant-numeric: tabular-nums; }
+.ikx .ikx-pr .decimal-text__unit { font-size: 0.75em; }
+
+/* 賣出比例 */
+.ikx .ikx-pr .sell-ratio-block { margin-bottom: 16px; padding: 8px 0; }
+.ikx .ikx-pr .sell-ratio-title { font-weight: bold; color: #6cf; margin-bottom: 4px; font-size: 15px; }
+.ikx .ikx-pr .sell-ratio-row { display: flex; flex-direction: row; align-items: center; margin-bottom: 2px; }
+.ikx .ikx-pr .sell-ratio-label { width: 56px; color: #666; font-size: 14px; }
+.ikx.dark .ikx-pr .sell-ratio-label { color: #aaa; }
+.ikx .ikx-pr .sell-ratio-value { font-size: 15px; font-weight: bold; margin-left: 8px; }
+.ikx .ikx-pr .sell-ratio-main { color: #222; }
+.ikx.dark .ikx-pr .sell-ratio-main { color: #fff; }
+.ikx .ikx-pr .sell-ratio-paren { color: #888; }
+.ikx .ikx-pr .sell-ratio-percent-blue { color: #3af; }
+
+/* 買賣規則 */
+.ikx .ikx-pr .policy-conditions { width: 100%; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+.ikx .ikx-pr .condition-group { margin-bottom: 8px; width: 100%; }
+.ikx .ikx-pr .condition-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+.ikx .ikx-pr .condition-title.buy { color: #f28b82; }
+.ikx .ikx-pr .condition-title.sell { color: #82d125; }
+.ikx .ikx-pr .condition-row { width: 100%; display: flex; align-items: center; gap: 4px; margin-bottom: 2px; font-size: 12px; }
+.ikx .ikx-pr .condition-badge {
+    display: inline-block;
+    font-size: 12px;
+    color: #fff;
+    padding: 2px 8px;
+    border-radius: 10px 100px / 120px;
+    font-weight: 700;
+    width: auto;
+    box-sizing: border-box;
+    flex: none;
+}
+.ikx .ikx-pr .condition-badge.buy { background-color: #f28b82; }
+.ikx .ikx-pr .condition-badge.sell { background-color: #82d125; }
+.ikx .ikx-pr .condition-label { margin: 0 2px; color: #222; }
+.ikx.dark .ikx-pr .condition-label { color: #fff; }
+.ikx .ikx-pr .condition-limit { color: #3af; font-size: 14px; font-weight: bold; margin: 0 2px; }
+.ikx .ikx-pr .condition-desc { color: #666; font-size: 11px; margin-left: 2px; }
+.ikx.dark .ikx-pr .condition-desc { color: #aaa; }
+.ikx .ikx-pr .condition-empty { color: #888; font-size: 13px; margin-left: 8px; }
+
+/* ===== 策略回測歷史 ===== */
+.ikx .ikx-pr .policy-history-section { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 2px; }
+.ikx .ikx-pr .history-header { display: flex; justify-content: space-between; align-items: center; margin: 6px; flex-shrink: 0; }
+.ikx .ikx-pr .history-title { font-size: 13px; font-weight: 600; color: #666; }
+.ikx.dark .ikx-pr .history-title { color: #aaa; }
+.ikx .ikx-pr .history-count { font-size: 12px; color: #666; background: #eee; padding: 2px 8px; border-radius: 10px; }
+.ikx.dark .ikx-pr .history-count { color: #666; background: #2a2a2a; }
+
+/* 所有列以 subgrid 共用欄寬：每欄最小 = 最寬內容，剩餘空間平均分配。欄位：日期 / 操作 / 價格 / 報酬率 / 理由 */
+.ikx .ikx-pr .history-list {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(max-content, auto));
+    column-gap: 2px;
+    row-gap: 2px;
+    align-content: start;
+    padding: 0 2px;
+}
+.ikx .ikx-pr .no-history { grid-column: 1 / -1; text-align: center; color: #666; font-size: 13px; padding: 30px 0; }
+.ikx .ikx-pr .history-row {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: center;
+    padding: 2px 0;
+}
+.ikx .ikx-pr .history-row.row-even { background: rgba(0, 0, 0, 0.03); }
+.ikx.dark .ikx-pr .history-row.row-even { background: rgba(255, 255, 255, 0.03); }
+.ikx .ikx-pr .history-row.has-detail { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.ikx .ikx-pr .history-row.open { background: rgba(51, 170, 255, 0.08); }
+.ikx .ikx-pr .history-head,
+.ikx .ikx-pr .history-col-extra { display: none; }
+.ikx .ikx-pr .history-col { font-size: 12px; min-width: 0; text-align: center; white-space: nowrap; }
+.ikx .ikx-pr .history-col-date { color: #666; margin-top: 1px; padding: 0 2px; }
+.ikx.dark .ikx-pr .history-col-date { color: #aaa; }
+.ikx .ikx-pr .history-col-action {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    padding: 4px 4px;
+    border-radius: 10px 100px / 120px;
+    color: #fff;
+    font-weight: 600;
+    font-size: 12px;
+    gap: 2px;
+}
+.ikx .ikx-pr .action-label { flex: 0 0 auto; text-align: center; }
+.ikx .ikx-pr .action-qty { flex: 0 0 auto; text-align: center; margin-left: 2px; }
+.ikx .ikx-pr .history-col-action.action-buy,
+.ikx .ikx-pr .history-col-reason.action-buy { background-color: #f28b82; }
+.ikx .ikx-pr .history-col-action.action-sell,
+.ikx .ikx-pr .history-col-reason.action-sell { background-color: #82d125; }
+.ikx .ikx-pr .history-col-action.action-now,
+.ikx .ikx-pr .history-col-reason.action-now { background-color: #82e725; }
+.ikx .ikx-pr .history-col-price { color: #333; font-variant-numeric: tabular-nums; margin-top: 1px; font-size: 12px; padding: 0 2px; }
+.ikx.dark .ikx-pr .history-col-price { color: #eee; }
+.ikx .ikx-pr .history-col-return { font-variant-numeric: tabular-nums; margin-top: 1px; font-size: 12px; padding: 0 2px; }
+.ikx .ikx-pr .history-col-return.return-positive { color: #ee3333; }
+.ikx .ikx-pr .history-col-return.return-negative { color: #01aa00; }
+.ikx .ikx-pr .history-col-reason {
+    padding: 3px 4px;
+    border-radius: 15px / 120px;
+    color: #fff;
+    /* 保留 \n 換行（多個理由時分行），但不在行內自動折行 */
+    white-space: pre;
+    line-height: 1.3;
+    font-size: 11px;
+}
+
+/* 點列展開的明細（手機） */
+.ikx .ikx-pr .history-detail {
+    grid-column: 1 / -1;
+    display: none;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+    padding: 4px 8px 6px;
+    font-size: 11px;
+    color: #888;
+    border-left: 2px solid #3af;
+    margin: 0 2px 2px;
+    background: rgba(51, 170, 255, 0.05);
+}
+.ikx .ikx-pr .history-detail.open { display: flex; }
+.ikx .ikx-pr .history-detail b { color: #333; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ikx.dark .ikx-pr .history-detail b { color: #eee; }
+
+/* ===== 電腦版：上方三欄（操作 + 統計 / 買入 / 賣出比例 + 賣出），歷史表 7 欄含標題 ===== */
+@container ikx (min-width: 720px) {
+    .ikx .ikx-pr .policy-summary-section { min-height: 0; }
+    .ikx .ikx-pr .policy-summary-left {
+        width: 32%;
+        border-bottom: none;
+        border-right: 1px solid #eee;
+        padding: 20px 20px 16px;
+    }
+    .ikx.dark .ikx-pr .policy-summary-left { border-right-color: #333; }
+    .ikx .ikx-pr .policy-op { flex-direction: row; gap: 12px; align-self: stretch; }
+    .ikx .ikx-pr .policy-op .operation-badge-display { margin-bottom: 0; flex: none; }
+    .ikx .ikx-pr .policy-op .operation-description { text-align: left; }
+    .ikx .ikx-pr .policy-stats-info { align-self: stretch; margin-top: 14px; }
+    .ikx .ikx-pr .stats-label { font-size: 13px; }
+    .ikx .ikx-pr .policy-summary-right {
+        width: 68%;
+        border-bottom: none;
+        padding: 20px 20px 16px 24px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: auto 1fr;
+        column-gap: 24px;
+        align-items: start;
+    }
+    .ikx .ikx-pr .policy-conditions { display: contents; }
+    .ikx .ikx-pr .condition-group.buy { grid-column: 1; grid-row: 1 / span 2; }
+    .ikx .ikx-pr .sell-ratio-block { grid-column: 2; grid-row: 1; margin-bottom: 8px; padding-top: 0; }
+    .ikx .ikx-pr .condition-group.sell { grid-column: 2; grid-row: 2; }
+    .ikx .ikx-pr .condition-title { font-size: 15px; margin-bottom: 8px; }
+    .ikx .ikx-pr .condition-row { font-size: 13px; margin-bottom: 6px; }
+
+    .ikx .ikx-pr .policy-history-section { padding: 8px 16px 16px; }
+    .ikx .ikx-pr .history-header { margin: 6px 4px 10px; justify-content: flex-start; gap: 10px; }
+    .ikx .ikx-pr .history-title { font-size: 15px; }
+    .ikx .ikx-pr .history-list { grid-template-columns: repeat(7, minmax(max-content, auto)); column-gap: 8px; }
+    .ikx .ikx-pr .history-col-extra { display: block; }
+    .ikx .ikx-pr .history-head {
+        display: grid;
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        background: #eee;
+        border-radius: 6px;
+        padding: 6px 0;
+    }
+    .ikx.dark .ikx-pr .history-head { background: #2a2a2a; }
+    .ikx .ikx-pr .history-head .history-col { font-size: 12px; font-weight: 600; color: #666; }
+    .ikx.dark .ikx-pr .history-head .history-col { color: #aaa; }
+    .ikx .ikx-pr .history-row { padding: 4px 0; }
+    .ikx .ikx-pr .history-row.has-detail { cursor: default; }
+    .ikx .ikx-pr .history-row:not(.history-head):hover { background: rgba(51, 170, 255, 0.08); }
+    .ikx .ikx-pr .history-row.open:not(:hover) { background: transparent; }
+    .ikx .ikx-pr .history-row.open.row-even:not(:hover) { background: rgba(0, 0, 0, 0.03); }
+    .ikx.dark .ikx-pr .history-row.open.row-even:not(:hover) { background: rgba(255, 255, 255, 0.03); }
+    .ikx .ikx-pr .history-detail.open { display: none; }
+    .ikx .ikx-pr .history-col,
+    .ikx .ikx-pr .history-col-action,
+    .ikx .ikx-pr .history-col-price,
+    .ikx .ikx-pr .history-col-return { font-size: 13px; }
+    .ikx .ikx-pr .history-col-action { padding: 4px 6px; justify-self: center; min-width: 90px; }
+    .ikx .ikx-pr .history-col-cost { color: #888; font-variant-numeric: tabular-nums; }
+    .ikx .ikx-pr .history-col-hold { color: #888; }
+    .ikx .ikx-pr .history-col-reason { font-size: 12px; padding: 3px 10px; justify-self: start; white-space: pre; }
+    .ikx .ikx-pr .history-head .history-col:last-child { justify-self: start; padding-left: 10px; }
+}
+@container ikx (min-width: 1000px) {
+    .ikx .ikx-pr .policy-summary-left { width: 380px; flex: none; }
+    .ikx .ikx-pr .policy-summary-right { width: auto; flex: 1; grid-template-columns: minmax(0, 420px) minmax(0, 420px); }
+}
