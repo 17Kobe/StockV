@@ -97,7 +97,8 @@ export async function fetchNewDaily(id, lastDate) {
 export async function fetchRealtime(id) {
     try {
         const row = await getJson(`${REALTIME_BASE}${encodeURIComponent(id)}/realtime.json?t=${Date.now()}`, { noStore: true });
-        return Array.isArray(row) && row.length >= 5 ? row : null;
+        const c = Number(row?.[4]);
+        return Array.isArray(row) && row.length >= 5 && isFinite(c) && c > 0 ? row : null;
     } catch (e) {
         return null;
     }
@@ -120,6 +121,22 @@ export async function fetchFundamentals(id, force = false) {
             }
         }),
     );
+    await putToDb('meta', { key, at: Date.now(), data }).catch(() => {});
+    return data;
+}
+
+/* ---------- 未來展望（只有部分熱門個股有 outlook.json），12 小時內用快取 ---------- */
+export async function fetchOutlook(id) {
+    const key = `outlook:${id}`;
+    const cached = await getFromDb('meta', key).catch(() => null);
+    if (cached && Date.now() - cached.at < 12 * 3600 * 1000) return cached.data;
+    let data = null;
+    try {
+        const v = await fetchData(`${id}/outlook.json`);
+        if (v && Array.isArray(v.years)) data = v;
+    } catch (e) {
+        /* 沒有展望資料 */
+    }
     await putToDb('meta', { key, at: Date.now(), data }).catch(() => {});
     return data;
 }

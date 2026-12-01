@@ -9226,7 +9226,8 @@
         };
     }
     function updateChips() {
-        document.querySelectorAll('.chip').forEach((b) => {
+        // 只管全球市場的篩選列（個股圖層也用 .chip 樣式，不能被這裡清掉選取狀態）
+        document.querySelectorAll('#chips .chip').forEach((b) => {
             const k = b.dataset.k;
             const on = k === state.activeRegion;
             b.classList.toggle('on', on);
@@ -9435,6 +9436,17 @@
             flyTo(fitBox([host.lon - sz, host.lat - sz * 0.6, host.lon + sz, host.lat + sz * 0.6], maxK * 0.35));
         }
     }
+    // 亮暗模式（設定裡切換；auto 跟系統）。結果寫在 <html data-theme>，各圖層自己決定怎麼配色：
+    // 目前個股圖層（site/picks）已有亮 / 暗兩套，全球市場的亮色版之後再做
+    const darkMQ = window.matchMedia('(prefers-color-scheme: dark)');
+    const themePref = () => store.get('theme', store.get('picksTheme', null) || 'auto');
+    function applyTheme() {
+        const p = themePref();
+        document.documentElement.dataset.theme = p === 'auto' ? (darkMQ.matches ? 'dark' : 'light') : p;
+        window.dispatchEvent(new Event('stockv:prefs'));
+    }
+    applyTheme();
+    if (darkMQ.addEventListener) darkMQ.addEventListener('change', () => themePref() === 'auto' && applyTheme());
     function openSettings() {
         const pref = I18n.pref();
         const cur = I18n.LANGS.find((l) => l.code === I18n.lang);
@@ -9448,6 +9460,18 @@
     <h3>⚙️ ${$t('設定')}</h3>
     <button class="big-btn gbtn" data-act="color">${state.redUp ? '🔴 ' + $t('紅漲綠跌（點我切換）') : '🟢 ' + $t('綠漲紅跌（點我切換）')}</button>
     <button class="big-btn gbtn" data-act="anim">${state.anim ? '🎬 ' + $t('動畫：開（點我關閉）') : '⏸️ ' + $t('動畫：關（點我開啟）')}</button>
+    <h3 style="margin-top:16px">🌓 ${$t('亮暗模式')}</h3>
+    <div class="gtabs langs">${[
+        ['auto', $t('自動')],
+        ['light', '☀️ ' + $t('亮')],
+        ['dark', '🌙 ' + $t('暗')],
+    ]
+        .map(
+            ([v, l]) =>
+                `<button class="gtab gbtn${themePref() === v ? ' on' : ''}" data-act="theme" data-v="${v}" aria-pressed="${themePref() === v}"><b>${esc(l)}</b></button>`,
+        )
+        .join('')}</div>
+    <p class="small">${$t('「自動」跟著系統。目前先套用在個股頁，全球市場的亮色版之後再做。')}</p>
     <h3 style="margin-top:16px">🌐 ${$t('語言')}</h3>
     <div class="gtabs langs">${langBtn('auto', $t('自動'))}${I18n.LANGS.map((l) => langBtn(l.code, l.name)).join('')}</div>
     <p class="small">${$t('目前顯示：{name}。「自動」會跟著瀏覽器的語言；如果偵測錯了，直接點選要用的語言，之後會記住你的選擇。', { name: cur.name })}${I18n.source === 'url' ? ' ' + $t('（這次由網址的 lang 參數指定）') : ''}</p>
@@ -9484,6 +9508,10 @@
             store.set('redUp', state.redUp);
             window.dispatchEvent(new Event('stockv:prefs')); // 個股圖層（site/picks）跟著換漲跌顏色
             refreshView();
+        }
+        if (a.dataset.act === 'theme') {
+            store.set('theme', a.dataset.v);
+            applyTheme();
         }
         if (a.dataset.act === 'anim') {
             state.anim = !state.anim;

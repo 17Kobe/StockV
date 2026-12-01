@@ -202,6 +202,21 @@ async function calcMetric(s, daily) {
     }
 }
 
+// iKDx-realtime 的即時報價沒有的欄位是 "-"（例如 ["20261201","-","-","-",2330,"-","11:03:00"]）：
+// 同一天就用當天日線補開高低與成交量，新的一天就用收盤價當開高低，否則週線會被字串弄壞
+function cleanRealtime(rt, sameDay) {
+    const n = (v) => {
+        const x = Number(String(v ?? '').replace(/,/g, ''));
+        return isFinite(x) && String(v).trim() !== '' && v !== '-' ? x : null;
+    };
+    const c = n(rt[4]);
+    const o = n(rt[1]) ?? (sameDay ? n(sameDay[1]) : null) ?? c;
+    const h = Math.max(n(rt[2]) ?? (sameDay ? n(sameDay[2]) : null) ?? c, c);
+    const l = Math.min(n(rt[3]) ?? (sameDay ? n(sameDay[3]) : null) ?? c, c);
+    const v = n(rt[5]) ?? (sameDay ? n(sameDay[5]) : null) ?? 0;
+    return [String(rt[0]), o, h, l, c, v];
+}
+
 function applyPolicyResult(s, r, rtTime) {
     const daily = r.daily || [];
     const last = daily.at(-1),
@@ -259,7 +274,8 @@ export async function refreshOne(id, { force = false } = {}) {
             if (!result?.success) throw new Error(result?.error || '計算失敗');
         }
         // 即時價：比最後一根日線新（或同一天但還在盤中）才疊上去，不寫入 stock-data
-        const lastD = String((result?.daily || rec?.daily || []).at(-1)?.[0] || '');
+        const dailyNow = result?.daily || rec?.daily || [];
+        const lastD = String(dailyNow.at(-1)?.[0] || '');
         const rt = await fetchRealtime(id);
         let rtTime = '';
         if (rt && lastD) {
@@ -268,7 +284,7 @@ export async function refreshOne(id, { force = false } = {}) {
             if (d > lastD || (d === lastD && !isSettlementTime(s.type, t))) {
                 const r2 = await policyPool.executeTask('calcSinglePolicy', {
                     stockId: id,
-                    newDailyData: [rt.slice(0, 6)],
+                    newDailyData: [cleanRealtime(rt, d === lastD ? dailyNow.at(-1) : null)],
                     policySettings: settings,
                     isRealtime: true,
                     skipSave: true,

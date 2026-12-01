@@ -3,6 +3,7 @@
 // 電腦：卡片像監視器牆一樣由上而下、由左而右排列，動作與切換圖表改用卡片上方的按鈕，左上角是 Google 地圖式搜尋框。
 import * as store from './store.js';
 import * as D from './dialogs.js';
+import { openDetail, closeDetail } from './detail.js';
 import { kdSvg, rsiSvg, kSvg } from './charts.js';
 import { fetchAllStocks } from './data.js';
 import {
@@ -37,7 +38,7 @@ const ACT_W = 230; // 手機右滑露出的動作區寬度（同 iKDx SwipeCell�
 
 const ui = {
     view: LS.get('picksView', 'card'), // 'card' | 'list'
-    theme: LS.get('picksTheme', null), // 'light' | 'dark' | null（跟系統）
+    tab: LS.get('picksTab', 'stock'), // 'stock' 個股 | 'diff' 價差 | 'div' 股利（後兩者之後只有列表）
     chartIdx: LS.get('picksChartIdx', {}),
     sort: LS.get('picksSort', { key: null, dir: -1 }),
     started: false,
@@ -55,8 +56,6 @@ const ICON = {
     close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>',
     card: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg>',
     list: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>',
-    sun: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
-    moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg>',
     reload: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><polyline points="20 4 20 11 13 11"/></svg>',
     add: '<svg viewBox="0 0 34 34" fill="none"><rect x="3" y="5" width="24" height="22" rx="4" fill="#322b0d" opacity=".12"/><polyline points="6 22 12 15 17 19 25 9" stroke="#e74c3c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="26" cy="25" r="7" fill="#322b0d"/><path d="M26 21.5v7M22.5 25h7" stroke="#ffe066" stroke-width="2.4" stroke-linecap="round"/></svg>',
 };
@@ -75,14 +74,13 @@ function build() {
         <div class="pk-results" hidden></div>
       </div>
       <nav class="pk-chips" aria-label="${t('個股篩選')}">
-        <button class="chip gbtn on" data-tab="stock"><span class="ci">📊</span>${t('個股')}</button>
-        <button class="chip gbtn soon" data-tab="diff"><span class="ci">💹</span>${t('價差')}</button>
-        <button class="chip gbtn soon" data-tab="div"><span class="ci">💰</span>${t('股利')}</button>
-        <span class="csep" aria-hidden="true"></span>
+        <button class="chip gbtn" data-tab="stock" aria-pressed="false"><span class="ci">📊</span>${t('個股')}</button>
+        <button class="chip gbtn" data-tab="diff" aria-pressed="false"><span class="ci">💹</span>${t('價差')}</button>
+        <button class="chip gbtn" data-tab="div" aria-pressed="false"><span class="ci">💰</span>${t('股利')}</button>
+        <span class="csep pk-vsep" aria-hidden="true"></span>
         <button class="chip gbtn" data-view="card" aria-pressed="false"><span class="ci">${ICON.card}</span>${t('卡片')}</button>
         <button class="chip gbtn" data-view="list" aria-pressed="false"><span class="ci">${ICON.list}</span>${t('列表')}</button>
         <span class="csep" aria-hidden="true"></span>
-        <button class="chip gbtn" data-act="theme" aria-label="${t('亮暗模式')}"><span class="ci pk-theme-ic"></span><span class="pk-theme-t"></span></button>
         <button class="chip gbtn" data-act="reload" aria-label="${t('重新整理')}"><span class="ci">${ICON.reload}</span>${t('更新')}</button>
         <span class="pk-status" aria-live="polite"></span>
       </nav>
@@ -111,7 +109,6 @@ function build() {
     );
     initSearch();
     applyTheme();
-    darkMQ.addEventListener?.('change', () => !ui.theme && (applyTheme(), render()));
     desktop.addEventListener?.('change', () => render());
     let rt = 0;
     new ResizeObserver(() => {
@@ -131,16 +128,13 @@ function build() {
     store.on(onStoreChange);
 }
 
-/* ================= 主題 ================= */
+/* ================= 主題（設定裡的亮暗模式，app.js 寫在 <html data-theme>） ================= */
 function themeNow() {
-    return ui.theme || (darkMQ.matches ? 'dark' : 'light');
+    return document.documentElement.dataset.theme || (darkMQ.matches ? 'dark' : 'light');
 }
 function applyTheme() {
-    const th = themeNow();
-    el.dataset.theme = th;
+    el.dataset.theme = themeNow();
     el.classList.toggle('greenup', !redUp());
-    el.querySelector('.pk-theme-ic').innerHTML = th === 'dark' ? ICON.moon : ICON.sun;
-    el.querySelector('.pk-theme-t').textContent = th === 'dark' ? t('暗') : t('亮');
 }
 
 /* ================= 篩選列 ================= */
@@ -148,30 +142,32 @@ function onChips(e) {
     const b = e.target.closest('button');
     if (!b) return;
     if (b.dataset.tab) {
-        if (b.dataset.tab !== 'stock') toast(`🚧 ${b.textContent.trim()} ${t('即將推出（只有列表模式）')}`);
-        return;
+        ui.tab = b.dataset.tab;
+        LS.set('picksTab', ui.tab);
+        return render();
     }
     if (b.dataset.view) {
         ui.view = b.dataset.view;
         LS.set('picksView', ui.view);
         return render();
     }
-    if (b.dataset.act === 'theme') {
-        ui.theme = themeNow() === 'dark' ? 'light' : 'dark';
-        LS.set('picksTheme', ui.theme);
-        applyTheme();
-        render();
-    } else if (b.dataset.act === 'reload') {
+    if (b.dataset.act === 'reload') {
         toast(t('更新中…'));
         store.refresh().then(() => toast(t('已更新')));
     }
 }
 function updChips() {
-    el.querySelectorAll('[data-view]').forEach((b) => {
-        const on = b.dataset.view === ui.view;
-        b.classList.toggle('on', on);
-        b.setAttribute('aria-pressed', on);
-    });
+    const mark = (sel, on) =>
+        el.querySelectorAll(sel).forEach((b) => {
+            const v = on(b);
+            b.classList.toggle('on', v);
+            b.setAttribute('aria-pressed', v);
+        });
+    mark('[data-tab]', (b) => b.dataset.tab === ui.tab);
+    mark('[data-view]', (b) => b.dataset.view === ui.view);
+    // 價差、股利只有列表，不顯示卡片 / 列表切換
+    const stock = ui.tab === 'stock';
+    el.querySelectorAll('[data-view],.pk-vsep').forEach((x) => (x.hidden = !stock));
 }
 function updStatus() {
     const st = el.querySelector('.pk-status');
@@ -301,7 +297,7 @@ function tableHtml(arr) {
 function layoutGrid() {
     const g = body.querySelector('.pk-grid');
     if (!g || !desktop.matches) return;
-    const cardH = 172,
+    const cardH = 142,
         gap = 10;
     const h = body.clientHeight - 14;
     const rows = Math.max(1, Math.floor((h + gap) / (cardH + gap)));
@@ -315,8 +311,11 @@ function render() {
     const arr = store.list();
     const rates = arr.map((s) => s.trade?.holdingStats?.returnRate).filter(num);
     rateRange = { min: Math.min(0, ...rates), max: Math.max(0, ...rates) };
-    body.classList.toggle('list', ui.view === 'list');
-    if (!arr.length) {
+    body.classList.toggle('list', ui.view === 'list' || ui.tab !== 'stock');
+    if (ui.tab !== 'stock') {
+        const nm = ui.tab === 'diff' ? t('價差') : t('股利');
+        body.innerHTML = `<div class="pk-empty gpanel"><p>🚧 ${nm}${t('（列表）即將推出')}</p><p>${t('會從 iKDx 的「價差股利」移過來，只有列表模式。')}</p></div>`;
+    } else if (!arr.length) {
         body.innerHTML = `<div class="pk-empty gpanel"><p>📭 ${t('自選清單是空的')}</p><p>${desktop.matches ? t('用左上角的搜尋框加入股票') : t('點右下角的「股票」加入')}</p></div>`;
     } else if (ui.view === 'list') {
         body.innerHTML = tableHtml(arr);
@@ -373,7 +372,7 @@ function onBodyClick(e) {
         return render();
     }
     const tr = e.target.closest('tr[data-id]');
-    if (tr) return D.detailDialog(store.get(tr.dataset.id));
+    if (tr) return openDetail(store.get(tr.dataset.id));
     const card = e.target.closest('.pk-card');
     if (!card) return;
     const s = store.get(card.dataset.id);
@@ -400,7 +399,7 @@ function onBodyClick(e) {
             e.stopPropagation();
             return D.signalDialog(s);
         case 'detail':
-            return D.detailDialog(s);
+            return openDetail(s);
         case 'result':
             return D.policyResultDialog(s);
         case 'holding':
@@ -574,6 +573,7 @@ function deactivate() {
     ui.active = false;
     clearInterval(ui.timer);
     closeAllDialogs();
+    closeDetail();
     if (el) el.hidden = true;
 }
 

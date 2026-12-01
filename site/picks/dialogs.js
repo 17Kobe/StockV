@@ -11,15 +11,12 @@ import {
     fmtPct,
     fmtMoney,
     fmtYmd,
-    fmtPriceDate,
-    priceHtml,
     dirClass,
     signalClass,
     opOf,
     OP,
     METRICS,
     metricVal,
-    isETF,
     logoSvg,
     isDark,
     toast,
@@ -384,14 +381,11 @@ export function signalDialog(s) {
     });
 }
 
-export function policyResultDialog(s) {
+export function policyResultHtml(s) {
     const st = s.policy?.stats || {};
     const hist = s.policy?.history || [];
     const op = opOf(s);
-    openDialog({
-        title: `📈 ${t('策略回測')}　${head(s)}`,
-        cls: 'wide',
-        html: `<div class="pk-sec"><span class="pk-tag">${t('操作方式')}：${t(op.label)}</span></div>
+    return `<div class="pk-sec"><span class="pk-tag">${t('操作方式')}：${t(op.label)}</span></div>
         <div class="pk-sec">${kv([
             [t('累積報酬'), fmtPct(st.totalReturn), dirClass(st.totalReturn)],
             [t('年化報酬'), fmtPct(st.cagr), dirClass(st.cagr)],
@@ -412,8 +406,10 @@ export function policyResultDialog(s) {
                       })
                       .join('')}</tbody></table>`
                 : `<p class="pk-note">${t('沒有回測資料（可能還在計算或沒有設定策略）')}</p>`
-        }</div>`,
-    });
+        }</div>`;
+}
+export function policyResultDialog(s) {
+    openDialog({ title: `📈 ${t('策略回測')}　${head(s)}`, cls: 'wide', html: policyResultHtml(s) });
 }
 
 export function holdingDialog(s) {
@@ -511,39 +507,10 @@ export async function metricDialog(s, key) {
         : `<p class="pk-note">${t('這支股票沒有這項資料')}</p>`;
 }
 
-/* ================= 個股詳情（點名稱） ================= */
-export function detailDialog(s) {
-    const d = openDialog({ title: head(s), cls: 'wide full' });
-    const etf = isETF(s);
-    d.body.innerHTML = `
-      <div class="pk-sec">${kv([
-          [t('股價'), priceHtml(s.lastPrice), dirClass(s.lastPriceChange)],
-          [t('漲跌'), `${fmtNum(s.lastPriceChange)}（${fmtPct(s.lastPriceChangePercent)}）`, dirClass(s.lastPriceChange)],
-          [t('日期'), fmtPriceDate(s) || '-'],
-          ...METRICS.filter((m) => !etf || m.key === 'dividendYield').map((m) => {
-              const v = metricVal(s, m.key);
-              return [m.label, num(v) ? `${v.toFixed(1)}${m.pct ? '%' : ''}` : '-'];
-          }),
-          [t('訊號'), s.signalBadge ? `<span class="pk-tag ${signalClass(s.signalBadge)}">${esc(s.signalBadge)}</span>` : '-'],
-          [t('操作方式'), t(opOf(s).label)],
-      ])}</div>
-      ${s.note ? `<div class="pk-sec"><h4>📝 ${t('備註')}</h4><p class="pk-note" style="font-size:14px;color:inherit">${esc(s.note)}</p></div>` : ''}
-      <div id="pkCh"></div>
-      <div class="pk-sec pk-seg"><button data-a="trade">📒 ${t('交易記錄')}</button><button data-a="policy">🎯 ${t('策略')}</button><button data-a="result">📈 ${t('策略回測')}</button><button data-a="more">⋯ ${t('更多')}</button></div>`;
-    requestAnimationFrame(() => {
-        const el = d.body.querySelector('#pkCh');
-        if (el) el.innerHTML = chartsHtml(s, boxW(d), ['k', 'kd', 'rsi'], 78);
-    });
-    d.body.addEventListener('click', (e) => {
-        const a = e.target.closest('[data-a]')?.dataset.a;
-        const cur = store.get(s.id) || s;
-        if (a === 'trade') tradeDialog(cur);
-        else if (a === 'policy') policyDialog(cur);
-        else if (a === 'result') policyResultDialog(cur);
-        else if (a === 'more') moreDialog(cur);
-    });
+/* ================= 說明小視窗（布林情境、W底 / M頭…） ================= */
+export function openInfo(title, html) {
+    return openDialog({ title: esc(title), html: `<p style="margin:4px 0 8px;font-size:14px;line-height:1.7">${html}</p>` });
 }
-
 /* ================= 搜尋 / 新增股票 ================= */
 const TABS = [
     ['all', '全部'],

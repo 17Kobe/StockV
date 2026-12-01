@@ -156,7 +156,7 @@ export function openDialog({ title = '', html = '', foot = '', cls = '', onClose
     const root = pickRoot();
     wrap.dataset.theme = root?.dataset.theme || 'dark';
     // 對話框掛在 body，配色變數要從 #picks 複製過來
-    wrap.style.cssText = root ? [...PK_VARS].map((v) => `${v}:${getComputedStyle(root).getPropertyValue(v)}`).join(';') : '';
+    wrap.style.cssText = themeStyle();
     wrap.innerHTML = `<div class="bk"></div><div class="bx" role="dialog" aria-modal="true"><div class="pk-hd"><h3>${title}</h3></div><button class="xx" aria-label="${t('關閉')}">✕</button><div class="ct">${html}</div>${foot ? `<div class="ft">${foot}</div>` : ''}</div>`;
     document.body.appendChild(wrap);
     const d = {
@@ -185,6 +185,7 @@ const PK_VARS = [
     '--pk-up-bg',
     '--pk-dn-bg',
     '--pk-card',
+    '--pk-solid',
     '--pk-card-2',
     '--pk-text',
     '--pk-text-2',
@@ -196,6 +197,16 @@ const PK_VARS = [
     '--pk-brand',
     '--pk-brand-t',
 ];
+// 掛在 body 底下的視窗（對話框、個股詳情）用：把 #picks 目前的配色變數複製成 inline style
+export function themeStyle() {
+    const root = pickRoot();
+    if (!root) return '';
+    const cs = getComputedStyle(root);
+    return PK_VARS.map((v) => `${v}:${cs.getPropertyValue(v)}`).join(';');
+}
+export const cssVar = (name) => (pickRoot() ? getComputedStyle(pickRoot()).getPropertyValue(name).trim() : '');
+// 成交量：一萬以上用「萬」
+export const fmtVol = (v) => (!num(v) || !v ? '-' : v >= 1e8 ? `${(v / 1e8).toFixed(1)}億` : v >= 1e4 ? `${(v / 1e4).toFixed(1)}萬` : String(Math.round(v)));
 document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && stack.length) {
         e.stopPropagation();
