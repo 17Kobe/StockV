@@ -209,8 +209,8 @@ function cardHtml(s) {
     const big = num(pct) && Math.abs(pct) >= 2 ? ' big' : '';
     return `<article class="pk-card ${dir}${s._busy ? ' busy' : ''}${s._err ? ' err' : ''}" data-id="${esc(s.id)}">
       <div class="pk-acts"><button class="a-trade" data-act="trade">${t('交易')}<br>${t('記錄')}</button><button class="a-policy" data-act="policy">${t('策略')}</button><button class="a-del" data-act="del">${t('刪除')}</button><button class="a-more" data-act="more">${t('更多')}</button></div>
-      <div class="pk-cardbar">${CHARTS.map((k, i) => `<button class="cb${i === ci ? ' on' : ''}" data-act="tab" data-i="${i}">${CHART_LABEL[k]}</button>`).join('')}<span class="sp"></span>
-        <button class="cb a-trade" data-act="trade" title="${t('交易記錄')}">📒 ${t('交易')}</button><button class="cb a-policy" data-act="policy" title="${t('策略')}">🎯 ${t('策略')}</button><button class="cb a-del" data-act="del" title="${t('刪除')}">🗑️</button><button class="cb a-more" data-act="more" title="${t('更多')}">⋯</button></div>
+      <div class="pk-cardbar"><button class="cb a-trade" data-act="trade" title="${t('交易記錄')}">📒 ${t('交易')}</button><button class="cb a-policy" data-act="policy" title="${t('策略')}">🎯 ${t('策略')}</button><button class="cb a-del" data-act="del" title="${t('刪除')}">🗑️</button><button class="cb a-more" data-act="more" title="${t('更多')}">⋯</button><span class="sp"></span>
+        ${CHARTS.map((k, i) => `<button class="cb${i === ci ? ' on' : ''}" data-act="tab" data-i="${i}">${CHART_LABEL[k]}</button>`).join('')}</div>
       <div class="pk-main">
         <div class="pk-ncol"><div class="pk-nrow">
           <div class="pk-nl"><div class="pk-nmrow">${logoHtml(s)}<button class="pk-name ${nameClass(s.type)} ${nm.cls}" data-act="detail">${nm.html}${sig}</button></div>
