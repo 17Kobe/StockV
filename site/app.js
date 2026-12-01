@@ -400,9 +400,9 @@
             deco: true,
             noShadow: true,
             // 鐵軌是另一張固定不動的圖，墊在火車底下；vb = 鐵軌圖的 viewBox（跟火車圖同一套 80×80 座標）
-            rail: { src: 'critters/siberian-rail.svg', vb: [-58, -6, 202, 122] },
-            // 火車沿著鐵軌（圖上往左下的斜線）單向行駛：從起點到終點的半程位移（火車圖 viewBox 單位），cyc = 一趟秒數
-            run: [-49.6, 28.6],
+            rail: { src: 'critters/siberian-rail.svg', vb: [-60, 71.01, 200, 9.55] },
+            // 火車沿著鐵軌（畫面水平方向）往左單向行駛：從起點到終點的半程位移（火車圖 viewBox 單位），cyc = 一趟秒數
+            run: [-50, 0],
             cyc: 13,
         }, // 西伯利亞小火車
         {
@@ -1394,6 +1394,610 @@
             deco: true,
             landmark: true,
         }, // 法國／義大利：白朗峰（阿爾卑斯最高峰；isoK 從 1.4 調到 1.2 縮小；跟馬特洪峰重疊到視覺出問題，再往西南拉開到離馬特洪峰約 3.6 度；緯度比馬特洪峰更南，陣列順序排在馬特洪峰後面，才會畫在上層蓋住馬特洪峰，不會互相穿插；兩者都在 LOD_FORCE 保證同時顯示，使用者若之後發現仍會被重疊判定擠掉一個，要再優先保留白朗峰的話要另外調整）
+        {
+            src: 'critters/tateyama-snow-wall.svg',
+            lon: 137.596,
+            lat: 36.58,
+            mode: 'still',
+            face: 'F',
+            iso: 'nature',
+            deco: true,
+            landmark: true,
+        }, // 日本：立山黑部・雪之大谷
+        {
+            src: 'critters/shuri-castle.svg',
+            lon: 127.7195,
+            lat: 26.217,
+            mode: 'still',
+            face: 'F',
+            iso: 'building',
+            deco: true,
+            landmark: true,
+        }, // 日本：沖繩・首里城
+        {
+            src: 'critters/himeji-castle.svg',
+            lon: 134.6939,
+            lat: 34.8394,
+            mode: 'still',
+            face: 'F',
+            iso: 'building',
+            deco: true,
+            landmark: true,
+        }, // 日本：兵庫・姬路城
+        {
+            src: 'critters/kinkakuji.svg',
+            lon: 135.7292,
+            lat: 35.0394,
+            mode: 'still',
+            face: 'F',
+            iso: 'building',
+            deco: true,
+            landmark: true,
+        }, // 日本：京都・金閣寺（鹿苑寺）
+        {
+            src: 'critters/fushimi-inari.svg',
+            lon: 135.7727,
+            lat: 34.9671,
+            mode: 'still',
+            face: 'F',
+            iso: 'nature',
+            isoK: 1.1,
+            deco: true,
+            landmark: true,
+        }, // 日本：京都・伏見稻荷大社
+        {
+            src: 'critters/nara-park.svg',
+            lon: 135.8398,
+            lat: 34.689,
+            mode: 'still',
+            face: 'F',
+            iso: 'building',
+            deco: true,
+            landmark: true,
+        }, // 日本：奈良・東大寺與奈良公園
+        {
+            src: 'critters/bukchon-hanok.svg',
+            lon: 126.9836,
+            lat: 37.5831,
+            mode: 'still',
+            face: 'F',
+            iso: 'building',
+            deco: true,
+            landmark: true,
+        }, // 韓國：北村韓屋村
+        {
+            src: 'critters/kaesong.svg',
+            lon: 126.5581,
+            lat: 37.9692,
+            mode: 'still',
+            face: 'F',
+            iso: 'building',
+            deco: true,
+            landmark: true,
+        }, // 北韓：開城歷史古蹟區（開城南大門、善竹橋）
+        {
+            src: 'critters/myohyangsan.svg',
+            lon: 126.3331,
+            lat: 40.0186,
+            mode: 'still',
+            face: 'F',
+            iso: 'nature',
+            deco: true,
+            landmark: true,
+        }, // 北韓：妙香山與普賢寺
+        {
+            src: 'critters/kim-il-sung-square.svg',
+            lon: 125.7525,
+            lat: 39.0195,
+            mode: 'still',
+            face: 'F',
+            iso: 'building',
+            deco: true,
+            landmark: true,
+        }, // 北韓：金日成廣場（人民大學習堂、主體思想塔）
+        {
+            src: 'critters/nami-island.svg',
+            lon: 127.5258,
+            lat: 37.79,
+            mode: 'still',
+            face: 'F',
+            iso: 'nature',
+            deco: true,
+            landmark: true,
+        }, // 韓國：南怡島
+        {
+            src: 'critters/seoraksan.svg',
+            lon: 128.4656,
+            lat: 38.1194,
+            mode: 'still',
+            face: 'F',
+            iso: 'nature',
+            deco: true,
+            landmark: true,
+        }, // 韓國：雪嶽山國家公園（蔚山岩）
+        {
+            src: 'critters/kenting-baisha.svg',
+            lon: 120.7031,
+            lat: 22.001,
+            mode: 'still',
+            face: 'F',
+            iso: 'nature',
+            deco: true,
+            landmark: true,
+        }, // 台灣：屏東縣恆春鎮
+        {
+            src: 'critters/gaomei-wetland.svg',
+            lon: 120.5495,
+            lat: 24.3122,
+            mode: 'still',
+            face: 'F',
+            iso: 'nature',
+            deco: true,
+            landmark: true,
+        }, // 台灣：台中市清水區
+        {
+            src: 'critters/jiufen-oldstreet.svg',
+            lon: 121.8445,
+            lat: 25.1092,
+            mode: 'still',
+            face: 'F',
+            iso: 'building',
+            deco: true,
+            landmark: true,
+        }, // 台灣：新北市瑞芳區
+        {
+            src: 'critters/yehliu-queen.svg',
+            lon: 121.6914,
+            lat: 25.207,
+            mode: 'still',
+            face: 'F',
+            iso: 'nature',
+            deco: true,
+            landmark: true,
+        }, // 台灣：新北市萬里區
+        {
+            src: 'critters/luye-balloon.svg',
+            lon: 121.1376,
+            lat: 22.914,
+            mode: 'still',
+            face: 'F',
+            iso: 'nature',
+            deco: true,
+            landmark: true,
+        }, // 台灣：台東縣鹿野鄉
+        {
+            src: 'critters/yalong-bay.svg',
+            lon: 109.644,
+            lat: 18.229,
+            mode: 'still',
+            face: 'F',
+            iso: 'nature',
+            deco: true,
+            landmark: true,
+        }, // 中國：海南省三亞市
+        {
+            src: 'critters/cotai-strip.svg',
+            lon: 113.5612,
+            lat: 22.1462,
+            mode: 'still',
+            face: 'F',
+            iso: 'building',
+            deco: true,
+            landmark: true,
+        }, // 中國：澳門路氹城
+        {
+            src: 'critters/hk-disneyland.svg',
+            lon: 114.0413,
+            lat: 22.313,
+            mode: 'still',
+            face: 'F',
+            iso: 'building',
+            deco: true,
+            landmark: true,
+        }, // 中國：香港大嶼山
+        {
+            src: 'critters/tian-tan-buddha.svg',
+            lon: 113.905,
+            lat: 22.254,
+            mode: 'still',
+            face: 'F',
+            iso: 'tower',
+            deco: true,
+            landmark: true,
+        }, // 中國：香港大嶼山昂坪
+        {
+            src: 'critters/gardens-by-the-bay.svg',
+            lon: 103.8636,
+            lat: 1.2816,
+            mode: 'still',
+            face: 'F',
+            iso: 'building',
+            deco: true,
+            landmark: true,
+        }, // 新加坡：Gardens by the Bay
+        {
+            src: 'critters/kinabalu.svg',
+            lon: 116.5586,
+            lat: 6.0753,
+            mode: 'still',
+            face: 'F',
+            iso: 'nature',
+            deco: true,
+            landmark: true,
+        }, // 馬來西亞：Mount Kinabalu
+        {
+            src: 'critters/hoi-an.svg',
+            lon: 108.338,
+            lat: 15.8801,
+            mode: 'still',
+            face: 'F',
+            iso: 'building',
+            isoK: 1.1,
+            deco: true,
+            landmark: true,
+        }, // 越南：Hội An Ancient Town
+        {
+            src: 'critters/tanah-lot.svg',
+            lon: 115.0868,
+            lat: -8.6212,
+            mode: 'still',
+            face: 'F',
+            iso: 'building',
+            deco: true,
+            landmark: true,
+        }, // 印尼：Pura Tanah Lot
+        {
+            src: 'critters/banaue-terraces.svg',
+            lon: 121.06,
+            lat: 16.919,
+            mode: 'still',
+            face: 'F',
+            iso: 'nature',
+            isoK: 1.1,
+            deco: true,
+            landmark: true,
+        }, // 菲律賓：Banaue Rice Terraces
+        {
+            src: 'critters/malacca-stadthuys.svg',
+            lon: 102.249,
+            lat: 2.1942,
+            mode: 'still',
+            face: 'F',
+            iso: 'building',
+            isoK: 1.1,
+            deco: true,
+            landmark: true,
+        }, // 馬來西亞：Stadthuys, Melaka
+        {
+            src: 'critters/shwedagon.svg',
+            lon: 96.1497,
+            lat: 16.7983,
+            mode: 'still',
+            face: 'F',
+            iso: 'tower',
+            deco: true,
+            landmark: true,
+        }, // 緬甸：Shwedagon Pagoda
+        {
+            src: 'critters/luang-prabang.svg',
+            lon: 102.1424,
+            lat: 19.8977,
+            mode: 'still',
+            face: 'F',
+            iso: 'building',
+            deco: true,
+            landmark: true,
+        }, // 寮國：Wat Xieng Thong, Luang Prabang
+        {
+            src: 'critters/bora-bora.svg',
+            lon: -151.7415,
+            lat: -16.5004,
+            mode: 'still',
+            face: 'F',
+            iso: 'nature',
+            deco: true,
+            landmark: true,
+        }, // 法屬玻里尼西亞：Bora Bora
+        {
+            src: 'critters/tigers-nest.svg',
+            lon: 89.3632,
+            lat: 27.4916,
+            mode: 'still',
+            face: 'F',
+            iso: 'nature',
+            deco: true,
+            landmark: true,
+        }, // 不丹：帕羅塔克桑寺（Paro Taktsang）
+        {
+            src: 'critters/boudhanath.svg',
+            lon: 85.362,
+            lat: 27.7215,
+            mode: 'still',
+            face: 'F',
+            iso: 'building',
+            deco: true,
+            landmark: true,
+        }, // 尼泊爾：博達哈佛塔（Boudhanath Stupa）
+        {
+            src: 'critters/golden-temple.svg',
+            lon: 74.8765,
+            lat: 31.62,
+            mode: 'still',
+            face: 'F',
+            iso: 'building',
+            deco: true,
+            landmark: true,
+        }, // 印度：哈曼迪爾寺（Harmandir Sahib）
+        {
+            src: 'critters/badshahi-mosque.svg',
+            lon: 74.3098,
+            lat: 31.588,
+            mode: 'still',
+            face: 'F',
+            iso: 'building',
+            isoK: 1.1,
+            deco: true,
+            landmark: true,
+        }, // 巴基斯坦：拉合爾巴德夏希清真寺
+        {
+            src: 'critters/edge-of-the-world.svg',
+            lon: 45.9917,
+            lat: 24.9536,
+            mode: 'still',
+            face: 'F',
+            iso: 'nature',
+            deco: true,
+            landmark: true,
+        }, // 沙烏地阿拉伯：Jebel Fihrayn（圖瓦伊克懸崖）
+        {
+            src: 'critters/kingdom-centre.svg',
+            lon: 46.6744,
+            lat: 24.7114,
+            mode: 'still',
+            face: 'F',
+            iso: 'tower',
+            deco: true,
+            landmark: true,
+        }, // 沙烏地阿拉伯：利雅德王國中心（Kingdom Centre）
+        {
+            src: 'critters/diriyah.svg',
+            lon: 46.5753,
+            lat: 24.7336,
+            mode: 'still',
+            face: 'F',
+            iso: 'building',
+            isoK: 1.1,
+            deco: true,
+            landmark: true,
+        }, // 沙烏地阿拉伯：德拉伊耶阿圖賴夫區（At-Turaif）
+        {
+            src: 'critters/masjid-al-haram.svg',
+            lon: 39.8262,
+            lat: 21.4225,
+            mode: 'still',
+            face: 'F',
+            iso: 'building',
+            isoK: 1.1,
+            deco: true,
+            landmark: true,
+        }, // 沙烏地阿拉伯：麥加禁寺（Masjid al-Haram）
+        {
+            src: 'critters/prophets-mosque.svg',
+            lon: 39.6111,
+            lat: 24.4672,
+            mode: 'still',
+            face: 'F',
+            iso: 'building',
+            deco: true,
+            landmark: true,
+        }, // 沙烏地阿拉伯：麥地那先知寺（Al-Masjid an-Nabawi）
+        {
+            src: 'critters/hegra.svg',
+            lon: 37.9531,
+            lat: 26.7905,
+            mode: 'still',
+            face: 'F',
+            iso: 'nature',
+            deco: true,
+            landmark: true,
+        }, // 沙烏地阿拉伯：黑格拉（瑪甸沙勒）Qasr al-Farid
+        {
+            src: 'critters/elbrus.svg',
+            lon: 42.4453,
+            lat: 43.3499,
+            mode: 'still',
+            face: 'F',
+            iso: 'nature',
+            deco: true,
+            landmark: true,
+        }, // 俄羅斯：卡巴爾達-巴爾卡爾共和國
+        {
+            src: 'critters/nyhavn.svg',
+            lon: 12.5907,
+            lat: 55.6797,
+            mode: 'still',
+            face: 'F',
+            iso: 'building',
+            deco: true,
+            landmark: true,
+        }, // 丹麥：哥本哈根
+        {
+            src: 'critters/charles-bridge.svg',
+            lon: 14.4114,
+            lat: 50.0865,
+            mode: 'still',
+            face: 'F',
+            iso: 'building',
+            isoK: 1.1,
+            deco: true,
+            landmark: true,
+        }, // 捷克：布拉格
+        {
+            src: 'critters/prague-old-town-square.svg',
+            lon: 14.4213,
+            lat: 50.0875,
+            mode: 'still',
+            face: 'F',
+            iso: 'building',
+            isoK: 1.1,
+            deco: true,
+            landmark: true,
+        }, // 捷克：布拉格
+        {
+            src: 'critters/belem-tower.svg',
+            lon: -9.216,
+            lat: 38.6916,
+            mode: 'still',
+            face: 'F',
+            iso: 'tower',
+            deco: true,
+            landmark: true,
+        }, // 葡萄牙：里斯本
+        {
+            src: 'critters/norway-fjord.svg',
+            lon: 7.094,
+            lat: 62.1015,
+            mode: 'still',
+            face: 'F',
+            iso: 'nature',
+            isoK: 1.1,
+            deco: true,
+            landmark: true,
+        }, // 挪威：蓋倫格峽灣（布道石在呂瑟峽灣）
+        {
+            src: 'critters/dubrovnik.svg',
+            lon: 18.11,
+            lat: 42.641,
+            mode: 'still',
+            face: 'F',
+            iso: 'building',
+            isoK: 1.1,
+            deco: true,
+            landmark: true,
+        }, // 克羅埃西亞：杜布羅夫尼克
+        {
+            src: 'critters/edinburgh-castle.svg',
+            lon: -3.1999,
+            lat: 55.9486,
+            mode: 'still',
+            face: 'F',
+            iso: 'building',
+            deco: true,
+            landmark: true,
+        }, // 英國：蘇格蘭愛丁堡
+        {
+            src: 'critters/sphinx.svg',
+            lon: 31.1376,
+            lat: 29.9753,
+            mode: 'still',
+            face: 'F',
+            iso: 'building',
+            deco: true,
+            landmark: true,
+        }, // 埃及：吉薩
+        {
+            src: 'critters/chefchaouen.svg',
+            lon: -5.2636,
+            lat: 35.1688,
+            mode: 'still',
+            face: 'F',
+            iso: 'building',
+            isoK: 1.2,
+            deco: true,
+            landmark: true,
+        }, // 摩洛哥：舍夫沙萬
+        {
+            src: 'critters/sossusvlei.svg',
+            lon: 15.2833,
+            lat: -24.7333,
+            mode: 'still',
+            face: 'F',
+            iso: 'nature',
+            deco: true,
+            landmark: true,
+        }, // 納米比亞：納米布－諾克盧福國家公園
+        {
+            src: 'critters/zanzibar-stone-town.svg',
+            lon: 39.189,
+            lat: -6.163,
+            mode: 'still',
+            face: 'F',
+            iso: 'building',
+            isoK: 1.1,
+            deco: true,
+            landmark: true,
+        }, // 坦尚尼亞：尚吉巴
+        {
+            src: 'critters/lencois.svg',
+            lon: -43.1289,
+            lat: -2.4856,
+            mode: 'still',
+            face: 'F',
+            iso: 'nature',
+            deco: true,
+            landmark: true,
+        }, // 巴西：馬拉尼昂州
+        {
+            src: 'critters/quebec-old-city.svg',
+            lon: -71.205,
+            lat: 46.8118,
+            mode: 'still',
+            face: 'F',
+            iso: 'building',
+            deco: true,
+            landmark: true,
+        }, // 加拿大：魁北克市
+        {
+            src: 'critters/havana-cars.svg',
+            lon: -82.3594,
+            lat: 23.1352,
+            mode: 'still',
+            face: 'F',
+            iso: 'building',
+            deco: true,
+            landmark: true,
+        }, // 古巴：哈瓦那
+        {
+            src: 'critters/tikal.svg',
+            lon: -89.6237,
+            lat: 17.2221,
+            mode: 'still',
+            face: 'F',
+            iso: 'building',
+            deco: true,
+            landmark: true,
+        }, // 瓜地馬拉：佩滕省
+        {
+            src: 'critters/perito-moreno.svg',
+            lon: -73.05,
+            lat: -50.49,
+            mode: 'still',
+            face: 'F',
+            iso: 'nature',
+            deco: true,
+            landmark: true,
+        }, // 阿根廷：冰川國家公園
+        {
+            src: 'critters/hawaii-volcano.svg',
+            lon: -155.2834,
+            lat: 19.4069,
+            mode: 'still',
+            face: 'F',
+            iso: 'nature',
+            deco: true,
+            landmark: true,
+        }, // 美國：夏威夷火山國家公園
+        {
+            src: 'critters/central-park.svg',
+            lon: -73.9654,
+            lat: 40.7829,
+            mode: 'still',
+            face: 'F',
+            iso: 'building',
+            isoK: 1.3,
+            deco: true,
+            landmark: true,
+        }, // 美國：紐約
         {
             src: 'critters/kilimanjaro.svg',
             lon: 37.3556,
