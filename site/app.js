@@ -657,7 +657,7 @@
         {
             src: 'critters/gassho-house.svg',
             lon: 136.9,
-            lat: 36.2,
+            lat: 35.7,
             mode: 'still',
             face: 'F',
             iso: 'building',
@@ -699,7 +699,7 @@
         { src: 'critters/windmill.svg', lon: 4.9, lat: 52.3, mode: 'still', face: 'F', iso: 'building', deco: true, landmark: true }, // 荷蘭風車
         {
             src: 'critters/great-blue-hole.svg',
-            lon: -87.5,
+            lon: -87,
             lat: 17.3,
             mode: 'still',
             face: 'F',
@@ -729,16 +729,6 @@
             deco: true,
             landmark: true,
         }, // 兵馬俑
-        {
-            src: 'critters/gyeongbokgung.svg',
-            lon: 126.98,
-            lat: 37.58,
-            mode: 'still',
-            face: 'F',
-            iso: 'building',
-            deco: true,
-            landmark: true,
-        }, // 景福宮
         {
             src: 'critters/n-seoul-tower.svg',
             lon: 127.542,
@@ -948,7 +938,7 @@
         {
             src: 'critters/bali.svg',
             lon: 115.19,
-            lat: -8.41,
+            lat: -8.91,
             mode: 'still',
             face: 'F',
             iso: 'nature',
@@ -1032,7 +1022,6 @@
         { src: 'critters/piranha.svg', lon: -60.0, lat: -2.0, mode: 'swim', face: 'R', iso: 'small', sea: true, deco: true }, // 南美：食人魚群游（素材朝右畫）
         // ── 國家代表動物改成獨立裝飾項目（原本掛在旗幟卡片上，跟旗幟卡片脫勾）：跟其它裝飾動物
         // 一樣受全球視角名額限制（見 LOD_DEMOTE），markets.json 對應的 "a" 欄位已拿掉 ──────────
-        { src: 'critters/formosan-sika-deer.svg', lon: 121.3, lat: 23.9, mode: 'wander', iso: 'animal', deco: true, maxDeg: 2 }, // 台灣：梅花鹿（台灣特有亞種，原本用一般的鹿）
         { src: 'critters/deer.svg', lon: 16.5, lat: 60.5, mode: 'wander', iso: 'animal', isoK: 1.3, deco: true, maxDeg: 2 }, // 瑞典：鹿（isoK 1.3 放大）
         { src: 'critters/shiba-inu.svg', lon: 139.5, lat: 35.8, mode: 'wander', iso: 'small', deco: true, maxDeg: 2 }, // 日本：柴犬
         {
@@ -1093,7 +1082,7 @@
         {
             src: 'critters/panama-canal.svg',
             lon: -79.52,
-            lat: 9.08,
+            lat: 8.58,
             mode: 'still',
             face: 'F',
             iso: 'building',
@@ -1321,17 +1310,6 @@
             landmark: true,
         }, // 美國：好萊塢標誌
         {
-            src: 'critters/alishan-train.svg',
-            lon: 120.8025,
-            lat: 23.5088,
-            mode: 'still',
-            face: 'F',
-            iso: 'building',
-            isoK: 0.8,
-            deco: true,
-            landmark: true,
-        }, // 台灣：阿里山森林小火車
-        {
             src: 'critters/itsukushima-torii.svg',
             lon: 132.32,
             lat: 34.296,
@@ -1388,7 +1366,7 @@
         }, // 瑞士/義大利：馬特洪峰（isoK 從 1.4 調到 1.2 縮小；緯度比白朗峰更北，陣列順序排在白朗峰前面，畫在下層，南邊的白朗峰才會蓋在它上面，跟其他地標的「緯度南排後面＝畫在上層」規則一致）
         {
             src: 'critters/mont-blanc.svg',
-            lon: 4.3,
+            lon: 4.8,
             lat: 45.2,
             mode: 'still',
             face: 'F',
@@ -1419,16 +1397,6 @@
             deco: true,
             landmark: true,
         }, // 日本：沖繩・首里城
-        {
-            src: 'critters/himeji-castle.svg',
-            lon: 134.6939,
-            lat: 34.8394,
-            mode: 'still',
-            face: 'F',
-            iso: 'building',
-            deco: true,
-            landmark: true,
-        }, // 日本：兵庫・姬路城
         {
             src: 'critters/kinkakuji.svg',
             lon: 135.7292,
@@ -1461,16 +1429,6 @@
             landmark: true,
         }, // 日本：奈良・東大寺與奈良公園
         {
-            src: 'critters/bukchon-hanok.svg',
-            lon: 126.9836,
-            lat: 37.5831,
-            mode: 'still',
-            face: 'F',
-            iso: 'building',
-            deco: true,
-            landmark: true,
-        }, // 韓國：北村韓屋村
-        {
             src: 'critters/kaesong.svg',
             lon: 126.5581,
             lat: 37.9692,
@@ -1480,6 +1438,17 @@
             deco: true,
             landmark: true,
         }, // 北韓：開城歷史古蹟區（開城南大門、善竹橋）
+        {
+            src: 'critters/bukchon-hanok.svg',
+            lon: 126.9836,
+            lat: 37.5831,
+            mode: 'still',
+            face: 'F',
+            iso: 'building',
+            isoK: 0.7,
+            deco: true,
+            landmark: true,
+        }, // 韓國：北村韓屋村
         {
             src: 'critters/myohyangsan.svg',
             lon: 126.3331,
@@ -1524,13 +1493,23 @@
             landmark: true,
         }, // 韓國：雪嶽山國家公園（蔚山岩）
         {
+            src: 'critters/gyeongbokgung.svg',
+            lon: 126.98,
+            lat: 37.58,
+            mode: 'still',
+            face: 'F',
+            iso: 'building',
+            deco: true,
+            landmark: true,
+        }, // 景福宮
+        {
             src: 'critters/kenting-baisha.svg',
             lon: 120.7031,
-            lat: 22.001,
+            lat: 21.801,
             mode: 'still',
             face: 'F',
             iso: 'nature',
-            isoK: 0.64,
+            isoK: 0.41,
             deco: true,
             landmark: true,
         }, // 台灣：屏東縣恆春鎮
@@ -1541,32 +1520,22 @@
             mode: 'still',
             face: 'F',
             iso: 'nature',
-            isoK: 0.64,
+            isoK: 0.512,
             deco: true,
             landmark: true,
         }, // 台灣：台中市清水區
-        {
-            src: 'critters/jiufen-oldstreet.svg',
-            lon: 121.8445,
-            lat: 25.1092,
-            mode: 'still',
-            face: 'F',
-            iso: 'building',
-            isoK: 0.8,
-            deco: true,
-            landmark: true,
-        }, // 台灣：新北市瑞芳區
-        {
-            src: 'critters/yehliu-queen.svg',
-            lon: 121.6914,
-            lat: 25.207,
-            mode: 'still',
-            face: 'F',
-            iso: 'nature',
-            isoK: 0.8,
-            deco: true,
-            landmark: true,
-        }, // 台灣：新北市萬里區
+        // 暫時不顯示（使用者要求台灣先不要出現這個地標；要恢復就把下面這個物件的 // 拿掉）
+        // {
+        //     src: 'critters/yehliu-queen.svg',
+        //     lon: 121.6914,
+        //     lat: 25.207,
+        //     mode: 'still',
+        //     face: 'F',
+        //     iso: 'nature',
+        //     isoK: 0.512,
+        //     deco: true,
+        //     landmark: true,
+        // }, // 台灣：新北市萬里區
         {
             src: 'critters/luye-balloon.svg',
             lon: 121.1376,
@@ -1632,7 +1601,7 @@
         {
             src: 'critters/kinabalu.svg',
             lon: 116.559,
-            lat: 5.575,
+            lat: 5.075,
             mode: 'still',
             face: 'F',
             iso: 'nature',
@@ -1641,8 +1610,8 @@
         }, // 馬來西亞：Mount Kinabalu
         {
             src: 'critters/hoi-an.svg',
-            lon: 107.838,
-            lat: 15.38,
+            lon: 107.338,
+            lat: 14.88,
             mode: 'still',
             face: 'F',
             iso: 'building',
@@ -1893,8 +1862,8 @@
         }, // 克羅埃西亞：杜布羅夫尼克
         {
             src: 'critters/edinburgh-castle.svg',
-            lon: -3.1999,
-            lat: 55.9486,
+            lon: -3.7,
+            lat: 55.949,
             mode: 'still',
             face: 'F',
             iso: 'building',
@@ -1913,8 +1882,8 @@
         }, // 埃及：吉薩
         {
             src: 'critters/chefchaouen.svg',
-            lon: -5.2636,
-            lat: 35.1688,
+            lon: -5.264,
+            lat: 34.469,
             mode: 'still',
             face: 'F',
             iso: 'building',
@@ -1924,8 +1893,8 @@
         }, // 摩洛哥：舍夫沙萬
         {
             src: 'critters/sossusvlei.svg',
-            lon: 15.2833,
-            lat: -24.7333,
+            lon: 15.783,
+            lat: -24.733,
             mode: 'still',
             face: 'F',
             iso: 'nature',
@@ -2060,8 +2029,8 @@
         { src: 'critters/iceberg.svg', lon: -30.0, lat: -65.0, mode: 'still', iso: 'nature', sea: true, deco: true, landmark: true }, // 南大洋：漂浮冰山
         {
             src: 'critters/table-mountain.svg',
-            lon: 18.4232,
-            lat: -33.9628,
+            lon: 19.423,
+            lat: -33.963,
             mode: 'still',
             face: 'F',
             iso: 'nature',
@@ -2080,18 +2049,6 @@
             landmark: true,
         }, // 土庫曼：地獄之門
         // ── 第九批補充（太魯閣、雷門燈籠、雙層巴士、凱旋門） ──────────
-        {
-            src: 'critters/taroko-gorge.svg',
-            lon: 121.62,
-            lat: 24.16,
-            mode: 'still',
-            face: 'F',
-            iso: 'building',
-            isoK: 0.528,
-            sea: true,
-            deco: true,
-            landmark: true,
-        }, // 台灣：太魯閣峽谷（isoK 0.66 → 實際 s≈1.0，跟阿里山小火車看起來差不多大）
         {
             src: 'critters/kaminarimon-lantern.svg',
             lon: 139.296,
@@ -2114,16 +2071,6 @@
             landmark: true,
         }, // 法國：凱旋門
         // ── 第十批補充（剩下 9 個：黑熊、龜船、天壇、舞龍、海狸、騎警、熱氣球、啤酒節、嘟嘟車） ──
-        {
-            src: 'critters/formosan-black-bear.svg',
-            lon: 121.05,
-            lat: 23.25,
-            mode: 'wander',
-            iso: 'animal',
-            isoK: 0.7,
-            deco: true,
-            maxDeg: 1,
-        }, // 台灣：台灣黑熊：往南移到中央山脈南段，讓出日月潭的位置（isoK 0.7 縮小）
         {
             src: 'critters/turtle-ship.svg',
             lon: 128.3,
@@ -2246,26 +2193,15 @@
         {
             src: 'critters/seongsan-ilchulbong.svg',
             lon: 126.94,
-            lat: 33.46,
+            lat: 32.96,
             mode: 'still',
             face: 'F',
             iso: 'nature',
-            isoK: 0.8,
+            isoK: 0.64,
             sea: true,
             deco: true,
             landmark: true,
         }, // 南韓：濟州城山日出峰
-        {
-            src: 'critters/yushan.svg',
-            lon: 121.05,
-            lat: 23.55,
-            mode: 'still',
-            face: 'F',
-            iso: 'nature',
-            isoK: 0.85,
-            deco: true,
-            landmark: true,
-        }, // 台灣：玉山（isoK 從 0.6 調到 0.85 放大）
         {
             src: 'critters/jiuzhaigou.svg',
             lon: 103.9,
@@ -2288,6 +2224,16 @@
             deco: true,
             landmark: true,
         }, // 日本：大阪環球影城：原座標跟大阪城太近，實測要放到 k>=9 才會出現，拉開距離修正
+        {
+            src: 'critters/himeji-castle.svg',
+            lon: 134.6939,
+            lat: 34.8394,
+            mode: 'still',
+            face: 'F',
+            iso: 'building',
+            deco: true,
+            landmark: true,
+        }, // 日本：兵庫・姬路城
         {
             src: 'critters/osaka-castle.svg',
             lon: 134.607,
@@ -2409,16 +2355,49 @@
         { src: 'critters/el-nido.svg', lon: 119.39, lat: 11.18, mode: 'still', face: 'F', iso: 'nature', isoK: 0.7, sea: true, deco: true, landmark: true }, // 菲律賓：巴拉望愛妮島
         { src: 'critters/puerto-princesa-underground-river.svg', lon: 118.92, lat: 10.19, mode: 'still', face: 'F', iso: 'nature', isoK: 0.7, sea: true, deco: true, landmark: true }, // 菲律賓：巴拉望地下河（緯度比愛妮島更南，搬到這裡排在它後面，陣列順序後面＝畫在上層，才不會被愛妮島蓋住；isoK 0.7 縮小）
         { src: 'critters/farm-tomita.svg', lon: 142.44, lat: 43.42, mode: 'still', face: 'F', iso: 'nature', isoK: 0.7, deco: true, landmark: true }, // 日本：北海道富良野富田農場
-        { src: 'critters/kaohsiung-music-center.svg', lon: 120.5, lat: 22.64, mode: 'still', face: 'F', iso: 'building', isoK: 0.7, deco: true, landmark: true }, // 台灣：高雄流行音樂中心（真實位置 120.30, 22.62 跟駁二幾乎重疊，往東拉開約 0.2 度）
-        { src: 'critters/liushidan-daylily.svg', lon: 121.38, lat: 23.2, mode: 'still', face: 'F', iso: 'nature', isoK: 0.7, deco: true, landmark: true }, // 台灣：花蓮六十石山金針花海（真實位置 121.28, 23.06，跟台灣黑熊、伯朗大道太近，往東北挪）
+        { src: 'critters/liushidan-daylily.svg', lon: 121.38, lat: 23.2, mode: 'still', face: 'F', iso: 'nature', isoK: 0.56, deco: true, landmark: true }, // 台灣：花蓮六十石山金針花海（真實位置 121.28, 23.06，跟台灣黑熊、伯朗大道太近，往東北挪）
         { src: 'critters/mr-brown-avenue.svg', lon: 121.18, lat: 22.82, mode: 'still', face: 'F', iso: 'nature', isoK: 0.7, deco: true, landmark: true }, // 台灣：台東池上伯朗大道（真實位置 121.21, 23.11，跟六十石山只差 0.1 度，往南挪）
-        { src: 'critters/anping-fort.svg', lon: 120.12, lat: 23.0, mode: 'still', face: 'F', iso: 'building', isoK: 0.56, deco: true, landmark: true }, // 台灣：台南安平古堡
-        { src: 'critters/chihkan-tower.svg', lon: 120.38, lat: 23.14, mode: 'still', face: 'F', iso: 'building', isoK: 0.7, deco: true, landmark: true }, // 台灣：台南赤崁樓（真實位置 120.20, 23.00 跟安平古堡只差 0.04 度，往東北拉開約 0.25 度）
-        { src: 'critters/cingjing-farm.svg', lon: 121.12, lat: 24.2, mode: 'still', face: 'F', iso: 'nature', isoK: 0.7, deco: true, landmark: true }, // 台灣：南投清境農場（真實位置 121.16, 24.05，跟梅花鹿、日月潭太近，往北挪）
+        { src: 'critters/chihkan-tower.svg', lon: 120.38, lat: 23.14, mode: 'still', face: 'F', iso: 'building', isoK: 0.448, deco: true, landmark: true }, // 台灣：台南赤崁樓（真實位置 120.20, 23.00 跟安平古堡只差 0.04 度，往東北拉開約 0.25 度）
+        { src: 'critters/anping-fort.svg', lon: 120.12, lat: 23.0, mode: 'still', face: 'F', iso: 'building', isoK: 0.448, deco: true, landmark: true }, // 台灣：台南安平古堡
+        { src: 'critters/cingjing-farm.svg', lon: 121.12, lat: 24.2, mode: 'still', face: 'F', iso: 'nature', isoK: 0.448, deco: true, landmark: true }, // 台灣：南投清境農場（真實位置 121.16, 24.05，跟梅花鹿、日月潭太近，往北挪）
+        {
+            src: 'critters/yushan.svg',
+            lon: 121.05,
+            lat: 23.55,
+            mode: 'still',
+            face: 'F',
+            iso: 'nature',
+            isoK: 0.544,
+            deco: true,
+            landmark: true,
+        }, // 台灣：玉山（isoK 從 0.6 調到 0.85 放大）
+        {
+            src: 'critters/alishan-train.svg',
+            lon: 120.8025,
+            lat: 23.5088,
+            mode: 'still',
+            face: 'F',
+            iso: 'building',
+            isoK: 0.64,
+            deco: true,
+            landmark: true,
+        }, // 台灣：阿里山森林小火車
+        {
+            src: 'critters/taroko-gorge.svg',
+            lon: 121.62,
+            lat: 24.16,
+            mode: 'still',
+            face: 'F',
+            iso: 'building',
+            isoK: 0.528,
+            sea: true,
+            deco: true,
+            landmark: true,
+        }, // 台灣：太魯閣峽谷（isoK 0.66 → 實際 s≈1.0，跟阿里山小火車看起來差不多大）
         { src: 'critters/penghu-bridge.svg', lon: 119.58, lat: 23.65, mode: 'still', face: 'F', iso: 'building', isoK: 0.56, sea: true, deco: true, landmark: true }, // 台灣：澎湖跨海大橋
         { src: 'critters/qimei-twin-hearts.svg', lon: 119.42, lat: 23.2, mode: 'still', face: 'F', iso: 'nature', isoK: 0.448, sea: true, deco: true, landmark: true }, // 台灣：澎湖七美雙心石滬
-        { src: 'critters/kinmen-deyue-tower.svg', lon: 118.3, lat: 24.41, mode: 'still', face: 'F', iso: 'building', isoK: 0.72, deco: true, landmark: true }, // 台灣：金門得月樓（1.3 太大，調到 0.9）
-        { src: 'critters/matsu-qinbi.svg', lon: 119.96, lat: 26.22, mode: 'still', face: 'F', iso: 'building', isoK: 0.72, sea: true, deco: true, landmark: true }, // 台灣：馬祖北竿芹壁聚落（1.3 太大，調到 0.9）
+        { src: 'critters/kinmen-deyue-tower.svg', lon: 118.3, lat: 24.41, mode: 'still', face: 'F', iso: 'building', isoK: 0.576, deco: true, landmark: true }, // 台灣：金門得月樓（1.3 太大，調到 0.9）
+        { src: 'critters/matsu-qinbi.svg', lon: 119.96, lat: 26.22, mode: 'still', face: 'F', iso: 'building', isoK: 0.576, sea: true, deco: true, landmark: true }, // 台灣：馬祖北竿芹壁聚落（1.3 太大，調到 0.9）
         { src: 'critters/provence-lavender.svg', lon: 5.98, lat: 43.84, mode: 'still', face: 'F', iso: 'nature', isoK: 1.0, deco: true, landmark: true }, // 法國：普羅旺斯薰衣草田（isoK 從 0.7 調到 1.0 放大）
         { src: 'critters/dutch-tulips.svg', lon: 5.75, lat: 52.7, mode: 'still', face: 'F', iso: 'nature', isoK: 0.7, deco: true, landmark: true }, // 荷蘭：東北圩田鬱金香花田（庫肯霍夫一帶跟荷蘭風車太近，改放荷蘭最大的鬱金香產區）
         { src: 'critters/algonquin-maple.svg', lon: -78.4, lat: 45.6, mode: 'still', face: 'F', iso: 'nature', isoK: 0.7, deco: true, landmark: true }, // 加拿大：阿岡昆省立公園楓紅
@@ -2767,28 +2746,40 @@
             deco: true,
             landmark: true,
         }, // 帛琉：牛奶湖（往西拉開）
+        // 暫時不顯示（使用者要求台灣先不要出現這個地標；要恢復就把下面這個物件的 // 拿掉）
+        // {
+        //     src: 'critters/national-palace-museum.svg',
+        //     lon: 121.5,
+        //     lat: 25.2,
+        //     mode: 'still',
+        //     face: 'F',
+        //     iso: 'building',
+        //     isoK: 0.512,
+        //     deco: true,
+        //     landmark: false,
+        // }, // 台灣：國立故宮博物院：真實位置在外雙溪（121.55, 25.10），往北移一點，和 101、總統府拉開
         {
-            src: 'critters/national-palace-museum.svg',
-            lon: 121.5,
-            lat: 25.2,
+            src: 'critters/jiufen-oldstreet.svg',
+            lon: 121.8445,
+            lat: 25.1092,
             mode: 'still',
             face: 'F',
             iso: 'building',
-            isoK: 0.64,
+            isoK: 0.512,
             deco: true,
-            landmark: false,
-        }, // 台灣：國立故宮博物院：真實位置在外雙溪（121.55, 25.10），往北移一點，和 101、總統府拉開
+            landmark: true,
+        }, // 台灣：新北市瑞芳區
         {
             src: 'critters/taipei101.svg',
             lon: 121.56,
-            lat: 25.03,
+            lat: 24.73,
             mode: 'still',
             face: 'F',
             iso: 'tower',
             deco: true,
             landmark: true,
         }, // 台北 101
-        { src: 'critters/yilan-traditional-arts.svg', lon: 121.83, lat: 24.69, mode: 'still', face: 'F', iso: 'building', isoK: 0.7, deco: true, landmark: true }, // 台灣：宜蘭國立傳統藝術中心（緯度比台北101更南，搬到這裡排在後面才會蓋在101上面）
+        { src: 'critters/yilan-traditional-arts.svg', lon: 121.83, lat: 24.69, mode: 'still', face: 'F', iso: 'building', isoK: 0.56, deco: true, landmark: true }, // 台灣：宜蘭國立傳統藝術中心（緯度比台北101更南，搬到這裡排在後面才會蓋在101上面）
         {
             src: 'critters/taiwan-presidential-office.svg',
             lon: 121.3,
@@ -2827,11 +2818,23 @@
             mode: 'still',
             face: 'F',
             iso: 'building',
-            isoK: 0.8,
+            isoK: 0.512,
             sea: true,
             deco: true,
             landmark: true,
         }, // 台灣：駁二藝術特區
+        { src: 'critters/kaohsiung-music-center.svg', lon: 120.5, lat: 22.34, mode: 'still', face: 'F', iso: 'building', isoK: 0.56, deco: true, landmark: true }, // 台灣：高雄流行音樂中心（真實位置 120.30, 22.62 跟駁二幾乎重疊，往東拉開約 0.2 度）
+        { src: 'critters/formosan-sika-deer.svg', lon: 121.3, lat: 23.9, mode: 'wander', iso: 'animal', deco: true, maxDeg: 2 }, // 台灣：梅花鹿（台灣特有亞種，原本用一般的鹿）
+        {
+            src: 'critters/formosan-black-bear.svg',
+            lon: 121.05,
+            lat: 23.25,
+            mode: 'wander',
+            iso: 'animal',
+            isoK: 0.7,
+            deco: true,
+            maxDeg: 1,
+        }, // 台灣：台灣黑熊：往南移到中央山脈南段，讓出日月潭的位置（isoK 0.7 縮小）
         {
             src: 'critters/carp-island.svg',
             lon: 135.9,

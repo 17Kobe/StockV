@@ -1,26 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80">
-  <!-- 南投清境農場（2.5D）：低多邊形起伏的青青草原上一群白色綿羊（毛茸茸的白毛團、黑臉黑腳），草原邊圍著木柵欄，坡上一間白牆紅色尖屋頂的歐式小屋（山牆有藍窗與木樑、磚紅煙囪），背後是藍綠色的山巒，山腰雲霧繚繞、天上雲朵漂移（動畫）。光源左上，不描邊 -->
+  <!-- 南投清境農場（2.5D）：低多邊形起伏的青青草原上一群白色綿羊（毛茸茸的白毛團、黑臉黑腳），草原邊圍著木柵欄，坡上一間白牆紅色尖屋頂的歐式小屋（山牆有藍窗與木樑、磚紅煙囪）。光源左上，不描邊 -->
   <g transform="translate(39.3 55.5) scale(1)">
-    <g stroke-width=".3" stroke-linejoin="round">
-    <path d="M1.7 -52L16.4 -25.9L16 -32.6Z" fill="#89a29e" stroke="#89a29e"/>
-    <path d="M1.7 -52L-13.1 -29.8L-12.7 -23.9Z" fill="#9abbb4" stroke="#9abbb4"/>
-    <path d="M1.7 -52L8.6 -19.9L16.4 -25.9Z" fill="#88a19d" stroke="#88a19d"/>
-    <path d="M1.7 -52L-12.7 -23.9L-2.5 -20.2Z" fill="#90b1aa" stroke="#90b1aa"/>
-    <path d="M1.7 -52L-2.5 -20.2L8.6 -19.9Z" fill="#8caaa5" stroke="#8caaa5"/>
-    <path d="M-17.3 -43L-4.8 -24.9L-6.7 -31.3Z" fill="#8aa5a0" stroke="#8aa5a0"/>
-    <path d="M20.8 -44L34.4 -24.8L30.6 -30.9Z" fill="#8aa6a1" stroke="#8aa6a1"/>
-    <path d="M20.8 -44L10.2 -30.4L7.9 -24.3Z" fill="#9cbcb6" stroke="#9cbcb6"/>
-    <path d="M-17.3 -43L-27.7 -30.3L-29.5 -23.8Z" fill="#9bbcb6" stroke="#9bbcb6"/>
-    <path d="M20.8 -44L25.9 -19.6L34.4 -24.8Z" fill="#89a39e" stroke="#89a39e"/>
-    <path d="M-17.3 -43L-11.2 -19.1L-4.8 -24.9Z" fill="#89a39f" stroke="#89a39f"/>
-    <path d="M-17.3 -43L-29.5 -23.8L-21.8 -19.2Z" fill="#92b5ae" stroke="#92b5ae"/>
-    <path d="M20.8 -44L7.9 -24.3L14.8 -18.1Z" fill="#94b8b0" stroke="#94b8b0"/>
-    <path d="M-17.3 -43L-21.8 -19.2L-11.2 -19.1Z" fill="#8daba6" stroke="#8daba6"/>
-    <path d="M20.8 -44L14.8 -18.1L25.9 -19.6Z" fill="#8ba8a3" stroke="#8ba8a3"/>
-    </g>
-    <ellipse cx="-25.6" cy="-29" rx="4.5" ry="2.6" fill="#ffffff" opacity="0.95"/><ellipse cx="-20" cy="-30.2" rx="5.4" ry="3.3" fill="#ffffff" opacity="0.95"/><ellipse cx="-15.1" cy="-28.9" rx="3.9" ry="2.2" fill="#ffffff" opacity="0.95"/><ellipse cx="-20.3" cy="-27.5" rx="9.3" ry="1.2" fill="#dde6f0" opacity="0.85"/>
-    <ellipse cx="-3.7" cy="-32" rx="5.1" ry="2.9" fill="#ffffff" opacity="0.95"/><ellipse cx="2.6" cy="-33.4" rx="6.1" ry="3.7" fill="#ffffff" opacity="0.95"/><ellipse cx="8.2" cy="-31.8" rx="4.4" ry="2.5" fill="#ffffff" opacity="0.95"/><ellipse cx="2.2" cy="-30.3" rx="10.5" ry="1.4" fill="#dde6f0" opacity="0.85"/>
-    <ellipse cx="18" cy="-28" rx="4.2" ry="2.4" fill="#ffffff" opacity="0.95"/><ellipse cx="23.2" cy="-29.1" rx="5" ry="3.1" fill="#ffffff" opacity="0.95"/><ellipse cx="27.8" cy="-27.9" rx="3.6" ry="2.1" fill="#ffffff" opacity="0.95"/><ellipse cx="22.9" cy="-26.6" rx="8.7" ry="1.1" fill="#dde6f0" opacity="0.85"/>
     <path d="M33.1 -2.2L32.2 2.1L32.2 6.8L33.1 2.5Z" fill="#46823d"/>
     <path d="M32.2 2.1L30.1 5.7L30.1 10.4L32.2 6.8Z" fill="#46823d"/>
     <path d="M30.1 5.7L27.1 8.7L27.1 13.4L30.1 10.4Z" fill="#46823d"/>
@@ -257,6 +237,5 @@
     <circle cx="28.6" cy="-0.1" r="2.2" fill="#3d8433"/>
     <circle cx="28.2" cy="-0.3" r="1.7" fill="#5aae45"/>
     <circle cx="27.7" cy="-0.9" r="0.8" fill="#86d25e"/>
-    <g><animateTransform attributeName="transform" type="translate" additive="sum" values="0 0;2.2 0;0 0;-2.2 0;0 0" dur="8.5s" begin="0s" repeatCount="indefinite" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1;.45 0 .55 1;.45 0 .55 1"/><ellipse cx="20.2" cy="-26" rx="3.6" ry="2" fill="#ffffff" opacity="0.93"/><ellipse cx="24.6" cy="-27" rx="4.3" ry="2.6" fill="#ffffff" opacity="0.93"/><ellipse cx="28.6" cy="-25.9" rx="3.1" ry="1.8" fill="#ffffff" opacity="0.93"/><ellipse cx="24.4" cy="-24.8" rx="7.4" ry="1" fill="#dde6f0" opacity="0.85"/></g>
   </g>
 </svg>
