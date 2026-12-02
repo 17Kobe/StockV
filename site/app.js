@@ -688,7 +688,7 @@
         }, // 馬爾地夫水上屋
         {
             src: 'critters/sigiriya.svg',
-            lon: 80.76,
+            lon: 80.26,
             lat: 7.96,
             mode: 'still',
             face: 'F',
@@ -1428,27 +1428,18 @@
             deco: true,
             landmark: true,
         }, // 日本：奈良・東大寺與奈良公園
-        {
-            src: 'critters/kaesong.svg',
-            lon: 126.5581,
-            lat: 37.9692,
-            mode: 'still',
-            face: 'F',
-            iso: 'building',
-            deco: true,
-            landmark: true,
-        }, // 北韓：開城歷史古蹟區（開城南大門、善竹橋）
-        {
-            src: 'critters/bukchon-hanok.svg',
-            lon: 126.9836,
-            lat: 37.5831,
-            mode: 'still',
-            face: 'F',
-            iso: 'building',
-            isoK: 0.7,
-            deco: true,
-            landmark: true,
-        }, // 韓國：北村韓屋村
+        // 暫時不顯示（使用者要求先不要出現這個地標；要恢復就把下面這個物件的 // 拿掉）
+        // {
+        //     src: 'critters/bukchon-hanok.svg',
+        //     lon: 126.9836,
+        //     lat: 37.5831,
+        //     mode: 'still',
+        //     face: 'F',
+        //     iso: 'building',
+        //     isoK: 0.7,
+        //     deco: true,
+        //     landmark: true,
+        // }, // 韓國：北村韓屋村
         {
             src: 'critters/myohyangsan.svg',
             lon: 126.3331,
@@ -1470,17 +1461,18 @@
             deco: true,
             landmark: true,
         }, // 北韓：金日成廣場（人民大學習堂、主體思想塔）
-        {
-            src: 'critters/nami-island.svg',
-            lon: 127.5258,
-            lat: 37.79,
-            mode: 'still',
-            face: 'F',
-            iso: 'nature',
-            isoK: 0.8,
-            deco: true,
-            landmark: true,
-        }, // 韓國：南怡島
+        // 暫時不顯示（使用者要求先不要出現這個地標；要恢復就把下面這個物件的 // 拿掉）
+        // {
+        //     src: 'critters/nami-island.svg',
+        //     lon: 127.5258,
+        //     lat: 37.79,
+        //     mode: 'still',
+        //     face: 'F',
+        //     iso: 'nature',
+        //     isoK: 0.8,
+        //     deco: true,
+        //     landmark: true,
+        // }, // 韓國：南怡島
         {
             src: 'critters/seoraksan.svg',
             lon: 127.966,
@@ -1492,6 +1484,16 @@
             deco: true,
             landmark: true,
         }, // 韓國：雪嶽山國家公園（蔚山岩）
+        {
+            src: 'critters/kaesong.svg',
+            lon: 126.5581,
+            lat: 37.9692,
+            mode: 'still',
+            face: 'F',
+            iso: 'building',
+            deco: true,
+            landmark: true,
+        }, // 北韓：開城歷史古蹟區（開城南大門、善竹橋）
         {
             src: 'critters/gyeongbokgung.svg',
             lon: 126.98,
@@ -1601,7 +1603,7 @@
         {
             src: 'critters/kinabalu.svg',
             lon: 116.559,
-            lat: 5.075,
+            lat: 4.575,
             mode: 'still',
             face: 'F',
             iso: 'nature',
@@ -2359,7 +2361,8 @@
         { src: 'critters/mr-brown-avenue.svg', lon: 121.18, lat: 22.82, mode: 'still', face: 'F', iso: 'nature', isoK: 0.7, deco: true, landmark: true }, // 台灣：台東池上伯朗大道（真實位置 121.21, 23.11，跟六十石山只差 0.1 度，往南挪）
         { src: 'critters/chihkan-tower.svg', lon: 120.38, lat: 23.14, mode: 'still', face: 'F', iso: 'building', isoK: 0.448, deco: true, landmark: true }, // 台灣：台南赤崁樓（真實位置 120.20, 23.00 跟安平古堡只差 0.04 度，往東北拉開約 0.25 度）
         { src: 'critters/anping-fort.svg', lon: 120.12, lat: 23.0, mode: 'still', face: 'F', iso: 'building', isoK: 0.448, deco: true, landmark: true }, // 台灣：台南安平古堡
-        { src: 'critters/cingjing-farm.svg', lon: 121.12, lat: 24.2, mode: 'still', face: 'F', iso: 'nature', isoK: 0.448, deco: true, landmark: true }, // 台灣：南投清境農場（真實位置 121.16, 24.05，跟梅花鹿、日月潭太近，往北挪）
+        // 暫時不顯示（使用者要求先不要出現這個地標；要恢復就把下面這個物件的 // 拿掉）
+        // { src: 'critters/cingjing-farm.svg', lon: 121.12, lat: 24.2, mode: 'still', face: 'F', iso: 'nature', isoK: 0.448, deco: true, landmark: true }, // 台灣：南投清境農場（真實位置 121.16, 24.05，跟梅花鹿、日月潭太近，往北挪）
         {
             src: 'critters/yushan.svg',
             lon: 121.05,
@@ -2765,7 +2768,7 @@
             mode: 'still',
             face: 'F',
             iso: 'building',
-            isoK: 0.512,
+            isoK: 0.4096,
             deco: true,
             landmark: true,
         }, // 台灣：新北市瑞芳區
