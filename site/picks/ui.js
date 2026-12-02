@@ -41,6 +41,7 @@ const ACT_W = 230; // 手機右滑露出的動作區寬度（同 iKDx SwipeCell�
 const ui = {
     view: LS.get('picksView', 'card'), // 'card' | 'list'
     tab: LS.get('picksTab', 'stock'), // 'stock' 個股 | 'diff' 價差 | 'div' 股利（後兩者之後只有列表）
+    sub: LS.get('picksSub', {}), // 各分頁目前選的子篩選 { stock: 'all', diff: 'now', ... }
     chartIdx: LS.get('picksChartIdx', {}),
     sort: LS.get('picksSort', { key: null, dir: -1 }),
     started: false,
@@ -48,6 +49,18 @@ const ui = {
     openId: null, // 手機版目前露出動作按鈕的卡片
     timer: 0,
 };
+
+// 各分頁的第二層子篩選與摘要卡（版位先做好，篩選條件與摘要數值之後再接資料）
+const SUBS = {
+    stock: [['all', '全部'], ['long', '長期'], ['left', '左側']],
+    diff: [['all', '全'], ['now', '目前'], ['hist', '歷史']],
+    div: [['all', '全'], ['now', '目前'], ['hist', '歷史']],
+};
+const SUM_LABEL = { stock: '長期推薦', diff: '累計價差', div: '累積股利' };
+function subKey() {
+    const keys = SUBS[ui.tab].map((x) => x[0]);
+    return keys.includes(ui.sub[ui.tab]) ? ui.sub[ui.tab] : keys[0];
+}
 
 let el = null; // #picks
 let body = null; // 內容區
@@ -76,16 +89,22 @@ function build() {
         <div class="pk-results" hidden></div>
       </div>
       <nav class="pk-chips" aria-label="${t('個股篩選')}">
-        <button class="chip gbtn" data-tab="stock" aria-pressed="false"><span class="ci">📊</span>${t('觀察')}</button>
-        <button class="chip gbtn" data-tab="diff" aria-pressed="false"><span class="ci">💹</span>${t('價差')}</button>
-        <button class="chip gbtn" data-tab="div" aria-pressed="false"><span class="ci">💰</span>${t('股利')}</button>
-        <span class="csep pk-vsep" aria-hidden="true"></span>
-        <button class="chip gbtn" data-view="card" aria-pressed="false" aria-label="${t('卡片')}" title="${t('卡片')}"><span class="ci">${ICON.card}</span></button>
-        <button class="chip gbtn" data-view="list" aria-pressed="false" aria-label="${t('列表')}" title="${t('列表')}"><span class="ci">${ICON.list}</span></button>
-        <span class="csep" aria-hidden="true"></span>
-        <button class="chip gbtn" data-act="reload" aria-label="${t('更新')}" title="${t('更新')}"><span class="ci">${ICON.reload}</span></button>
-        <span class="pk-status" aria-live="polite"></span>
+        <div class="pk-tabs">
+          <button class="chip gbtn" data-tab="stock" aria-pressed="false"><span class="ci">📊</span>${t('觀察')}</button>
+          <button class="chip gbtn" data-tab="diff" aria-pressed="false"><span class="ci">💹</span>${t('價差')}</button>
+          <button class="chip gbtn" data-tab="div" aria-pressed="false"><span class="ci">💰</span>${t('股利')}</button>
+        </div>
+        <div class="pk-tools">
+          <span class="csep pk-vsep" aria-hidden="true"></span>
+          <button class="chip gbtn" data-view="card" aria-pressed="false" aria-label="${t('卡片')}" title="${t('卡片')}"><span class="ci">${ICON.card}</span></button>
+          <button class="chip gbtn" data-view="list" aria-pressed="false" aria-label="${t('列表')}" title="${t('列表')}"><span class="ci">${ICON.list}</span></button>
+          <span class="csep" aria-hidden="true"></span>
+          <button class="chip gbtn" data-act="reload" aria-label="${t('更新')}" title="${t('更新')}"><span class="ci">${ICON.reload}</span></button>
+          <span class="pk-status" aria-live="polite"></span>
+        </div>
       </nav>
+      <div class="pk-sum" aria-live="polite"><span class="sl"></span><span class="sr"></span><b class="sv">—</b></div>
+      <div class="pk-sub" role="group" aria-label="${t('子篩選')}"></div>
     </div>
     <div class="pk-body"></div>
     <button class="pk-fab" aria-label="${t('新增股票')}">${ICON.add}<span>${t('股票')}</span></button>`;
@@ -94,6 +113,7 @@ function build() {
     body = el.querySelector('.pk-body');
 
     el.querySelector('.pk-chips').addEventListener('click', onChips);
+    el.querySelector('.pk-sub').addEventListener('click', onSub);
     el.querySelector('.pk-fab').addEventListener('click', () => D.searchDialog());
     body.addEventListener('click', onBodyClick);
     body.addEventListener('pointerdown', onPointerDown);
@@ -158,7 +178,27 @@ function onChips(e) {
         store.refresh().then(() => toast(t('已更新')));
     }
 }
+function onSub(e) {
+    const b = e.target.closest('button[data-sub]');
+    if (!b) return;
+    ui.sub[ui.tab] = b.dataset.sub;
+    LS.set('picksSub', ui.sub);
+    updSub();
+}
+// 第二層子篩選 + 左側摘要卡：三個分頁共用同一份 DOM，內容由 SUBS / SUM_LABEL 決定
+function updSub() {
+    const cur = subKey();
+    const list = SUBS[ui.tab];
+    el.querySelector('.pk-sub').innerHTML = list
+        .map(([k, label]) => `<button data-sub="${k}" class="${k === cur ? 'on' : ''}" aria-pressed="${k === cur}">${t(label)}</button>`)
+        .join('');
+    const sum = el.querySelector('.pk-sum');
+    sum.dataset.tab = ui.tab;
+    sum.querySelector('.sl').textContent = t(SUM_LABEL[ui.tab]);
+    sum.querySelector('.sr').textContent = t(list.find((x) => x[0] === cur)[1]);
+}
 function updChips() {
+    updSub();
     const mark = (sel, on) =>
         el.querySelectorAll(sel).forEach((b) => {
             const v = on(b);
