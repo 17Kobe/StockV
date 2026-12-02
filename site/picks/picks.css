@@ -29,7 +29,7 @@
    電腦：全部排同一列「搜尋 | 摘要卡 | 主篩選 | 子篩選 | 檢視 / 更新」，視窗不夠寬時子篩選與按鈕自動換到下一列（見最下面的 min-width:900px） */
 .pk-top{flex:none;position:relative;z-index:3;display:grid;column-gap:8px;row-gap:6px;align-items:center;
   grid-template-columns:minmax(0,42%) minmax(0,1fr) auto;grid-template-areas:"sum tabs tabs" "sum sub tools";
-  padding:calc(env(safe-area-inset-top) + 8px) 10px 6px;pointer-events:none}
+  padding:calc(env(safe-area-inset-top) + 8px) 10px 3px;pointer-events:none}
 .pk-top > *{pointer-events:auto}
 .pk-search{grid-area:search}
 .pk-sum{grid-area:sum}
@@ -90,13 +90,13 @@
 .pk-sempty{padding:18px;text-align:center;color:var(--pk-text-3);font-size:13px}
 
 /* ---------- 內容區 ---------- */
-.pk-body{flex:1;min-height:0;position:relative;z-index:1;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:2px 8px calc(90px + env(safe-area-inset-bottom))}
+.pk-body{flex:1;min-height:0;position:relative;z-index:1;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:0 8px calc(90px + env(safe-area-inset-bottom))}
 .pk-empty{margin:40px auto;max-width:320px;text-align:center;padding:20px;border-radius:14px}
 .pk-empty p{margin:6px 0;font-size:14px}
 
 /* ---------- 卡片外框：全球市場國家卡片的金色雙線框 ---------- */
 .pk-card{
-  position:relative;overflow:hidden;border-radius:12px;margin-bottom:6px;
+  position:relative;overflow:hidden;border-radius:12px;margin-bottom:3px;
   border:1px solid var(--rim);background:var(--pk-card);
   box-shadow:0 0 0 1px var(--outline),inset 0 0 0 1px rgba(6,11,21,.35),0 3px 8px rgba(0,0,0,.45);
   contain:layout paint;
