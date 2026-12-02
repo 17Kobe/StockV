@@ -351,6 +351,13 @@
   .pd-grid{grid-template-columns:repeat(auto-fit,minmax(420px,1fr))}
 }
 
+/* ---------- 手機版卡片區：自己接收觸控才能在 iOS 上下捲動 ----------
+   iOS（WebKit）的捲動容器如果是 pointer-events:none，手指按在裡面的卡片上也滑不動，所以手機的卡片模式改成容器自己吃事件；
+   為了不擋住背景地圖的拖曳，容器只長到剛好包住卡片（flex:0 1 auto），卡片不夠多時下方空白仍會穿透到地圖，卡片超過一屏才佔滿並捲動 */
+@media (max-width:899px){
+  .pk-body:not(.list){flex:0 1 auto;pointer-events:auto}
+}
+
 /* ---------- 手機版頂部：主篩選一列、子篩選 + 檢視 / 更新按鈕一列（隱藏 emoji 與更新時間才放得下） ---------- */
 @media (max-width:899px){
   .pk-tabs{gap:5px}
