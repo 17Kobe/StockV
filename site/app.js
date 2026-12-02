@@ -4080,8 +4080,6 @@
             if (!document.hidden) walkRaf = requestAnimationFrame(walkStep);
             return;
         }
-        // 個股圖層只把地形當靜態背景：不跑動物、海面、雲、天氣等動畫（離開時 switchLayer 會再 startWalk）
-        if (state.layer === 'picks') return;
         fxViewMoved = state.t !== fxLastT || W !== fxLastW || H !== fxLastH;
         fxLastT = state.t;
         fxLastW = W;
@@ -7719,7 +7717,8 @@
         // 商品 / 債券 / 利率 / 匯率 / 地緣 / 全球市場篩選：股票動物與旗幟都收起來，只顯示主題卡片
         const topicMode = !!TOPICS[state.activeRegion];
         // 遊戲模式：只顯示地圖和動畫，隱藏所有卡片（和 topicMode 一起讓旗幟消失，但不顯示主題卡片）
-        const gameMode = state.activeRegion === 'game';
+        // 個股圖層的背景和冒險一樣有動物與特效，但不顯示旗幟卡片（卡片會被個股的卡片蓋住）
+        const gameMode = state.activeRegion === 'game' || state.layer === 'picks';
         const size = Math.max(19, Math.min(30, 14 + k * 2.8)); // 動物身高（px），放大地圖時略微變大
         const rects = [],
             vis = new Map();
@@ -9179,7 +9178,7 @@
     }
     // 目前圖層是否顯示世界地圖（冒險、全球市場共用同一張地圖）
     function onMapLayer() {
-        return state.layer === 'stocks' || state.layer === 'adventure';
+        return state.layer === 'stocks' || state.layer === 'adventure' || state.layer === 'picks';
     }
     // 個股圖層的背景視角：和全球市場的「全球」篩選相同（可左右拖曳）
     const PICKS_REGION = 'all';
@@ -9206,7 +9205,7 @@
         applyRegion(animate);
         renderHud();
         scheduleLayout();
-        if (k !== 'picks') startWalk(); // 個股圖層會停掉動畫主迴圈（見 walkStep），回到地圖要重新啟動
+        startWalk();
     }
     // 全球市場要顯示的篩選：自動選區域，或使用者上次手動選的（舊版存過 'game' 的話回退到全球）
     function marketRegion() {
