@@ -114,7 +114,7 @@ export function kdSvg(s, w, h, dark, n = 26) {
         line(dp, KD.d) +
         signalDots(s, rows, F, (sig, i) => sig.k ?? rows[i][1], h) +
         axisLabels([80, 50, 20], F, w, Z.axis) +
-        `<text x="${F.pw - 4}" y="${h - 4}" text-anchor="end" font-size="12" font-weight="700"><tspan fill="${KD.k}">K: ${f2(last[1])}</tspan><tspan fill="${KD.d}"> D: ${f2(last[2])}</tspan></text>` +
+        `<text x="${F.pw - 4}" y="${h - 4}" text-anchor="end" font-size="12" font-weight="400"><tspan fill="${KD.k}">K: ${f2(last[1])}</tspan><tspan fill="${KD.d}"> D: ${f2(last[2])}</tspan></text>` +
         '</svg>'
     );
 }
@@ -136,7 +136,7 @@ export function rsiSvg(s, w, h, dark, n = 26) {
         `<polyline points="${p.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ')}" fill="none" stroke="${RSI_C}" stroke-width="2" stroke-linejoin="round"/>` +
         signalDots(s, rows, F, (sig, i) => sig.rsi ?? rows[i][1], h) +
         axisLabels([...new Set([Math.round(hi), 50, Math.round(lo)])], F, w, Z.axis) +
-        `<text x="${F.pw - 4}" y="${h - 4}" text-anchor="end" font-size="12" font-weight="700" fill="${RSI_C}">RSI: ${f2(last[1])}</text>` +
+        `<text x="${F.pw - 4}" y="${h - 4}" text-anchor="end" font-size="12" font-weight="400" fill="${RSI_C}">RSI: ${f2(last[1])}</text>` +
         '</svg>'
     );
 }
@@ -192,6 +192,6 @@ export function kSvg(s, w, h, dark, n = 26) {
     out += `<text x="${w - 2}" y="12" text-anchor="end" font-size="10" fill="${Z.axis}">${fmt(max - pad)}</text>`;
     out += `<text x="${w - 2}" y="${h - 16}" text-anchor="end" font-size="10" fill="${Z.axis}">${fmt(min + pad)}</text>`;
     const m60 = ma60.at(-1)?.[1];
-    out += `<text x="${F.pw - 4}" y="${h - 2}" text-anchor="end" font-size="11" font-weight="700">${m60 != null ? `<tspan fill="#e67e22">MA60 ${fmt(m60)}</tspan> ` : ''}<tspan fill="${Z.axis}">收 ${fmt(lastC)}</tspan></text>`;
+    out += `<text x="${F.pw - 4}" y="${h - 2}" text-anchor="end" font-size="11" font-weight="400">${m60 != null ? `<tspan fill="#e67e22">MA60 ${fmt(m60)}</tspan> ` : ''}<tspan fill="${Z.axis}">收 ${fmt(lastC)}</tspan></text>`;
     return out + '</svg>';
 }
