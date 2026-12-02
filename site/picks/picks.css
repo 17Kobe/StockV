@@ -108,7 +108,8 @@
 .pk-card.err .pk-date::after{content:' ⚠️';font-size:11px}
 
 /* 動作按鈕：手機版藏在左側，右滑露出（iKDx 的 SwipeCell 左側 230px） */
-.pk-acts{position:absolute;left:0;top:0;bottom:0;width:230px;display:flex;z-index:0}
+.pk-acts{position:absolute;left:0;top:0;bottom:0;width:230px;display:flex;z-index:0;visibility:hidden}
+.pk-card.acts-on .pk-acts{visibility:visible}
 .pk-acts button{flex:1;border:0;font-size:15px;font-weight:700;color:#fff;writing-mode:horizontal-tb;padding:0 2px;line-height:1.15}
 .pk-acts .a-trade{background:#e74c3c}.pk-acts .a-policy{background:#f39c12}
 .pk-acts .a-del{background:#eee;color:#666!important}.pk-acts .a-more{background:#ffe8af;color:#a05a00!important}

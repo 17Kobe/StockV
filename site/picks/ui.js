@@ -470,9 +470,18 @@ function gotoChart(card, i) {
 }
 function closeActs() {
     if (!ui.openId) return;
-    const c = body.querySelector(`.pk-card[data-id="${CSS.escape(ui.openId)}"] .pk-main`);
-    if (c) c.style.transform = '';
+    const card = body.querySelector(`.pk-card[data-id="${CSS.escape(ui.openId)}"]`);
+    if (card) {
+        card.querySelector('.pk-main').style.transform = '';
+        hideActsLater(card);
+    }
     ui.openId = null;
+}
+// 動作按鈕平常是 visibility:hidden（見 picks.css），只有右滑露出時才顯示；收回的動畫跑完（.22s）後再藏起來
+function hideActsLater(card) {
+    setTimeout(() => {
+        if (ui.openId !== card.dataset.id) card.classList.remove('acts-on');
+    }, 260);
 }
 
 /* ================= 手機手勢：右滑露出動作、左滑換圖 ================= */
@@ -502,6 +511,7 @@ function onPointerMove(e) {
         g.track = g.card.querySelector('.pk-track');
         g.w = g.track.parentElement.clientWidth;
         (g.mode === 'acts' ? g.main : g.track).classList.add('drag');
+        if (g.mode === 'acts') g.card.classList.add('acts-on');
         // 先把相鄰的圖畫好
         if (g.mode === 'chart') drawCharts(g.card);
     }
@@ -532,6 +542,7 @@ function onPointerUp() {
         const open = g.base + dx > ACT_W / 2;
         g.main.style.transform = open ? `translateX(${ACT_W}px)` : '';
         ui.openId = open ? id : null;
+        if (!open) hideActsLater(card);
     } else if (mode === 'chart') {
         const ci = chartIdx(id);
         const next = Math.abs(dx) > Math.min(60, g.w * 0.18) ? ci + (dx < 0 ? 1 : -1) : ci;
