@@ -76,7 +76,7 @@ function build() {
         <div class="pk-results" hidden></div>
       </div>
       <nav class="pk-chips" aria-label="${t('個股篩選')}">
-        <button class="chip gbtn" data-tab="stock" aria-pressed="false"><span class="ci">📊</span>${t('個股')}</button>
+        <button class="chip gbtn" data-tab="stock" aria-pressed="false"><span class="ci">📊</span>${t('觀察')}</button>
         <button class="chip gbtn" data-tab="diff" aria-pressed="false"><span class="ci">💹</span>${t('價差')}</button>
         <button class="chip gbtn" data-tab="div" aria-pressed="false"><span class="ci">💰</span>${t('股利')}</button>
         <span class="csep pk-vsep" aria-hidden="true"></span>

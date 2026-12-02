@@ -17,6 +17,7 @@ I18n.add('en', {
   "總體經濟": "Macro",
   "指數、商品、匯率、債券、利率、經濟數據、地緣": "Indices, commodities, FX, bonds, rates, economic data, geopolitics",
   "個股": "Stocks",
+  "觀察": "Watch",
   "個股報價、走勢與公司資訊": "Stock quotes, trends and company info",
   "持倉": "Holdings",
   "我的持股、成本與損益": "My positions, cost basis and P&L",
