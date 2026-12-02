@@ -288,7 +288,7 @@ function drawAllCharts() {
 
 /* ================= 列表模式（仿 iKDx WatchList 表格） ================= */
 const COLS = [
-    { k: 'name', l: '名稱' },
+    { k: 'name', l: '名稱', v: (s) => s.name || s.id, text: true },
     { k: 'pct', l: '漲跌幅', v: (s) => s.lastPriceChangePercent, f: (v) => fmtPct(v), c: true },
     { k: 'price', l: '股價', v: (s) => s.lastPrice, f: (v) => fmtNum(v) },
     { k: 'date', l: '日期', v: (s) => s.lastPriceDate, f: (v, s) => fmtPriceDate(s) },
@@ -316,12 +316,13 @@ function tableHtml(arr) {
             const nx = x == null || (typeof x === 'number' && isNaN(x)),
                 ny = y == null || (typeof y === 'number' && isNaN(y));
             if (nx || ny) return nx - ny; // 沒有值的排最後
+            if (col.text) return String(x).localeCompare(String(y), 'zh-Hant') * ui.sort.dir;
             return (x > y ? 1 : x < y ? -1 : 0) * ui.sort.dir;
         });
     }
     return `<div class="pk-tablewrap"><table class="pk-table"><thead><tr>${COLS.map(
         (c) =>
-            `<th data-sort="${c.k}" class="${ui.sort.key === c.k ? 'sorted' : ''}">${t(c.l)}${ui.sort.key === c.k ? (ui.sort.dir > 0 ? ' ▲' : ' ▼') : ''}</th>`,
+            `<th data-sort="${c.k}" class="${ui.sort.key === c.k ? 'sorted' : ''}">${t(c.l)}<i class="so">${ui.sort.key === c.k ? (ui.sort.dir > 0 ? '▲' : '▼') : '⇅'}</i></th>`,
     ).join('')}</tr></thead><tbody>${arr
         .map(
             (s) =>
@@ -408,8 +409,11 @@ function onBodyClick(e) {
     const th = e.target.closest('th[data-sort]');
     if (th) {
         const k = th.dataset.sort;
-        if (k === 'name') ui.sort = { key: null, dir: -1 };
-        else ui.sort = { key: k, dir: ui.sort.key === k ? -ui.sort.dir : -1 };
+        // 每個欄位：第一次點 = 降冪（名稱為升冪）、第二次 = 反向、第三次 = 取消排序（回到自選清單的原順序）
+        const first = COLS.find((c) => c.k === k).text ? 1 : -1;
+        if (ui.sort.key !== k) ui.sort = { key: k, dir: first };
+        else if (ui.sort.dir === first) ui.sort = { key: k, dir: -first };
+        else ui.sort = { key: null, dir: -1 };
         LS.set('picksSort', ui.sort);
         return render();
     }
