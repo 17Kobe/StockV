@@ -19,6 +19,7 @@
  */
 (function terrainModule() {
 'use strict';
+const Dbg = (typeof window !== 'undefined' && window.Dbg) || { at() {}, ev() {} }; // 暫時的除錯紀錄（dbg.js）
 
 const IS_WORKER = typeof document === 'undefined';
 const SELF_URL = IS_WORKER ? null : (document.currentScript && document.currentScript.src) || null;
@@ -721,6 +722,11 @@ function disablePool(why) {
   pumpDl();
 }
 function onJobDone(w, d) {
+  Dbg.at('terrain.jobDone');
+  onJobDoneRaw(w, d);
+  Dbg.at('idle（terrain.jobDone 完）');
+}
+function onJobDoneRaw(w, d) {
   w.busy--;
   const e = jobs.get(d.id);
   jobs.delete(d.id);
@@ -732,6 +738,11 @@ function onJobDone(w, d) {
   if (pending.length) kick();
 }
 function pump() {
+  Dbg.at('terrain.pump');
+  pumpRaw();
+  Dbg.at('idle（terrain.pump 完）');
+}
+function pumpRaw() {
   procRaf = 0;
   pending.sort(byNeed); // 畫面上最近需要的先處理
   if (pool) {

@@ -19,7 +19,7 @@
             href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Barlow+Semi+Condensed:wght@600;700&display=swap"
             rel="stylesheet"
         />
-        <link rel="stylesheet" href="style.css?v=20261201e" />
+        <link rel="stylesheet" href="style.css?v=20261202t" />
         <link rel="stylesheet" href="picks/picks.css?v=20261201d" />
     </head>
     <body>
@@ -84,12 +84,14 @@
 
         <div id="sheet" hidden></div>
 
+        <!-- 暫時的除錯紀錄：查「切 tab 回來卡住」用，要最先載入；查完就拿掉 -->
+        <script src="dbg.js?v=20261202a"></script>
         <script src="i18n.js"></script>
         <script src="globe.js"></script>
         <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
         <script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
-        <script src="terrain.js?v=20251118a"></script>
-        <script src="sea.js?v=20261125d"></script>
+        <script src="terrain.js?v=20261202a"></script>
+        <script src="sea.js?v=20261202a"></script>
         <script src="disasters.js"></script>
         <script src="geosprites.js?v=20261125a"></script>
         <script src="geoscenes.js?v=20261125a"></script>
@@ -98,7 +100,7 @@
         <script src="folk25.js?v=20261127a"></script>
         <script src="natives.js?v=20261127a"></script>
         <script src="tips.js?v=20261201a"></script>
-        <script src="app.js?v=20261201e"></script>
+        <script src="app.js?v=20261202x"></script>
         <!-- 個股（自選股）圖層：原生 ES module + Web Worker + IndexedDB，見 site/picks/ -->
         <script type="module" src="picks/ui.js?v=20261201c"></script>
     </body>

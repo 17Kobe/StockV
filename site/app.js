@@ -1,6 +1,7 @@
 /* 股市村 */
 (function () {
     'use strict';
+    const Dbg = window.Dbg || { at() {}, ev() {} }; // 暫時的除錯紀錄（dbg.js），查完切 tab 卡住的問題就拿掉
 
     const $t = I18n.t; // 多語系：以繁體中文原文當 key（見 i18n.js）
 
@@ -3545,11 +3546,16 @@
     function drawTerrain() {
         terrainRaf = 0;
         if (tctx && W) {
+            Dbg.at('terrain.draw');
             Terrain.draw(tctx, state.t, S0, W, H, dpr);
             // 海面特效的陸海遮罩要在蓋夜色之前取（夜色會把海水的藍色洗掉）
+            Dbg.at('terrain.seaSnapshot');
             if (window.Sea) Sea.snapshot(tctx.canvas);
+            Dbg.at('terrain.night');
             drawNight();
+            Dbg.at('terrain.sea');
             drawSea(0, true);
+            Dbg.at('idle（地形重畫完）');
         }
     }
 
@@ -3679,7 +3685,9 @@
     const animImgs = new Set(); // 所有用 setAnimHref 設過 href 的 <image>
     const LIVE_MAX = 8; // 同時保留 SMIL 動畫的圖最多幾張（其餘用靜態快照）；調大動畫比較多，但每多一張 GPU 負擔就多一點
     let stillMode = false;
-    const wantStill = () => !winFocused || !state.anim || reduceMotion.matches;
+    // 分頁在背景（document.hidden），或剛切回來、還在等 TAB_RESUME_DELAY 才恢復動畫
+    let tabAway = document.hidden;
+    const wantStill = () => tabAway || !winFocused || !state.anim || reduceMotion.matches;
     function freezeSmil(doc) {
         const atZero = (a) =>
             (a.getAttribute('begin') || '0s').split(';').some((b) => /^\s*-?0*(\.0*)?(s|ms)?\s*$/.test(b) || /^\s*-/.test(b));
@@ -3855,7 +3863,10 @@
                         try {
                             const im = new Image();
                             im.src = info.still;
-                            await im.decode();
+                            const decoding = im.decode();
+                            Dbg.at('idle（等快照 decode）');
+                            await decoding;
+                            Dbg.at('bitmap.draw');
                             const c = document.createElement('canvas');
                             c.width = c.height = px;
                             const dw = info.ar >= 1 ? px : px * info.ar,
@@ -3865,7 +3876,12 @@
                             c.getContext('2d', { willReadFrequently: true }).drawImage(im, (px - dw) / 2, px - dh, dw, dh);
                             // toBlob 的 PNG 編碼瀏覽器會排到閒置時間才做，常常要等約 1 秒；
                             // 這段等待不佔佇列名額（job 先結束），不然一秒只能換好幾張圖
-                            c.toBlob((blob) => fin(blob && URL.createObjectURL(blob)), 'image/png');
+                            c.toBlob((blob) => {
+                                Dbg.at('bitmap.blob');
+                                fin(blob && URL.createObjectURL(blob));
+                                Dbg.at('idle（快照換好）');
+                            }, 'image/png');
+                            Dbg.at('idle（等快照 toBlob）');
                         } catch {
                             fin(null);
                         }
@@ -3944,8 +3960,14 @@
     }
     function hrefFor(img, url) {
         if (!/\.svg$/i.test(url)) return url;
-        // 還沒量過大小（剛建立、或一直在畫面外 / 被收起來）：先用原檔，等 assignLive 量到它在畫面上才做快照
-        if (img._px == null) return url;
+        // 還沒量過大小（剛建立、或一直在畫面外 / 被收起來）：等 assignLive 量到它在畫面上才做快照。
+        // 這段期間不能留著原始 SVG：含 SMIL 動畫的外部 SVG <image> 就算在 display:none 的圖層裡（實測約 345 張），
+        // 切 tab 回來時也會讓 Chrome 主執行緒卡死（headless 重現：原本約一半機率卡住，不載原始 SVG 就不會）。
+        // 解析好之後一律換成凍結版（沒有動畫），不分凍結模式，避免每次失焦 / 取得焦點都重新換一次圖
+        if (img._px == null) {
+            const info = svgInfo(url);
+            return info && info.anim ? info.still : url; // 還在解析：先用原檔，解析完 refreshHrefs 會換掉
+        }
         const info = svgInfo(url);
         if (!info) return url; // 還在解析（或解析失敗）：先用原檔
         return bitmapOf(url, info, img._px || 128) || (info.anim ? info.still : url);
@@ -3953,10 +3975,19 @@
     function refreshHrefs(url) {
         for (const img of animImgs) if (img._src === url && img.isConnected && img.hasAttribute('href')) setAnimHref(img, url);
     }
+    // 這張原始 SVG 有（或還不知道有沒有）SMIL 動畫
+    function rawMaySmil(url) {
+        if (!/\.svg$/i.test(url)) return false;
+        const info = svgMeta.get(url);
+        return !info || info instanceof Promise || info.anim;
+    }
     function setAnimHref(img, url) {
         img._src = url;
         animImgs.add(img);
-        const href = hrefFor(img, url);
+        let href = hrefFor(img, url);
+        // 分頁在背景時，含 SMIL 的原始 SVG 一張都不留（先拿掉圖片，切回來 TAB_RESUME_DELAY 後再補回）：
+        // 背景期間留著這種圖，切回來時 Chrome 主執行緒會卡死。剛開頁、凍結版還沒解析完的那段時間才會遇到
+        if (tabAway && href === url && rawMaySmil(url)) href = '';
         if (img.getAttribute('href') !== href) img.setAttribute('href', href);
         const info = /\.svg$/i.test(url) ? svgMeta.get(url) : null;
         const live = !!(info && !(info instanceof Promise) && info.anim && img._live && !stillMode);
@@ -3972,6 +4003,7 @@
     function assignLive() {
         const st = $('#stage');
         if (!st) return;
+        Dbg.at('assignLive');
         const sr = st.getBoundingClientRect(),
             cx = sr.left + sr.width / 2,
             cy = sr.top + sr.height / 2,
@@ -4013,18 +4045,49 @@
             img._live = img._nlive;
             if (img.hasAttribute('href')) setAnimHref(img, img._src);
         }
+        Dbg.at('idle（assignLive 完）');
     }
     function applyStill() {
         const want = wantStill();
         document.body.classList.toggle('lowfx', !winFocused);
         if (want === stillMode) return;
         stillMode = want;
+        Dbg.ev(`applyStill ${stillMode ? '換成靜態' : '換回動畫'}：開始（${animImgs.size} 張）`);
         // 被收起來（href 拔掉）的不要補回去，等它顯示時再由 setAnimHref 處理
         for (const img of animImgs) if (img.isConnected && img.hasAttribute('href')) setAnimHref(img, img._src);
         if (!stillMode) scheduleLive();
+        Dbg.ev('applyStill：結束');
     }
     window.addEventListener('focus', applyStill);
     window.addEventListener('blur', applyStill);
+    // 切 tab 回來會卡住的對策：根因是含 SMIL 動畫的外部 SVG <image>（見 hrefFor、setAnimHref 的說明）。
+    // 分頁一進背景就把圖示換成靜態版本、拿掉保留動畫的 <use>，還沒解析完的原始 SVG 先拿掉圖片；
+    // 切回來時畫面上的快照可以直接顯示（不用整層藏起來重畫），等 TAB_RESUME_DELAY 毫秒後才換回動畫版
+    const TAB_RESUME_DELAY = 600;
+    let tabResumeTimer = 0;
+    document.addEventListener('visibilitychange', () => {
+        clearTimeout(tabResumeTimer);
+        // 只重設「原始 SVG / 被拿掉圖片」的那些（applyStill 在凍結模式沒變時不會重設）
+        const refreshRaw = () => {
+            for (const img of animImgs) {
+                if (!img.isConnected || !img.hasAttribute('href')) continue;
+                const h = img.getAttribute('href');
+                if (h === '' || /\.svg$/i.test(h)) setAnimHref(img, img._src);
+            }
+        };
+        if (document.hidden) {
+            tabAway = true;
+            applyStill();
+            refreshRaw();
+            return;
+        }
+        tabResumeTimer = setTimeout(() => {
+            Dbg.ev('切回分頁：恢復動畫');
+            tabAway = false;
+            applyStill();
+            refreshRaw();
+        }, TAB_RESUME_DELAY);
+    });
     if (reduceMotion.addEventListener) reduceMotion.addEventListener('change', applyStill);
     // 這一幀地圖有沒有平移/縮放：有的話特效要立刻跟著重畫，不然會跟地圖脫節
     let fxLastT = null,
@@ -4080,6 +4143,7 @@
             if (!document.hidden) walkRaf = requestAnimationFrame(walkStep);
             return;
         }
+        Dbg.at('frame');
         fxViewMoved = state.t !== fxLastT || W !== fxLastW || H !== fxLastH;
         fxLastT = state.t;
         fxLastW = W;
@@ -4162,15 +4226,25 @@
                 `translate(0,${hop.toFixed(2)}) rotate(${rot.toFixed(1)}) scale(${w.dir},${sy.toFixed(3)})`,
             );
         }
+        Dbg.at('frame.critters');
         stepCritters(dt, t);
+        Dbg.at('frame.sea');
         drawSea(dt);
+        Dbg.at('frame.cssAnims');
         stepCssAnims();
+        Dbg.at('frame.live');
         stepLive(dt);
+        Dbg.at('frame.geoscenes');
         if (window.GeoScenes) GeoScenes.step(dt, t);
+        Dbg.at('frame.clouds');
         drawClouds(dt);
+        Dbg.at('frame.aurora');
         drawAurora(dt);
+        Dbg.at('frame.biolum');
         drawBiolum(dt);
+        Dbg.at('frame.weather');
         drawWeather(dt);
+        Dbg.at('idle（主迴圈這一幀跑完）');
         if (!document.hidden) walkRaf = requestAnimationFrame(walkStep);
     }
     document.addEventListener('visibilitychange', () => {
@@ -6767,7 +6841,9 @@
         if (raf) return;
         raf = requestAnimationFrame(() => {
             raf = 0;
+            Dbg.at('layoutMarkers');
             layoutMarkers();
+            Dbg.at('idle（排版完）');
         });
     }
     const inter = (a, b) => {
@@ -9575,8 +9651,9 @@
         applyStill();
         // 分頁真的被背景化（切到別的視窗 / 最小化）時，整個地圖 SVG 跟所有 canvas 直接拿掉渲染，
         // 不只是停掉程式碼驅動的動畫——這樣瀏覽器才會真的停止解碼裝飾動物圖片裡的 SMIL 動畫
-        // 切回分頁時不要 8 層一起恢復：依序顯示（style.css 的 reveal-1~3），每階段間隔 REVEAL_GAP 毫秒
-        const REVEAL_STEPS = 3,
+        // 切回分頁時全螢幕 canvas 不要一起恢復：依序顯示（style.css 的 reveal-1~2），每階段間隔 REVEAL_GAP 毫秒。
+        // 地圖圖示（#map）不藏：背景期間已換成靜態快照（見 tabAway），切回來直接顯示
+        const REVEAL_STEPS = 2,
             REVEAL_GAP = 80,
             REVEAL_FADE = 300; // 要比 style.css 的 reveal-fade（.22s）久一點，等淡入播完才拿掉 revealing
         let revealTimer = 0;
@@ -9587,15 +9664,18 @@
             cl.remove('revealing');
             cl.toggle('tab-hidden', hidden);
             if (hidden || !staged) return;
+            Dbg.ev('reveal-1');
             let step = 1;
             cl.add('revealing', 'reveal-1');
             const next = () => {
                 cl.remove('reveal-' + step);
                 if (++step > REVEAL_STEPS) {
+                    Dbg.ev('reveal 全部顯示');
                     revealTimer = setTimeout(() => cl.remove('revealing'), REVEAL_FADE);
                     return;
                 }
                 cl.add('reveal-' + step);
+                Dbg.ev('reveal-' + step);
                 revealTimer = setTimeout(next, REVEAL_GAP);
             };
             revealTimer = setTimeout(next, REVEAL_GAP);
@@ -9693,13 +9773,33 @@
             }).observe($('#hud'), { box: 'border-box' });
         }
 
-        setInterval(async () => {
-            const old = state.quotes;
-            await Promise.all([loadQuotes(), loadTwTop(), loadTops(), loadEcon(), loadFng()]);
-            animateQuotes(old);
+        // 報價更新同一時間只跑一個；切回分頁時距離上次更新不到 QUOTE_MIN_GAP 就不重抓。
+        // 除錯紀錄裡連續快速切 tab 時，同時有 8 個更新在跑，每個都會重畫整張地圖、播一次數字動畫
+        const QUOTE_MIN_GAP = 15000;
+        let quoteBusy = false,
+            quoteAt = performance.now();
+        async function refreshQuotes(tag) {
+            if (quoteBusy) return;
+            quoteBusy = true;
+            try {
+                const old = state.quotes;
+                Dbg.ev(tag + '報價：下載');
+                await Promise.all([loadQuotes(), loadTwTop(), loadTops(), loadEcon(), loadFng()]);
+                Dbg.ev(tag + '報價：套用');
+                animateQuotes(old);
+                tick();
+                Dbg.ev(tag + '報價：完成');
+            } finally {
+                quoteAt = performance.now();
+                quoteBusy = false;
+            }
+        }
+        setInterval(() => refreshQuotes('每分鐘'), 60000);
+        setInterval(() => {
+            Dbg.ev('每 30 秒 tick：開始');
             tick();
-        }, 60000);
-        setInterval(tick, 30000);
+            Dbg.ev('每 30 秒 tick：完成');
+        }, 30000);
         // 多指數旗幟每 4 秒換下一個指數（只在有輪播的旗幟時才重排）
         setInterval(() => {
             if (document.hidden) return;
@@ -9711,10 +9811,8 @@
                 // 先等圖層分階段顯示完（約 REVEAL_STEPS * REVEAL_GAP 毫秒）再更新報價，兩件事不要撞在同一時間
                 await new Promise((r) => setTimeout(r, REVEAL_STEPS * REVEAL_GAP + REVEAL_FADE));
                 if (document.hidden) return; // 等的期間又切走了，下次切回來會再更新
-                const old = state.quotes;
-                await Promise.all([loadQuotes(), loadTwTop(), loadTops(), loadEcon(), loadFng()]);
-                animateQuotes(old);
-                tick();
+                if (performance.now() - quoteAt < QUOTE_MIN_GAP) return; // 剛更新過（快速來回切 tab）
+                await refreshQuotes('切回分頁');
             }
         });
     }

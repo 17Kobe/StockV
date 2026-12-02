@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StockV 切 tab 回來頁面卡死：調查與修正紀錄</title>
+<style>
+  :root{--bg:#0f1727;--panel:#17233a;--panel2:#1d2c47;--line:#2c3f63;--text:#e8eefc;--dim:#9fb0cf;--gold:#ffe7a3;--link:#8fdcff;--ok:#2fbf71;--bad:#e0584f;--warn:#e0a030}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:15px/1.7 "Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif}
+  header{padding:28px 20px 18px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#16233d,#0f1727)}
+  header h1{margin:0 0 6px;font-size:26px;color:var(--gold)}
+  header p{margin:2px 0;color:var(--dim)}
+  nav{position:sticky;top:0;z-index:5;background:#0f1727ee;backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:8px 20px;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px}
+  nav a{color:var(--link);text-decoration:none}
+  main{max-width:1100px;margin:0 auto;padding:10px 20px 80px}
+  h2{margin:40px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--line);font-size:21px;color:var(--gold)}
+  h3{margin:22px 0 6px;font-size:17px}
+  .dim{color:var(--dim)}
+  code{background:#0b1322;border:1px solid var(--line);border-radius:4px;padding:0 5px;font:13px/1.5 Consolas,"Courier New",monospace;color:#c8e6ff}
+  pre{background:#0b1322;border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow-x:auto;font:12.5px/1.55 Consolas,"Courier New",monospace;color:#c8e6ff}
+  .wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;margin:10px 0}
+  table{border-collapse:collapse;width:100%;font-size:14px}
+  th,td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}
+  th{background:var(--panel2);color:var(--gold);white-space:nowrap}
+  tr:last-child td{border-bottom:none}
+  .ok{color:var(--ok);font-weight:700}.bad{color:var(--bad);font-weight:700}.warn{color:var(--warn);font-weight:700}
+  .box{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:8px;padding:10px 14px;margin:12px 0}
+  .box.bad{border-left-color:var(--bad)}.box.ok{border-left-color:var(--ok)}
+</style>
+</head>
+<body>
+<header>
+  <h1>切 tab 回來頁面卡死：調查與修正紀錄</h1>
+  <p>2026-12-02。症狀、怎麼重現、二分測試數據、根因、修正內容，以及以後要注意的地方。</p>
+  <p>相關程式：<code>site/app.js</code>（<code>hrefFor</code>、<code>setAnimHref</code>、<code>rawMaySmil</code>、<code>visibilitychange</code> 處理）、<code>site/style.css</code>（<code>reveal-1~2</code>）、<code>site/dbg.js</code>（暫時的除錯紀錄）。</p>
+</header>
+<nav>
+  <a href="#tldr">結論</a><a href="#symptom">症狀</a><a href="#history">試過的做法</a><a href="#log">除錯紀錄的線索</a>
+  <a href="#repro">重現方法</a><a href="#bisect">二分測試數據</a><a href="#fix">修正內容</a><a href="#result">修正後測試</a>
+  <a href="#rules">以後要注意</a><a href="#debug">除錯工具</a><a href="#script">重現腳本</a>
+</nav>
+<main>
+
+<h2 id="tldr">結論</h2>
+<div class="box ok">
+  <p><b>根因：</b>地圖圖示用 <code>&lt;image href="assets/critters/xxx.svg"&gt;</code> 載入<b>含 SMIL 動畫的外部 SVG</b>（約 418 個檔案含 <code>&lt;animate&gt;</code> 等）。
+  只要切 tab 時頁面上還留著這種圖，切回來後 Chrome renderer 的<b>主執行緒會卡在瀏覽器內部的原生程式碼裡空轉</b>（單核 100%、記憶體約 1.2GB），所有 JS、計時器、畫面更新都停住。
+  就算這些圖在 <code>display:none</code> 的圖層裡、根本沒畫出來（平常約 345 張）也一樣會觸發。</p>
+  <p><b>修正：</b>原始 SVG 只在「凍結版還沒解析完」的短暫期間使用；解析完一律換成凍結版（data: SVG，沒有動畫）或點陣快照。分頁在背景時，還沒解析完的原始 SVG 先拿掉圖片，切回來 0.6 秒後再補回。
+  動畫只保留離畫面中心最近 8 張，用 <code>#map</code> 內的 <code>&lt;symbol&gt;</code> + <code>&lt;use&gt;</code> 播放（同一份文件裡的 SMIL，可以 <code>pauseAnimations()</code> 控制，不會觸發這個問題）。</p>
+  <p><b>結果：</b>headless Chrome 重現環境中，修正前約一半的測試會在 3～6 輪切換內卡死；修正後 16 次有效測試（其中 12 次故意在載入後 2 秒就開始切）＋ 4 次各 30 輪，全部沒卡住。</p>
+</div>
+
+<h2 id="symptom">症狀</h2>
+<ul>
+  <li>冒險頁（其他頁也會）切到別的 Chrome 分頁再切回來，整個頁面不動、不能點；按重新整理也一直轉，無法真正重整。</li>
+  <li>家裡電腦約 10 次 8 次，公司電腦較少；手機沒遇過。dev（8000）跟 Cloudflare 部署版都會。</li>
+  <li>DevTools 看不到 warning / error；卡住後才開 DevTools 按暫停也看不到任何程式。一開始就開著 DevTools 時似乎不會發生，所以很難調查。</li>
+  <li>大約在加入海上波浪、白雲優化、初始圖示加多、手機圖示放大之後才開始出現。<span class="dim">（事後看，主要是圖示變多：含 SMIL 的原始 SVG 數量跟著變多，觸發機率上升。）</span></li>
+</ul>
+
+<h2 id="history">試過的做法（依時間）</h2>
+<div class="wrap"><table>
+<thead><tr><th>日期</th><th>做法</th><th>結果</th></tr></thead>
+<tbody>
+<tr><td>11-11</td><td><code>body.tab-hidden</code>：分頁在背景時把 <code>#map</code> 和所有 canvas 設 <code>display:none</code></td><td class="bad">仍會卡</td></tr>
+<tr><td>11-27</td><td>懷疑上面這條規則造成「切回來瞬間要重建所有圖層」，註解掉做 A/B</td><td class="dim">註解寫錯：裡面多一個 <code>*/</code>，註解提早結束，下面的 <code>reveal-1~3</code> 反而生效，最後多出的 <code>*/</code> 還讓下一條 <code>html.embed</code> 規則失效</td></tr>
+<tr><td>11-30</td><td>切回來時分 3 段顯示圖層（<code>reveal-1~3</code>），第一段把 <code>#map</code> 也藏起來</td><td class="warn">幾乎不卡，但切回來會先看到沒有圖示的底圖，體驗不好。<span class="dim">事後推測：<code>#map</code> 暫時 <code>display:none</code> 會讓那些 SVG 圖片狀態重建，剛好避開了問題</span></td></tr>
+<tr><td>12-02 第 1 版</td><td>不藏 <code>#map</code>；分頁進背景時把圖示換成靜態快照（<code>tabAway</code>），失焦時也把未量過大小的圖換成凍結版</td><td class="bad">仍會卡（5～30 次一次）；而且每次失焦都要同步解析上百份 SVG（一次 <code>applyStill</code> 花 565ms）</td></tr>
+<tr><td>12-02 第 2 版</td><td>加除錯紀錄 <code>dbg.js</code>，在家裡電腦拿到卡死前後的紀錄</td><td>確定卡在 JS 以外（見下節）</td></tr>
+<tr><td>12-02 第 3 版</td><td>在 headless Chrome 重現並二分測試，找到根因，改成「解析完一律用凍結版、背景時拿掉未解析的原始 SVG」</td><td class="ok">重現環境中不再卡</td></tr>
+</tbody></table></div>
+
+<h2 id="log">除錯紀錄的線索（家裡電腦）</h2>
+<ul>
+  <li>卡住時「最後執行到」停在 <code>idle（terrain.pump 完）</code>：所有有記錄點的 JS 步驟都已跑完，代表卡在 Chrome 內部，不是我們的 JS 迴圈。</li>
+  <li>卡死前有多次 <code>stall 1714～3639ms</code>（0.5 秒一次的計時器整段沒跑），以及好幾個 600～900ms 的長影格，其中 JS 只佔十幾毫秒（<code>block=0ms</code>）。</li>
+  <li>快速連續切 tab 時，同時有 8 個報價更新在跑，每個都會重畫整張地圖。<span class="dim">（這個另外修掉了，但不是卡死的原因。）</span></li>
+</ul>
+
+<h2 id="repro">重現方法</h2>
+<p>關鍵：headless Chrome 是軟體繪圖，等於一台「很弱的 GPU」，比家裡電腦更容易觸發；而且用 DevTools 協定連著也照樣會卡，所以可以自動化。</p>
+<ol>
+  <li>在 <code>site/</code> 開一個不會自動開瀏覽器的伺服器：<code>python -m http.server 8123</code>（<code>scripts/serve_local.py</code> 會自動開瀏覽器分頁，測試時不用它）。</li>
+  <li>每次測試都開一個<b>全新的</b> headless Chrome（新的 <code>--user-data-dir</code>），載入頁面，等 <code>#map image[href]</code> 超過 300 張後再等 15 秒（或 <code>WAIT</code> 指定的毫秒）。</li>
+  <li>另開一個 <code>about:blank</code> 分頁，用 <code>/json/activate/&lt;id&gt;</code> 在兩個分頁間來回切換，間隔 200～950ms 不等，每 3 輪停 2.5 秒。</li>
+  <li>每輪切回來後送 <code>Runtime.evaluate("1+1")</code>，8 秒沒回應就判定卡死；再開同網域的另一個分頁（例如 <code>favicon.svg</code>）讀 <code>localStorage</code> 裡的除錯紀錄。</li>
+  <li>卡死時用 <code>SystemInfo.getProcessInfo</code>（連在瀏覽器層級，不連卡住的分頁）量各行程 CPU：卡住的 renderer 3 秒內用掉約 3 秒 CPU；用 PowerShell 查執行緒，忙的是第一條執行緒（主執行緒）。<code>Debugger.pause</code> 20 秒沒回應，表示不是卡在 JS。</li>
+</ol>
+<p>腳本見<a href="#script">最後一節</a>。測試時兩個 Chrome 同時跑沒問題；但 <code>http.server</code> 同時連線太多時偶爾會拒絕連線，頁面沒載入（紀錄顯示 <code>raw=0 data=0 blob=0</code>、<code>ERR_CONNECTION_REFUSED</code>），那幾次要排除。</p>
+
+<h2 id="bisect">二分測試數據</h2>
+<p class="dim">每次測試 12 輪切換。<code>?no=</code> 是 <code>app.js</code> 既有的診斷參數；<code>imgs</code>、<code>rawsvg</code> 是這次暫時加的開關，測完已移除。</p>
+<div class="wrap"><table>
+<thead><tr><th>條件</th><th>結果</th><th>說明</th></tr></thead>
+<tbody>
+<tr><td>修正前（12-02 第 1 版＋除錯紀錄）</td><td class="bad">2/3 卡住</td><td>在第 3～4 輪卡；第一次手動重現也是第 4 輪左右卡住</td></tr>
+<tr><td><code>?no=sea</code>（關海浪）</td><td class="bad">1/3 卡住</td><td>不是海浪</td></tr>
+<tr><td><code>?no=sea,clouds,aurora,wfx,biolum,live</code>（關所有特效）</td><td class="bad">1/4 卡住</td><td>不是特效 canvas / WebGL</td></tr>
+<tr><td><code>--disable-features=Canvas2DHibernation</code></td><td class="bad">2/4 卡住</td><td>不是 canvas 休眠（頁面有約 233 張 GPU 2D canvas，原本是嫌疑之一）</td></tr>
+<tr><td><code>?no=rawsvg</code>（不載原始 SVG，只用快照 / 凍結版）</td><td class="ok">0/2</td><td></td></tr>
+<tr><td><code>?no=imgs</code>（完全不載圖示）</td><td class="ok">0/2</td><td></td></tr>
+<tr><td>只做「解析完換凍結版」（還沒處理背景時的原始 SVG）</td><td class="warn">3/16 卡住</td><td>有統計的兩次，切換前頁面上還有 322、271 張原始 SVG（凍結版還沒解析完）；解析完（只剩約 54 張不含 SMIL 的原始 SVG）的都沒卡</td></tr>
+<tr><td>原始 HEAD（11-30 藏 <code>#map</code> 的做法）</td><td class="ok">0/4</td><td>跟使用者感受一致：幾乎不卡，但切回來圖示會消失一下</td></tr>
+</tbody></table></div>
+
+<h2 id="fix">修正內容</h2>
+<h3>1. 原始 SVG 不留在頁面上（根因修正）</h3>
+<ul>
+  <li><code>hrefFor</code>：還沒量過大小的圖（<code>_px == null</code>，大多在隱藏圖層）也會觸發 <code>svgInfo</code> 解析，解析完一律用凍結版 <code>info.still</code>，<b>不分凍結模式</b>（避免每次失焦 / 取得焦點都換一次圖、同步解析上百份 SVG）。</li>
+  <li><code>setAnimHref</code> + <code>rawMaySmil</code>：分頁在背景（<code>tabAway</code>）時，含 SMIL 或還不知道有沒有 SMIL 的原始 SVG 一律把 <code>href</code> 設成空字串。</li>
+  <li><code>visibilitychange</code>：進背景時 <code>refreshRaw()</code> 把現有的原始 SVG 拿掉；切回來 <code>TAB_RESUME_DELAY</code>（600ms）後恢復動畫並補回。</li>
+</ul>
+<h3>2. 切回來不再藏 <code>#map</code></h3>
+<ul>
+  <li><code>style.css</code>：<code>reveal-1~2</code> 只分段顯示海面、雲、極光、天氣這幾張全螢幕 canvas，<code>#map</code>（圖示、卡片）一直留在畫面上。</li>
+  <li>修好 11-27 那段寫錯的註解（內層 <code>*/</code> 與多出的 <code>*/</code>），<code>?embed=1</code> 隱藏概況卡 / 圖層列的規則恢復生效。</li>
+</ul>
+<h3>3. 報價更新去重</h3>
+<ul><li><code>refreshQuotes</code>：同一時間只跑一個；切回分頁時距離上次更新不到 15 秒就不重抓。</li></ul>
+
+<h2 id="result">修正後測試</h2>
+<div class="wrap"><table>
+<thead><tr><th>測試</th><th>次數</th><th>結果</th></tr></thead>
+<tbody>
+<tr><td>載入後 2 秒就開始切（凍結版還沒解析完的時段），每次 12 輪</td><td>12 次有效</td><td class="ok">0 次卡住</td></tr>
+<tr><td>載入後 15 秒才開始切，每次 12 輪</td><td>4 次</td><td class="ok">0 次卡住</td></tr>
+<tr><td>每次 30 輪（在「背景時拿掉原始 SVG」加入前跑的）</td><td>4 次</td><td class="ok">0 次卡住</td></tr>
+<tr><td>切回來 60ms 時截圖</td><td>1 次</td><td class="ok">圖示與卡片都在，沒有只剩底圖</td></tr>
+</tbody></table></div>
+<p class="dim">修正前在「解析沒完成就切」的條件下約 1/3 會卡，連續 12 次都沒卡的機率不到 1%。</p>
+
+<h2 id="rules">以後要注意</h2>
+<div class="box bad">
+  <ul>
+    <li><b>不要直接用 <code>&lt;image href="....svg"&gt;</code> 放含 SMIL 動畫的 SVG。</b>新增圖示一律走 <code>setAnimHref</code>（會自動換成快照 / 凍結版，最近 8 張用 <code>&lt;use&gt;</code> 播動畫）。</li>
+    <li>目前例外：地標圖示用 <code>.attr('href', 'assets/icons/...')</code> 直接載入，其中 4 個含 SMIL（<code>classical_building</code>、<code>dove</code>、<code>white_flag</code>、<code>whitehouse</code>），畫面上通常只有 3 張左右，測試中沒造成卡死，所以沒改。如果之後地標變多、又出現卡死，先把它們改走 <code>setAnimHref</code>。</li>
+    <li>放在 <code>display:none</code> 圖層裡的圖一樣算，不能因為「看不到」就留原始 SVG。</li>
+    <li>不要在每次失焦 / 取得焦點時大量換 <code>href</code> 成 data: SVG：data: URL 會同步解析，一次上百張就是幾百毫秒。</li>
+    <li>又出現卡死時，先用<a href="#repro">重現方法</a>確認、用 <code>?dbg</code> 看紀錄，再二分；不要先改程式碼猜。</li>
+  </ul>
+</div>
+
+<h2 id="debug">除錯工具</h2>
+<h3><code>site/dbg.js</code>（暫時，觀察幾天後移除）</h3>
+<ul>
+  <li><code>Dbg.at(步驟)</code>：每幀各步驟、地形重畫、海面遮罩、地形圖磚、快照、排版開始時寫入 <code>localStorage['stockv-dbg-cur']</code>；心跳每 0.5 秒更新時間。</li>
+  <li><code>Dbg.ev(事件)</code>：切 tab、焦點、換回動畫、報價更新、分段顯示、WebGL 掉線，記在 <code>stockv-dbg-log</code>（最近 200 筆）。另外記錄超過 300ms 的長影格（Long Animation Frames API）與主執行緒停頓。</li>
+  <li>頁面沒有正常關閉（沒觸發 <code>pagehide</code>）時，下次開頁會把紀錄搬到 <code>stockv-dbg-prev</code>。網址加 <code>?dbg</code> 會顯示上一次與這一次的紀錄，可以複製。</li>
+  <li>每秒約寫 100 次 localStorage（每次只有一小段字串）。</li>
+</ul>
+<h3>移除清單</h3>
+<ul>
+  <li>刪除 <code>site/dbg.js</code>，以及 <code>index.html</code> 裡載入它的 <code>&lt;script&gt;</code> 與註解。</li>
+  <li><code>app.js</code>、<code>sea.js</code>、<code>terrain.js</code>：刪除開頭的 <code>const Dbg = window.Dbg || ...</code> 與所有 <code>Dbg.at(...)</code>、<code>Dbg.ev(...)</code>。</li>
+  <li><code>terrain.js</code>：把 <code>onJobDone</code> / <code>onJobDoneRaw</code>、<code>pump</code> / <code>pumpRaw</code> 合回原本的單一函式。</li>
+  <li><code>app.js</code>：快照製作那段的 <code>const decoding = im.decode(); await decoding;</code> 可改回 <code>await im.decode();</code>，<code>toBlob</code> 回呼改回單行。</li>
+  <li>更新 <code>index.html</code> 的版本號。</li>
+</ul>
+<h3>既有的 <code>?no=</code> 參數</h3>
+<p><code>?no=clouds,sea,aurora,wfx,live,biolum</code> 可以關掉特定特效（逗號分隔），二分測試時很好用。</p>
+
+<h2 id="script">重現腳本</h2>
+<p class="dim">Node 18+（內建 <code>fetch</code>、<code>WebSocket</code>）。存成暫存資料夾裡的 <code>repro.mjs</code>，用 <code>node repro.mjs "&lt;查詢字串&gt;" &lt;輪數&gt; &lt;debug port&gt;</code> 執行，例如 <code>node repro.mjs "?no=sea" 12 9401</code>；環境變數 <code>WAIT</code> 是載入後等多久才開始切（毫秒，預設 15000），<code>CFLAGS</code> 是額外的 Chrome 參數，<code>BASEURL</code> 預設 <code>http://localhost:8123/</code>。結果附加到 <code>repro-results.txt</code>。
+Git Bash 裡的 <code>node</code> 可能被 winpty 包住，背景執行或導向輸出時要改用 <code>node.exe</code> 的完整路徑。</p>
+<pre>// 重現「切 tab 回來卡住」：開全新的 headless Chrome，載入頁面後反覆切換分頁，每輪檢查主執行緒有沒有反應
+import { spawn, execSync } from 'node:child_process';
+import fs from 'node:fs';
+const qs = process.argv[2] || '';
+const ROUNDS = +(process.argv[3] || 12);
+const PORT = +(process.argv[4] || 9400);
+const URL0 = process.env.BASEURL || 'http://localhost:8123/';
+const dir = process.env.TEMP + '\\repro-prof-' + PORT + '-' + Date.now();
+const chrome = spawn('C:/Program Files/Google/Chrome/Application/chrome.exe', [
+  '--headless=new', `--remote-debugging-port=${PORT}`, `--user-data-dir=${dir}`, '--window-size=1600,900',
+  ...(process.env.CFLAGS ? process.env.CFLAGS.split(' ') : []), 'about:blank',
+], { stdio: 'ignore' });
+const base = `http://localhost:${PORT}`;
+const sleep = (ms) =&gt; new Promise((r) =&gt; setTimeout(r, ms));
+const end = (msg) =&gt; {
+  fs.appendFileSync('repro-results.txt', `[${qs || 'baseline'}${process.env.CFLAGS ? ' ' + process.env.CFLAGS : ''}] ${msg}\n`);
+  try { execSync(`taskkill /PID ${chrome.pid} /T /F`, { stdio: 'ignore' }); } catch {}
+  setTimeout(() =&gt; process.exit(0), 500);
+};
+for (let i = 0; i &lt; 40; i++) { try { await (await fetch(base + '/json/version')).json(); break; } catch { await sleep(250); } }
+const tab = await (await fetch(base + '/json/new?' + URL0 + qs, { method: 'PUT' })).json();
+const ws = new WebSocket(tab.webSocketDebuggerUrl);
+await new Promise((r) =&gt; (ws.onopen = r));
+let id = 0;
+const pend = new Map();
+ws.onmessage = (e) =&gt; { const m = JSON.parse(e.data); if (m.id &amp;&amp; pend.has(m.id)) pend.get(m.id)(m), pend.delete(m.id); };
+const ev = (expr, ms = 8000) =&gt; new Promise((r) =&gt; {
+  const i = ++id;
+  const t = setTimeout(() =&gt; (pend.delete(i), r('__TIMEOUT__')), ms);
+  pend.set(i, (m) =&gt; (clearTimeout(t), r(m.result?.result?.value)));
+  ws.send(JSON.stringify({ id: i, method: 'Runtime.evaluate', params: { expression: expr, returnByValue: true } }));
+});
+// 圖示 href 的組成：raw = 原始 .svg、data = 凍結版、blob = 點陣快照
+const MIX = `(() =&gt; { let r = 0, d = 0, b = 0; for (const i of document.querySelectorAll('#map image[href]')) {
+  const h = i.getAttribute('href'); if (h.startsWith('blob:')) b++; else if (h.startsWith('data:')) d++; else if (/\\.svg$/.test(h)) r++; }
+  return 'raw=' + r + ' data=' + d + ' blob=' + b; })()`;
+async function main() {
+  for (let k = 0; k &lt; 90; k++) {
+    const n = await ev('document.querySelectorAll("#map image[href]").length', 15000);
+    if (n === '__TIMEOUT__') return end('載入中就卡住');
+    if (n &gt; 300) break;
+    await sleep(1000);
+  }
+  await sleep(+(process.env.WAIT || 15000));
+  const other = await (await fetch(base + '/json/new?about:blank', { method: 'PUT' })).json();
+  let mix = '';
+  for (let i = 0; i &lt; ROUNDS; i++) {
+    mix = await ev(MIX);
+    await fetch(base + '/json/activate/' + other.id);
+    await sleep(200 + (i % 4) * 250);
+    await fetch(base + '/json/activate/' + tab.id);
+    await sleep(i % 3 === 0 ? 2500 : 300 + (i % 5) * 150);
+    if ((await ev('1+1')) !== '__TIMEOUT__') continue;
+    // 卡住了：從同網域的另一個分頁讀除錯紀錄（卡住的分頁本身沒反應）
+    const t2 = await (await fetch(base + '/json/new?' + URL0 + 'favicon.svg', { method: 'PUT' })).json();
+    const w2 = new WebSocket(t2.webSocketDebuggerUrl);
+    await new Promise((r) =&gt; (w2.onopen = r));
+    await sleep(1000);
+    const cur = await new Promise((r) =&gt; {
+      w2.onmessage = (e) =&gt; { const m = JSON.parse(e.data); if (m.id === 1) r(m.result?.result?.value); };
+      w2.send(JSON.stringify({ id: 1, method: 'Runtime.evaluate', params: { returnByValue: true,
+        expression: 'localStorage["stockv-dbg-cur"] + " | " + JSON.parse(localStorage["stockv-dbg-log"] || "[]").slice(-6).join(" / ")' } }));
+      setTimeout(() =&gt; r('(讀不到)'), 5000);
+    });
+    return end(`第 ${i + 1} 輪卡住（切換前 ${mix}）。最後：${cur}`);
+  }
+  end(`${ROUNDS} 輪都沒卡住（最後 ${mix}）`);
+}
+main();</pre>
+<p class="dim">兩個一組同時跑的批次腳本（Git Bash）：</p>
+<pre>#!/bin/bash
+# 用法：bash bisect.sh "&lt;查詢字串1&gt;" "&lt;查詢字串2&gt;" ...（兩個一組同時跑）
+cd "$(dirname "$0")"
+NODE=/c/nvm4w/nodejs/node.exe   # 依本機 Node 路徑調整
+port=9500
+while [ $# -ge 2 ]; do
+  port=$((port + 2))
+  $NODE repro.mjs "$1" 12 $port &gt; /dev/null 2&gt;&amp;1 &amp;
+  $NODE repro.mjs "$2" 12 $((port + 1)) &gt; /dev/null 2&gt;&amp;1 &amp;
+  wait
+  shift 2
+done
+echo DONE &gt;&gt; repro-results.txt</pre>
+<p class="dim">卡住時查 CPU（連在瀏覽器層級）：對 <code>/json/version</code> 的 <code>webSocketDebuggerUrl</code> 送兩次 <code>SystemInfo.getProcessInfo</code>，間隔 3 秒，比較各行程的 <code>cpuTime</code>。</p>
+
+</main>
+</body>
+</html>

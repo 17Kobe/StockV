@@ -13,6 +13,7 @@
  * 不支援 WebGL 就整層不顯示，不影響其它功能。 */
 (function () {
   'use strict';
+  const Dbg = window.Dbg || { at() {}, ev() {} }; // 暫時的除錯紀錄（dbg.js）
   const MAXC = 14; // 同時最多幾隻水下生物
   const MAXW = 16; // 同時最多幾個水波來源（船 / 海洋生物）
   const TILE_PX = 340; // 海浪貼圖一格在畫面上約多大（CSS px）
@@ -539,8 +540,11 @@ void main() {
       cpuCv.width = w;
       cpuCv.height = h;
     }
+    Dbg.at('sea.cpuMask.drawImage');
     cpuCtx.drawImage(snap, 0, 0, w, h);
+    Dbg.at('sea.cpuMask.getImageData');
     cpu = cpuCtx.getImageData(0, 0, w, h).data;
+    Dbg.at('sea.cpuMask.done');
     cpuW = w;
     cpuH = h;
     let n = 0;
@@ -709,8 +713,10 @@ void main() {
     cv.addEventListener('webglcontextlost', (e) => {
       e.preventDefault();
       ready = false;
+      Dbg.ev('sea: webglcontextlost');
     });
     cv.addEventListener('webglcontextrestored', () => {
+      Dbg.ev('sea: webglcontextrestored');
       try {
         setupGL();
         onReady();
@@ -756,6 +762,7 @@ void main() {
   function snapshot(src) {
     if (dead || !snap || !W) return;
     sctx.imageSmoothingEnabled = true;
+    Dbg.at('sea.snapshot.drawImage');
     sctx.drawImage(src, 0, 0, snap.width, snap.height);
     hasMask = maskDirty = cpuDirty = true;
   }
@@ -783,8 +790,10 @@ void main() {
     if (maskDirty) {
       gl.activeTexture(gl.TEXTURE1);
       gl.bindTexture(gl.TEXTURE_2D, texM);
+      Dbg.at('sea.maskUpload');
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, snap);
       maskDirty = false;
+      Dbg.at('sea.buildCoast');
       buildCoast();
     }
     gl.viewport(0, 0, cv.width, cv.height);
@@ -837,7 +846,9 @@ void main() {
     gl.bindTexture(gl.TEXTURE_2D, texM);
     gl.activeTexture(gl.TEXTURE2);
     gl.bindTexture(gl.TEXTURE_2D, texC[0]);
+    Dbg.at('sea.drawArrays');
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    Dbg.at('sea.rendered');
   }
 
   window.Sea = { init, resize, snapshot, render, ready: () => ready && !dead };
