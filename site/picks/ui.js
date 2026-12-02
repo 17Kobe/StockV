@@ -238,7 +238,7 @@ function profitHtml(s) {
     const absMax = Math.max(Math.abs(rateRange.min), Math.abs(rateRange.max), 0.01);
     const w = Math.min((Math.abs(rr) / absMax) * 50, 50);
     const style = rr >= 0 ? `left:50%;width:${w}%` : `right:50%;width:${w}%`;
-    return `<button class="pk-profit" data-act="holding"><i class="${rr >= 0 ? 'pos' : 'neg'}" style="${style}"></i><span>${t('損益')}</span><b class="${dirClass(h.profit)}">${fmtMoney(h.profit)}</b><em>${rr < 0 ? '-' : ''}${Math.abs(rr).toFixed(1)}%</em></button>`;
+    return `<button class="pk-profit" data-act="holding"><i class="${rr >= 0 ? 'pos' : 'neg'}" style="${style}"></i><span>${t('損益')}</span><b class="${dirClass(h.profit)}">${fmtMoney(h.profit)}</b><em class="${dirClass(rr)}">${rr < 0 ? '-' : ''}${Math.abs(rr).toFixed(1)}%</em></button>`;
 }
 function cardHtml(s) {
     const pct = s.lastPriceChangePercent;

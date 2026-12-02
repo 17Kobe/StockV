@@ -159,10 +159,13 @@
 .pk-profit i.pos{background:linear-gradient(90deg,#f5c800,#ffd700,#ffe55a)}
 .pk-profit i.neg{background:linear-gradient(270deg,#5a7a9a,#3d5f80,#2d4d6e)}
 .pk-profit::after{content:'';position:absolute;left:50%;top:1px;bottom:1px;width:1px;background:rgba(255,255,255,.7)}
-.pk-profit span,.pk-profit b,.pk-profit em{position:relative;z-index:1;white-space:nowrap;color:var(--pk-text)!important;text-shadow:0 0 2px var(--pk-solid),0 0 2px var(--pk-solid)}
-.pk-profit span{color:var(--pk-text-2)!important}
-.pk-profit b{font-size:12px}
-.pk-profit em{margin-left:auto;font-style:normal;font-size:10px;font-weight:700}
+/* 損益條文字沿用 iKDx StockName：標籤 11px 灰、金額 12px 粗體、報酬率 10px 加底線；賺（正）紅、賠（負）綠，顏色由 .pk-up / .pk-dn 提供（會跟著設定的紅漲綠跌切換）。
+   #picks button 的 font:inherit 會蓋掉 .pk-profit 的字級，所以這裡每個字級都明確指定 */
+#picks .pk-profit{font-size:11px;line-height:14px;font-weight:900;letter-spacing:.5px}
+.pk-profit span,.pk-profit b,.pk-profit em{position:relative;z-index:1;white-space:nowrap;color:var(--pk-text);text-shadow:0 0 2px var(--pk-solid),0 0 2px var(--pk-solid)}
+.pk-profit span{font-size:11px;font-weight:700;letter-spacing:1px;color:var(--pk-text-3)}
+.pk-profit b{font-size:12px;font-weight:700}
+.pk-profit em{margin-left:auto;font-style:normal;font-size:10px;font-weight:700;text-decoration:underline;text-underline-offset:2px}
 
 /* 圖表欄：KD → RSI → K 線三頁，左滑切換 */
 .pk-ccol{flex:1;min-width:0;position:relative;display:flex;flex-direction:column}
@@ -357,6 +360,8 @@
    為了不擋住背景地圖的拖曳，容器只長到剛好包住卡片（flex:0 1 auto），卡片不夠多時下方空白仍會穿透到地圖，卡片超過一屏才佔滿並捲動 */
 @media (max-width:899px){
   .pk-body:not(.list){flex:0 1 auto;pointer-events:auto}
+  /* 準買 / 買 / 賣 徽章會往名稱膠囊外面突出 5px，卡片有 overflow:hidden，名稱頂到卡片邊緣時會被切掉：上方多留一點空間讓它完整顯示在卡片內 */
+  .pk-nl{padding-top:6px}
 }
 
 /* ---------- 手機版頂部：主篩選一列、子篩選 + 檢視 / 更新按鈕一列（隱藏 emoji 與更新時間才放得下） ---------- */

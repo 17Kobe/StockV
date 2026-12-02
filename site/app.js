@@ -549,7 +549,7 @@
         { src: 'critters/noah-ark.svg', lon: 44.3, lat: 39.7, mode: 'still', face: 'F', iso: 'building', isoK: 1.3, deco: true, landmark: true }, // 諾亞方舟（亞拉臘山）（isoK 1.3 放大）
         { src: 'critters/louvre.svg', lon: 4.6, lat: 48.7, mode: 'still', face: 'F', iso: 'building', deco: true, landmark: true }, // 羅浮宮
         { src: 'critters/stonehenge.svg', lon: -3.0, lat: 51.3, mode: 'still', face: 'F', iso: 'building', deco: true, landmark: true }, // 巨石陣
-        { src: 'critters/minoan-bull.svg', lon: 25.2, lat: 35.2, mode: 'still', face: 'F', iso: 'animal', deco: true, landmark: true }, // 米諾斯躍牛壁畫
+        { src: 'critters/minoan-bull.svg', lon: 25.2, lat: 34.7, mode: 'still', face: 'F', iso: 'animal', deco: true, landmark: true }, // 米諾斯躍牛壁畫
         {
             src: 'critters/shanghai.svg',
             lon: 121.6,
@@ -1552,7 +1552,7 @@
         {
             src: 'critters/yalong-bay.svg',
             lon: 109.644,
-            lat: 18.229,
+            lat: 17.729,
             mode: 'still',
             face: 'F',
             iso: 'nature',
@@ -1885,7 +1885,7 @@
         {
             src: 'critters/chefchaouen.svg',
             lon: -5.264,
-            lat: 34.469,
+            lat: 33.969,
             mode: 'still',
             face: 'F',
             iso: 'building',
@@ -2596,7 +2596,7 @@
         {
             src: 'critters/hagia-sophia.svg',
             lon: 28.9802,
-            lat: 41.0086,
+            lat: 40.5086,
             mode: 'still',
             face: 'F',
             iso: 'building',
