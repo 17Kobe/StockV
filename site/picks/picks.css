@@ -8,6 +8,10 @@
   --pk-shadow:0 2px 8px rgba(0,0,0,.25);
 }
 #picks[hidden]{display:none}
+/* 背景地圖要能拖曳（左右滑 / 滑鼠壓住左右拖）：個股圖層整片不吃指標事件，只有卡片、列表、篩選列、按鈕等實際內容才接收，
+   空白處的操作會穿透到下面的 #map（d3-zoom） */
+#picks,.pk-body,.pk-grid{pointer-events:none}
+.pk-top > *,.pk-fab,.pk-card,.pk-tablewrap,.pk-empty{pointer-events:auto}
 #picks[data-theme="dark"]{
   --pk-up:#ff5555;--pk-dn:#33dd55;--pk-up-bg:rgba(220,40,40,.5);--pk-dn-bg:rgba(0,160,0,.5);
   --pk-card:rgba(30,30,30,.95);--pk-solid:#1e1e1e;--pk-card-2:#2a2a2a;--pk-text:#e0e0e0;--pk-text-2:#aaa;--pk-text-3:#777;--pk-border:#333;

@@ -140,8 +140,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 #hpAdv{display:none}
 #stage.layer-adventure #hpAdv{display:flex}
 #stage.layer-adventure #hpFng,#stage.layer-adventure #chips{display:none}
-/* 個股圖層：只留地形當背景（地色、樹、雪地），動物、旗幟、國界、海面與天氣特效、概況卡、篩選列都收起來 */
-#stage.layer-picks #sea,#stage.layer-picks #aurora,#stage.layer-picks #clouds,#stage.layer-picks #borders,#stage.layer-picks #map,
+/* 個股圖層：只留地形當背景（地色、樹、雪地），動物、旗幟、國界、海面與天氣特效、概況卡、篩選列都收起來。
+   #map 本身要留著（d3-zoom 綁在它上面，背景地圖才拖得動），只把裡面的內容全部藏起來 */
+#stage.layer-picks #map > *{display:none!important}
+#stage.layer-picks #sea,#stage.layer-picks #aurora,#stage.layer-picks #clouds,#stage.layer-picks #borders,
 #stage.layer-picks #wfx,#stage.layer-picks #fx,#stage.layer-picks #hud,#stage.layer-picks #chips,#stage.layer-picks #diceBtn,#stage.layer-picks #ctip{display:none!important}
 .advi{--fc:#f0c75e}
 .bar.adv i{width:0;background:linear-gradient(180deg,#fff0bf 0%,#f0c75e 50%,#c89533 100%)}
