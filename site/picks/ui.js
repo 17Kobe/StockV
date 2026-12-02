@@ -506,6 +506,7 @@ function onPointerMove(e) {
         if (ui.openId && !open) closeActs();
         const ci = chartIdx(g.id);
         g.mode = open ? 'acts' : dx > 0 && ci === 0 ? 'acts' : 'chart';
+        g.tm = e.timeStamp; // 手勢開始的時間（用事件的硬體時間戳，主執行緒卡頓不會讓速度算慢），放開時用來算甩動速度
         g.base = open ? ACT_W : 0;
         g.main = g.card.querySelector('.pk-main');
         g.track = g.card.querySelector('.pk-track');
@@ -530,22 +531,26 @@ function onPointerMove(e) {
         g.track.style.transform = `translateX(${x}px)`;
     }
 }
-function onPointerUp() {
+function onPointerUp(e) {
     if (!g) return;
+    // 快速甩動時 pointermove 只來得及送幾筆，用放開當下的座標當最終位移，不然會少算一大段
+    if (g.mode && e?.type === 'pointerup' && e.pointerId === g.pid) g.dx = e.clientX - g.x0;
     const { mode, dx, card, id } = g;
+    // 甩動：位移夠大（>30px）且速度夠快（>0.5px/ms）就依方向決定，不必拖過一半
+    const flick = g.mode && Math.abs(dx) > 30 && Math.abs(dx) / Math.max(1, e.timeStamp - g.tm) > 0.5;
     if (mode) {
         suppressClick = true;
         setTimeout(() => (suppressClick = false), 50);
     }
     if (mode === 'acts') {
         g.main.classList.remove('drag');
-        const open = g.base + dx > ACT_W / 2;
+        const open = flick ? dx > 0 : g.base + dx > ACT_W / 2;
         g.main.style.transform = open ? `translateX(${ACT_W}px)` : '';
         ui.openId = open ? id : null;
         if (!open) hideActsLater(card);
     } else if (mode === 'chart') {
         const ci = chartIdx(id);
-        const next = Math.abs(dx) > Math.min(60, g.w * 0.18) ? ci + (dx < 0 ? 1 : -1) : ci;
+        const next = flick || Math.abs(dx) > Math.min(60, g.w * 0.18) ? ci + (dx < 0 ? 1 : -1) : ci;
         gotoChart(card, next);
     }
     cleanup();
