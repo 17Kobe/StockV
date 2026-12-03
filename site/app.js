@@ -3896,6 +3896,7 @@
     let liveSeq = 0,
         smilT = 0,
         smilAcc = 0;
+    const symInfo = new Map(); // <symbol> 的 id → 它對應的 svgInfo（沒人用時要整個移除，見 assignLive 最後）
     // 把動畫版 SVG 的內容做成 #map <defs> 裡的 <symbol>（每個檔案只做一次），id 全部加前綴避免和其他圖衝突
     function liveSymbol(info) {
         if (info.sym) return info.sym;
@@ -3918,6 +3919,7 @@
         sym.setAttribute('overflow', 'visible');
         for (const c of [...root.childNodes]) sym.appendChild(document.importNode(c, true));
         defs.appendChild(sym);
+        symInfo.set(sym.id, info);
         return (info.sym = '#' + sym.id);
     }
     function setLive(img, sym) {
@@ -4044,6 +4046,19 @@
             img._px = img._npx;
             img._live = img._nlive;
             if (img.hasAttribute('href')) setAnimHref(img, img._src);
+        }
+        // 保底：不在這一輪名單裡的（圖被拔掉 href、已不在 DOM、或排在 LIVE_MAX 之外）一律卸掉 <use>，
+        // 讓同時播放的 SMIL 動畫張數不會超過 LIVE_MAX
+        for (const img of [...liveImgs]) if (!img.isConnected || !img.hasAttribute('href') || !img._nlive) setLive(img, null);
+        // <symbol> 裡的 <animate> 就算沒有 <use> 在畫，#map 的 SMIL 時間軸每次推進（setCurrentTime）還是會全部算一遍，
+        // 做過的 <symbol> 又一直留著，一段時間後會累積上百個動畫元素。這裡把目前沒人用的 <symbol> 整個移掉（下次要用再重做）
+        const usedSym = new Set([...liveImgs].map((img) => img._use && img._use.getAttribute('href')));
+        for (const [id, info] of symInfo) {
+            if (usedSym.has('#' + id)) continue;
+            const node = document.getElementById(id);
+            if (node) node.remove();
+            info.sym = null;
+            symInfo.delete(id);
         }
         Dbg.at('idle（assignLive 完）');
     }
@@ -7616,10 +7631,14 @@
             const i = g.append('g').attr('class', 'lm-i');
             if (false) drawWhiteHouse(i.append('g').attr('class', 'wh'));
             else
-                i.append('image')
-                    .attr('class', 'lm-img')
-                    .attr('href', `assets/icons/${lm.icon}.${LM_SVG.has(lm.icon) ? 'svg' : 'png'}`)
-                    .attr('preserveAspectRatio', 'xMidYMax meet');
+                {
+                    const lmUrl = `assets/icons/${lm.icon}.${LM_SVG.has(lm.icon) ? 'svg' : 'png'}`;
+                    const lmImg = i.append('image').attr('class', 'lm-img').attr('preserveAspectRatio', 'xMidYMax meet');
+                    // 含 SMIL 動畫的 SVG（鴿子、白宮、古典建築、交叉劍）和動物一樣走 setAnimHref：沒被選進 LIVE_MAX 就換成靜態快照，
+                    // 不然外部 <image> 裡的 SMIL 會一直照螢幕更新率播，不受 LIVE_MAX 限制
+                    if (LM_SVG.has(lm.icon)) setAnimHref(lmImg.node(), lmUrl);
+                    else lmImg.attr('href', lmUrl);
+                }
             // 衝突時迸出的火花
             if (lm.anim === 'clash') g.append('image').attr('class', 'lm-spark').attr('href', 'assets/icons/collision.svg');
             g.append('text').attr('class', 'lm-t').text(lm.label);
@@ -9009,8 +9028,10 @@
                 // 只在「顯示/隱藏狀態真的切換」那一刻才動 href，不是每幀都檢查：
                 // 收起來就拔掉圖片參照（讓瀏覽器釋放這個動畫資源），顯示回來再補上（本機快取過，秒載）
                 if (c.href) {
-                    if (hide) c.img.removeAttribute('href');
-                    else setAnimHref(c.img, c.href);
+                    if (hide) {
+                        c.img.removeAttribute('href');
+                        setLive(c.img, null); // 收起來的也要拿掉疊在上面的 <use>，不然它的 SMIL 動畫會一直留在 #map 裡繼續算（越切換越多，不只 LIVE_MAX 張）
+                    } else setAnimHref(c.img, c.href);
                 }
             }
             if (hide) continue;
