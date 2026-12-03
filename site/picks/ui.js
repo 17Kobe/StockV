@@ -7,6 +7,7 @@ import { openDetail, closeDetail } from './detail.js';
 import { openPick } from './views/open.js';
 import { closeAllViews } from './views/shell.js';
 import { kdSvg, rsiSvg, kSvg } from './charts.js';
+import { initReorder, isReordering } from './reorder.js';
 import { fetchAllStocks } from './data.js';
 import {
     t,
@@ -119,6 +120,28 @@ function build() {
     initFab();
     body.addEventListener('click', onBodyClick);
     body.addEventListener('pointerdown', onPointerDown);
+    initReorder({
+        root: el,
+        body,
+        canDrag: () => ui.view === 'card' && ui.tab === 'stock',
+        onStart: () => {
+            cleanup(); // 長按已經成立，放掉進行中的左右滑動手勢
+            closeActs();
+        },
+        onDrop: (ids) =>
+            store.reorder(ids).catch((e) => {
+                console.error('[picks] 儲存排序失敗', e);
+                toast(t('排序儲存失敗，請重新整理後再試'));
+            }),
+        onEnd: () => {
+            suppressClick = true; // 吃掉放開後瀏覽器補發的那一下 click，避免開到詳情頁
+            setTimeout(() => (suppressClick = false), 50);
+            if (dirtyDuringDrag) {
+                dirtyDuringDrag = false;
+                render(); // 拖曳期間有股票更新被擋住，現在補畫
+            }
+        },
+    });
     body.addEventListener(
         'wheel',
         (e) => {
@@ -433,9 +456,12 @@ function render() {
     updStatus();
 }
 // 單支股票更新：只換那張卡片（或那一列）
+let dirtyDuringDrag = false;
 function onStoreChange(id) {
     if (!ui.active) return;
     updStatus();
+    // 拖曳中不能換掉 / 重畫卡片（被拖的那張一換掉就拖不下去了），放開後再補畫
+    if (isReordering()) return void (dirtyDuringDrag = true);
     if (!id) return render();
     const s = store.get(id);
     const sel = `[data-id="${CSS.escape(id)}"]`;
@@ -457,7 +483,7 @@ function onStoreChange(id) {
 let rrT = 0;
 function scheduleRender() {
     clearTimeout(rrT);
-    rrT = setTimeout(render, 150);
+    rrT = setTimeout(() => (isReordering() ? (dirtyDuringDrag = true) : render()), 150);
 }
 
 /* ================= 點擊 ================= */

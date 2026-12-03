@@ -125,6 +125,21 @@ export async function move(id, dir) {
     emit();
 }
 
+// 拖曳排序：ids 是畫面上整份卡片的新順序。不 emit——畫面已經是新順序，重畫只會讓橫向捲動位置跑掉
+export async function reorder(ids) {
+    const missing = ids.filter((id) => !stocks.has(id));
+    if (missing.length) throw new Error(`[picks] reorder 含不存在的股票 id：${missing.join(', ')}`);
+    const changed = [];
+    ids.forEach((id, k) => {
+        const s = stocks.get(id);
+        if (s.order !== (k + 1) * 1000) {
+            s.order = (k + 1) * 1000;
+            changed.push(s);
+        }
+    });
+    await Promise.all(changed.map(save));
+}
+
 export async function setNote(id, note) {
     const s = stocks.get(id);
     if (!s) return;
