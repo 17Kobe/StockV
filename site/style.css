@@ -141,8 +141,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 #stage.layer-adventure #hpAdv{display:flex}
 #stage.layer-adventure #hpFng,#stage.layer-adventure #chips{display:none}
 /* 個股圖層：地圖的動物、國界、海浪、北極光、雲與天氣特效都和冒險一樣照常顯示（旗幟卡片由 app.js 的 gameMode 收起來），
-   只收起概況卡、篩選列、骰子與提示框 */
-#stage.layer-picks #hud,#stage.layer-picks #chips,#stage.layer-picks #diceBtn,#stage.layer-picks #ctip{display:none!important}
+   只收起概況卡、篩選列與骰子（地標、動物的說明提示框 #ctip 也和冒險一樣照常顯示） */
+#stage.layer-picks #hud,#stage.layer-picks #chips,#stage.layer-picks #diceBtn{display:none!important}
 .advi{--fc:#f0c75e}
 .bar.adv i{width:0;background:linear-gradient(180deg,#fff0bf 0%,#f0c75e 50%,#c89533 100%)}
 .sub{font-size:11px;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}

@@ -5993,12 +5993,13 @@
                 state.t = wrapT(e.transform);
                 onTransform(!e.sourceEvent);
             });
-        // 股市地圖的雙擊不放大：左鍵是用來降下災難的，連點時地圖才不會一直縮放
-        // 個股圖層的背景地圖只能平移（左右滑 / 壓住拖曳）：滾輪、雙擊、雙指縮放都關掉，免得在卡片空隙滾動清單時整張地圖被縮放
+        // 滾輪、雙擊、雙指縮放：冒險、全球市場、個股三個圖層都一樣（像 Google 地圖，雙擊放大、Shift+雙擊縮小）。
+        // 雙擊旗幟 / 動物（.mk）時不縮放：它們的單擊是開卡片，連點兩下不該同時把地圖拉近。
+        // 個股圖層的卡片、列表、篩選列都是 #picks 底下的實體元素，滾輪 / 觸控落在它們身上不會傳到地圖，只有落在空白處才會縮放地圖。
+        // （手機的雙擊放大是 d3-zoom 自己在 touchend 偵測兩次輕點後呼叫 dblclick 處理，不經過 dblclick 事件，所以以前手機就有、電腦沒有）
         zoomB.filter((e) => {
-            if (state.layer === 'picks' && (e.type === 'wheel' || e.type === 'dblclick' || (e.touches && e.touches.length > 1)))
-                return false;
-            return (!e.ctrlKey || e.type === 'wheel') && !e.button && !(e.type === 'dblclick' && onMapLayer());
+            if (e.type === 'dblclick' && e.target.closest?.('.mk')) return false;
+            return (!e.ctrlKey || e.type === 'wheel') && !e.button;
         });
         svg.call(zoomB);
 

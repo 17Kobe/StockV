@@ -6,6 +6,10 @@
   --pk-card:rgba(255,255,255,.96);--pk-solid:#fff;--pk-card-2:#f5f5f5;--pk-text:#333;--pk-text-2:#666;--pk-text-3:#999;--pk-border:#e8e8e8;
   --pk-panel:#eff3f6;--pk-input:#f8f9fa;--pk-primary:#1890ff;--pk-brand:#fde500;--pk-brand-t:#322b0d;
   --pk-shadow:0 2px 8px rgba(0,0,0,.25);
+  /* 數字字型沿用 iKDx：Roboto / SF Pro / Segoe UI 這類系統無襯線字 + 等寬數字（tabular-nums），每個數字寬度一致、並排時小數點對得齊；
+     取代全站預設的窄字 Barlow Semi Condensed（較窄、數字寬度不一）。對話框、詳情頁在 body 底下，靠 util.js 的 themeStyle 一起帶過去 */
+  --num:'Roboto','SF Pro Display',-apple-system,'Segoe UI',system-ui,sans-serif;
+  font-variant-numeric:tabular-nums;
 }
 #picks[hidden]{display:none}
 /* 背景地圖要能拖曳（左右滑 / 滑鼠壓住左右拖）：個股圖層整片不吃指標事件，只有卡片、列表、篩選列、按鈕等實際內容才接收，
@@ -178,6 +182,7 @@
 .pk-track.drag{will-change:transform}
 .pk-track.drag{transition:none}
 .pk-pane{flex:none;width:100%;height:100%}
+.pk-pane svg text{font-family:var(--num);font-variant-numeric:tabular-nums}
 .pk-svg{display:block}
 .pk-dots{position:absolute;right:4px;top:3px;display:flex;gap:3px;pointer-events:none}
 .pk-dots i{width:4px;height:4px;border-radius:50%;background:var(--pk-text-3);opacity:.45}
@@ -185,6 +190,8 @@
 /* 四個指標標籤（EPS、本益比、ROE、殖利率），每張圖都疊在左邊 */
 .pk-metrics{position:absolute;left:2px;top:2px;display:flex;flex-direction:column;gap:3px;z-index:2}
 .pk-mt{display:flex;align-items:center;justify-content:space-between;gap:2px;width:68px;height:18px;border:0;border-radius:10px;padding:0 4px;font-size:12px;font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.2);font-family:var(--num);white-space:nowrap}
+/* .pk-mt 是 <button>，#picks button 的 font:inherit 會把上面的 12px 蓋成繼承的 16px，所以字級、粗細要加 #picks 才有效 */
+#picks .pk-mt{font-size:12px;font-weight:700;line-height:1}
 .pk-mt .l{font-size:9px;opacity:.85;color:#222326;font-family:var(--font);white-space:nowrap;letter-spacing:0}
 .pk-mt .v small{font-size:9px}
 .pk-mt.eps{background:rgba(231,255,251,.9);color:rgb(62,207,188)}
@@ -410,8 +417,16 @@
   .pk-cardbar{flex:none;display:flex;align-items:center;gap:4px;height:28px;padding:0 6px 0 10px;border-bottom:1px solid var(--pk-border);background:var(--pk-card-2)}
   .pk-cardbar .cb{flex:none;white-space:nowrap;border:0;background:transparent;border-radius:6px;padding:2px 6px;font-size:12px;font-weight:700;color:var(--pk-text-2)}
   .pk-cardbar .cb:hover{background:var(--pk-card)}
-  .pk-cardbar .cb.on{background:var(--pk-primary);color:#fff}
   .pk-cardbar .sp{flex:1}
+  /* KD / RSI / K線 切換：凹陷的分段膠囊，選中那顆沿用專案主色金（同子篩選 .pk-sub button.on 的金屬漸層） */
+  .pk-cardbar .cbtabs{flex:none;display:inline-flex;align-items:center;gap:2px;padding:2px;border-radius:999px;
+    background:rgba(0,0,0,.07);box-shadow:inset 0 1px 2px rgba(0,0,0,.18),0 0 0 1px rgba(0,0,0,.05)}
+  #picks[data-theme="dark"] .pk-cardbar .cbtabs{background:rgba(0,0,0,.4);box-shadow:inset 0 1px 3px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.06)}
+  #picks .pk-cardbar .cbtabs .cb{color:var(--pk-text-2);height:20px;padding:0 11px;border-radius:999px;font-size:12px;line-height:20px;letter-spacing:.3px;
+    transition:background .15s,color .15s,box-shadow .15s}
+  #picks .pk-cardbar .cbtabs .cb:hover{background:rgba(227,189,92,.22);color:var(--pk-text)}
+  #picks .pk-cardbar .cbtabs .cb.on,#picks .pk-cardbar .cbtabs .cb.on:hover{background:linear-gradient(180deg,#fff0bf 0%,#f0c75e 50%,#c89533 100%);color:var(--ink);
+    box-shadow:inset 0 0 0 1px rgba(255,250,225,.55),0 1px 2px rgba(0,0,0,.4);text-shadow:0 1px 0 rgba(255,255,255,.35)}
   .pk-cardbar .cb.a-trade{color:#e74c3c}.pk-cardbar .cb.a-policy{color:#f39c12}.pk-cardbar .cb.a-more{color:#c98a00}
   .pk-main{flex:1;height:auto;transition:none;touch-action:auto}
   .pk-ncol{width:178px}

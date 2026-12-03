@@ -196,6 +196,7 @@ const PK_VARS = [
     '--pk-primary',
     '--pk-brand',
     '--pk-brand-t',
+    '--num',
 ];
 // 掛在 body 底下的視窗（對話框、個股詳情）用：把 #picks 目前的配色變數複製成 inline style
 export function themeStyle() {
