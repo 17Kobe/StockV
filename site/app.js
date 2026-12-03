@@ -6004,9 +6004,14 @@
         zoomB = d3
             .zoom()
             .scaleExtent([1, 16])
+            .duration(140) // 雙擊 / 手機雙擊輕點放大的動畫時間（d3 預設 250ms，縮短讓雙擊更俐落）
             .on('zoom', (e) => {
                 state.t = wrapT(e.transform);
-                onTransform(!e.sourceEvent);
+                // 雙擊 / 手機雙擊輕點放大是 d3 的過渡動畫：zoom 事件是在 d3 計時器的 rAF 裡觸發的，這時若走非同步（scheduleTerrain）
+                // 會「下一幀」才重畫地形與標記，國界（SVG）卻當幀就動了，縮放中國界線和地形就會差一幀而分離。
+                // 所以過渡動畫的每個事件都要同步重畫；滾輪 / 拖曳的事件在 rAF 之外，非同步排程剛好同幀畫完，不用同步
+                const t = e.sourceEvent && e.sourceEvent.type;
+                onTransform(!e.sourceEvent || t === 'dblclick' || t === 'touchend');
             });
         // 滾輪、雙擊、雙指縮放：冒險、全球市場、個股三個圖層都一樣（像 Google 地圖，雙擊放大、Shift+雙擊縮小）。
         // 雙擊旗幟 / 動物（.mk）時不縮放：它們的單擊是開卡片，連點兩下不該同時把地圖拉近。
