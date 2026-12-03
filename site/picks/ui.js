@@ -57,7 +57,7 @@ const ui = {
 // 各分頁的第二層子篩選與摘要卡（版位先做好，篩選條件與摘要數值之後再接資料）
 const SUBS = {
     stock: [['all', '全部'], ['long', '長期'], ['left', '左側']],
-    diff: [['all', '全'], ['now', '目前'], ['hist', '歷史']],
+    diff: [['all', '全部'], ['now', '目前'], ['hist', '歷史']],
     div: [['all', '全部'], ['future', '未來'], ['hist', '歷史']],
 };
 const SUM_LABEL = { stock: '長期推薦', diff: '累計價差', div: '累積股利' };
