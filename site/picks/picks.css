@@ -206,10 +206,12 @@
 .pk-mt.slot3{margin-top:63px}
 
 /* ---------- 新增股票的浮動泡泡（手機版右下角） ---------- */
-.pk-fab{position:absolute;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:4;width:60px;height:60px;border-radius:50%;border:0;
+.pk-fab{position:absolute;right:20px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:4;width:60px;height:60px;border-radius:50%;border:0;padding:0;
   background:rgba(255,224,102,.95);color:#322b0d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
-  font-size:13px;font-weight:700;box-shadow:0 0 0 1px var(--outline),0 0 0 3px var(--rim),0 6px 14px rgba(0,0,0,.5)}
-.pk-fab svg{width:30px;height:30px}
+  font-size:14px;font-weight:700;line-height:1.1;box-shadow:0 4px 12px rgba(0,0,0,.4);touch-action:none}
+.pk-fab.snap{transition:left .2s ease,top .2s ease}
+#picks .pk-fab{color:#322b0d;font-size:14px;font-weight:700}
+.pk-fab svg{width:34px;height:34px}
 .pk-fab:active{transform:scale(.95)}
 
 /* ---------- 列表模式（仿 iKDx WatchList 表格） ---------- */

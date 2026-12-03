@@ -42,6 +42,7 @@ const ui = {
     view: LS.get('picksView', 'card'), // 'card' | 'list'
     tab: LS.get('picksTab', 'stock'), // 'stock' 個股 | 'diff' 價差 | 'div' 股利（後兩者之後只有列表）
     sub: LS.get('picksSub', {}), // 各分頁目前選的子篩選 { stock: 'all', diff: 'now', ... }
+    fab: LS.get('picksFab', null), // 浮動鈕位置 { side: 'l' | 'r', y }
     chartIdx: LS.get('picksChartIdx', {}),
     sort: LS.get('picksSort', { key: null, dir: -1 }),
     started: false,
@@ -72,7 +73,8 @@ const ICON = {
     card: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg>',
     list: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>',
     reload: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><polyline points="20 4 20 11 13 11"/></svg>',
-    add: '<svg viewBox="0 0 34 34" fill="none"><rect x="3" y="5" width="24" height="22" rx="4" fill="#322b0d" opacity=".12"/><polyline points="6 22 12 15 17 19 25 9" stroke="#e74c3c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="26" cy="25" r="7" fill="#322b0d"/><path d="M26 21.5v7M22.5 25h7" stroke="#ffe066" stroke-width="2.4" stroke-linecap="round"/></svg>',
+    // 舊專案 iKDx Stock.vue 浮動按鈕的圖示：上升趨勢線圖 + 右上角加號
+    add: '<svg viewBox="-4 -8 44 44" fill="none"><rect x="2" y="7" width="28" height="24" rx="3.2" fill="#fff" stroke="#333" stroke-width="2.2"/><polyline points="7,26 15,13 22,18 29,9" fill="none" stroke="#333" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><rect x="22" y="-2" width="16" height="16" rx="2" fill="#333"/><line x1="25" y1="6" x2="35" y2="6" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><line x1="30" y1="1" x2="30" y2="11" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></svg>',
 };
 
 /* ================= 建立 DOM ================= */
@@ -114,7 +116,7 @@ function build() {
 
     el.querySelector('.pk-chips').addEventListener('click', onChips);
     el.querySelector('.pk-sub').addEventListener('click', onSub);
-    el.querySelector('.pk-fab').addEventListener('click', () => D.searchDialog());
+    initFab();
     body.addEventListener('click', onBodyClick);
     body.addEventListener('pointerdown', onPointerDown);
     body.addEventListener(
@@ -148,6 +150,65 @@ function build() {
         if (!document.hidden && ui.active) store.refreshOpen();
     });
     store.on(onStoreChange);
+}
+
+/* ================= 新增股票浮動鈕（手機）：可拖曳，放開後吸附到左 / 右邊（同 iKDx 的 FloatingBubble axis="xy" magnetic="x"） ================= */
+const FAB = { size: 60, gapX: 20, gapY: 20, minY: 8 };
+function fabPlace() {
+    const fab = el?.querySelector('.pk-fab');
+    const W = el?.clientWidth,
+        H = el?.clientHeight;
+    if (!fab || !W || !H) return; // 圖層隱藏時沒有尺寸，等 activate 再排
+    const p = ui.fab || { side: 'r', y: H - FAB.size - FAB.gapY };
+    const y = Math.max(FAB.minY, Math.min(p.y, H - FAB.size - FAB.gapY));
+    fab.style.right = 'auto';
+    fab.style.bottom = 'auto';
+    fab.style.top = `${y}px`;
+    fab.style.left = `${p.side === 'l' ? FAB.gapX : W - FAB.size - FAB.gapX}px`;
+}
+function initFab() {
+    const fab = el.querySelector('.pk-fab');
+    let drag = null;
+    let moved = false;
+    fab.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        const r = fab.getBoundingClientRect(),
+            pr = el.getBoundingClientRect();
+        drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, l0: r.left - pr.left, t0: r.top - pr.top };
+        moved = false;
+        fab.setPointerCapture(e.pointerId);
+        fab.classList.remove('snap');
+    });
+    fab.addEventListener('pointermove', (e) => {
+        if (!drag || e.pointerId !== drag.id) return;
+        const dx = e.clientX - drag.x0,
+            dy = e.clientY - drag.y0;
+        if (!moved && Math.hypot(dx, dy) < 6) return;
+        moved = true;
+        const W = el.clientWidth,
+            H = el.clientHeight;
+        fab.style.left = `${Math.max(0, Math.min(drag.l0 + dx, W - FAB.size))}px`;
+        fab.style.top = `${Math.max(FAB.minY, Math.min(drag.t0 + dy, H - FAB.size))}px`;
+    });
+    const end = (e) => {
+        if (!drag || e.pointerId !== drag.id) return;
+        drag = null;
+        if (!moved) return;
+        const W = el.clientWidth;
+        const left = parseFloat(fab.style.left),
+            top = parseFloat(fab.style.top);
+        ui.fab = { side: left + FAB.size / 2 < W / 2 ? 'l' : 'r', y: top };
+        LS.set('picksFab', ui.fab);
+        fab.classList.add('snap'); // 吸附到邊緣時有動畫
+        fabPlace();
+    };
+    fab.addEventListener('pointerup', end);
+    fab.addEventListener('pointercancel', end);
+    fab.addEventListener('click', () => {
+        if (moved) return (moved = false); // 拖曳結束那一下不算點擊
+        D.searchDialog();
+    });
+    window.addEventListener('resize', fabPlace);
 }
 
 /* ================= 主題（設定裡的亮暗模式，app.js 寫在 <html data-theme>） ================= */
@@ -609,6 +670,7 @@ async function activate() {
     el.hidden = false;
     ui.active = true;
     applyTheme();
+    fabPlace();
     if (!ui.started) {
         ui.started = true;
         body.innerHTML = `<div class="pk-empty gpanel"><p>⏳ ${t('載入自選股…')}</p></div>`;
