@@ -9,6 +9,8 @@ import { closeAllViews } from './views/shell.js';
 import { kdSvg, rsiSvg, kSvg } from './charts.js';
 import { initReorder, isReordering } from './reorder.js';
 import { fetchAllStocks } from './data.js';
+import * as W from './watch.js';
+import { tableHtml as watchTable, colInfo } from './watch-table.js';
 import {
     t,
     esc,
@@ -59,9 +61,10 @@ const SUBS = {
     div: [['all', '全部'], ['future', '未來'], ['hist', '歷史']],
 };
 const SUM_LABEL = { stock: '長期推薦', diff: '累計價差', div: '累積股利' };
+const DEFAULT_SUB = { stock: 'long' }; // 觀察預設看長期（同 iKDx）
 function subKey() {
     const keys = SUBS[ui.tab].map((x) => x[0]);
-    return keys.includes(ui.sub[ui.tab]) ? ui.sub[ui.tab] : keys[0];
+    return keys.includes(ui.sub[ui.tab]) ? ui.sub[ui.tab] : DEFAULT_SUB[ui.tab] || keys[0];
 }
 
 let el = null; // #picks
@@ -123,7 +126,7 @@ function build() {
     initReorder({
         root: el,
         body,
-        canDrag: () => ui.view === 'card' && ui.tab === 'stock',
+        canDrag: () => ui.view === 'card' && ui.tab === 'stock' && subKey() === 'all', // 長期 / 左側是依分數排序，不能手動拖
         onStart: () => {
             cleanup(); // 長按已經成立，放掉進行中的左右滑動手勢
             closeActs();
@@ -267,7 +270,10 @@ function onSub(e) {
     if (!b) return;
     ui.sub[ui.tab] = b.dataset.sub;
     LS.set('picksSub', ui.sub);
-    updSub();
+    // 切換全部 / 長期 / 左側：列表欄位、卡片排序、獎牌、摘要卡都跟著換；手動排序重設為該檢視的預設排序
+    ui.sort = { key: null, dir: -1 };
+    LS.set('picksSort', ui.sort);
+    render();
 }
 // 第二層子篩選 + 左側摘要卡：三個分頁共用同一份 DOM，內容由 SUBS / SUM_LABEL 決定
 function updSub() {
@@ -280,6 +286,25 @@ function updSub() {
     sum.dataset.tab = ui.tab;
     sum.querySelector('.sl').textContent = t(SUM_LABEL[ui.tab]);
     sum.querySelector('.sr').textContent = t(list.find((x) => x[0] === cur)[1]);
+    sum.querySelector('.sv').className = 'sv';
+    sum.querySelector('.sv').textContent = '—';
+}
+// 觀察分頁的摘要卡：全 = 今日漲跌焦點、長期 = 長期展望推薦、左側 = 左側交易推薦（內容見 watch.js panelOf）
+function updSum(rows, list) {
+    const mode = subKey();
+    const p = W.panelOf(rows, mode);
+    const sum = el.querySelector('.pk-sum');
+    sum.querySelector('.sl').textContent = t(p.label);
+    sum.querySelector('.sr').textContent = '';
+    const sv = sum.querySelector('.sv');
+    sv.className = 'sv rec';
+    if (mode === 'long' && W.outlookPending(list)) return void (sv.innerHTML = ''); // 展望還在載，先留白
+    if (p.empty) return void (sv.innerHTML = `<span class="re">${esc(t(p.empty))}</span>`);
+    const info =
+        mode === 'left'
+            ? `<span style="color:${p.subColor || '#60a5fa'}">${esc(p.sub)}</span><span><i>K</i> <span class="bl">${p.k}</span></span>`
+            : `<span class="bl">${esc(p.sub)}</span><span class="${p.dir >= 0 ? 'pk-up' : 'pk-dn'}">${esc(p.val)}</span>`;
+    sv.innerHTML = `<span class="rn ${nameClass(p.row.type)}">${esc(p.row.name)}</span><span class="ri">${info}</span>`;
 }
 function updChips() {
     updSub();
@@ -324,6 +349,12 @@ function profitHtml(s) {
     const style = rr >= 0 ? `left:50%;width:${w}%` : `right:50%;width:${w}%`;
     return `<button class="pk-profit" data-act="holding"><i class="${rr >= 0 ? 'pos' : 'neg'}" style="${style}"></i><span>${t('損益')}</span><b class="${dirClass(h.profit)}">${fmtMoney(h.profit)}</b><em class="${dirClass(rr)}">${rr < 0 ? '-' : ''}${Math.abs(rr).toFixed(1)}%</em></button>`;
 }
+// 獎牌：前三名的卡片左上角（名稱 / 代號正上方的空位）
+const MEDAL_TIP = { all: '今日漲幅', long: '長期預期漲幅', left: '左側分數' };
+function medalHtml(s) {
+    const m = ui.tab === 'stock' ? wMedals.get(s.id) : '';
+    return m ? `<span class="pk-medal" title="${t(MEDAL_TIP[subKey()])}">${m}</span>` : '';
+}
 function cardHtml(s) {
     const pct = s.lastPriceChangePercent;
     const dir = num(pct) && pct > 0 ? 'up' : num(pct) && pct < 0 ? 'dn' : '';
@@ -338,6 +369,7 @@ function cardHtml(s) {
       <div class="pk-cardbar"><button class="cb a-trade" data-act="trade" title="${t('交易記錄')}">📒 ${t('交易')}</button><button class="cb a-policy" data-act="policy" title="${t('策略')}">🎯 ${t('策略')}</button><button class="cb a-del" data-act="del" title="${t('刪除')}">🗑️</button><button class="cb a-more" data-act="more" title="${t('更多')}">⋯</button><span class="sp"></span>
         <span class="cbtabs">${CHARTS.map((k, i) => `<button class="cb${i === ci ? ' on' : ''}" data-act="tab" data-i="${i}">${CHART_LABEL[k]}</button>`).join('')}</span></div>
       <div class="pk-main">
+        ${medalHtml(s)}
         <div class="pk-ncol"><div class="pk-nrow">
           <div class="pk-nl"><div class="pk-nmrow">${logoHtml(s)}<button class="pk-name ${nameClass(s.type)} ${nm.cls}" data-act="detail">${nm.html}${sig}</button></div>
             <div class="pk-idrow"><span class="pk-id${s.id.length > 6 ? ' long' : ''}">${esc(s.id)}</span><button class="pk-op ${op.cls}" data-act="result" title="${t(op.label)}">${op.text}</button></div></div>
@@ -370,54 +402,11 @@ function drawAllCharts() {
     body.querySelectorAll('.pk-card').forEach(drawCharts);
 }
 
-/* ================= 列表模式（仿 iKDx WatchList 表格） ================= */
-const COLS = [
-    { k: 'name', l: '名稱', v: (s) => s.name || s.id, text: true },
-    { k: 'pct', l: '漲跌幅', v: (s) => s.lastPriceChangePercent, f: (v) => fmtPct(v), c: true },
-    { k: 'price', l: '股價', v: (s) => s.lastPrice, f: (v) => fmtNum(v) },
-    { k: 'date', l: '日期', v: (s) => s.lastPriceDate, f: (v, s) => fmtPriceDate(s) },
-    { k: 'pe', l: '本益比', v: (s) => metricVal(s, 'peRatio'), f: (v) => (num(v) ? v.toFixed(1) : '-') },
-    { k: 'roe', l: 'ROE', v: (s) => metricVal(s, 'roe'), f: (v) => (num(v) ? `${v.toFixed(1)}%` : '-') },
-    { k: 'eps', l: 'EPS', v: (s) => metricVal(s, 'eps'), f: (v) => (num(v) ? v.toFixed(1) : '-') },
-    { k: 'dy', l: '殖利率', v: (s) => metricVal(s, 'dividendYield'), f: (v) => (num(v) ? `${v.toFixed(1)}%` : '-') },
-    { k: 'kd', l: '週K', v: (s) => s.data?.weeklyKdj?.at(-1)?.[1], f: (v) => fmtNum(v, 1) },
-    { k: 'rsi', l: '週RSI', v: (s) => s.data?.weeklyRsi?.at(-1)?.[1], f: (v) => fmtNum(v, 1) },
-    { k: 'pnl', l: '損益', v: (s) => s.trade?.holdingStats?.profit, f: (v) => (num(v) && v !== 0 ? fmtMoney(v) : '-'), c: true },
-    { k: 'tr', l: '累積報酬', v: (s) => s.policy?.stats?.totalReturn, f: (v) => fmtPct(v), c: true },
-    { k: 'cagr', l: '年化', v: (s) => s.policy?.stats?.cagr, f: (v) => fmtPct(v), c: true },
-    { k: 'ur', l: '單位報酬', v: (s) => s.policy?.stats?.unitReturn, f: (v) => fmtPct(v), c: true },
-    { k: 'best', l: '最佳', v: (s) => s.policy?.stats?.bestReturn, f: (v) => fmtPct(v), c: true },
-    { k: 'worst', l: '最差', v: (s) => s.policy?.stats?.worstReturn, f: (v) => fmtPct(v), c: true },
-    { k: 'buy', l: '年買', v: (s) => s.policy?.stats?.annualBuyCount, f: (v) => fmtNum(v, 2) },
-    { k: 'sell', l: '年賣', v: (s) => s.policy?.stats?.annualSellCount, f: (v) => fmtNum(v, 2) },
-];
-function tableHtml(arr) {
-    const col = COLS.find((c) => c.k === ui.sort.key && c.v);
-    if (col) {
-        arr = arr.slice().sort((a, b) => {
-            const x = col.v(a),
-                y = col.v(b);
-            const nx = x == null || (typeof x === 'number' && isNaN(x)),
-                ny = y == null || (typeof y === 'number' && isNaN(y));
-            if (nx || ny) return nx - ny; // 沒有值的排最後
-            if (col.text) return String(x).localeCompare(String(y), 'zh-Hant') * ui.sort.dir;
-            return (x > y ? 1 : x < y ? -1 : 0) * ui.sort.dir;
-        });
-    }
-    return `<div class="pk-tablewrap"><table class="pk-table"><thead><tr>${COLS.map(
-        (c) =>
-            `<th data-sort="${c.k}" class="${ui.sort.key === c.k ? 'sorted' : ''}">${t(c.l)}<i class="so">${ui.sort.key === c.k ? (ui.sort.dir > 0 ? '▲' : '▼') : '⇅'}</i></th>`,
-    ).join('')}</tr></thead><tbody>${arr
-        .map(
-            (s) =>
-                `<tr data-id="${esc(s.id)}">${COLS.map((c) => {
-                    if (c.k === 'name')
-                        return `<td><div class="tn">${logoHtml(s)}<b>${esc(s.name || s.id)}</b><small>${esc(s.id)}</small>${s.signalBadge ? `<span class="sigt ${signalClass(s.signalBadge)}">${esc(s.signalBadge)}</span>` : ''}</div></td>`;
-                    const v = c.v(s);
-                    return `<td class="${c.c ? dirClass(v) : ''}">${c.f(v, s)}</td>`;
-                }).join('')}</tr>`,
-        )
-        .join('')}</tbody></table></div>`;
+/* ================= 觀察分頁：全部 / 長期 / 左側 ================= */
+let wMedals = new Map(); // id → 🥇🥈🥉（只有前三名）；卡片和列表共用
+// 列表目前實際生效的排序：使用者點過表頭就用那個，沒有就用該檢視的預設排序
+function wSort(mode) {
+    return ui.sort.key ? ui.sort : { key: W.DEFAULT_SORT[mode], dir: -1 };
 }
 
 /* ================= 版面 ================= */
@@ -440,15 +429,27 @@ function render() {
     const rates = arr.map((s) => s.trade?.holdingStats?.returnRate).filter(num);
     rateRange = { min: Math.min(0, ...rates), max: Math.max(0, ...rates) };
     body.classList.toggle('list', ui.view === 'list' || ui.tab !== 'stock');
+    const mode = subKey();
+    let rows = [];
+    if (ui.tab === 'stock') {
+        rows = W.buildRows(arr);
+        wMedals = W.medalMap(rows, mode);
+        updSum(rows, arr);
+        // 長期要用 outlook.json：載到新的就重畫一次
+        W.loadOutlooks(arr).then((got) => got && ui.active && scheduleRender());
+    }
     if (ui.tab !== 'stock') {
         const nm = ui.tab === 'diff' ? t('價差') : t('股利');
         body.innerHTML = `<div class="pk-empty gpanel"><p>🚧 ${nm}${t('（列表）即將推出')}</p><p>${t('會從 iKDx 的「價差股利」移過來，只有列表模式。')}</p></div>`;
     } else if (!arr.length) {
         body.innerHTML = `<div class="pk-empty gpanel"><p>📭 ${t('自選清單是空的')}</p><p>${desktop.matches ? t('用左上角的搜尋框加入股票') : t('點右下角的「股票」加入')}</p></div>`;
     } else if (ui.view === 'list') {
-        body.innerHTML = tableHtml(arr);
+        const so = wSort(mode);
+        body.innerHTML = watchTable(W.sortRows(rows, so.key, so.dir, so.key === 'name'), mode, so, wMedals);
     } else {
-        body.innerHTML = `<div class="pk-grid">${arr.map(cardHtml).join('')}</div>`;
+        // 卡片：全部 = 自選清單的自訂順序（可拖曳排序）；長期 / 左側 = 依該檢視的預設分數排序，前三名卡片上有獎牌
+        const ordered = W.sortRows(rows, W.DEFAULT_SORT[mode], -1).map((r) => r.s);
+        body.innerHTML = `<div class="pk-grid">${ordered.map(cardHtml).join('')}</div>`;
         layoutGrid();
         drawAllCharts();
     }
@@ -498,12 +499,17 @@ function onBodyClick(e) {
     if (th) {
         const k = th.dataset.sort;
         // 每個欄位：第一次點 = 降冪（名稱為升冪）、第二次 = 反向、第三次 = 取消排序（回到自選清單的原順序）
-        const first = COLS.find((c) => c.k === k).text ? 1 : -1;
+        const first = colInfo(k).text ? 1 : -1;
         if (ui.sort.key !== k) ui.sort = { key: k, dir: first };
         else if (ui.sort.dir === first) ui.sort = { key: k, dir: -first };
         else ui.sort = { key: null, dir: -1 };
         LS.set('picksSort', ui.sort);
         return render();
+    }
+    const sg = e.target.closest('.wl-sig');
+    if (sg) {
+        const sd = store.get(sg.closest('tr[data-id]')?.dataset.id);
+        return sd && D.signalDialog(sd);
     }
     const tr = e.target.closest('tr[data-id]');
     if (tr) return openDetail(store.get(tr.dataset.id));

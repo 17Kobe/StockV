@@ -229,27 +229,46 @@
 
 /* ---------- 列表模式（仿 iKDx WatchList 表格） ---------- */
 .pk-tablewrap{border-radius:12px;border:1px solid var(--rim);box-shadow:0 0 0 1px var(--outline),0 4px 12px rgba(0,0,0,.45);background:var(--pk-card);overflow:auto;max-height:100%;max-width:100%;width:max-content}
-.pk-table{border-collapse:separate;border-spacing:0;font-size:14px;white-space:nowrap}
-.pk-table th,.pk-table td{padding:4px 9px;border-bottom:1px solid var(--pk-border);text-align:right;font-family:var(--num)}
-.pk-table th{position:sticky;top:0;z-index:2;background:var(--pk-card-2);font-family:var(--font);font-size:13px;color:var(--pk-text-2);cursor:pointer;user-select:none}
-.pk-table th .so{margin-left:3px;font-size:10px;font-style:normal;opacity:.35}
+.pk-table{border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:14px;white-space:nowrap;color:var(--pk-text)}
+/* 以下欄位字級、顏色、間距照 iKDx WatchList.vue */
+.pk-table th{position:sticky;top:0;z-index:2;padding:5px 4px;text-align:right;background:var(--pk-card-2);border-bottom:2px solid var(--pk-border);font-family:var(--font);font-size:13px;font-weight:600;color:var(--pk-text-2);cursor:pointer;user-select:none;overflow:hidden}
+.pk-table th.ns{cursor:default}
+.pk-table th .so{margin-left:2px;font-size:10px;font-style:normal;opacity:.35}
+.pk-table th.sorted{color:#ffd600}
 .pk-table th.sorted .so{opacity:1}
-.pk-table th.sorted{color:var(--pk-primary)}
-.pk-table th:first-child,.pk-table td:first-child{position:sticky;left:0;z-index:1;text-align:left;background:var(--pk-card);font-family:var(--font)}
-.pk-table th:first-child{z-index:3;background:var(--pk-card-2)}
+.pk-table td{height:33px;padding:5px 3px;border-bottom:1px solid var(--pk-border);text-align:right;font-family:var(--num);background:var(--pk-card)}
+.pk-table th.nm,.pk-table td.nm{position:sticky;left:0;text-align:center;padding:4px}
+.pk-table th.nm{z-index:3}
+.pk-table td.nm{z-index:1;font-family:var(--font);box-shadow:2px 0 6px -4px rgba(0,0,0,.4);overflow:visible}
 .pk-table tbody tr{cursor:pointer}
 .pk-table tbody tr:hover td{background:var(--pk-card-2)}
-.pk-table .tn{display:flex;align-items:center;gap:6px}
-.pk-table .tn b{font-size:15px}
-.pk-table .tn small{color:var(--pk-text-3)}
-.pk-table .tn .pk-logo{width:20px;height:20px}
-.pk-table .sigt{font-size:11px;font-weight:700;padding:0 3px;border-radius:5px}
-@media (max-width:899px){
-  .pk-table{font-size:15px}
-  .pk-table th,.pk-table td{padding:3px 8px}
-  .pk-table td:first-child{max-width:150px}
-  .pk-table .tn b{overflow:hidden;text-overflow:ellipsis;min-width:0}
-  .pk-table .tn small{display:none}
+.pk-table small.d{font-size:.72em}
+.pk-table small.u{font-size:.75em}
+.wl-name{position:relative;display:flex;align-items:center;justify-content:center;gap:4px;width:100%}
+.wl-name .pk-logo{width:16px;height:16px;flex:none}
+.wl-nm{font-size:15px;font-weight:500;line-height:1.3;min-width:0;white-space:normal;word-break:break-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.wl-sig{position:absolute;top:-6px;right:-4px;z-index:3;padding:1px 4px;border-radius:6px;font-size:12px;font-weight:700;white-space:nowrap;box-shadow:0 1px 3px #0003;cursor:pointer}
+.wl-pct{display:inline-flex;align-items:center;padding:1px;border-radius:4px;font-weight:600}
+.wl-pct.b7{font-weight:700}
+.wl-pct.zero{color:var(--pk-text-2)}
+.wl-pct.big.pk-up{background:var(--pk-up-bg);color:#fff!important}
+.wl-pct.big.pk-dn{background:var(--pk-dn-bg);color:#fff!important}
+#picks[data-theme="dark"] .wl-pct.big.pk-up{color:#ffb3b3!important}
+#picks[data-theme="dark"] .wl-pct.big.pk-dn{color:#7ee7a2!important}
+.wl-unit{font-size:.75em;font-weight:400;color:var(--pk-text-3)}
+.wl-unit.lbl{margin-left:3px}
+.wl-medal{margin-right:2px;font-size:13px;line-height:1}
+.wl-score{color:var(--pk-up);font-weight:700}
+.wl-mid{margin-right:8px;color:#f59e0b;font-weight:700}
+.wl-range{color:#4aa3ff;font-weight:600}
+.wl-sep{margin:0 1px;color:var(--pk-text-3);font-weight:400}
+.wl-yr{float:left;margin-left:0;font-size:11px}
+@media (min-width:768px){
+  .wl-nm{display:block;white-space:nowrap;text-overflow:ellipsis;-webkit-line-clamp:unset}
+}
+/* 手機名稱欄窄：訊號徽章不浮在右上角（會蓋住名稱），改排在 logo 和名稱之間 */
+@media (max-width:767px){
+  .wl-sig{position:static;flex:none;padding:0 3px;font-size:11px;box-shadow:none}
 }
 
 /* ---------- 對話框（手機底部滑出，電腦置中） ---------- */
@@ -417,7 +436,7 @@
   .pk-top{display:flex;flex-wrap:wrap;gap:8px 10px;padding:12px 12px 8px}
   .pk-search{order:1;display:block;position:relative;flex:none;width:260px}
   .pk-results{right:auto;width:max(100%,336px)}
-  .pk-sum{order:2;flex:none;width:230px;height:46px;display:flex;align-items:center;gap:8px;padding:0 14px}
+  .pk-sum{order:2;flex:none;width:280px;height:46px;display:flex;align-items:center;gap:8px;padding:0 14px}
   .pk-sum .sv{margin-left:auto;font-size:18px}
   .pk-tabs{order:3;flex:none;gap:7px}
   .pk-sub{order:4;flex:none;width:210px;padding:3px 3px 3px 10px}
@@ -453,3 +472,18 @@
   .pk-dlg.full .bx{height:86vh}
   .pk-toast{bottom:40px}
 }
+
+/* ---------- 卡片獎牌（觀察分頁前三名）：卡片左上角，名稱 / 代號正上方的空位 ---------- */
+.pk-medal{position:absolute;left:9px;top:3px;z-index:3;font-size:16px;line-height:1;pointer-events:none}
+
+/* ---------- 觀察分頁上方摘要卡的推薦內容（全 = 漲跌焦點、長期 = 長期展望推薦、左側 = 左側交易推薦） ---------- */
+.pk-sum .sv.rec{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;overflow:visible;font-size:12px;font-weight:700;line-height:1.25;text-shadow:none}
+.pk-sum .rn{flex:0 1 auto;min-width:0;padding:2px 7px;border-radius:10px;background:rgb(64,158,255);color:#fff;font-size:17px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk-sum .rn.us{background:#f56c6c}.pk-sum .rn.fund{background:#e6a23c}.pk-sum .rn.idx{background:#919191}.pk-sum .rn.crypto{background:#f3c60d}
+.pk-sum .ri{display:flex;flex:none;flex-direction:column;align-items:flex-end}
+.pk-sum .bl{color:#60a5fa}
+.pk-sum .ri i{font-style:normal;color:#aaa}
+.pk-sum .re{font-size:13px;color:var(--cream);font-weight:700}
+.pk-sum .pk-up{color:#ff6b6b!important}.pk-sum .pk-dn{color:#22c55e!important}
+#picks.greenup .pk-sum .pk-up{color:#22c55e!important}#picks.greenup .pk-sum .pk-dn{color:#ff6b6b!important}
+@media (min-width:900px){ .pk-sum .sv.rec{margin-left:auto;flex:1;justify-content:flex-end} }
