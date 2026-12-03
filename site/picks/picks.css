@@ -192,6 +192,7 @@
 .pk-mt{display:flex;align-items:center;justify-content:space-between;gap:2px;width:68px;height:18px;border:0;border-radius:10px;padding:0 4px;font-size:12px;font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.2);font-family:var(--num);white-space:nowrap}
 /* .pk-mt 是 <button>，#picks button 的 font:inherit 會把上面的 12px 蓋成繼承的 16px，所以字級、粗細要加 #picks 才有效 */
 #picks .pk-mt{font-size:12px;font-weight:700;line-height:1}
+#picks .pk-mt .v{font-weight:400}
 .pk-mt .l{font-size:9px;opacity:.85;color:#222326;font-family:var(--font);white-space:nowrap;letter-spacing:0}
 .pk-mt .v small{font-size:9px}
 .pk-mt.eps{background:rgba(231,255,251,.9);color:rgb(62,207,188)}
