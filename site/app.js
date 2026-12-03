@@ -2434,7 +2434,6 @@
         }, // 美國：華爾街銅牛
         { src: 'critters/mississippi-steamboat.svg', lon: -90.07, lat: 29.95, mode: 'still', iso: 'vehicle', sea: true, deco: true }, // 美國：密西西比河蒸汽船
         { src: 'critters/american-bison.svg', lon: -101.0, lat: 43.5, mode: 'wander', iso: 'animal', isoK: 1.3, deco: true, maxDeg: 2 }, // 美國：美洲野牛（isoK 1.3 放大）
-        { src: 'critters/messi-football.svg', lon: -58.4, lat: -35.0, mode: 'still', face: 'F', iso: 'person', deco: true }, // 阿根廷：梅西足球
         {
             src: 'critters/buenos-aires-obelisk.svg',
             lon: -58.3816,
@@ -2446,6 +2445,7 @@
             deco: true,
             landmark: true,
         }, // 阿根廷：布宜諾斯艾利斯方尖碑（isoK 1.3 放大）
+        { src: 'critters/messi-football.svg', lon: -58.4, lat: -35.0, mode: 'still', face: 'F', iso: 'person', deco: true }, // 阿根廷：梅西足球（CRITTERS 陣列順序就是繪製順序，要放在方尖碑後面才會畫在它上面）
         { src: 'critters/gaucho.svg', lon: -64.5, lat: -37.5, mode: 'still', face: 'F', iso: 'person', deco: true }, // 阿根廷：高卓人
         {
             src: 'critters/moscow-red-square.svg',

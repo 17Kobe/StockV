@@ -113,8 +113,8 @@
 .pk-acts button{flex:1;border:0;font-size:15px;font-weight:700;color:#fff;writing-mode:horizontal-tb;padding:0 2px;line-height:1.15}
 .pk-acts .a-trade{background:#e74c3c}.pk-acts .a-policy{background:#f39c12}
 .pk-acts .a-del{background:#eee;color:#666!important}.pk-acts .a-more{background:#ffe8af;color:#a05a00!important}
-.pk-main{position:relative;z-index:1;display:flex;background:var(--pk-solid);height:88px;padding-left:4px;touch-action:pan-y;will-change:transform;transition:transform .22s ease}
-.pk-main.drag{transition:none}
+.pk-main{position:relative;z-index:1;display:flex;background:var(--pk-solid);height:88px;padding-left:4px;touch-action:pan-y;transition:transform .22s ease}
+.pk-main.drag{transition:none;will-change:transform}
 .pk-cardbar{display:none}
 
 /* 名稱欄（iKDx StockName：左邊名稱 / 代號，右邊股價 / 漲跌 / 日期，底部損益條） */
@@ -174,7 +174,8 @@
 /* 圖表欄：KD → RSI → K 線三頁，左滑切換 */
 .pk-ccol{flex:1;min-width:0;position:relative;display:flex;flex-direction:column}
 .pk-chart{flex:1;min-height:0;position:relative;overflow:hidden}
-.pk-track{display:flex;height:100%;transition:transform .25s ease;will-change:transform}
+.pk-track{display:flex;height:100%;transition:transform .25s ease}
+.pk-track.drag{will-change:transform}
 .pk-track.drag{transition:none}
 .pk-pane{flex:none;width:100%;height:100%}
 .pk-svg{display:block}
