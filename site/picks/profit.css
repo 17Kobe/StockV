@@ -6,6 +6,12 @@
 #picks .pf-sv{flex:0 1 auto;min-width:0;border:0;background:transparent;padding:0;font-family:var(--num);font-size:22px;font-weight:800;line-height:1.15;
   color:var(--cream);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 1px rgba(0,0,0,.5)}
 #picks .pf-sv:hover{text-decoration:underline;text-underline-offset:3px}
+/* 累計金額的底色徽章：與表格同色同風格——價差 = .pf-badge（漲跌色 20%、圓角 12），股利 = .pf-divb（漲色 10%、圓角 8） */
+#picks .pf-sv{padding:1px 9px;border-radius:12px}
+#picks .pf-sv.pk-up{background:color-mix(in srgb,var(--pk-up) 20%,transparent)}
+#picks .pf-sv.pk-dn{background:color-mix(in srgb,var(--pk-dn) 20%,transparent)}
+#picks .pf-sv.div{border-radius:8px}
+#picks .pf-sv.div.pk-up{background:color-mix(in srgb,var(--pk-up) 10%,transparent)}
 .pf-rt[hidden]{display:none}
 .pf-rt{flex:none;margin-left:auto;font-family:var(--num);font-size:12px;font-weight:700}
 .pf-rt small.u{font-size:.8em}

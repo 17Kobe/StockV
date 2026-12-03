@@ -535,7 +535,7 @@ function updProfitSum(rows) {
         if (year > 0) chip = `<button class="pf-chip-t" data-sum="year">${t('今年')} <b class="pk-up">${esc(fmtMoney(year))}</b></button>`;
     }
     sum.querySelector('.sr').innerHTML = chip;
-    btn.className = `pf-sv ${ui.tab === 'div' ? (value > 0 ? 'pk-up' : '') : PT.vcls(value)}`;
+    btn.className = `pf-sv${ui.tab === 'div' ? ' div' : ''} ${ui.tab === 'div' ? (value > 0 ? 'pk-up' : '') : PT.vcls(value)}`;
     if (!ready) {
         btn.textContent = '—';
         rt.innerHTML = '';
@@ -562,7 +562,8 @@ function fitSum(btn, rt, text) {
         fitCtx.font = `${cs.fontWeight} ${px}px ${cs.fontFamily}`;
         return fitCtx.measureText(text).width;
     };
-    const room = (withRate) => sv.clientWidth - (withRate && rt.innerHTML ? rt.offsetWidth + 6 : 0) - 2;
+    const padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0); // 徽章底色的左右內距也要算進去
+    const room = (withRate) => sv.clientWidth - (withRate && rt.innerHTML ? rt.offsetWidth + 6 : 0) - 2 - padX;
     for (let px = max; px >= 15; px--) if (width(px) <= room(true)) return void (btn.style.fontSize = `${px}px`);
     rt.hidden = true;
     for (let px = max; px >= 13; px--) if (width(px) <= room(false)) return void (btn.style.fontSize = `${px}px`);

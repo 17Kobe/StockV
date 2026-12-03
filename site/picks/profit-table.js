@@ -89,7 +89,7 @@ const DIV_C = {
     dividendIncome: ['股利所得', 90, true],
     receivedIncome: ['已領', 85, true],
     expectedIncome: ['預期', 85, true],
-    cashDividend: ['現金\n股利', 50, true],
+    cashDividend: ['現金股利', 80, true],
     totalShares: ['累積股數', 80, true],
     exDividendDate: ['除息日', 110, true],
     paymentDate: ['發放日', 110, true],
@@ -101,7 +101,7 @@ const DIV_COLS = {
 };
 const DIV_OVERRIDE = {
     future: { dividendIncome: ['股利所得', 85, true] },
-    all: { cashDividend: ['累計現金股利', 104, true], exDividendDate: ['最近\n除息日', 110, true], paymentDate: ['最近\n發放日', 110, true] },
+    all: { cashDividend: ['累計現金股利', 104, true], exDividendDate: ['最近除息日', 110, true], paymentDate: ['最近發放日', 110, true] },
 };
 const colDef = (tab, mode, k) => (tab === 'diff' ? DIFF_OVERRIDE[mode]?.[k] || DIFF_C[k] : DIV_OVERRIDE[mode]?.[k] || DIV_C[k]);
 const colsOf = (tab, mode) => (tab === 'diff' ? DIFF_COLS[mode] : DIV_COLS[mode]);
