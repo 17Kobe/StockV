@@ -171,6 +171,8 @@
 .pk-op{font-size:12px;font-weight:700;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--pk-border);background:var(--pk-card);font-size:12px;font-weight:700;display:grid;place-items:center;padding:0;line-height:1}
 /* #picks button 的 font / color: inherit 權重比單一 class 高，名稱粗體、存 / 半 / 差的字色與字級要加 #picks 才蓋得過去 */
 #picks .pk-name{font-size:16px;font-weight:900}
+#picks .pk-name .nt{-webkit-text-stroke:.25px #fff}
+/* 中文字型最粗只有 Semibold（PingFang 沒有 Black），font-weight:900 看不出更粗；加一圈很細的白色描邊補成接近舊專案的粗度 */
 /* 名稱一律 16px；兩行名稱 / 超過 4 個字的名稱只收緊字距與上下內距，不再縮小字 */
 #picks .pk-name.ml,#picks .pk-name.long{letter-spacing:0}
 #picks .pk-name.ml{line-height:1.22;padding-top:2px;padding-bottom:2px}
@@ -494,7 +496,7 @@
 
 /* ---------- 觀察分頁上方摘要卡的推薦內容（全 = 漲跌焦點、長期 = 長期展望推薦、左側 = 左側交易推薦） ---------- */
 .pk-sum .sv.rec{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;overflow:visible;font-size:12px;font-weight:700;line-height:1.25;text-shadow:none}
-.pk-sum .rn{flex:0 1 auto;min-width:0;padding:2px 7px;border-radius:10px;background:rgb(64,158,255);color:#fff;font-size:17px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk-sum .rn{-webkit-text-stroke:.25px #fff;flex:0 1 auto;min-width:0;padding:2px 7px;border-radius:10px;background:rgb(64,158,255);color:#fff;font-size:17px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pk-sum .rn.us{background:#f56c6c}.pk-sum .rn.fund{background:#e6a23c}.pk-sum .rn.idx{background:#919191}.pk-sum .rn.crypto{background:#f3c60d}
 .pk-sum .ri{display:flex;flex:none;flex-direction:column;align-items:flex-end}
 .pk-sum .bl{color:#60a5fa}
