@@ -282,7 +282,8 @@ function drawChart(st) {
     const s = store.get(st.s.id) || st.s;
     const vis = st.rows.slice(st.start, st.start + st.count);
     const cnt = vis.length;
-    const R = 56,
+    // 右側價格刻度的寬度：手機窄一點把空間還給圖（刻度最寬約 "2,500" / 現價標籤 "2,285"，約 34px）
+    const R = desktop.matches ? 52 : 42,
         L = 4,
         axisH = 16;
     const pw = W - R - L;
@@ -632,7 +633,7 @@ function tabOutlook(st) {
                 ])
               : ''
       }</div>${chart}
-      <div class="pk-sec" style="overflow:auto"><table class="pk-tbl"><thead><tr><th>${t('年度')}</th><th>${t('營收')}</th><th>${t('成長')}</th><th>EPS</th><th>${t('成長')}</th><th>${t('毛利率')}</th><th>${t('股價 低/中/高')}</th><th>${t('本益比')}</th><th>${t('股利')}</th></tr></thead><tbody>${yrs
+      <div class="pk-sec" style="overflow:auto"><table class="pk-tbl pk-tbl-nw"><thead><tr><th>${t('年度')}</th><th>${t('營收')}</th><th>${t('成長')}</th><th>EPS</th><th>${t('成長')}</th><th>${t('毛利率')}</th><th>${t('股價 低/中/高')}</th><th>${t('本益比')}</th><th>${t('股利')}</th></tr></thead><tbody>${yrs
           .map(
               (y, i) =>
                   `<tr data-oy="${i}" style="cursor:pointer"><td>${esc(y.year)}${y.status === 'actual' ? '' : `<small class="pd-fc">${t('預估')}</small>`}</td><td>${esc(y.revenue)}</td><td>${esc(y.revenueGrowth)}</td><td>${esc(y.eps)}</td><td>${esc(y.epsGrowth)}</td><td>${esc(y.grossMargin)}</td><td>${esc(y.priceLow)} / <b>${esc(y.priceMid)}</b> / ${esc(y.priceHigh)}</td><td>${esc(y.pe)}</td><td>${esc(y.dividend)}</td></tr>`,

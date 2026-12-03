@@ -166,7 +166,7 @@
 /* 損益條文字沿用 iKDx StockName：標籤 11px 灰、金額 12px 粗體、報酬率 10px 加底線；賺（正）紅、賠（負）綠，顏色由 .pk-up / .pk-dn 提供（會跟著設定的紅漲綠跌切換）。
    #picks button 的 font:inherit 會蓋掉 .pk-profit 的字級，所以這裡每個字級都明確指定 */
 #picks .pk-profit{font-size:11px;line-height:14px;font-weight:400;letter-spacing:.5px}
-.pk-profit span,.pk-profit b,.pk-profit em{position:relative;z-index:1;white-space:nowrap;color:var(--pk-text);text-shadow:0 0 2px var(--pk-solid),0 0 2px var(--pk-solid)}
+.pk-profit span,.pk-profit b,.pk-profit em{position:relative;z-index:1;white-space:nowrap;color:var(--pk-text)}
 .pk-profit span{font-size:11px;font-weight:400;letter-spacing:1px;color:var(--pk-text-3)}
 .pk-profit b{font-size:12px;font-weight:500}
 .pk-profit em{margin-left:auto;font-style:normal;font-size:10px;font-weight:500;text-decoration:underline;text-underline-offset:2px}
@@ -272,6 +272,8 @@
 .pk-chartbox .cap{position:absolute;left:8px;top:4px;font-size:11px;font-weight:700;color:var(--pk-text-3)}
 .pk-tbl{width:100%;border-collapse:collapse;font-size:13px}
 .pk-tbl th,.pk-tbl td{padding:5px 6px;border-bottom:1px solid var(--pk-border);text-align:right;font-family:var(--num)}
+/* 不換行：欄位放不下就讓外層橫向捲動，不要把「低 / 中 / 高」股價擠成三行把整列撐高 */
+.pk-tbl-nw th,.pk-tbl-nw td{white-space:nowrap}
 .pk-tbl th{color:var(--pk-text-3);font-weight:600;font-family:var(--font)}
 .pk-tbl th:first-child,.pk-tbl td:first-child{text-align:left}
 .pk-menu{display:flex;flex-direction:column;gap:8px}
