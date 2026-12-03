@@ -6,9 +6,9 @@
   --pk-card:rgba(255,255,255,.96);--pk-solid:#fff;--pk-card-2:#f5f5f5;--pk-text:#333;--pk-text-2:#666;--pk-text-3:#999;--pk-border:#e8e8e8;
   --pk-panel:#eff3f6;--pk-input:#f8f9fa;--pk-primary:#1890ff;--pk-brand:#fde500;--pk-brand-t:#322b0d;
   --pk-shadow:0 2px 8px rgba(0,0,0,.25);
-  /* 數字字型沿用 iKDx：Roboto / SF Pro / Segoe UI 這類系統無襯線字 + 等寬數字（tabular-nums），每個數字寬度一致、並排時小數點對得齊；
+  /* 數字字型沿用 iKDx：Inter（Google Fonts，index.html 載入；沒載到時退回 Roboto / SF Pro / Segoe UI 系統字） + 等寬數字（tabular-nums），每個數字寬度一致、並排時小數點對得齊；
      取代全站預設的窄字 Barlow Semi Condensed（較窄、數字寬度不一）。對話框、詳情頁在 body 底下，靠 util.js 的 themeStyle 一起帶過去 */
-  --num:'Roboto','SF Pro Display',-apple-system,'Segoe UI',system-ui,sans-serif;
+  --num:'Inter','Roboto','SF Pro Display',-apple-system,'Segoe UI',system-ui,sans-serif;
   font-variant-numeric:tabular-nums;
 }
 #picks[hidden]{display:none}
@@ -199,7 +199,7 @@
 .pk-profit span,.pk-profit b,.pk-profit em{position:relative;z-index:1;white-space:nowrap;color:var(--pk-text)}
 .pk-profit span{font-size:11px;font-weight:400;letter-spacing:1px;color:var(--pk-text-3)}
 .pk-profit b{font-size:12px;font-weight:500}
-.pk-profit em{margin-left:auto;font-style:normal;font-size:10px;font-weight:500;text-decoration:underline;text-underline-offset:2px}
+.pk-profit em{margin-left:auto;font-style:normal;font-size:12px;font-weight:500;text-decoration:underline;text-underline-offset:2px}
 
 /* 圖表欄：KD → RSI → K 線三頁，左滑切換 */
 .pk-ccol{flex:1;min-width:0;position:relative;display:flex;flex-direction:column}
