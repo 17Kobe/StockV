@@ -469,7 +469,7 @@
   .pk-cardbar .cbtabs{flex:none;display:inline-flex;align-items:center;gap:2px;padding:2px;border-radius:999px;
     background:rgba(0,0,0,.07);box-shadow:inset 0 1px 2px rgba(0,0,0,.18),0 0 0 1px rgba(0,0,0,.05)}
   #picks[data-theme="dark"] .pk-cardbar .cbtabs{background:rgba(0,0,0,.4);box-shadow:inset 0 1px 3px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.06)}
-  #picks .pk-cardbar .cbtabs .cb{color:var(--pk-text-2);height:20px;padding:0 11px;border-radius:999px;font-size:12px;line-height:20px;letter-spacing:.3px;
+  #picks .pk-cardbar .cbtabs .cb{color:var(--pk-text-2);font-weight:400;height:20px;padding:0 11px;border-radius:999px;font-size:12px;line-height:20px;letter-spacing:.3px;
     transition:background .15s,color .15s,box-shadow .15s}
   #picks .pk-cardbar .cbtabs .cb:hover{background:rgba(227,189,92,.22);color:var(--pk-text)}
   #picks .pk-cardbar .cbtabs .cb.on,#picks .pk-cardbar .cbtabs .cb.on:hover{background:linear-gradient(180deg,#fff0bf 0%,#f0c75e 50%,#c89533 100%);color:var(--ink);

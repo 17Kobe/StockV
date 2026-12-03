@@ -3116,6 +3116,24 @@
         if (s === 'open' && q && q.t && !state.demo && Date.now() / 1000 - q.t > 3 * 3600) s = 'closed';
         return s;
     }
+    // 狀態文字：開盤中 / 午休中 / 尚未開盤 / 已收盤 / 休市。
+    // 「休市」只用在整天不交易的日子（週末、國定假日）；交易日開盤前是「尚未開盤」、收盤後是「已收盤」。
+    // 假日沒有行事曆可查，用報價推斷：交易日已過開盤時間一陣子（留 45 分鐘給報價延遲），報價卻不是當天的 → 當作假日休市
+    const dayKey = (tz, d) => new Intl.DateTimeFormat('en-CA', { timeZone: tz }).format(d);
+    function statusLabel(m) {
+        const st = marketStatus(m);
+        if (st === 'open') return '🟢 ' + $t('開盤中');
+        if (st === 'break') return '🍱 ' + $t('午休中');
+        const { dow, min } = parts(m.tz, new Date());
+        const first = toMin(m.ses[0][0]);
+        const q = state.quotes[m.s];
+        const tradingDay = (m.days || [1, 2, 3, 4, 5]).includes(dow);
+        // 理論上開盤中卻被 marketStatus 判成 closed（資料太舊）→ 假日
+        const stale = statusAt(m, new Date()) === 'open';
+        const noToday = q && q.t && !state.demo && min >= first + 45 && dayKey(m.tz, new Date(q.t * 1000)) !== dayKey(m.tz, new Date());
+        if (!tradingDay || stale || noToday) return '😴 ' + $t('休市');
+        return min < first ? '🕘 ' + $t('尚未開盤') : '🔔 ' + $t('已收盤');
+    }
     const nextCache = {};
     function nextOpen(m) {
         const c = nextCache[m.s],
@@ -7804,9 +7822,7 @@
         const iconHtml = flagHtml(d.flag, 'flg');
         let desc = d.zh || '';
         if (host) {
-            const st = marketStatus(host);
-            const label = { open: '🟢 ' + $t('開盤中'), break: '🍱 ' + $t('午休中'), closed: '😴 ' + $t('休市') }[st] || '';
-            desc = [desc, label].filter(Boolean).join('　');
+            desc = [desc, statusLabel(host)].filter(Boolean).join('　');
         }
         ctipOwner = null;
         // 市值前十大公司（台股是 corps.js / tw-top.json，其它國家是 top10.json）：股價 + 漲跌幅，不用放大地圖就能看
@@ -9555,7 +9571,7 @@
         let meta = '';
         if (host) {
             const st = marketStatus(host);
-            const label = { open: '🟢 ' + $t('開盤中'), break: '🍱 ' + $t('午休中'), closed: '😴 ' + $t('休市') }[st];
+            const label = statusLabel(host);
             const local = new Intl.DateTimeFormat(I18n.intl, {
                 timeZone: host.tz,
                 weekday: 'short',

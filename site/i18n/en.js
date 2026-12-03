@@ -84,6 +84,8 @@ I18n.add('en', {
   "開盤中": "Open",
   "午休中": "Lunch Break",
   "休市": "Closed",
+  "尚未開盤": "Not Yet Open",
+  "已收盤": "Market Closed",
   "狀態": "Status",
   "當地時間": "Local Time",
   "下次開盤": "Next Open",
