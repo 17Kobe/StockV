@@ -83,10 +83,13 @@
     ];
     // 左側圖層列的簡單線條圖示（取代 emoji，風格更統一乾淨）：key 對應 LAYERS 的 k
     const RAIL_ICONS = {
-        // 指南針
-        adventure: '<circle cx="12" cy="12" r="9"/><polygon points="15.5 8.5 13.5 13.5 8.5 15.5 10.5 10.5"/>',
-        stocks: '<polyline points="3 17 9 11 13 15 21 7"/><polyline points="14 7 21 7 21 14"/>',
-        picks: '<line x1="6" y1="20" x2="6" y2="14" stroke-width="3"/><line x1="12" y1="20" x2="12" y2="4" stroke-width="3"/><line x1="18" y1="20" x2="18" y2="10" stroke-width="3"/>',
+        // 指南針：外圈 + 四個方位刻度，指針北半實心、南半半透明
+        adventure:
+            '<circle cx="12" cy="12" r="9.2"/><path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2" stroke-width="1.5"/><path d="M15.6 8.4 13.1 13.1 8.4 15.6 10.9 10.9z" fill="currentColor" fill-opacity=".28"/><path d="M15.6 8.4 10.9 10.9 13.1 13.1z" fill="currentColor"/><circle cx="12" cy="12" r=".9" fill="currentColor" stroke="none"/>',
+        // 地球儀：經線 + 兩條緯線
+        stocks: '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="3.8" ry="9"/><path d="M3.6 8.6h16.8M3.6 15.4h16.8"/>',
+        // 三根 K 線（中間實心）
+        picks: '<path d="M6 4v3M6 15v4M12 3v2.5M12 13.5v3M18 7v3M18 17v3.5"/><rect x="4" y="7" width="4" height="8" rx=".8"/><rect x="10" y="5.5" width="4" height="8" rx=".8" fill="currentColor"/><rect x="16" y="10" width="4" height="7" rx=".8"/>',
         balance:
             '<line x1="12" y1="3" x2="12" y2="21"/><line x1="5" y1="7" x2="19" y2="7"/><path d="M5 7l-3 6a3 3 0 0 0 6 0z"/><path d="M19 7l-3 6a3 3 0 0 0 6 0z"/><line x1="8" y1="21" x2="16" y2="21"/>',
         settings:
@@ -4391,6 +4394,7 @@
         if (!info) return;
         ctipEl = ctipEl || $('#ctip');
         ctipOwner = c;
+        ctipEl.classList.remove('wide');
         ctipEl.innerHTML =
             `<div class="th"><div class="ti">${info.iconHtml || esc(info.icon)}</div><div class="tt"><div class="tn">${esc($t(info.title))}</div>` +
             `<span class="tk" data-k="${esc(info.kind)}">${esc($t(info.kind))}</span></div></div>` +
@@ -7046,6 +7050,12 @@
         const t = topFeedOf(m);
         return t ? t.rows.slice(0, EXTRA_N) : [];
     };
+    // 提示框用的前十大：不看放大倍率，有資料就給（台股 = corps.js、其它 = top10.json）
+    const topRowsOf = (m) => {
+        if (m.extra === 'corps') return window.Corps ? Corps.topList().slice(0, EXTRA_N) : [];
+        const t = topFeedOf(m);
+        return t ? t.rows.slice(0, EXTRA_N) : [];
+    };
     // 分隔標題：「台股市值前十大」、「美股市值前十大」…
     // tw-top.json 的 live 是台灣時間的字串（例如 '11/04 13:30'）；換成看的人所在時區的同一個時刻
     function liveAtLocal(str) {
@@ -7776,6 +7786,7 @@
         const animalName = override ? override[0] : tipKey ? tips[tipKey][1] : '';
         const desc = override ? override[1] : tipKey ? tips[tipKey][3] : `${name}的代表動物，點擊旗幟可看更多資訊。`;
         ctipOwner = null;
+        ctipEl.classList.remove('wide');
         ctipEl.innerHTML =
             `<div class="th"><div class="ti">${esc(icon)}</div><div class="tt">` +
             `<div class="tn">${esc(animalName || name + '的代表動物')}</div>` +
@@ -7798,13 +7809,55 @@
             desc = [desc, label].filter(Boolean).join('　');
         }
         ctipOwner = null;
+        // 市值前十大公司（台股是 corps.js / tw-top.json，其它國家是 top10.json）：股價 + 漲跌幅，不用放大地圖就能看
+        const tops = host ? topRowsOf(host) : [];
+        const topsHtml = tops.length
+            ? `<div class="tps"><div class="tpt">${esc(extraTitle(host))}</div>` +
+              tops
+                  .map((x, i) => {
+                      const price = x.price == null ? '--' : x.price >= 1e5 ? fmtWan(x.price) : fmtN(x.price, 'short');
+                      const pct = x.pct == null ? '' : fmtChgPct(x.pct);
+                      return (
+                          `<div class="trw"><i>${x.rk || i + 1}</i><span class="n">${esc(x.name || x.s || '')}</span>` +
+                          `<b>${price}</b><em style="color:${x.pct == null ? FLAT_TEXT : pctColor(x.pct)}">${pct}</em></div>`
+                      );
+                  })
+                  .join('') +
+              '</div>'
+            : '';
+        ctipEl.classList.toggle('wide', !!topsHtml);
         ctipEl.innerHTML =
             `<div class="th"><div class="ti">${iconHtml}</div><div class="tt">` +
             `<div class="tn">${esc(name)}</div>` +
             `<span class="tk" data-k="國家">${esc($t('國家'))}</span></div></div>` +
-            `<div class="td">${esc(desc)}</div>`;
+            `<div class="td">${esc(desc)}</div>${topsHtml}`;
         ctipEl.classList.add('show');
-        moveCtip(ev);
+        placeCardTip(d, ev);
+    }
+    // 提示框放在旗幟卡片的旁邊（優先右邊、放不下放左邊），不蓋住卡片，才能同時看這個國家的指數和前十大公司；
+    // 左右都放不下才放上面 / 下面。上緣和卡片對齊，再夾在地圖範圍內
+    function placeCardTip(d, ev) {
+        const bk = d.type === 'map' ? d.bk : d.type === 'sub' && state.bySym[d.of] ? state.bySym[d.of].bk : d.bk;
+        const r = bk && bk.getBoundingClientRect();
+        if (!r || !r.width) return moveCtip(ev);
+        const st = $('#stage').getBoundingClientRect(),
+            w = ctipEl.offsetWidth,
+            h = ctipEl.offsetHeight,
+            gap = 10,
+            M = 6;
+        const left = r.left - st.left,
+            right = r.right - st.left,
+            top = r.top - st.top,
+            bottom = r.bottom - st.top;
+        let x, y;
+        if (st.width - right - M >= w + gap) (x = right + gap), (y = top);
+        else if (left - M >= w + gap) (x = left - w - gap), (y = top);
+        else {
+            x = (left + right) / 2 - w / 2;
+            y = st.height - bottom - M >= h + gap ? bottom + gap : top - h - gap;
+        }
+        ctipEl.style.left = Math.max(M, Math.min(x, st.width - w - M)) + 'px';
+        ctipEl.style.top = Math.max(M, Math.min(y, st.height - h - M)) + 'px';
     }
 
     function layoutMarkers() {

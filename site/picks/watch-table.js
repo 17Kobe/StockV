@@ -148,6 +148,6 @@ export function tableHtml(rows, mode, sort, medals) {
             return `<th${sortable ? ` data-sort="${k}"` : ''} class="${k === 'name' ? 'nm ' : ''}${on ? 'sorted' : ''}${sortable ? '' : ' ns'}">${t(title(k))}${sortable ? `<i class="so">${on ? (sort.dir > 0 ? '▲' : '▼') : '⇅'}</i>` : ''}</th>`;
         })
         .join('')}</tr></thead><tbody>${rows
-        .map((r) => `<tr data-id="${esc(r.id)}">${keys.map((k) => `<td class="${k === 'name' ? 'nm' : ''}">${cell(k, r, k === mk ? medals.get(r.id) : '', longYear)}</td>`).join('')}</tr>`)
+        .map((r) => `<tr data-id="${esc(r.id)}"${r.s._busy ? ' class="busy"' : ''}>${keys.map((k) => `<td class="${k === 'name' ? 'nm' : ''}"${k === 'name' ? '' : ` data-fk="${esc(r.id)}|${k}" data-fv="${typeof r[k] === 'number' ? r[k] : ''}"${k === 'lastPrice' || k === 'changePercent' ? ' data-fp' : ''}`}>${cell(k, r, k === mk ? medals.get(r.id) : '', longYear)}</td>`).join('')}</tr>`)
         .join('')}</tbody></table></div>`;
 }

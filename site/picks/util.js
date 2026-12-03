@@ -127,7 +127,7 @@ export function metricsHtml(s) {
         .map((m) => {
             const v = metricVal(s, m.key);
             const txt = num(v) ? `${v.toFixed(1)}${m.pct ? '<small>%</small>' : ''}` : '-';
-            return `<button class="pk-mt ${m.key}${etf ? ' slot3' : ''}" data-act="metric" data-m="${m.key}"><span class="l">${m.label}</span><span class="v">${txt}</span></button>`;
+            return `<button class="pk-mt ${m.key}${etf ? ' slot3' : ''}" data-act="metric" data-m="${m.key}"><span class="l">${m.label}</span><span class="v" data-fk="${esc(s.id)}|${m.key}" data-fv="${num(v) ? v : ''}">${txt}</span></button>`;
         })
         .join('')}</div>`;
 }

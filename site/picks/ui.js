@@ -10,7 +10,14 @@ import { kdSvg, rsiSvg, kSvg } from './charts.js';
 import { initReorder, isReordering } from './reorder.js';
 import { fetchAllStocks } from './data.js';
 import * as W from './watch.js';
+import { flashScan, flashReset } from './flash.js';
 import { tableHtml as watchTable, colInfo } from './watch-table.js';
+import * as P from './profit-data.js';
+import * as PT from './profit-table.js';
+import * as PC from './profit-charts.js';
+import * as PD from './profit-dialogs.js';
+import { recommendDialog } from './watch-dialog.js';
+import { useCss } from './views/shell.js';
 import {
     t,
     esc,
@@ -33,7 +40,10 @@ import {
     toast,
     pickRoot,
     closeAllDialogs,
+    confirmDialog,
 } from './util.js';
+
+useCss('../profit.css');
 
 const desktop = matchMedia('(min-width:900px)');
 const darkMQ = matchMedia('(prefers-color-scheme: dark)');
@@ -48,6 +58,7 @@ const ui = {
     fab: LS.get('picksFab', null), // 浮動鈕位置 { side: 'l' | 'r', y }
     chartIdx: LS.get('picksChartIdx', {}),
     sort: LS.get('picksSort', { key: null, dir: -1 }),
+    pfSort: LS.get('picksPfSort', {}), // 價差 / 股利列表的排序 { 'diff-now': {key, dir} }
     started: false,
     active: false,
     openId: null, // 手機版目前露出動作按鈕的卡片
@@ -61,7 +72,7 @@ const SUBS = {
     div: [['all', '全部'], ['future', '未來'], ['hist', '歷史']],
 };
 const SUM_LABEL = { stock: '長期推薦', diff: '累計價差', div: '累積股利' };
-const DEFAULT_SUB = { stock: 'long' }; // 觀察預設看長期（同 iKDx）
+const DEFAULT_SUB = { stock: 'long', diff: 'now', div: 'future' }; // 預設：觀察看長期、價差看目前、股利看未來（同 iKDx）
 function subKey() {
     const keys = SUBS[ui.tab].map((x) => x[0]);
     return keys.includes(ui.sub[ui.tab]) ? ui.sub[ui.tab] : DEFAULT_SUB[ui.tab] || keys[0];
@@ -77,6 +88,16 @@ const ICON = {
     card: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg>',
     list: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>',
     reload: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><polyline points="20 4 20 11 13 11"/></svg>',
+    // 上方分頁「觀察」：放大鏡看著一段上漲走勢
+    tabStock: '<svg viewBox="0 0 24 24"><path d="M15.2 15.2 21 21" stroke="#7a4a1c" stroke-width="4.2" stroke-linecap="round"/><path d="M15.2 15.2 21 21" stroke="#c98a3a" stroke-width="2.2" stroke-linecap="round"/><circle cx="10" cy="10" r="7.3" fill="#e9f6ff" stroke="#f2b632" stroke-width="2.2"/><path d="M5.6 12.6 8.4 9.8 10.6 11.6 14.4 7.4" fill="none" stroke="#e5413a" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 7.2h2.6v2.6" fill="none" stroke="#e5413a" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.2 6.6a5 5 0 0 1 2.6-1.8" stroke="#fff" stroke-width="1.3" stroke-linecap="round" fill="none"/></svg>',
+    // 上方分頁「價差」：低點的綠 K 買進、高點的紅 K 賣出，加一支上升箭頭
+    tabDiff: '<svg viewBox="0 0 24 24"><rect x="2.5" y="2.5" width="19" height="19" rx="4.5" fill="#f4fbf6" stroke="#2f9e5b" stroke-width="1.6"/><path d="M7.5 10.5v8" stroke="#2f9e5b" stroke-width="1.4" stroke-linecap="round"/><rect x="5.6" y="12.5" width="3.8" height="4.5" rx=".8" fill="#2f9e5b"/><path d="M16.5 5v9" stroke="#e5413a" stroke-width="1.4" stroke-linecap="round"/><rect x="14.6" y="6.5" width="3.8" height="6" rx=".8" fill="#e5413a"/><path d="M6.5 8.6 11.8 5.2" stroke="#f2a71b" stroke-width="1.8" stroke-linecap="round"/><path d="M9.6 4.6l2.4.5-.9 2.2" fill="none" stroke="#f2a71b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    // 卡片「交易記錄」：紅色封面記帳本，左側裝訂環、內頁記錄線
+    trade: '<svg viewBox="0 0 24 24"><rect x="4.5" y="2.5" width="15.5" height="19" rx="2.4" fill="#e5413a"/><rect x="7.6" y="4.4" width="10.6" height="15.2" rx="1.2" fill="#fff8ec"/><path d="M10 8.4h6M10 11.6h6M10 14.8h3.8" stroke="#e9a29d" stroke-width="1.4" stroke-linecap="round"/><path d="M3.2 6.6h3.2M3.2 12h3.2M3.2 17.4h3.2" stroke="#f6d27a" stroke-width="1.8" stroke-linecap="round"/></svg>',
+    // 卡片「策略」：箭靶 + 射中紅心的飛鏢
+    policy: '<svg viewBox="0 0 24 24"><circle cx="11" cy="13" r="9" fill="#e5413a"/><circle cx="11" cy="13" r="6.3" fill="#fff8ec"/><circle cx="11" cy="13" r="3.6" fill="#e5413a"/><circle cx="11" cy="13" r="1.3" fill="#fff8ec"/><path d="M11 13 20 4" stroke="#4a5568" stroke-width="1.8" stroke-linecap="round"/><path d="M18 2.6v3.4h3.4z" fill="#f2a71b" stroke="#f2a71b" stroke-width="1.2" stroke-linejoin="round"/></svg>',
+    // 卡片「刪除」：垃圾桶
+    trash: '<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 4.5V3.6c0-.6.4-1 1-1h3c.6 0 1 .4 1 1v.9" stroke="#8e9bb0" stroke-width="1.8"/><path d="M5.6 7.6h12.8l-1.1 12.1a1.8 1.8 0 0 1-1.8 1.7H8.5a1.8 1.8 0 0 1-1.8-1.7z" fill="#b7c2d3" stroke="#8e9bb0" stroke-width="1.6"/><path d="M3.8 5.2h16.4" stroke="#8e9bb0" stroke-width="2.2"/><path d="M10 10.8v7.4M14 10.8v7.4" stroke="#6f7d93" stroke-width="1.6"/></svg>',
     // 舊專案 iKDx Stock.vue 浮動按鈕的圖示：上升趨勢線圖 + 右上角加號
     add: '<svg viewBox="-4 -8 44 44" fill="none"><rect x="2" y="7" width="28" height="24" rx="3.2" fill="#fff" stroke="#333" stroke-width="2.2"/><polyline points="7,26 15,13 22,18 29,9" fill="none" stroke="#333" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><rect x="22" y="-2" width="16" height="16" rx="2" fill="#333"/><line x1="25" y1="6" x2="35" y2="6" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><line x1="30" y1="1" x2="30" y2="11" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></svg>',
 };
@@ -96,8 +117,8 @@ function build() {
       </div>
       <nav class="pk-chips" aria-label="${t('個股篩選')}">
         <div class="pk-tabs">
-          <button class="chip gbtn" data-tab="stock" aria-pressed="false"><span class="ci">📊</span>${t('觀察')}</button>
-          <button class="chip gbtn" data-tab="diff" aria-pressed="false"><span class="ci">💹</span>${t('價差')}</button>
+          <button class="chip gbtn" data-tab="stock" aria-pressed="false"><span class="ci">${ICON.tabStock}</span>${t('觀察')}</button>
+          <button class="chip gbtn" data-tab="diff" aria-pressed="false"><span class="ci">${ICON.tabDiff}</span>${t('價差')}</button>
           <button class="chip gbtn" data-tab="div" aria-pressed="false"><span class="ci">💰</span>${t('股利')}</button>
         </div>
         <div class="pk-tools">
@@ -120,6 +141,11 @@ function build() {
 
     el.querySelector('.pk-chips').addEventListener('click', onChips);
     el.querySelector('.pk-sub').addEventListener('click', onSub);
+    el.querySelector('.pk-sum').addEventListener('click', onSumClick);
+    el.querySelector('.pk-sum').addEventListener('keydown', (e) => (e.key === 'Enter' || e.key === ' ') && e.target.dataset.sum === 'rec' && (e.preventDefault(), onSumClick(e)));
+    body.addEventListener('change', (e) => ui.tab !== 'stock' && PC.onCheck(e.target, body.querySelector('.pf-charts'), pfChartOpts()));
+    body.addEventListener('scroll', PC.hideTip, { capture: true, passive: true });
+    P.onCharts(() => ui.active && ui.tab !== 'stock' && renderProfit());
     initFab();
     body.addEventListener('click', onBodyClick);
     body.addEventListener('pointerdown', onPointerDown);
@@ -284,6 +310,7 @@ function updSub() {
         .join('');
     const sum = el.querySelector('.pk-sum');
     sum.dataset.tab = ui.tab;
+    if (ui.tab !== 'stock') return; // 價差 / 股利的摘要卡由 updProfitSum 更新（不要每次重畫都清掉，數字動畫會被打斷）
     sum.querySelector('.sl').textContent = t(SUM_LABEL[ui.tab]);
     sum.querySelector('.sr').textContent = t(list.find((x) => x[0] === cur)[1]);
     sum.querySelector('.sv').className = 'sv';
@@ -298,13 +325,24 @@ function updSum(rows, list) {
     sum.querySelector('.sr').textContent = '';
     const sv = sum.querySelector('.sv');
     sv.className = 'sv rec';
+    clearSumClick(sv);
     if (mode === 'long' && W.outlookPending(list)) return void (sv.innerHTML = ''); // 展望還在載，先留白
+    // 資料到了才能點：點名稱（整塊推薦內容）開推薦對話框（iKDx openWatchRecommendDialog）
+    sv.classList.add('click');
+    sv.dataset.sum = 'rec';
+    sv.setAttribute('role', 'button');
+    sv.tabIndex = 0;
     if (p.empty) return void (sv.innerHTML = `<span class="re">${esc(t(p.empty))}</span>`);
     const info =
         mode === 'left'
             ? `<span style="color:${p.subColor || '#60a5fa'}">${esc(p.sub)}</span><span><i>K</i> <span class="bl">${p.k}</span></span>`
             : `<span class="bl">${esc(p.sub)}</span><span class="${p.dir >= 0 ? 'pk-up' : 'pk-dn'}">${esc(p.val)}</span>`;
     sv.innerHTML = `<span class="rn ${nameClass(p.row.type)}">${esc(p.row.name)}</span><span class="ri">${info}</span>`;
+}
+function clearSumClick(sv) {
+    delete sv.dataset.sum;
+    sv.removeAttribute('role');
+    sv.removeAttribute('tabindex');
 }
 function updChips() {
     updSub();
@@ -347,7 +385,7 @@ function profitHtml(s) {
     const absMax = Math.max(Math.abs(rateRange.min), Math.abs(rateRange.max), 0.01);
     const w = Math.min((Math.abs(rr) / absMax) * 50, 50);
     const style = rr >= 0 ? `left:50%;width:${w}%` : `right:50%;width:${w}%`;
-    return `<button class="pk-profit" data-act="holding"><i class="${rr >= 0 ? 'pos' : 'neg'}" style="${style}"></i><span>${t('損益')}</span><b class="${dirClass(h.profit)}">${fmtMoney(h.profit)}</b><em class="${dirClass(rr)}">${rr < 0 ? '-' : ''}${Math.abs(rr).toFixed(1)}%</em></button>`;
+    return `<button class="pk-profit" data-act="holding"><i class="${rr >= 0 ? 'pos' : 'neg'}" style="${style}"></i><span>${t('損益')}</span><b class="${dirClass(h.profit)}" data-fk="${esc(s.id)}|pnl" data-fv="${h.profit}">${fmtMoney(h.profit)}</b><em class="${dirClass(rr)}" data-fk="${esc(s.id)}|rr" data-fv="${rr}">${rr < 0 ? '-' : ''}${Math.abs(rr).toFixed(1)}%</em></button>`;
 }
 // 獎牌：前三名的卡片左上角（名稱 / 代號正上方的空位）
 const MEDAL_TIP = { all: '今日漲幅', long: '長期預期漲幅', left: '左側分數' };
@@ -366,16 +404,16 @@ function cardHtml(s) {
     const big = num(pct) && Math.abs(pct) >= 2 ? ' big' : '';
     return `<article class="pk-card ${dir}${s._busy ? ' busy' : ''}${s._err ? ' err' : ''}" data-id="${esc(s.id)}">
       <div class="pk-acts"><button class="a-trade" data-act="trade">${t('交易')}<br>${t('記錄')}</button><button class="a-policy" data-act="policy">${t('策略')}</button><button class="a-del" data-act="del">${t('刪除')}</button><button class="a-more" data-act="more">${t('更多')}</button></div>
-      <div class="pk-cardbar"><button class="cb a-trade" data-act="trade" title="${t('交易記錄')}">📒 ${t('交易')}</button><button class="cb a-policy" data-act="policy" title="${t('策略')}">🎯 ${t('策略')}</button><button class="cb a-del" data-act="del" title="${t('刪除')}">🗑️</button><button class="cb a-more" data-act="more" title="${t('更多')}">⋯</button><span class="sp"></span>
+      <div class="pk-cardbar"><button class="cb a-trade" data-act="trade" title="${t('交易記錄')}">${ICON.trade}${t('交易')}</button><button class="cb a-policy" data-act="policy" title="${t('策略')}">${ICON.policy}${t('策略')}</button><button class="cb a-del" data-act="del" title="${t('刪除')}" aria-label="${t('刪除')}">${ICON.trash}</button><button class="cb a-more" data-act="more" title="${t('更多')}">⋯</button><span class="sp"></span>
         <span class="cbtabs">${CHARTS.map((k, i) => `<button class="cb${i === ci ? ' on' : ''}" data-act="tab" data-i="${i}">${CHART_LABEL[k]}</button>`).join('')}</span></div>
       <div class="pk-main">
         ${medalHtml(s)}
         <div class="pk-ncol"><div class="pk-nrow">
           <div class="pk-nl"><div class="pk-nmrow">${logoHtml(s)}<button class="pk-name ${nameClass(s.type)} ${nm.cls}" data-act="detail">${nm.html}${sig}</button></div>
             <div class="pk-idrow"><span class="pk-id${s.id.length > 6 ? ' long' : ''}">${esc(s.id)}</span><button class="pk-op ${op.cls}" data-act="result" title="${t(op.label)}">${op.text}</button></div></div>
-          <div class="pk-nr"><div class="pk-price ${dirClass(pct)}">${priceHtml(s.lastPrice)}</div>
-            <div class="pk-chg ${dirClass(pct)}${big}">${arrow}${num(pct) ? `${Math.abs(pct).toFixed(2)}%` : '-'}</div>
-            <div class="pk-date">${esc(fmtPriceDate(s) || (s._busy ? t('載入中') : ''))}</div></div></div>
+          <div class="pk-nr"><div class="pk-price ${dirClass(pct)}" data-fk="${esc(s.id)}|price" data-fv="${s.lastPrice ?? ''}" data-fp>${priceHtml(s.lastPrice)}</div>
+            <div class="pk-chg ${dirClass(pct)}${big}" data-fk="${esc(s.id)}|chg" data-fv="${pct ?? ''}" data-fp>${arrow}${num(pct) ? `${Math.abs(pct).toFixed(2)}%` : '-'}</div>
+            <div class="pk-date" data-fk="${esc(s.id)}|date">${esc(fmtPriceDate(s) || (s._busy ? t('載入中') : ''))}</div></div></div>
           ${profitHtml(s)}</div>
         <div class="pk-ccol"><div class="pk-chart" data-act="chart"><div class="pk-track" style="transform:translateX(${-ci * 100}%)">${CHARTS.map((k) => `<div class="pk-pane" data-k="${k}"></div>`).join('')}</div>
           ${metricsHtml(s)}<div class="pk-dots">${CHARTS.map((k, i) => `<i class="${i === ci ? 'on' : ''}"></i>`).join('')}</div></div></div>
@@ -409,6 +447,192 @@ function wSort(mode) {
     return ui.sort.key ? ui.sort : { key: W.DEFAULT_SORT[mode], dir: -1 };
 }
 
+/* ================= 價差 / 股利分頁（移植 iKDx 的 PriceDiff.vue / Dividend.vue，只有列表 + 下方圖表） ================= */
+let pfRows = new Map(); // 目前列表的列（id → row），點擊時用
+const pfKey = () => `${ui.tab}-${subKey()}`;
+const pfSortNow = () => (pfKey() in ui.pfSort ? ui.pfSort[pfKey()] : PT.DEFAULT_SORT[ui.tab][subKey()]);
+const pfRowsNow = () => (ui.tab === 'diff' ? P.diffRows(subKey()) : P.divRows(subKey()));
+function pfChartOpts(rows = pfRowsNow()) {
+    return { tab: ui.tab, mode: subKey(), charts: P.chartData(), pies: P.pieData(), rows };
+}
+// 列表與摘要卡每次重畫；圖表區只在換分頁 / 子篩選時重建，資料沒變的圖表不重畫
+function renderProfit() {
+    if (!el || !ui.active || ui.tab === 'stock') return;
+    const tab = ui.tab,
+        mode = subKey();
+    let wrap = body.querySelector('.pf-wrap');
+    if (!wrap || wrap.dataset.k !== pfKey()) {
+        PC.destroyCharts();
+        body.innerHTML = `<div class="pf-wrap" data-k="${pfKey()}"><div class="pf-tbl"></div>${PC.chartsHtml(tab, mode)}</div>`;
+        wrap = body.querySelector('.pf-wrap');
+    }
+    const rows = pfRowsNow();
+    pfRows = new Map(rows.map((r) => [String(r.id), r]));
+    const sort = pfSortNow();
+    const box = wrap.querySelector('.pf-tbl');
+    const sl = box.querySelector('.pk-tablewrap')?.scrollLeft || 0;
+    box.innerHTML = PT.tableHtml(tab, mode, PT.sortRows(tab, rows, sort), sort);
+    if (sl) box.querySelector('.pk-tablewrap').scrollLeft = sl;
+    updProfitSum(rows);
+    PC.updateCharts(wrap.querySelector('.pf-charts'), pfChartOpts(rows));
+}
+// 匯率、配息資料、圖表快取：第一次進價差 / 股利分頁時載入，到了再重畫
+let pfInit = false;
+function ensureProfit() {
+    if (!pfInit) {
+        pfInit = true;
+        P.loadUsd().then(() => ui.active && ui.tab !== 'stock' && renderProfit());
+        P.loadCachedCharts();
+    }
+    P.loadDividends().then((got) => {
+        if (!got) return;
+        P.settleDividends().catch((e) => console.warn('[picks] 股利結算失敗', e));
+        P.scheduleCharts(300);
+        if (ui.active && ui.tab !== 'stock') renderProfit();
+    });
+    P.scheduleCharts(800);
+}
+
+// 摘要卡：價差 = 累計價差 / 報酬率 / 今日價差；股利 = 累積股利 / 今年股利（點金額、點「今」「今年」都會開明細）
+const PF_LABEL = {
+    diff: { all: ['全部', '價差'], now: ['目前', '價差'], hist: ['已實現損益', ''] },
+    div: { all: ['全部', '股利'], future: ['預期', '股利'], hist: ['已領', '股利'] },
+};
+let pfShown = { k: '', v: 0 };
+const pfMoney = (v) => `$ ${v >= 0 ? '+' : '-'}${Math.abs(Math.round(v)).toLocaleString('en-US')}`;
+function updProfitSum(rows) {
+    const sum = el.querySelector('.pk-sum');
+    const mode = subKey();
+    const [a, b] = PF_LABEL[ui.tab][mode];
+    // 摘要卡很窄：iKDx 的「目前累計價差」縮成「目前價差」（子篩選已經標出目前 / 全部 / 歷史）
+    sum.querySelector('.sl').textContent = t(a + b);
+    const sv = sum.querySelector('.sv');
+    clearSumClick(sv);
+    if (!sv.querySelector('.pf-sv')) {
+        sv.className = 'sv pf';
+        sv.innerHTML = '<button class="pf-sv" data-sum="total"></button><span class="pf-rt"></span>';
+    }
+    const btn = sv.querySelector('.pf-sv'),
+        rt = sv.querySelector('.pf-rt');
+    let value,
+        ready = true,
+        chip = '';
+    if (ui.tab === 'diff') {
+        const s = P.diffSummary(rows);
+        value = s.value;
+        ready = mode === 'hist' || s.ready || !rows.length; // 股價還沒載入前不顯示 $0（iKDx priceDiffPanelReady）
+        rt.className = `pf-rt ${PT.vcls(s.returnRate)}`;
+        rt.innerHTML = s.returnRate ? PT.dec(`${(s.returnRate * 100).toFixed(2)}%`, false, true) : '';
+        if (mode !== 'hist') {
+            const today = rows.reduce((n, r) => n + (r.todayChange || 0), 0);
+            chip = `<button class="pf-chip-t" data-sum="today">${t('今')} <b class="${PT.vcls(today)}">${esc(fmtMoney(today))}</b></button>`;
+        }
+    } else {
+        value = P.divTotal(rows);
+        rt.className = 'pf-rt';
+        rt.innerHTML = '';
+        const year = P.thisYearItems().reduce((n, x) => n + x.change, 0);
+        if (year > 0) chip = `<button class="pf-chip-t" data-sum="year">${t('今年')} <b class="pk-up">${esc(fmtMoney(year))}</b></button>`;
+    }
+    sum.querySelector('.sr').innerHTML = chip;
+    btn.className = `pf-sv ${ui.tab === 'div' ? (value > 0 ? 'pk-up' : '') : PT.vcls(value)}`;
+    if (!ready) {
+        btn.textContent = '—';
+        rt.innerHTML = '';
+        sum.querySelector('.sr').innerHTML = '';
+        pfShown = { k: '', v: 0 };
+        return;
+    }
+    fitSum(btn, rt, pfMoney(value));
+    const k = pfKey();
+    if (pfShown.k !== k || pfShown.v !== value) {
+        PD.animateNum(btn, value, (v) => esc(pfMoney(v)), pfShown.k === k ? pfShown.v : 0);
+        pfShown = { k, v: value };
+    }
+}
+// 金額完整顯示不截斷：依摘要卡寬度縮小字級（22→15px），還放不下就先藏報酬率（點金額的明細裡有），最小 13px
+const fitCtx = document.createElement('canvas').getContext('2d');
+function fitSum(btn, rt, text) {
+    btn.style.fontSize = '';
+    rt.hidden = false;
+    const sv = btn.parentElement;
+    const cs = getComputedStyle(btn);
+    const max = parseFloat(cs.fontSize) || 22;
+    const width = (px) => {
+        fitCtx.font = `${cs.fontWeight} ${px}px ${cs.fontFamily}`;
+        return fitCtx.measureText(text).width;
+    };
+    const room = (withRate) => sv.clientWidth - (withRate && rt.innerHTML ? rt.offsetWidth + 6 : 0) - 2;
+    for (let px = max; px >= 15; px--) if (width(px) <= room(true)) return void (btn.style.fontSize = `${px}px`);
+    rt.hidden = true;
+    for (let px = max; px >= 13; px--) if (width(px) <= room(false)) return void (btn.style.fontSize = `${px}px`);
+    btn.style.fontSize = '13px';
+}
+function onSumClick(e) {
+    const b = e.target.closest('[data-sum]');
+    if (!b) return;
+    if (ui.tab === 'stock') {
+        if (b.dataset.sum !== 'rec') return;
+        // 全部 → 個股詳情；長期 → 個股詳情的「未來展望」分頁；左側只看清單
+        return recommendDialog(W.buildRows(store.list()), subKey(), (r, mode) => openDetail(r.s, mode === 'long' ? 'outlook' : undefined));
+    }
+    const mode = subKey();
+    const rows = pfRowsNow();
+    if (ui.tab === 'diff') {
+        if (b.dataset.sum === 'today')
+            return PD.todayDialog({ title: `📅 ${t('今日價差明細')}`, total: rows.reduce((n, r) => n + (r.todayChange || 0), 0), items: P.todayItems(mode) });
+        if (!rows.length) return toast(t('無資料可顯示'));
+        return PD.sumDialog(rows);
+    }
+    const year = P.thisYearItems();
+    const yearTotal = year.reduce((n, x) => n + x.change, 0);
+    if (b.dataset.sum === 'year') return PD.todayDialog({ title: `💰 ${t('今年股利明細')}`, totalLabel: '今年累計股利', barLabel: '各股今年股利', total: yearTotal, items: year });
+    PD.dividendDialog({ mode, total: P.divTotal(rows), thisYear: yearTotal, byStock: P.divByStock(rows), recent: P.divRecent(rows, mode) });
+}
+async function onProfitClick(e) {
+    if (PC.onHelp(e.target.closest('[data-pfhelp]'))) return;
+    const th = e.target.closest('th[data-pfsort]');
+    if (th) {
+        ui.pfSort[pfKey()] = PT.nextSort(ui.tab, pfSortNow(), th.dataset.pfsort);
+        LS.set('picksPfSort', ui.pfSort);
+        return renderProfit();
+    }
+    const a = e.target.closest('[data-pf]');
+    const tr = e.target.closest('tr[data-pfid]');
+    if (!a || !tr) return;
+    const row = pfRows.get(tr.dataset.pfid);
+    const s = store.get(tr.dataset.sid);
+    const act = a.dataset.pf;
+    if (act === 'restore' || act === 'delete') {
+        if (!row) return;
+        const restore = act === 'restore';
+        const what = `${esc(row.name)} ${t('在')} ${esc(row.sellDate)} ${t('的賣出記錄嗎？')}`;
+        const msg = restore ? `${t('確定要還原')} ${what}<br>${t('將刪除此筆歷史並還原為持有狀態。')}` : `${t('確定要刪除')} ${what}`;
+        if (!(await confirmDialog(msg, { ok: restore ? '還原' : '刪除', danger: !restore }))) return;
+        try {
+            await P.removeHistory(row, restore);
+            toast(t(restore ? '已還原' : '已刪除'));
+        } catch (err) {
+            console.error('[picks] 修改賣出記錄失敗', err);
+            toast(t('儲存失敗，請稍後再試'));
+        }
+        return;
+    }
+    if (!s) return toast(t('這支股票已不在自選清單'));
+    switch (act) {
+        case 'detail':
+            return openDetail(s);
+        case 'signal':
+            return D.signalDialog(s);
+        case 'holding':
+            return openPick('holding', s.id);
+        case 'trade':
+            return openPick('trade', s.id);
+        case 'policy':
+            return openPick('policy', s.id);
+    }
+}
+
 /* ================= 版面 ================= */
 function layoutGrid() {
     const g = body.querySelector('.pk-grid');
@@ -438,9 +662,10 @@ function render() {
         // 長期要用 outlook.json：載到新的就重畫一次
         W.loadOutlooks(arr).then((got) => got && ui.active && scheduleRender());
     }
+    body.classList.toggle('pf', ui.tab !== 'stock');
     if (ui.tab !== 'stock') {
-        const nm = ui.tab === 'diff' ? t('價差') : t('股利');
-        body.innerHTML = `<div class="pk-empty gpanel"><p>🚧 ${nm}${t('（列表）即將推出')}</p><p>${t('會從 iKDx 的「價差股利」移過來，只有列表模式。')}</p></div>`;
+        renderProfit();
+        ensureProfit();
     } else if (!arr.length) {
         body.innerHTML = `<div class="pk-empty gpanel"><p>📭 ${t('自選清單是空的')}</p><p>${desktop.matches ? t('用左上角的搜尋框加入股票') : t('點右下角的「股票」加入')}</p></div>`;
     } else if (ui.view === 'list') {
@@ -455,7 +680,11 @@ function render() {
     }
     ui.openId = null;
     updStatus();
+    const fc = `${ui.tab}|${ui.view}|${subKey()}`;
+    if (fc !== flashCtx) (flashCtx = fc), flashReset(); // 換了畫面的第一次只記錄，不閃
+    flashScan(body);
 }
+let flashCtx = '';
 // 單支股票更新：只換那張卡片（或那一列）
 let dirtyDuringDrag = false;
 function onStoreChange(id) {
@@ -466,10 +695,22 @@ function onStoreChange(id) {
     if (!id) return render();
     const s = store.get(id);
     const sel = `[data-id="${CSS.escape(id)}"]`;
+    if (ui.tab !== 'stock') {
+        // 價差 / 股利：更新完才重畫列表；交易、股價變了要重算下方圖表
+        if (!s?._busy) {
+            P.scheduleCharts();
+            scheduleRender();
+        }
+        return;
+    }
     if (ui.view === 'list') {
+        // 更新中：那一列先加上 busy（淡淡閃爍）；更新完才重畫，重畫時有變動的格子會發光
+        body.querySelector(`tr${sel}`)?.classList.toggle('busy', !!s?._busy);
         if (!s?._busy) scheduleRender();
         return;
     }
+    // 長期 / 左側是依分數排序，價格一變順序可能就變了，整份重排比單張換卡片正確
+    if (ui.tab === 'stock' && subKey() !== 'all' && !s?._busy) return scheduleRender();
     const old = body.querySelector(`.pk-card${sel}`);
     if (!s || !old) return scheduleRender();
     // 開始更新時只加上 busy 樣式，不換掉整張卡片（避免使用者正在點的按鈕被換掉）
@@ -480,6 +721,12 @@ function onStoreChange(id) {
     const card = tmp.firstElementChild;
     old.replaceWith(card);
     drawCharts(card);
+    flashScan(card);
+    // 只換了一張卡片，上方摘要卡（今日漲跌焦點等）也要跟著新股價更新
+    if (ui.tab === 'stock') {
+        const list = store.list();
+        updSum(W.buildRows(list), list);
+    }
 }
 let rrT = 0;
 function scheduleRender() {
@@ -495,6 +742,7 @@ function onBodyClick(e) {
         e.preventDefault();
         return;
     }
+    if (ui.tab !== 'stock') return onProfitClick(e);
     const th = e.target.closest('th[data-sort]');
     if (th) {
         const k = th.dataset.sort;
@@ -732,6 +980,7 @@ function deactivate() {
     closeAllDialogs();
     closeAllViews();
     closeDetail();
+    PC.hideTip();
     if (el) el.hidden = true;
 }
 

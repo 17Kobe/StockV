@@ -1,0 +1,320 @@
+/* ================= 價差 / 股利分頁（移植 iKDx PriceDiff.vue、Dividend.vue、Profit.vue 的樣式） ================= */
+
+/* ---------- 摘要卡：第一列「目前價差 ……… 今 +$1,234」，第二列「$ +123,456 ……… 12.34%」 ---------- */
+.pk-sum .sr:has(.pf-chip-t){overflow:visible}
+.pk-sum .sv.pf{display:flex;align-items:baseline;gap:6px;min-width:0;overflow:visible;text-shadow:none}
+#picks .pf-sv{flex:0 1 auto;min-width:0;border:0;background:transparent;padding:0;font-family:var(--num);font-size:22px;font-weight:800;line-height:1.15;
+  color:var(--cream);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 1px rgba(0,0,0,.5)}
+#picks .pf-sv:hover{text-decoration:underline;text-underline-offset:3px}
+.pf-rt[hidden]{display:none}
+.pf-rt{flex:none;margin-left:auto;font-family:var(--num);font-size:12px;font-weight:700}
+.pf-rt small.u{font-size:.8em}
+#picks .pf-chip-t{border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.28);border-radius:8px;padding:0 4px;height:19px;font-size:10.5px;font-weight:700;
+  color:var(--cream);white-space:nowrap;letter-spacing:0;line-height:17px}
+/* 標籤（目前價差 / 預期股利）不被今日 / 今年標籤擠成「…」 */
+.pk-sum[data-tab="diff"],.pk-sum[data-tab="div"]{grid-template-columns:auto minmax(0,1fr)}
+.pk-sum[data-tab="diff"] .sr,.pk-sum[data-tab="div"] .sr{justify-self:end;max-width:100%}
+.pf-chip-t b{font-family:var(--num);font-weight:700}
+/* 摘要卡在深藍底上：漲跌色用亮一點的版本（同觀察分頁） */
+.pk-sum .sv.pf .pk-up,.pk-sum .pf-chip-t .pk-up{color:#ff7a7a!important}.pk-sum .sv.pf .pk-dn,.pk-sum .pf-chip-t .pk-dn{color:#3ee07a!important}
+#picks.greenup .pk-sum .sv.pf .pk-up,#picks.greenup .pk-sum .pf-chip-t .pk-up{color:#3ee07a!important}
+#picks.greenup .pk-sum .sv.pf .pk-dn,#picks.greenup .pk-sum .pf-chip-t .pk-dn{color:#ff7a7a!important}
+@media (min-width:900px){
+  .pk-sum[data-tab="diff"],.pk-sum[data-tab="div"]{width:370px}
+  .pk-sum[data-tab="diff"] .sl,.pk-sum[data-tab="div"] .sl{flex:none}
+  .pk-sum .sr:has(.pf-chip-t){order:3;flex:none}
+  .pk-sum .sv.pf{order:2;flex:1 1 auto;margin-left:0;justify-content:flex-end;align-items:center}
+  #picks .pf-sv{font-size:20px}
+  #picks .pf-chip-t{height:22px;font-size:12px;padding:0 6px;letter-spacing:.3px}
+}
+
+/* ---------- 內容：列表 + 下方圖表，一起上下捲動 ---------- */
+.pk-body.pf{pointer-events:auto}
+.pf-wrap{display:flex;flex-direction:column;gap:8px;padding-bottom:6px}
+.pf-tbl{min-width:0}
+.pf-tbl .pk-tablewrap{max-height:none}
+.pf-table td.ac{text-align:center}
+.pf-table tr.pf-emptyrow td{color:var(--pk-text-3);text-align:left;font-family:var(--font);font-size:13px;cursor:default}
+.pf-table tbody tr{cursor:default}
+.pf-link{cursor:pointer}
+.pf-link:hover{text-decoration:underline}
+.pf-blue{color:#2196f3}
+/* 價差金額：圓角底色徽章（iKDx .price-diff-badge） */
+.pf-badge{display:inline-block;padding:3px;border-radius:12px;font-weight:600}
+.pf-badge.pk-up{background:color-mix(in srgb,var(--pk-up) 20%,transparent)}
+.pf-badge.pk-dn{background:color-mix(in srgb,var(--pk-dn) 20%,transparent)}
+.pf-badge.big{padding:4px 10px;font-size:15px;font-weight:800}
+.pf-divb{display:inline-block;padding:4px 10px;font-size:14px;font-weight:600;border-radius:8px;background:color-mix(in srgb,var(--pk-up) 10%,transparent);color:var(--pk-up);line-height:1.2}
+/* 持倉明細 / 交易記錄 / 策略（iKDx .action-chip） */
+#picks .pf-chip{display:inline-flex;align-items:center;gap:3px;margin:0 2px;padding:3px 8px;border:0;border-radius:12px;font-size:12px;font-weight:600;line-height:1.2;white-space:nowrap}
+#picks .pf-chip:active{transform:scale(.94)}
+#picks .pf-chip.hold{background:rgba(64,158,255,.14);color:#409eff}
+#picks .pf-chip.trade{background:rgba(142,107,216,.14);color:#8e6bd8}
+#picks .pf-chip.policy{background:rgba(230,162,60,.16);color:#e6a23c}
+#picks .pf-ib{border:0;background:transparent;color:#999;font-size:16px;padding:4px;line-height:1}
+#picks .pf-ib:hover{color:#409eff}#picks .pf-ib.del:hover{color:#ee3333}
+
+/* ---------- 圖表區塊（iKDx .pie-chart-section） ---------- */
+.pf-charts{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.pf-sec{padding:14px 10px;border-radius:12px;background:var(--pk-card);border:1px solid var(--rim);box-shadow:0 0 0 1px var(--outline),0 4px 12px rgba(0,0,0,.45);min-width:0}
+.pf-sec[hidden]{display:none}
+.pf-ttl{display:flex;align-items:center;justify-content:center;gap:5px;font-size:15px;font-weight:600;color:var(--pk-text);text-align:center;margin-bottom:6px}
+.pf-cv{position:relative;height:300px}
+.pf-cv.pie{height:360px}
+.pf-cv.tall{height:300px}
+.pf-cv canvas{max-width:100%;max-height:100%}
+.pf-cks{display:flex;justify-content:center;gap:20px;padding:2px 0 6px}
+.pf-ck{display:inline-flex;align-items:center;gap:5px;font-size:14px;font-weight:600;color:var(--c);cursor:pointer;user-select:none}
+.pf-ck input{position:absolute;opacity:0;pointer-events:none}
+.pf-ck i{width:18px;height:18px;border-radius:50%;border:1.5px solid #c8c9cc;display:grid;place-items:center;transition:background .15s,border-color .15s}
+.pf-ck input:checked + i{background:var(--c);border-color:var(--c)}
+.pf-ck input:checked + i::after{content:'';width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+.pf-ck input:focus-visible + i{outline:2px solid var(--c);outline-offset:2px}
+#picks .pf-help{width:20px;height:20px;border-radius:50%;border:1.5px solid currentColor;background:transparent;color:var(--pk-text-3);font-size:12px;font-weight:700;line-height:1;padding:0}
+#picks .pf-help:hover{color:#1989fa}
+/* 熱力圖（自己算的 squarified treemap） */
+.pf-heat{position:relative;width:100%;overflow:hidden}
+.pf-hc{position:absolute;box-sizing:border-box;border:1px solid var(--pk-solid);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;color:#fff;text-align:center;line-height:1.25;padding:1px}
+.pf-hc b{font-size:12px;white-space:nowrap}
+.pf-hc span{font-size:11px;font-family:var(--num);white-space:nowrap}
+.pf-legend{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:10px}
+.pf-legend span{font-size:12px;color:var(--pk-text-3);margin:0 4px}
+.pf-legend i{width:22px;height:12px;border-radius:2px}
+@media (min-width:900px){
+  .pf-wrap{padding-bottom:12px}
+  .pf-charts{grid-template-columns:repeat(auto-fill,minmax(520px,1fr))}
+}
+
+/* ---------- 圖表 tooltip（iKDx 黑底 HTML tooltip） ---------- */
+.pf-tip{position:fixed;z-index:50;left:-9999px;top:0;background:rgba(0,0,0,.85);color:#fff;border-radius:6px;padding:12px;pointer-events:none;font-size:12px;opacity:0;
+  transition:opacity .15s ease;min-width:180px;max-width:280px;width:max-content;box-shadow:0 2px 8px rgba(0,0,0,.3);white-space:nowrap;font-family:var(--font,system-ui)}
+.pf-tip b{font-weight:700}
+.pf-tip-h{font-weight:700;margin-bottom:8px}
+.pf-tip-s{margin-top:4px;font-size:11px}
+.pf-tip-sep{border-top:1px solid rgba(255,255,255,.3);margin:8px 0 0;padding-top:8px}
+.pf-tip-sep > div{margin:4px 0}
+.pf-tip small{font-size:10px}
+
+/* ================= 對話框（掛在 body，用 views/shell.js 的外殼） ================= */
+.pf-dlg .ikx-box{max-width:min(92vw,var(--pf-w,680px))}
+.pf-dlg .ikx-box.dark{background:#13131f}
+.pf-dlg .dialog-header{gap:8px}
+.pf-dlg .dialog-title{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0}
+.pf-dlg .ikx-box.dark .dialog-title .pf-dttl{color:#ffd700}
+.pf-dlg .pk-up{color:var(--pk-up)!important}.pf-dlg .pk-dn{color:var(--pk-dn)!important}
+.pf-dbody{padding:12px 14px 20px;font-variant-numeric:tabular-nums}
+.pf-dbody p{margin:0}
+.pf-dbody small.u{font-size:.75em}
+.pf-logo{flex:none;display:grid;place-items:center;border-radius:8px;overflow:hidden;font-size:10px;font-weight:700}
+.pf-logo svg{width:100%;height:100%;display:block}
+.pf-stitle{font-size:13px;color:#888;font-weight:600;margin:16px 0 8px}
+.pf-nodata{text-align:center;color:#aaa;font-size:14px;padding:24px 0}
+.pf-total{background:rgba(0,0,0,.04);border-radius:10px;padding:12px;text-align:center}
+.dark .pf-total{background:rgba(255,255,255,.06)}
+.pf-total .l{font-size:13px;color:#888;margin-bottom:4px}
+.pf-total .v{font-size:28px;font-weight:800;letter-spacing:1px;color:#aaa}
+.pf-total .yr{font-size:12px;color:#3b82f6;margin-top:4px;font-weight:600}
+.pf-hbar{position:relative;width:100%;margin-bottom:16px}
+.pf-hbar canvas{width:100%!important;height:100%!important}
+.pf-tlist{display:flex;flex-direction:column;gap:8px}
+.pf-trow{display:flex;align-items:center;gap:10px}
+.pf-trow .nm{flex:1;min-width:0;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pf-trow .pc{font-size:13px;font-weight:600;min-width:56px;text-align:right}
+.pf-trow .ch{font-size:14px;font-weight:700;min-width:90px;text-align:right;flex:none;white-space:nowrap}
+.pf-trow .pf-badge{padding:2px 6px;border-radius:10px}
+.pf-dlg .wl-pct{display:inline-flex;align-items:center;padding:1px;border-radius:4px;font-weight:600}
+.pf-dlg .wl-pct.big.pk-up{background:var(--pk-up-bg);color:#fff!important}
+.pf-dlg .wl-pct.big.pk-dn{background:var(--pk-dn-bg);color:#fff!important}
+.pf-dlg .wl-pct.zero{color:#888}
+
+/* 股利明細 */
+.pf-divd .pf-total{border:1px solid rgba(0,0,0,.08);border-radius:14px;padding:16px}
+.dark.pf-divd .pf-total,.dark .pf-divd .pf-total{border-color:rgba(255,255,255,.1)}
+.pf-divbig{display:inline-block;font-size:30px;font-weight:800;padding:4px 16px;border-radius:12px;background:color-mix(in srgb,var(--pk-up) 10%,transparent);color:var(--pk-up);line-height:1.2}
+.pf-dbars{display:flex;flex-direction:column;gap:3px}
+.pf-dbar{display:flex;align-items:center;gap:8px;padding:1px 0}
+.pf-dbar .pf-logo{border-radius:7px}
+.pf-dbar .nm{font-size:12px;font-weight:600;width:64px;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pf-dbar .tr{flex:1;height:14px;background:rgba(0,0,0,.06);border-radius:7px;overflow:hidden}
+.dark .pf-dbar .tr{background:rgba(255,255,255,.08)}
+.pf-dbar .tr i{display:block;height:100%;border-radius:7px;min-width:2px;transition:width .4s ease}
+.pf-dbar .am,.pf-rcard .am{flex:none;display:inline-block;padding:3px 8px;border-radius:7px;font-size:12px;font-weight:600;background:color-mix(in srgb,var(--pk-up) 10%,transparent);color:var(--pk-up);line-height:1.2}
+.pf-rlist{display:flex;flex-direction:column;gap:8px}
+.pf-rcard{display:flex;align-items:center;gap:10px;padding:10px 12px;background:rgba(0,0,0,.03);border:1px solid transparent;border-radius:12px}
+.dark .pf-rcard{background:rgba(255,255,255,.04)}
+.pf-rcard .pf-logo{border-radius:9px}
+.pf-rcard .in{flex:1;min-width:0}
+.pf-rcard .nm{font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pf-rcard .dt{font-size:11px;color:#999;margin-top:2px}
+.pf-rcard .am{font-size:14px;font-weight:700;padding:4px 10px;border-radius:8px}
+
+/* 累計損益統計 */
+.pf-tg{display:inline-flex;align-items:center;gap:6px;cursor:pointer;padding:3px 10px 3px 6px;border-radius:20px;border:1.5px solid rgba(0,0,0,.1);user-select:none;font-size:11px;font-weight:600}
+.dark .pf-tg{border-color:rgba(255,255,255,.1)}
+.pf-tg .pill{position:relative;width:32px;height:18px;border-radius:9px;background:rgba(0,0,0,.15);transition:background .25s}
+.dark .pf-tg .pill{background:rgba(255,255,255,.15)}
+.pf-tg .th{position:absolute;top:3px;left:3px;width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .25s}
+.pf-tg .lb{color:rgba(0,0,0,.35);transition:color .25s}
+.dark .pf-tg .lb{color:rgba(255,255,255,.35)}
+.pf-tg.on .pill{background:#fde500}.pf-tg.on .th{left:17px}
+.pf-tg.on .lb{color:#8c6900}.dark .pf-tg.on .lb{color:#fde500}
+.pf-kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.pf-kpis .k{position:relative;overflow:hidden;background:rgba(0,0,0,.03);border:1px solid transparent;border-radius:14px;padding:12px 12px 10px}
+.dark .pf-kpis .k{background:rgba(255,255,255,.04)}
+.pf-kpis .gl{position:absolute;top:0;right:0;width:56px;height:56px;border-radius:0 14px 0 56px;pointer-events:none}
+.pf-kpis .l{font-size:10px;color:rgba(0,0,0,.45);margin-bottom:4px;letter-spacing:.5px}
+.dark .pf-kpis .l{color:rgba(255,255,255,.45)}
+.pf-kpis .v{font-size:20px;font-weight:800;margin-bottom:2px;line-height:1.1}
+.pf-kpis .s{font-size:10px;color:rgba(0,0,0,.38)}
+.dark .pf-kpis .s{color:rgba(255,255,255,.35)}
+.pf-crow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;align-items:start}
+.pf-crow .box,.pf-bbox{background:rgba(0,0,0,.03);border:1px solid rgba(255,215,0,.12);border-radius:14px;padding:12px 10px}
+.dark .pf-crow .box,.dark .pf-bbox{background:rgba(255,255,255,.03)}
+.pf-crow .box{display:flex;flex-direction:column;align-items:center;min-width:0}
+.pf-dbody .ct,.pf-stt{font-size:11px;font-weight:700;color:#8c6900;margin:0 0 8px;letter-spacing:.5px;text-align:center}
+.dark .pf-dbody .ct,.dark .pf-stt{color:#ffd700}
+.pf-stt{text-align:left}
+.pf-bbox .ct{text-align:left}
+.pf-crow .pw{position:relative;width:100%;max-width:130px;display:flex;align-items:center;justify-content:center}
+.pf-crow .pw canvas{width:100%!important}
+.pf-crow .cen{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none}
+.pf-crow .cen .r{font-size:13px;font-weight:900;color:#ffd700;line-height:1}
+.pf-crow .cen .rl{font-size:9px;color:rgba(0,0,0,.4);margin-top:2px}
+.dark .pf-crow .cen .rl{color:rgba(255,255,255,.4)}
+.pf-crow .lg{width:100%;margin-top:8px;display:flex;flex-direction:column;gap:3px}
+.pf-crow .lg > div{display:flex;align-items:center;gap:4px;min-width:0}
+.pf-crow .lg i{width:7px;height:7px;border-radius:2px;flex:none}
+.pf-crow .lg .n{flex:1;min-width:0;font-size:10px;color:rgba(0,0,0,.6);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dark .pf-crow .lg .n{color:rgba(255,255,255,.55)}
+.pf-crow .lg .p{flex:none;font-size:10px;font-weight:600}
+.pf-ctl{position:sticky;top:-12px;z-index:5;margin:0 -14px 12px;padding:10px 14px 8px;background:#fff;border-bottom:1px solid #f0f0f0;display:flex;flex-direction:column;gap:8px}
+.dark .pf-ctl{background:#13131f;border-bottom-color:#2a2a2a}
+.pf-ctl .seg{display:flex;border-radius:10px;background:rgba(0,0,0,.06);padding:2px}
+.dark .pf-ctl .seg{background:rgba(255,255,255,.08)}
+.pf-ctl .seg button{flex:1;border:0;background:transparent;font:inherit;font-size:12px;font-weight:700;padding:5px 0;border-radius:8px;color:rgba(0,0,0,.45);cursor:pointer}
+.dark .pf-ctl .seg button{color:rgba(255,255,255,.45)}
+.pf-ctl .seg button.on{background:#fde500;color:#222!important;box-shadow:0 2px 8px rgba(255,217,0,.25)}
+.pf-ctl .fr{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.pf-ctl .chip{border:1.5px solid rgba(0,0,0,.1);background:transparent;font:inherit;font-size:11px;font-weight:600;padding:4px 10px;border-radius:20px;color:rgba(0,0,0,.5);cursor:pointer;white-space:nowrap}
+.dark .pf-ctl .chip{border-color:rgba(255,255,255,.1);color:rgba(255,255,255,.5)}
+.pf-ctl .chip.on{background:#fde500;border-color:#fde500;color:#222}
+.pf-ctl .chip.sort{margin-left:auto}
+.pf-bbox{margin-bottom:14px}
+.pf-bbox .bw{position:relative;height:140px}
+.pf-bbox .bw canvas{width:100%!important;height:100%!important}
+.pf-bbox .tl{display:flex;justify-content:center;gap:12px;margin-top:6px;font-size:10px;font-weight:600}
+.pf-adv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.pf-adv .col{background:rgba(0,0,0,.03);border-radius:12px;padding:8px 10px;min-width:0}
+.dark .pf-adv .col{background:rgba(255,255,255,.04)}
+.pf-adv .tt{margin-bottom:6px;font-size:12px;font-weight:700}
+.pf-adv .em,.pf-em{margin-bottom:8px;font-size:10px;color:rgba(128,128,128,.9)}
+.pf-adv .it + .it{margin-top:6px}
+.pf-adv .ln{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+.pf-adv .nm{font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pf-adv .sc{font-size:13px;font-weight:800}
+.pf-adv .nt{font-size:10px;color:rgba(128,128,128,.95)}
+.pf-slist{display:flex;flex-direction:column;gap:8px}
+.pf-scard{display:flex;align-items:center;gap:10px;padding:10px 12px;background:rgba(0,0,0,.03);border:1px solid transparent;border-radius:12px}
+.dark .pf-scard{background:rgba(255,255,255,.04)}
+.pf-scard.click{cursor:pointer}
+.pf-scard .in{flex:1;min-width:0}
+.pf-scard .nm{font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pf-scard .mv{font-size:10px;color:rgba(128,128,128,.95);margin-top:1px}
+.pf-scard .rr{flex:none;text-align:right}
+.pf-scard .rt{font-size:16px;font-weight:800;line-height:1.1}
+.pf-scard .cp{font-size:10px;font-weight:600;margin-top:2px}
+.pf-scard .sc{font-size:20px;font-weight:800;line-height:1.1}
+.pf-scard .sc.none{color:rgba(128,128,128,.6)}
+.pf-scard .tier{font-size:10px;font-weight:700;margin-top:2px}
+.pf-vdet{margin:4px 4px 0;padding:8px 12px;border-radius:10px;background:rgba(0,0,0,.03);font-size:10px;color:rgba(128,128,128,1)}
+.dark .pf-vdet{background:rgba(255,255,255,.04)}
+.pf-vdet .g{display:grid;grid-template-columns:1fr auto 1fr auto;gap:4px 10px;align-items:center}
+.pf-vdet .g b{text-align:right}
+.pf-vdet .pt{margin-top:6px;display:flex;flex-wrap:wrap;gap:4px 10px}
+.pf-vdet .pt.stale{color:#f97316}
+.pf-formula{margin-top:14px;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.03);font-size:11px;line-height:1.6;color:rgba(128,128,128,1)}
+.dark .pf-formula{background:rgba(255,255,255,.04)}
+.pf-formula p{margin:0 0 6px}
+.pf-formula ul{margin:0 0 6px;padding-left:18px}
+.pf-formula .tt{font-weight:700;font-size:12px}
+.pf-formula .nt{font-size:10px;opacity:.8}
+@media (min-width:768px){
+  .pf-kpis .l{font-size:13px}.pf-kpis .v{font-size:26px}.pf-kpis .s{font-size:12px}
+  .pf-dbody .ct,.pf-stt{font-size:14px}
+  .pf-crow .lg .n,.pf-crow .lg .p{font-size:13px}
+  .pf-crow .lg i{width:9px;height:9px}
+  .pf-crow .pw{max-width:220px}
+  .pf-crow .cen .r{font-size:18px}.pf-crow .cen .rl{font-size:11px}
+  .pf-bbox .bw{height:180px}
+  .pf-scard .nm{font-size:15px}.pf-scard .mv{font-size:12px}.pf-scard .rt{font-size:18px}.pf-scard .cp{font-size:12px}
+  .pf-scard .pf-badge.big{font-size:18px}
+  .pf-ctl .seg button{font-size:13px;padding:6px 0}
+  .pf-ctl .chip,.pf-tg{font-size:12px}
+  .pf-adv .nm,.pf-adv .tt{font-size:13px}.pf-adv .nt,.pf-vdet .g{font-size:11px}
+  .pf-scard .pf-logo{width:38px!important;height:38px!important}
+}
+
+/* ================= 觀察分頁推薦對話框（iKDx Profit.vue .rec-*） ================= */
+.rec-body{padding-top:6px}
+.rec-card{display:flex;align-items:center;gap:10px;padding:5px 2px;border-bottom:1px solid rgba(0,0,0,.06)}
+.dark .rec-card{border-bottom-color:rgba(255,255,255,.07)}
+.rec-card--clickable{cursor:pointer;border-radius:6px}
+.rec-card--clickable:hover,.rec-card--clickable:focus-visible{background:rgba(127,127,127,.08);outline:0}
+.rec-card--clickable:active{background:rgba(127,127,127,.14)}
+.rec-rank-badge{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex:none;background:rgba(0,0,0,.08);color:#666}
+.dark .rec-rank-badge{background:rgba(255,255,255,.1);color:#aaa}
+.rec-rank-badge.rank-gold{background:linear-gradient(135deg,#ffd700,#ffb300);color:#7a5800}
+.rec-rank-badge.rank-silver{background:linear-gradient(135deg,#d0d0d0,#a0a0a0);color:#fff}
+.rec-rank-badge.rank-bronze{background:linear-gradient(135deg,#cd7f32,#a0522d);color:#fff}
+.rec-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.rec-name-chip{display:flex;align-items:center;gap:6px;border-radius:7px;padding:4px 10px;font-weight:700;font-size:15px;max-width:100%;overflow:hidden}
+.rec-logo{flex:none;width:20px;height:20px;border-radius:4px;overflow:hidden;display:grid;place-items:center}
+.rec-logo svg{width:100%;height:100%;display:block}
+.rec-name-chip.bg-tw-stock{background:linear-gradient(135deg,#409eff,#1c7fe0);color:#fff}
+.rec-name-chip.bg-us-stock{background:linear-gradient(135deg,#f56c6c,#c0392b);color:#fff}
+.rec-name-chip.bg-fund{background:linear-gradient(135deg,#e6a23c,#c07820);color:#fff}
+.rec-name-chip.bg-crypto{background:linear-gradient(135deg,#f3c60d,#d4a017);color:#7a5800}
+.rec-name-chip.bg-currency{background:linear-gradient(135deg,#919191,#666);color:#fff}
+.rec-name-chip.bg-default{background:rgba(0,0,0,.07);color:#444}
+.dark .rec-name-chip.bg-default{background:rgba(255,255,255,.1);color:#ccc}
+.rec-name-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.rec-metrics{display:flex;align-items:center;gap:8px;min-width:0}
+.rec-drop-tag{font-size:10px;font-weight:700;padding:2px 7px;border-radius:5px;flex:none;letter-spacing:.5px}
+.drop-second-wave-big{background:rgba(249,115,22,.15);color:#f97316}
+.drop-second-wave-med{background:rgba(251,146,60,.15);color:#fb923c}
+.drop-second-wave{background:rgba(168,85,247,.15);color:#a855f7}
+.drop-very-large{background:rgba(255,107,107,.15);color:#ff6b6b}
+.drop-large{background:rgba(255,107,107,.12);color:#f87171}
+.drop-medium{background:rgba(96,165,250,.15);color:#60a5fa}
+.rec-k-gauge-wrap{display:flex;align-items:center;gap:5px;flex:1;min-width:0}
+.rec-k-label{font-size:10px;color:#888;flex:none;font-weight:600}
+.rec-k-track{flex:1;height:5px;border-radius:3px;background:rgba(0,0,0,.08);overflow:hidden}
+.dark .rec-k-track{background:rgba(255,255,255,.1)}
+.rec-k-fill{height:100%;border-radius:3px;transition:width .4s ease}
+.rec-k-value{font-size:10px;color:#999;flex:none}
+.rec-long-prices{font-size:12px;color:#666;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dark .rec-long-prices{color:#aaa}
+.rec-long-prices b{color:#d97706}
+.rec-long-arrow{color:#aaa;margin:0 2px}
+.rec-formula-detail{font-size:10px;color:#aaa;line-height:1.4}
+.dark .rec-formula-detail{color:#777}
+.rec-score-col{display:flex;flex-direction:column;align-items:center;flex:none;min-width:36px}
+.rec-score-col:has(.rec-upside-num){min-width:64px}
+.rec-score-num{font-size:22px;font-weight:800;color:#ee3333;line-height:1}
+.dark .rec-score-num{color:#ff8080}
+.rec-upside-num{font-size:16px;white-space:nowrap}
+.rec-upside-num.is-down,.dark .rec-upside-num.is-down{color:#01aa00}
+.greenup .rec-upside-num,.greenup .dark .rec-upside-num{color:#01aa00}
+.greenup .rec-upside-num.is-down,.greenup .dark .rec-upside-num.is-down{color:#ee3333}
+.rec-score-label{font-size:10px;color:#999;margin-top:2px}
+.rec-kd-formula{margin-top:14px;padding:10px 12px;background:rgba(0,0,0,.04);border-radius:8px}
+.dark .rec-kd-formula{background:rgba(255,255,255,.05)}
+.rec-kd-formula-title{font-size:15px;font-weight:700;color:#444;margin-bottom:6px}
+.dark .rec-kd-formula-title{color:#ccc}
+.rec-kd-formula-body{font-size:13px;color:#555;line-height:2}
+.dark .rec-kd-formula-body{color:#aaa}
+.formula-note{font-size:10px;color:#e67e22;font-weight:700;vertical-align:top;margin-left:-2px}
+.formula-remark{display:block;font-size:11px;color:#888;margin-top:6px;line-height:1.4;font-style:italic}
+/* 觀察分頁摘要卡：股票名稱可點，開推薦對話框 */
+.pk-sum .sv.rec.click{cursor:pointer}
+.pk-sum .sv.rec.click .rn{text-decoration:underline;text-decoration-color:rgba(255,255,255,.45);text-underline-offset:3px}

@@ -96,9 +96,11 @@ function leftOf(s) {
         }
         second = low && up && k <= th;
     }
-    const score = Math.round(th - k) + (isMedium ? 20 : 0) + (isBig ? 10 : 0) + (second ? 15 : 0);
+    const breakdown = { baseScore: Math.round(th - k), mediumDropBonus: isMedium ? 20 : 0, bigDropBonus: isBig ? 10 : 0, secondWaveBonus: second ? 15 : 0 };
+    const score = breakdown.baseScore + breakdown.mediumDropBonus + breakdown.bigDropBonus + breakdown.secondWaveBonus;
     const dropType = second ? (isBig ? '第二波大跌' : isMedium ? '第二波中跌' : '第二波小跌') : isBig ? '大跌' : isMedium ? '中跌' : '小跌';
-    return { score, dropType };
+    // 推薦對話框的「基礎 30−12.3=18｜中跌 +20｜跌幅 22.5%」算式要用到 k / 門檻 / 跌幅 / 各項加分
+    return { score, dropType, k, th, priceDrop, breakdown };
 }
 
 /* ---------- 每支股票一列：基本欄位 + 左側 + 長期 ---------- */
@@ -134,6 +136,7 @@ export function buildRows(list) {
             annualSellCount: st.annualSellCount ?? null,
             leftScore: left ? left.score : null,
             leftDropType: left ? left.dropType : null,
+            leftDetail: left,
             leftK: Number.isNaN(lastK) ? null : lastK,
             leftKThreshold: th ? th.limit : 30,
             upside,
@@ -209,5 +212,26 @@ export function panelOf(rows, mode) {
         : { label: '今日漲跌焦點', empty: '今日無異動' };
 }
 
+/**
+ * 摘要卡點開的推薦對話框清單（iKDx Profit.vue 的 watchMovers / longTermStocks / recommendedStocks）：
+ * 全 = 今日漲跌幅絕對值前 10、長期 = 預期漲幅前 10、左側 = 左側分數前 15
+ */
+export function recommendList(rows, mode) {
+    if (mode === 'long')
+        return rows
+            .filter((r) => r.upside != null)
+            .sort((a, b) => b.upside - a.upside)
+            .slice(0, 10);
+    if (mode === 'left')
+        return rows
+            .filter((r) => r.leftScore != null)
+            .sort((a, b) => b.leftScore - a.leftScore)
+            .slice(0, 15);
+    return rows
+        .filter((r) => !SKIP_TYPES.has(r.type) && r.lastPrice > 0 && r.changePercent)
+        .sort((a, b) => Math.abs(b.changePercent) - Math.abs(a.changePercent))
+        .slice(0, 10);
+}
+export { LONG_TERM_YEARS_AHEAD };
 /** 觀察清單裡還有支援展望、但 outlook.json 尚未載完的股票（載完前上方摘要卡先不顯示「無推薦」） */
 export const outlookPending = (list) => list.some((s) => OUTLOOK_IDS.includes(s.id) && !outlooks.has(s.id));

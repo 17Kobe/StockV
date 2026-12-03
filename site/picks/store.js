@@ -55,6 +55,8 @@ const save = (s) => putToDb('stock-info', plain(s)).catch((e) => console.warn('[
 export const get = (id) => stocks.get(id);
 export const list = () => [...stocks.values()].filter((s) => !s.hidden).sort((a, b) => (a.order || 0) - (b.order || 0));
 export const has = (id) => stocks.has(id) && !stocks.get(id).hidden;
+/** 含已隱藏（封存）的股票：價差歷史要連已移出清單的賣出記錄一起算（同 iKDx） */
+export const all = () => [...stocks.values()];
 
 export async function init() {
     const rows = await getAllFromDb('stock-info');
@@ -171,6 +173,15 @@ export async function setTrade(id, holding, priceDiffHistory) {
     st.returnRate = st.totalCost > 0 ? (st.profit / st.totalCost) * 100 : 0;
     s.trade = { ...(s.trade || {}), holding, priceDiffHistory, priceDiffHistoryStats: st };
     await calcHolding(s);
+    await save(s);
+    emit(id);
+}
+
+// 已發放股利（iKDx Dividend.vue settleHistoryDividends 結算後寫入 trade.dividendHistory）
+export async function setDividendHistory(id, list) {
+    const s = stocks.get(id);
+    if (!s) return;
+    s.trade = { ...(s.trade || {}), dividendHistory: list };
     await save(s);
     emit(id);
 }

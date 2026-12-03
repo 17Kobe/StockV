@@ -229,6 +229,15 @@ button{font:inherit;color:inherit;cursor:pointer}
   box-shadow:0 0 0 1px var(--outline),inset 0 0 0 1px var(--outline),inset 0 0 0 3px rgba(255,230,170,.13),inset 0 6px 10px -6px rgba(255,255,255,.25),0 10px 24px rgba(0,0,0,.6);
 }
 #ctip.show{opacity:1;transform:none}
+/* 旗幟卡片的提示框：多一份市值前十大公司（名次 / 名稱 / 股價 / 漲跌幅） */
+#ctip.wide{max-width:min(390px,calc(100% - 16px));padding:12px 15px 13px}
+#ctip .tps{margin-top:9px;padding-top:8px;border-top:1px solid rgba(227,189,92,.3)}
+#ctip .tpt{margin-bottom:4px;font-size:14px;font-weight:700;color:var(--gold-l)}
+#ctip .trw{display:grid;grid-template-columns:22px minmax(0,1fr) auto 76px;gap:8px;align-items:baseline;font-size:16px;line-height:1.75}
+#ctip .trw i{font-style:normal;text-align:right;font-size:14px;color:#8fb8ff}
+#ctip .trw .n{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:600;color:var(--gold-l)}
+#ctip .trw b{font-family:var(--num);font-variant-numeric:tabular-nums;font-weight:700;text-align:right;color:#fff}
+#ctip .trw em{font-style:normal;font-family:var(--num);font-variant-numeric:tabular-nums;font-weight:700;text-align:right}
 /* 四角的金色飾釘 */
 #ctip::before,#ctip::after{
   content:'';position:absolute;width:7px;height:7px;transform:rotate(45deg);pointer-events:none;
