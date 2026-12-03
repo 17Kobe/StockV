@@ -75,7 +75,7 @@ function cell(k, r, medal, longYear) {
     switch (k) {
         case 'name': {
             const sig = r.s.signalBadge ? `<span class="wl-sig ${signalClass(r.s.signalBadge)}" data-act="signal">${esc(r.s.signalBadge)}</span>` : '';
-            return `<div class="wl-name">${logoHtml(r.s)}${sig}<span class="wl-nm" style="color:${typeColor(r.type)}">${esc(r.name)}</span></div>`;
+            return `<div class="wl-name">${logoHtml(r.s)}<span class="wl-nmw"><span class="wl-nm" style="color:${typeColor(r.type)}">${esc(r.name)}</span>${sig}</span></div>`;
         }
         case 'changePercent': {
             const p = r.changePercent;
@@ -138,7 +138,7 @@ export function tableHtml(rows, mode, sort, medals) {
     const longYear = rows.filter((r) => r.upside != null).sort((a, b) => b.upside - a.upside)[0]?.targetYear ?? new Date().getFullYear() + 4;
     const mk = MEDAL_KEY[mode];
     const keys = MODE_COLS[mode];
-    const width = (k) => (k === 'name' ? (wide.matches ? 240 : 104) : C[k][1]) + (k === mk ? MEDAL_EXTRA : 0);
+    const width = (k) => (k === 'name' ? (wide.matches ? 240 : 88) : C[k][1]) + (k === mk ? MEDAL_EXTRA : 0);
     const title = (k) => (k === 'upside' ? `${longYear} 漲幅` : k === 'targetMid' ? `${longYear} 目標` : C[k][0]);
     const total = keys.reduce((n, k) => n + width(k), 0);
     return `<div class="pk-tablewrap"><table class="pk-table" style="width:${total}px"><colgroup>${keys.map((k) => `<col style="width:${width(k)}px">`).join('')}</colgroup><thead><tr>${keys

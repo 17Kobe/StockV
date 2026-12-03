@@ -247,7 +247,8 @@
 .wl-name{position:relative;display:flex;align-items:center;justify-content:center;gap:4px;width:100%}
 .wl-name .pk-logo{width:16px;height:16px;flex:none}
 .wl-nm{font-size:15px;font-weight:500;line-height:1.3;min-width:0;white-space:normal;word-break:break-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.wl-sig{position:absolute;top:-6px;right:-4px;z-index:3;padding:1px 4px;border-radius:6px;font-size:12px;font-weight:700;white-space:nowrap;box-shadow:0 1px 3px #0003;cursor:pointer}
+.wl-nmw{position:relative;display:block;min-width:0}
+.wl-sig{position:absolute;top:-8px;right:-13px;z-index:3;padding:0 3px;border-radius:6px;font-size:11px;font-weight:700;white-space:nowrap;box-shadow:0 1px 3px #0003;cursor:pointer}
 .wl-pct{display:inline-flex;align-items:center;padding:1px;border-radius:4px;font-weight:600}
 .wl-pct.b7{font-weight:700}
 .wl-pct.zero{color:var(--pk-text-2)}
@@ -266,9 +267,6 @@
 @media (min-width:768px){
   .wl-nm{display:block;white-space:nowrap;text-overflow:ellipsis;-webkit-line-clamp:unset}
 }
-/* 手機名稱欄窄：訊號徽章不浮在右上角（會蓋住名稱），改排在 logo 和名稱之間 */
-@media (max-width:767px){
-  .wl-sig{position:static;flex:none;padding:0 3px;font-size:11px;box-shadow:none}
 }
 
 /* ---------- 對話框（手機底部滑出，電腦置中） ---------- */
