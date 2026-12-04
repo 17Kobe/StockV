@@ -10,7 +10,7 @@ import * as ADlg from './asset-dialogs.js';
 import { esc, t, logoSvg, isDark } from './util.js';
 import { useCss, actionSheet } from './views/shell.js';
 
-useCss('../assets.css?v=20261204o');
+useCss('../assets.css?v=20261204r');
 
 const money = (n) => `$ ${Math.round(Number(n) || 0).toLocaleString('zh-TW')}`;
 const ICON = {
@@ -58,6 +58,44 @@ function sectionHtml(kind, tot, dark) {
       <button class="as-add" data-aact="${debt ? 'addDebt' : 'add'}">＋ ${t(debt ? '新增負債' : '新增資產')}</button></section>`;
 }
 
+/**
+ * 把 o（畫面上現有的節點）就地更新成 n（新產生的節點）：沒變的元素完全不動，有變的只改屬性 / 文字。
+ * 股價更新時整份清單會重畫很多次，直接 innerHTML 會把滑鼠底下的元素換成新的，hover 效果（框線、光暈的過渡）就會一直重播而閃爍
+ */
+function patch(o, n) {
+    for (const a of [...o.attributes]) if (!n.hasAttribute(a.name)) o.removeAttribute(a.name);
+    for (const a of [...n.attributes]) if (o.getAttribute(a.name) !== a.value) o.setAttribute(a.name, a.value);
+    if (o.tagName === 'INPUT') {
+        if (o.value !== n.getAttribute('value')) o.value = n.getAttribute('value') ?? '';
+        return;
+    }
+    if (!n.children.length) {
+        if (o.textContent !== n.textContent) o.textContent = n.textContent;
+        return;
+    }
+    patchChildren(o, n);
+}
+// 只更新子元素（根節點本身的屬性不動：呼叫端傳進來的 n 只是個裝新內容的容器）。
+// 用 key（標籤 + data-id，沒有 id 的用 class）對應新舊子元素，所以持股載入後在最上方多出一區、列的順序改變時，原本的列仍是同一個元素，只會被移動
+const keyOf = (e) => `${e.tagName}|${e.dataset.id ?? e.dataset.sec ?? e.className}`;
+function patchChildren(o, n) {
+    const old = new Map([...o.children].map((e) => [keyOf(e), e]));
+    let prev = null;
+    for (const nn of [...n.children]) {
+        const oo = old.get(keyOf(nn));
+        old.delete(keyOf(nn));
+        let cur = nn;
+        if (oo) {
+            if (oo.outerHTML !== nn.outerHTML) patch(oo, nn);
+            cur = oo;
+        }
+        const want = prev ? prev.nextElementSibling : o.firstElementChild;
+        if (cur !== want) o.insertBefore(cur, want);
+        prev = cur;
+    }
+    old.forEach((e) => e.remove());
+}
+
 let pending = false; // 名稱輸入中先不重畫（會把游標弄掉），離開輸入框再補畫
 let lastBody = null;
 /** 畫列表 + 圖表；回傳 totals 給摘要卡用 */
@@ -79,7 +117,13 @@ export function render(body) {
     const dark = isDark();
     const lists = wrap.querySelector('.as-lists');
     const st = lists.scrollTop;
-    lists.innerHTML = sectionHtml('asset', tot, dark) + sectionHtml('debt', tot, dark);
+    const html = sectionHtml('asset', tot, dark) + sectionHtml('debt', tot, dark);
+    if (!lists.firstElementChild) lists.innerHTML = html;
+    else {
+        const next = document.createElement('div');
+        next.innerHTML = html;
+        patchChildren(lists, next);
+    }
     lists.scrollTop = st;
     const tr = AD.trend();
     AC.updateCharts(wrap, { totals: tot, trend: tr, alloc: AD.allocation(), atrend: AD.allocationTrend(tr), yearly: AD.yearly() });
