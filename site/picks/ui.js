@@ -357,7 +357,8 @@ function updSum(rows, list) {
             ? `<span class="rc"><span style="color:${p.subColor || '#60a5fa'}">${esc(p.sub)}</span> <i>K</i> <b class="bl">${p.k}</b></span>`
             : `<span class="rc"><span class="bl">${esc(mode === 'long' ? String(p.row.targetYear) : p.sub)}</span> <b class="${p.dir >= 0 ? 'pk-up' : 'pk-dn'}">${esc(p.val)}</b></span>`;
     // 名稱整行都給它：名稱越長字越小（不再被截成 3 個字）
-    const n = [...p.row.name].length;
+    // 依「視覺寬度」決定字級，不是字數：英數字寬度約中文字的 0.6 倍，用字數算的話 9 個字母的 Anthropic 會縮成 12px，比 2 個字的輝達（17px）小很多
+    const n = [...p.row.name].reduce((w, ch) => w + (ch.charCodeAt(0) < 0x2e80 ? 0.6 : 1), 0);
     const fs = n <= 5 ? 17 : n <= 6 ? 16 : n <= 8 ? 14 : 12;
     sv.innerHTML = `<span class="rn ${nameClass(p.row.type)}" style="font-size:${fs}px">${esc(p.row.name)}</span>`;
 }
