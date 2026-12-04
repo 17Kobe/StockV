@@ -98,7 +98,7 @@
 /* ---------- 電腦版：左邊列表；右邊上半 = 四張小圖 2×2、下半 = 兩張大圖並排，各區自己縮放，外層不出現捲軸 ---------- */
 @media (min-width:900px){
   .pk-body.as{overflow:hidden}
-  .as-wrap{height:100%;gap:10px 12px;padding-bottom:0;grid-template-columns:min(520px,38%) minmax(0,1fr);grid-template-rows:minmax(0,2fr) minmax(0,1fr);
+  .as-wrap{height:100%;gap:10px 12px;padding-bottom:0;grid-template-columns:min(660px,44%) minmax(0,1fr);grid-template-rows:minmax(0,2fr) minmax(0,1fr);
     grid-template-areas:"lists top" "lists bot"}
   /* 下面兩張沒有資料時，上面四張佔滿右欄 */
   .as-wrap:not(:has(.as-bot .pf-sec:not([hidden])))> .as-top{grid-row:1 / -1}
@@ -114,22 +114,36 @@
   .as-charts .pf-cv,.as-charts .pf-cv.as-sm{flex:1;min-height:120px;height:auto}
   .as-charts .as-lg{flex:none}
   /* 卡片牆的直排橫捲（.pk-grid）不用在這裡：一列一張往下排 */
-  .pk-grid.as-grid{height:auto;display:flex;overflow:visible;padding-bottom:0}
+  /* 資產列表不是卡片牆：picks.css 給 .pk-grid 的 max-content 寬度與內距（為了橫向捲軸）這裡要還原，不然手動資產列會比自動資產列窄、對不齊 */
+  .pk-grid.as-grid{height:auto;width:auto;max-width:none;display:flex;overflow:visible;padding:0}
   .pk-grid.as-grid .pk-card{height:auto;display:block}
-  #picks .as-main{height:32px}
-  #picks .as-amt{min-width:130px}
-  .as-btns{display:flex;flex:none;gap:4px}
-  #picks .as-btns button{height:22px;padding:0 9px;border-radius:7px;font-size:12px;font-weight:700;border:1px solid var(--pk-border);background:var(--pk-card-2);color:var(--pk-text-2)}
-  #picks .as-btns button:hover{background:var(--pk-card)}
+  /* 每一列都用同一組固定欄位：logo / 名稱（吃掉剩餘寬度）/ 屬性 / 金額 / 動作。沒有的項目（手動資產沒有 logo、負債與自動資產沒有屬性、自動資產沒有動作）留空位，
+     所以每一列的名稱起點、金額右緣都在同一條線上。動作欄寬度 = 4 顆圖示鈕 + 間距；視窗不夠寬時（見下面 < 1280）收成一顆「⋯」 */
+  .as-wrap{--as-act-w:116px}
+  #picks .as-main{height:34px;display:grid;grid-template-columns:22px minmax(0,1fr) 62px 132px var(--as-act-w);gap:8px;padding:0 10px 0 12px}
+  /* 持股（自動資產）沒有動作按鈕：外框右緣縮到金額欄為止（讓出動作欄 + 間距），金額欄右緣仍和下面手動資產 / 負債的金額對齊 */
+  .as-card.auto{margin-right:calc(var(--as-act-w) + 16px)}
+  #picks .as-card.auto .as-main{grid-template-columns:22px minmax(0,1fr) 62px 132px;padding-right:2px}
+  .as-main > .pk-logo{grid-column:1}
+  #picks .as-main .as-nm{grid-column:2;width:100%}
+  #picks .as-main .as-tp{grid-column:3;justify-self:center}
+  #picks .as-main .as-amt{grid-column:4;width:100%;min-width:0}
+  #picks .as-main .as-btns,#picks .as-main .as-more{grid-column:5;justify-self:end}
+  /* 圖示按鈕：四格固定位置（屬性 / 計算機 / 明細 / 刪除），負債沒有屬性就空第一格 */
+  .as-btns{display:grid;grid-template-columns:repeat(4,26px);gap:4px}
+  #picks .as-btns button{grid-row:1;width:26px;height:26px;padding:0;display:grid;place-items:center;border-radius:8px;border:1px solid var(--pk-border);background:var(--pk-card-2);color:var(--pk-text-2);
+    transition:background .15s,color .15s,border-color .15s}
+  #picks .as-btns .a-type{grid-column:1}#picks .as-btns .a-calc{grid-column:2}#picks .as-btns .a-hist{grid-column:3}#picks .as-btns .a-del{grid-column:4}
+  #picks .as-btns svg{width:16px;height:16px;display:block}
+  #picks .as-btns button:hover{background:var(--pk-card);border-color:currentColor}
   #picks .as-btns .a-type{color:#8e6bd8}#picks .as-btns .a-hist{color:#1989fa}#picks .as-btns .a-del{color:#ee0a24}
   .as-card .pk-acts{display:none}
 }
 /* 電腦版但視窗不夠寬（< 1280）：列尾四顆按鈕會把名稱擠不見，改成一顆「⋯」選單 */
 @media (min-width:900px) and (max-width:1279px){
-  .as-wrap{grid-template-columns:minmax(360px,42%) minmax(0,1fr)}
+  .as-wrap{grid-template-columns:minmax(360px,46%) minmax(0,1fr);--as-act-w:26px}
   .as-btns{display:none}
-  #picks .as-more{display:grid;place-items:center;flex:none;width:24px;height:24px;padding:0;border-radius:8px;border:1px solid var(--pk-border);background:var(--pk-card-2);color:var(--pk-text-2);font-size:18px;font-weight:900;line-height:1}
-  #picks .as-amt{min-width:110px}
+  #picks .as-more{display:grid;place-items:center;width:26px;height:26px;padding:0;border-radius:8px;border:1px solid var(--pk-border);background:var(--pk-card-2);color:var(--pk-text-2);font-size:18px;font-weight:900;line-height:1}
 }
 
 /* ================= 對話框 ================= */
