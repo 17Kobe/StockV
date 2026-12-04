@@ -5,6 +5,8 @@ import { isUS } from './data.js';
 
 const wide = matchMedia('(min-width:768px)');
 const WD = ['日', '一', '二', '三', '四', '五', '六'];
+// 「2026-12-10(四)」這種日期＋星期欄的寬度：Inter 14px 下文字實測約 113px（使用者截圖），加左右內距 6px 要 119px；iKDx 的 105 / 110 在這裡會溢出到隔壁欄（table-layout:fixed 不會自動撐寬）。留一點字型差異的餘裕取 128
+const DATE_W = 128;
 
 /* ---------- 格式 ---------- */
 // DecimalText：小數點與小數位縮小；尾端 % / 萬 可選擇縮小
@@ -70,7 +72,7 @@ const DIFF_C = {
     detail: ['', 84, false],
     actions: ['', 156, false],
     sellPrice: ['賣價', 60, true],
-    sellDate: ['賣出日期', 105, true],
+    sellDate: ['賣出日期', DATE_W, true],
     soldShares: ['賣出股數', 70, true],
     action: ['', 64, false],
 };
@@ -82,7 +84,7 @@ const DIFF_COLS = {
 // 模式不同時標題 / 寬度不同的欄位
 const DIFF_OVERRIDE = {
     hist: { totalShares: ['賣出股數', 70, true] },
-    all: { totalShares: ['持有股數', 80, true], sellPrice: ['平均賣價', 80, true], sellDate: ['最近賣出', 105, true] },
+    all: { totalShares: ['持有股數', 80, true], sellPrice: ['平均賣價', 80, true], sellDate: ['最近賣出', DATE_W, true] },
 };
 const DIV_C = {
     name: NAME,
@@ -91,8 +93,8 @@ const DIV_C = {
     expectedIncome: ['預期', 85, true],
     cashDividend: ['現金股利', 80, true],
     totalShares: ['累積股數', 80, true],
-    exDividendDate: ['除息日', 110, true],
-    paymentDate: ['發放日', 110, true],
+    exDividendDate: ['除息日', DATE_W, true],
+    paymentDate: ['發放日', DATE_W, true],
 };
 const DIV_COLS = {
     future: ['name', 'dividendIncome', 'cashDividend', 'totalShares', 'exDividendDate', 'paymentDate'],
@@ -101,7 +103,7 @@ const DIV_COLS = {
 };
 const DIV_OVERRIDE = {
     future: { dividendIncome: ['股利所得', 85, true] },
-    all: { cashDividend: ['累計現金股利', 104, true], exDividendDate: ['最近除息日', 110, true], paymentDate: ['最近發放日', 110, true] },
+    all: { cashDividend: ['累計現金股利', 104, true], exDividendDate: ['最近除息日', DATE_W, true], paymentDate: ['最近發放日', DATE_W, true] },
 };
 const colDef = (tab, mode, k) => (tab === 'diff' ? DIFF_OVERRIDE[mode]?.[k] || DIFF_C[k] : DIV_OVERRIDE[mode]?.[k] || DIV_C[k]);
 const colsOf = (tab, mode) => (tab === 'diff' ? DIFF_COLS[mode] : DIV_COLS[mode]);
