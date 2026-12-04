@@ -34,7 +34,7 @@
    手機（搜尋改用右下角浮動鈕）：摘要卡跨兩列在左；右邊第一列 = 主篩選（觀察 價差 股利），第二列 = 子篩選 + 檢視 / 更新按鈕
    電腦：全部排同一列「搜尋 | 摘要卡 | 主篩選 | 子篩選 | 檢視 / 更新」，視窗不夠寬時子篩選與按鈕自動換到下一列（見最下面的 min-width:900px） */
 .pk-top{flex:none;position:relative;z-index:3;display:grid;column-gap:8px;row-gap:4px;align-items:center;
-  grid-template-columns:minmax(0,42%) minmax(0,1fr) auto;grid-template-areas:"sum tabs tabs" "sum sub tools";
+  grid-template-columns:minmax(0,48%) minmax(0,1fr) auto;grid-template-areas:"sum tabs tabs" "sum sub tools";
   padding:calc(env(safe-area-inset-top) + 3px) 10px 3px;pointer-events:none}
 .pk-top > *{pointer-events:auto}
 .pk-search{grid-area:search}
@@ -430,7 +430,8 @@
 /* ---------- 手機版頂部：主篩選一列、子篩選 + 檢視 / 更新按鈕一列（隱藏 emoji 與更新時間才放得下） ---------- */
 @media (max-width:899px){
   .pk-tabs{gap:5px}
-  .pk-tabs .chip{flex:1 1 0;min-width:0;justify-content:center;height:26px;padding:0 4px;font-size:12px}
+  /* 高度、圓角和全球市場頁的「全球 / 美洲 / 亞太」按鈕一樣（34px，同一個 .chip），文字縮小到 13px，三顆平分摘要卡右邊的寬度 */
+  .pk-tabs .chip{flex:1 1 0;min-width:0;justify-content:center;height:34px;padding:0 4px;font-size:13px}
   .pk-tabs .chip .ci{display:none}
   .pk-tools{gap:4px}
   .pk-tools .chip{width:28px;height:26px;padding:0;justify-content:center}
@@ -438,7 +439,7 @@
   #picks .pk-tools [data-act="reload"]{display:none}
   .pk-sum{padding:6px 10px;gap:2px 8px}
   .pk-sum .sl,.pk-sum .sr{font-size:13px}
-  .pk-sum .sv{font-size:24px}
+  .pk-sum .sv{font-size:26px}
   .pk-tools .chip .ci svg{width:15px;height:15px}
   #picks .pk-tools .csep,.pk-status{display:none}
   #picks .pk-sub button{height:24px}
