@@ -5921,7 +5921,7 @@
             .enter()
             .append('g')
             .attr('class', 'mk')
-            .on('click', (e, d) => openCard(d))
+            .on('click', (e, d) => tapCardTip(d, e))
             .on('mouseenter', (e, d) => setHover(d, true, e))
             .on('mouseleave', (e, d) => setHover(d, false, e));
         g.each(function (d) {
@@ -5971,7 +5971,7 @@
                 gBub
                     .append('g')
                     .attr('class', 'mk bk')
-                    .on('click', () => openCard(d))
+                    .on('click', (e) => tapCardTip(d, e))
                     .on('mouseenter', (e) => setHover(d, true, e, true))
                     .on('mouseleave', (e) => setHover(d, false, e, true))
                     .each(function () {
@@ -7777,6 +7777,27 @@
         if (on) isCard ? showCardTip(d, d.__lastEv) : showMarketTip(d, d.__lastEv);
         else hideCtip();
     }
+    // 手機沒有 hover：點一下旗幟 / 國家動物就顯示同一個提示框（8 秒後自動消失、點別處也會收起來），不再開詳細視窗。
+    // 電腦版有 hover，點擊什麼都不做
+    let tapTipTimer = 0;
+    function tapCardTip(d, e) {
+        if (window.matchMedia('(hover: hover)').matches) return;
+        const host = d.type === 'map' ? d : d.type === 'sub' ? state.bySym[d.of] : null;
+        if (!host) return;
+        if (!ctipInit) {
+            ctipInit = true;
+            document.addEventListener('pointerdown', (ev) => {
+                if (!(ev.target.closest && ev.target.closest('.cr, .bk, .mk'))) hideCtip();
+            });
+            $('#stage').addEventListener('wheel', hideCtip, { passive: true });
+        }
+        ctipEl = ctipEl || $('#ctip');
+        if (ctipEl.classList.contains('show') && ctipEl.dataset.tapFor === host.s) return hideCtip();
+        showCardTip(host, e);
+        ctipEl.dataset.tapFor = host.s;
+        clearTimeout(tapTipTimer);
+        tapTipTimer = setTimeout(hideCtip, 8000);
+    }
     // 國旗主動物的 emoji 常常是通用符號（🦎 蜥蜴、🦜 鸚鵡、🦌 鹿…），同一個 emoji 可能對應到完全
     // 不同的物種，下面用「圖示 emoji + 分類」在 CRITTER_TIPS 裡找第一個符合的項目，找到的其實是
     // 「隨便一個同 emoji 的裝飾動物」，不一定是正確的物種（例如墨西哥的蜥蜴曾被誤標成科莫多巨蜥、
@@ -7802,7 +7823,7 @@
         const tips = window.CRITTER_TIPS || {};
         const tipKey = override ? null : Object.keys(tips).find((k) => tips[k][0] === icon && tips[k][2] === '動物');
         const animalName = override ? override[0] : tipKey ? tips[tipKey][1] : '';
-        const desc = override ? override[1] : tipKey ? tips[tipKey][3] : `${name}的代表動物，點擊旗幟可看更多資訊。`;
+        const desc = override ? override[1] : tipKey ? tips[tipKey][3] : `${name}的代表動物。`;
         ctipOwner = null;
         ctipEl.classList.remove('wide');
         ctipEl.innerHTML =
@@ -7820,33 +7841,60 @@
         const host = d.type === 'map' ? d : d.type === 'sub' ? state.bySym[d.of] : null;
         const name = d.short || d.zh || '';
         const iconHtml = flagHtml(d.flag, 'flg');
-        let desc = d.zh || '';
-        if (host) {
-            desc = [desc, statusLabel(host)].filter(Boolean).join('　');
-        }
         ctipOwner = null;
-        // 市值前十大公司（台股是 corps.js / tw-top.json，其它國家是 top10.json）：股價 + 漲跌幅，不用放大地圖就能看
+        // 這個國家的全部資訊都在這裡（旗幟卡片不再開詳細視窗）：開盤狀態、當地時間、下次開盤、最後成交、各指數、市值前十大
+        let meta = '';
+        let idxHtml = '';
+        if (host) {
+            const rowOf = (k, v) => `<div><b>${esc($t(k))}</b>　${v}</div>`;
+            const local = new Intl.DateTimeFormat(I18n.intl, { timeZone: host.tz, weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date());
+            meta += rowOf('狀態', esc(statusLabel(host)));
+            meta += rowOf('當地時間', `${esc(local)}（${esc(host.tz)}）`);
+            if (marketStatus(host) !== 'open') {
+                const n = nextOpen(host);
+                if (n)
+                    meta += rowOf('下次開盤', `${esc(new Date(n).toLocaleString(I18n.intl, { weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false }))}${esc($t('（你的時區）'))}`);
+            }
+            const hq = state.quotes[host.s];
+            if (hq && hq.t)
+                meta += rowOf('最後成交', esc(new Date(hq.t * 1000).toLocaleString(I18n.intl, { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false })));
+            // 各指數：名稱、點數、漲跌幅（多指數國家全部列出）
+            idxHtml =
+                '<div class="tps tix">' +
+                (host.group || [host])
+                    .map((x) => {
+                        const q = state.quotes[x.s];
+                        const pct = q ? (isFlat(q.pct) ? `<em style="color:${FLAT_TEXT}">0.00%</em>` : `<em style="color:${pctColor(q.pct)}">${fmtChgPct(q.pct)}</em>`) : '<em>--</em>';
+                        return `<div class="trw ix"><span class="n">${esc($t(x.abbr || x.zh))}</span><b>${q ? fmtN(q.p) : '--'}</b>${pct}</div>`;
+                    })
+                    .join('') +
+                '</div>';
+        }
+        // 市值前十大公司（台股是 corps.js / tw-top.json，其它國家是 top10.json）：名次、名稱、市值、股價、漲跌幅
         const tops = host ? topRowsOf(host) : [];
+        const tf = host && topFeedOf(host);
+        const cur = tf ? $t(tf.cur) : host && host.extra === 'corps' ? $t('新台幣') : '';
+        const capOf = (x) => (x.cap == null ? '' : `${x.cap >= 100 ? x.cap.toFixed(0) : x.cap >= 10 ? x.cap.toFixed(1) : x.cap.toFixed(2)}${$t('兆')}`);
         const topsHtml = tops.length
-            ? `<div class="tps"><div class="tpt">${esc(extraTitle(host))}</div>` +
+            ? `<div class="tps"><div class="tpt">${esc(extraTitle(host))}${cur ? `<small>（${esc($t('市值'))}：${esc($t('兆'))}${esc(cur)}）</small>` : ''}</div>` +
               tops
                   .map((x, i) => {
                       const price = x.price == null ? '--' : x.price >= 1e5 ? fmtWan(x.price) : fmtN(x.price, 'short');
                       const pct = x.pct == null ? '' : fmtChgPct(x.pct);
                       return (
-                          `<div class="trw"><i>${x.rk || i + 1}</i><span class="n">${esc(x.name || x.s || '')}</span>` +
+                          `<div class="trw"><i>${x.rk || i + 1}</i><span class="n">${esc(x.name || x.s || '')}</span><u>${capOf(x)}</u>` +
                           `<b>${price}</b><em style="color:${x.pct == null ? FLAT_TEXT : pctColor(x.pct)}">${pct}</em></div>`
                       );
                   })
                   .join('') +
               '</div>'
             : '';
-        ctipEl.classList.toggle('wide', !!topsHtml);
+        ctipEl.classList.toggle('wide', !!(topsHtml || idxHtml));
         ctipEl.innerHTML =
             `<div class="th"><div class="ti">${iconHtml}</div><div class="tt">` +
             `<div class="tn">${esc(name)}</div>` +
             `<span class="tk" data-k="國家">${esc($t('國家'))}</span></div></div>` +
-            `<div class="td">${esc(desc)}</div>${topsHtml}`;
+            `<div class="tmeta">${meta}</div>${idxHtml}${topsHtml}`;
         ctipEl.classList.add('show');
         placeCardTip(d, ev);
     }
@@ -9566,77 +9614,6 @@
         state.highlightId = null;
         paintLand();
     }
-    function openCard(m) {
-        const q = state.quotes[m.s];
-        const isMap = m.type === 'map';
-        // 同國其他指數（sub）沿用主指數的國家、時區與交易時段
-        const host = isMap ? m : m.type === 'sub' ? state.bySym[m.of] : null;
-        const col = q ? pctColor(q.pct) : '#888';
-        let meta = '';
-        if (host) {
-            const st = marketStatus(host);
-            const label = statusLabel(host);
-            const local = new Intl.DateTimeFormat(I18n.intl, {
-                timeZone: host.tz,
-                weekday: 'short',
-                hour: '2-digit',
-                minute: '2-digit',
-                hour12: false,
-            }).format(new Date());
-            meta += `<div><b>${$t('狀態')}</b>　${label}</div><div><b>${$t('當地時間')}</b>　${local}（${host.tz}）</div>`;
-            if (st !== 'open') {
-                const n = nextOpen(host);
-                if (n)
-                    meta += `<div><b>${$t('下次開盤')}</b>　${new Date(n).toLocaleString(I18n.intl, { weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false })}${$t('（你的時區）')}</div>`;
-            }
-        }
-        if (q && q.t)
-            meta += `<div><b>${$t('最後成交')}</b>　${new Date(q.t * 1000).toLocaleString(I18n.intl, { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false })}${q.stale ? '　⚠️ ' + $t('本輪抓取失敗，沿用舊資料') : ''}</div>`;
-        const bigIcon = flagHtml(isMap ? m.flag : m.e, 'flg big-flg');
-        const chg = q ? `${arrow(q.pct)} ${q.c >= 0 ? '+' : '−'}${fmtN(Math.abs(q.c))}（${fmtPct(q.pct)}）` : $t('暫無資料');
-        // 多指數國家：卡片上方一排分頁，點一下切換到該指數
-        const grp = host && host.group && host.group.length > 1 ? host.group : null;
-        const tabs = grp
-            ? `<div class="gtabs" role="tablist">${grp
-                  .map((x) => {
-                      const xq = state.quotes[x.s];
-                      const xp = xq ? pctSpan(xq.pct, fmtChgPct(xq.pct)) : '<span>--</span>';
-                      return `<button class="gtab gbtn${x === m ? ' on' : ''}" role="tab" aria-selected="${x === m}" data-s="${x.s}"><b>${x.abbr || x.zh}</b>${xp}</button>`;
-                  })
-                  .join('')}</div>`
-            : '';
-        // 其它十大市值國家：卡片下方列出市值前十大公司（旗幟上只有股價與漲跌幅，市值數字看這裡）
-        const tf = host && topFeedOf(host);
-        const capTxt = (c) =>
-            $t('{n} 兆{cur}', { n: c >= 100 ? c.toFixed(0) : c >= 10 ? c.toFixed(1) : c.toFixed(2), cur: esc($t(tf.cur)) });
-        const topHtml = tf
-            ? `<h3 style="margin-top:14px">🏢 ${esc($t(tf.title))}</h3>
-    <div class="meta">${tf.rows
-        .map(
-            (x) =>
-                `<div><b>${x.rk}. ${esc($t(x.name))}</b>（${esc(x.s)}）　${capTxt(x.cap)}　${
-                    isFlat(x.pct) ? `<span style="color:${FLAT_TEXT}">0.00%</span>` : pctSpan(x.pct, fmtChgPct(x.pct))
-                }</div>`,
-        )
-        .join('')}</div>
-    <p class="small">${$t('市值 = 本地幣別的市值（Yahoo Finance 盤中資料，約延遲 15 分鐘）；漲跌幅對前一個交易日收盤。不同網站的統計口徑可能略有差異。')}</p>`
-            : '';
-        showSheet(`
-    <div class="hd"><span class="big">${bigIcon}</span>
-      <div><div class="nm">${host ? flagHtml(host.flag) + ' ' : ''}${m.zh}</div><div class="sym">${m.s}</div></div></div>
-    ${tabs}
-    <div class="px">${q ? fmtN(q.p) : '--'}</div>
-    <div class="chg" style="color:${col}">${q ? pctSpan(q.pct, chg) : chg}</div>
-    <div class="meta">${meta}</div>${topHtml}`);
-        // 高亮該國國界並飛到該國位置
-        if (host && host.id) {
-            state.highlightId = pad3(host.id);
-            paintLand();
-            // sz：粗估國家半徑（度），無欄位時依經驗值（中小型國 8°，大型國 18°）
-            const sz = host.sz ?? (host.big ? 18 : 8);
-            flyTo(fitBox([host.lon - sz, host.lat - sz * 0.6, host.lon + sz, host.lat + sz * 0.6], maxK * 0.35));
-        }
-    }
     // 亮暗模式（設定裡切換；auto 跟系統）。結果寫在 <html data-theme>，各圖層自己決定怎麼配色：
     // 目前個股圖層（site/picks）已有亮 / 暗兩套，全球市場的亮色版之後再做
     const darkMQ = window.matchMedia('(prefers-color-scheme: dark)');
@@ -9685,11 +9662,6 @@
         if (e.target.closest('.x') || e.target.classList.contains('back')) {
             s.hidden = true;
             clearHighlight();
-            return;
-        }
-        const tab = e.target.closest('.gtab');
-        if (tab && state.bySym[tab.dataset.s]) {
-            openCard(state.bySym[tab.dataset.s]);
             return;
         }
         const a = e.target.closest('[data-act]');
