@@ -464,8 +464,10 @@
   .pk-tools{order:5;flex:none;gap:7px}
   .pk-fab{display:none}
   .pk-body{padding:4px 12px 12px;overflow:hidden}
-  .pk-grid{height:100%;display:grid;grid-auto-flow:column;grid-auto-columns:390px;grid-template-rows:repeat(var(--pk-rows,4),var(--pk-card-h,170px));gap:10px;
-    overflow-x:auto;overflow-y:hidden;align-content:start;justify-content:start;padding-bottom:6px;scrollbar-width:thin}
+  /* 橫向捲軸是 .pk-grid 自己的：它要能接收滑鼠才點得到、拖得動，所以這裡改成吃事件；為了不擋住背景地圖的拖曳，
+     格子只長到剛好包住卡片（高度由列數決定、寬度 max-content 但不超過可視區），卡片下方與右邊的空白仍會穿透到地圖 */
+  .pk-grid{pointer-events:auto;width:max-content;max-width:100%;display:grid;grid-auto-flow:column;grid-auto-columns:390px;grid-template-rows:repeat(var(--pk-rows,4),var(--pk-card-h,170px));gap:10px;
+    overflow-x:auto;overflow-y:hidden;align-content:start;justify-content:start;padding:6px 6px 8px}
   .pk-grid .pk-card,.pk-card.pk-drag-ghost{margin:0;display:flex;flex-direction:column}
   .pk-grid .pk-card{height:100%}
   .pk-acts{display:none}
@@ -554,3 +556,43 @@
 .pk-dlg.xd .xd-ic{flex:none;display:flex;align-items:center;justify-content:center;width:36px;height:36px}
 .pk-dlg.xd .xd-tt{flex:1;min-width:0}
 .pk-dlg.xd.xd-busy .xd-list{opacity:.5;pointer-events:none}
+
+/* ---------- 捲軸（個股 / 資產負債頁共用）：加寬到 var(--pk-sb) 好點好拖，配色同全站的金色按鈕 ----------
+   軌道是凹陷的深色槽，滑塊是金屬金漸層，兩端有箭頭鈕可點。適用：電腦版卡片區橫向捲軸（.pk-grid）、
+   資產負債 / 價差 / 股利的整頁垂直捲軸（.pk-body）、電腦版資產負債左側「我的資產 / 我的負債」清單欄（.as-lists）、表格自己的捲軸（.pk-tablewrap）。
+   Chrome 121+ 只要設了 scrollbar-width / scrollbar-color 就會忽略 ::-webkit-scrollbar，所以標準屬性只給不支援 ::-webkit-scrollbar 的瀏覽器（Firefox） */
+#picks{--pk-sb:22px}
+.pk-grid::-webkit-scrollbar,.pk-body::-webkit-scrollbar,.pk-tablewrap::-webkit-scrollbar,.as-lists::-webkit-scrollbar{width:var(--pk-sb);height:var(--pk-sb)}
+.pk-grid::-webkit-scrollbar-track,.pk-body::-webkit-scrollbar-track,.pk-tablewrap::-webkit-scrollbar-track,.as-lists::-webkit-scrollbar-track{border-radius:999px;background:rgba(0,0,0,.1);box-shadow:inset 0 1px 2px rgba(0,0,0,.25),0 0 0 1px rgba(0,0,0,.06)}
+.pk-grid::-webkit-scrollbar-track:horizontal,.pk-body::-webkit-scrollbar-track:horizontal,.pk-tablewrap::-webkit-scrollbar-track:horizontal,.as-lists::-webkit-scrollbar-track:horizontal{margin:0 2px}
+.pk-grid::-webkit-scrollbar-track:vertical,.pk-body::-webkit-scrollbar-track:vertical,.pk-tablewrap::-webkit-scrollbar-track:vertical,.as-lists::-webkit-scrollbar-track:vertical{margin:2px 0}
+#picks[data-theme="dark"] :is(.pk-grid,.pk-body,.pk-tablewrap,.as-lists)::-webkit-scrollbar-track{background:rgba(0,0,0,.45);box-shadow:inset 0 1px 3px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.07)}
+.pk-grid::-webkit-scrollbar-thumb,.pk-body::-webkit-scrollbar-thumb,.pk-tablewrap::-webkit-scrollbar-thumb,.as-lists::-webkit-scrollbar-thumb{min-width:56px;min-height:56px;border-radius:999px;border:3px solid transparent;box-shadow:inset 0 0 0 1px rgba(255,250,225,.55)}
+.pk-grid::-webkit-scrollbar-thumb:horizontal,.pk-body::-webkit-scrollbar-thumb:horizontal,.pk-tablewrap::-webkit-scrollbar-thumb:horizontal,.as-lists::-webkit-scrollbar-thumb:horizontal{background:linear-gradient(180deg,#fff0bf 0%,#f0c75e 50%,#c89533 100%) padding-box}
+.pk-grid::-webkit-scrollbar-thumb:vertical,.pk-body::-webkit-scrollbar-thumb:vertical,.pk-tablewrap::-webkit-scrollbar-thumb:vertical,.as-lists::-webkit-scrollbar-thumb:vertical{background:linear-gradient(90deg,#fff0bf 0%,#f0c75e 50%,#c89533 100%) padding-box}
+.pk-grid::-webkit-scrollbar-thumb:hover,.pk-body::-webkit-scrollbar-thumb:hover,.pk-tablewrap::-webkit-scrollbar-thumb:hover,.as-lists::-webkit-scrollbar-thumb:hover{filter:brightness(1.1)}
+.pk-grid::-webkit-scrollbar-thumb:active,.pk-body::-webkit-scrollbar-thumb:active,.pk-tablewrap::-webkit-scrollbar-thumb:active,.as-lists::-webkit-scrollbar-thumb:active{filter:brightness(.88)}
+.pk-grid::-webkit-scrollbar-button:single-button,.pk-body::-webkit-scrollbar-button:single-button,.pk-tablewrap::-webkit-scrollbar-button:single-button,.as-lists::-webkit-scrollbar-button:single-button{width:var(--pk-sb);height:var(--pk-sb);border-radius:50%;background-color:var(--pk-card-2);background-repeat:no-repeat;background-position:center;background-size:12px}
+.pk-grid::-webkit-scrollbar-button:single-button:hover,.pk-body::-webkit-scrollbar-button:single-button:hover,.pk-tablewrap::-webkit-scrollbar-button:single-button:hover,.as-lists::-webkit-scrollbar-button:single-button:hover{background-color:rgba(227,189,92,.35)}
+/* Chrome 預設兩端各放一對箭頭：只留起點的減號箭頭和終點的加號箭頭 */
+.pk-grid::-webkit-scrollbar-button:start:increment,.pk-body::-webkit-scrollbar-button:start:increment,.pk-tablewrap::-webkit-scrollbar-button:start:increment,.as-lists::-webkit-scrollbar-button:start:increment,.pk-grid::-webkit-scrollbar-button:end:decrement,.pk-body::-webkit-scrollbar-button:end:decrement,.pk-tablewrap::-webkit-scrollbar-button:end:decrement,.as-lists::-webkit-scrollbar-button:end:decrement{display:none}
+.pk-grid::-webkit-scrollbar-button:horizontal:decrement,.pk-body::-webkit-scrollbar-button:horizontal:decrement,.pk-tablewrap::-webkit-scrollbar-button:horizontal:decrement,.as-lists::-webkit-scrollbar-button:horizontal:decrement{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M6.5 2 3.5 5l3 3' fill='none' stroke='%23c89533' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.pk-grid::-webkit-scrollbar-button:horizontal:increment,.pk-body::-webkit-scrollbar-button:horizontal:increment,.pk-tablewrap::-webkit-scrollbar-button:horizontal:increment,.as-lists::-webkit-scrollbar-button:horizontal:increment{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M3.5 2 6.5 5l-3 3' fill='none' stroke='%23c89533' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.pk-grid::-webkit-scrollbar-button:vertical:decrement,.pk-body::-webkit-scrollbar-button:vertical:decrement,.pk-tablewrap::-webkit-scrollbar-button:vertical:decrement,.as-lists::-webkit-scrollbar-button:vertical:decrement{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2 6.5 5 3.5l3 3' fill='none' stroke='%23c89533' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.pk-grid::-webkit-scrollbar-button:vertical:increment,.pk-body::-webkit-scrollbar-button:vertical:increment,.pk-tablewrap::-webkit-scrollbar-button:vertical:increment,.as-lists::-webkit-scrollbar-button:vertical:increment{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2 3.5 5 6.5l3-3' fill='none' stroke='%23c89533' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.pk-grid::-webkit-scrollbar-corner,.pk-body::-webkit-scrollbar-corner,.pk-tablewrap::-webkit-scrollbar-corner,.as-lists::-webkit-scrollbar-corner{background:transparent}
+@supports not selector(::-webkit-scrollbar){.pk-grid,.pk-body,.pk-tablewrap,.as-lists{scrollbar-width:auto;scrollbar-color:#e3bd5c rgba(0,0,0,.35)}}
+
+/* ---------- 滑鼠 hover 效果（個股卡片、資產負債每一列；觸控裝置沒有 hover，不套用以免點完之後停在亮起狀態） ----------
+   金框變亮 + 金色外光暈 + 內側微光 + 左側色帶加寬 + 整張稍微提亮；光暈要蓋過隔壁的卡片所以拉高 z-index。
+   拖曳排序時的複製品（.pk-drag-ghost）與佔位框（.pk-ph）自己有樣式，排除。 */
+@media (hover:hover) and (pointer:fine){
+  .pk-card{transition:border-color .16s ease,box-shadow .16s ease,filter .16s ease}
+  .pk-card::before{transition:width .16s ease}
+  .pk-card:not(.pk-drag-ghost):not(.pk-ph):hover{z-index:3;border-color:var(--gold-l);filter:brightness(1.1) saturate(1.08);
+    box-shadow:0 0 0 1px var(--outline),0 0 10px 1px rgba(240,199,94,.55),0 4px 12px rgba(0,0,0,.5),inset 0 0 14px rgba(255,231,163,.14)}
+  .pk-card:not(.pk-drag-ghost):not(.pk-ph):hover::before{width:7px}
+  /* 資產 / 負債清單：游標在哪一張清單上，那張清單的標題列金框跟著亮起，看得出是在操作哪一個清單 */
+  .as-hd{transition:border-color .16s ease,box-shadow .16s ease,filter .16s ease}
+  .as-sec:hover > .as-hd{border-color:var(--gold-l);filter:brightness(1.12);box-shadow:0 0 0 1px var(--outline),0 0 9px rgba(240,199,94,.4),0 2px 5px rgba(0,0,0,.4)}
+}

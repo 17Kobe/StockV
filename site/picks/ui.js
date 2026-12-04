@@ -732,7 +732,7 @@ function layoutGrid() {
     // 卡片高度 = 工具列 28 + 上下框 2 + 內容 88（與手機版 .pk-main 同高）
     const cardH = 118,
         gap = 10;
-    const h = body.clientHeight - 14;
+    const h = body.clientHeight - 14 - 36; // 36：橫向捲軸（--pk-sb 22）與格子上下內距（6 + 8）。格子現在只長到包住卡片，捲軸要算進去才不會擠出畫面
     const rows = Math.max(1, Math.floor((h + gap) / (cardH + gap)));
     g.style.setProperty('--pk-rows', rows);
     g.style.setProperty('--pk-card-h', `${cardH}px`);
