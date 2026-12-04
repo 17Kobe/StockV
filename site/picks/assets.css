@@ -56,6 +56,13 @@
 #picks .as-nm::placeholder{color:var(--pk-text-3);font-weight:400}
 #picks input.as-nm:focus{background:var(--pk-input);box-shadow:inset 0 0 0 1.5px var(--pk-primary)}
 #picks .as-nm.ro{cursor:pointer}
+/* 可編輯的欄位（手動資產 / 負債的名稱與金額）：實線框 + 輸入框底色一眼看得出來能改，滑過去框變金色、點進去變藍色；持股列是自動同步的唯讀欄位，維持無框 */
+#picks .as-card:not(.auto) .as-nm,#picks .as-card:not(.auto) .as-amt{border:1px solid color-mix(in srgb,var(--pk-text) 30%,transparent);background:color-mix(in srgb,var(--pk-text) 15%,var(--pk-solid));box-shadow:inset 0 1px 3px rgba(0,0,0,.28);
+  transition:border-color .15s,box-shadow .15s,background .15s}
+#picks .as-card:not(.auto) .as-nm{padding:0 9px;cursor:text}
+#picks .as-card:not(.auto) .as-amt{cursor:pointer}
+#picks .as-card:not(.auto) .as-nm:hover,#picks .as-card:not(.auto) .as-amt:hover{border-color:var(--gold-l);box-shadow:inset 0 1px 3px rgba(0,0,0,.28),0 0 0 1px rgba(240,199,94,.45)}
+#picks .as-card:not(.auto) input.as-nm:focus{border-color:var(--pk-primary);box-shadow:0 0 0 1.5px var(--pk-primary)}
 .as-auto .pk-logo{width:22px;height:22px}
 #picks .as-tp{flex:none;height:18px;padding:0 8px;border-radius:11px;font-size:12px;font-weight:700;line-height:16px;color:var(--as-c);
   border:1px solid color-mix(in srgb,var(--as-c) 55%,transparent);background:color-mix(in srgb,var(--as-c) 12%,transparent)}
