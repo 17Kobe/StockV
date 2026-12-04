@@ -324,3 +324,42 @@
 /* 觀察分頁摘要卡：股票名稱可點，開推薦對話框 */
 .pk-sum .sv.rec.click{cursor:pointer}
 .pk-sum .sv.rec.click .rn{text-decoration:underline;text-decoration-color:rgba(255,255,255,.45);text-underline-offset:3px}
+
+/* ================= 摘要對話框的電腦版：視窗加寬、內容改成多欄，一個畫面看完（手機維持 iKDx 原樣） ================= */
+.pf-wonly{display:none}
+@media (min-width:1000px){
+  .pf-dlg .ikx-box{max-width:min(94vw,var(--pf-wd,var(--pf-w,680px)));max-height:92vh}
+  /* 各欄高度 = 視窗高度扣掉標題列，欄內放不下才各自捲動，外層不出現捲軸 */
+  .pf-dlg{--pf-colh:calc(92vh - 96px)}
+  .pf-dlg .pf-dbody > div{min-height:0}
+
+  /* 今日價差 / 今年股利：左 = 總額 + 長條圖，右 = 個股明細 */
+  .pf-today:not(.empty){display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px;align-items:start}
+  .pf-today .t2{max-height:var(--pf-colh);overflow:auto;padding-right:4px}
+  .pf-today .pf-wonly{display:block;margin-top:0}
+  .pf-today .pf-hbar{margin-bottom:0}
+
+  /* 股利明細：左 = 總額 + 各股利來源，右 = 最近記錄 */
+  .pf-divd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+  .pf-divd .d1,.pf-divd .d2{max-height:var(--pf-colh);overflow:auto;padding-right:4px}
+  .pf-divd .d2 > .pf-stitle:first-child{margin-top:0}
+
+  /* 累計損益統計：KPI + 圓餅 ｜ 檢視切換 + 長條圖（+ 買賣建議 / 分數說明）｜ 個股明細 */
+  .pf-sum{display:grid;grid-template-columns:340px minmax(0,1fr) 360px;grid-template-rows:minmax(0,1fr);grid-template-areas:"c1 c2 c3";gap:18px;
+    height:var(--pf-colh);max-height:820px}
+  .pf-sum.pe{grid-template-rows:auto minmax(0,1fr);grid-template-areas:"c1 c2 c3" "c1 c4 c3"}
+  .pf-sum > div{overflow:auto;padding-right:4px}
+  .pf-sum .c1{grid-area:c1}.pf-sum .c2{grid-area:c2}.pf-sum .c3{grid-area:c3}.pf-sum .c4{grid-area:c4}
+  .pf-sum .pf-ctl{position:static;margin:0 0 12px;padding:0 0 10px}
+  .pf-sum .pf-bbox .bw{height:min(360px,calc(92vh - 330px))}
+  .pf-sum.pe .pf-bbox .bw{height:200px}
+  .pf-sum .c4 .pf-formula{margin-top:0}
+  .pf-sum .pf-crow{margin-bottom:0}
+  .pf-sum .pf-kpis .v{font-size:24px}
+
+  /* 觀察推薦：清單排兩欄，說明放右側 */
+  .rec-body{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
+  .rec-l{max-height:var(--pf-colh);overflow:auto;padding-right:4px}
+  .rec-list-scroll{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}
+  .rec-body .rec-kd-formula{margin-top:0}
+}

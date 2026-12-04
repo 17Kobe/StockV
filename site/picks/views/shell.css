@@ -44,3 +44,37 @@
   .ikx-cancel{display:none}
   .ikx-xfloat{display:inline-flex!important;position:absolute!important;top:10px;right:12px;z-index:5;width:34px!important;height:34px!important}
 }
+/* ===== EPS / 本益比 / ROE / 殖利率 視窗的電腦版：表格（本益比是統計與估算股價）放右欄，左欄是圖表與統計，一個畫面看完 =====
+   只套在視窗（.ikx-ov），詳情頁分頁裡的嵌入模式維持原本上下排列 */
+@media (min-width:1100px){
+  .ikx-ov .ikx-box:has(.ikx-eps,.ikx-roe,.ikx-pe,.ikx-dv){height:min(88vh,880px)}
+  /* EPS、ROE：根節點在 .ikx-body 裡面 */
+  .ikx-ov .ikx-eps,.ikx-ov .ikx-roe{position:relative;flex:1 0 auto;padding-right:var(--ikx-rcol,440px)}
+  /* 本益比、殖利率：.ikx-body 本身就是根節點 */
+  .ikx-ov .ikx-body.ikx-pe,.ikx-ov .ikx-body.ikx-dv{position:relative;padding-right:var(--ikx-rcol,440px)}
+  .ikx-ov .ikx-eps .table-section,.ikx-ov .ikx-roe .table-section,.ikx-ov .ikx-dv .table-section,.ikx-ov .ikx-body.ikx-pe > .scrollable-content{
+    position:absolute;top:0;right:0;bottom:0;width:var(--ikx-rcol,440px);overflow-y:auto;overflow-x:hidden;border-left:1px solid #e5e5e5;padding:0}
+  /* EPS 寬版是 grid：絕對定位的格子要取消格線位置，才會以整個容器（而不是所在格線區）為定位基準 */
+  .ikx-ov .ikx-eps .table-section{grid-column:auto!important;grid-row:auto!important}
+  .ikx-ov .ikx-box.dark .table-section,.ikx-ov .ikx-box.dark .ikx-pe > .scrollable-content{border-left-color:#333}
+  /* 右欄表頭固定在上方 */
+  .ikx-ov .ikx-eps .table-section thead th,.ikx-ov .ikx-roe .table-section thead th,.ikx-ov .ikx-dv .table-section thead th{position:sticky;top:0;z-index:2}
+  .ikx-ov .ikx-eps .table-base th,.ikx-ov .ikx-eps .table-base td,.ikx-ov .ikx-roe .table-base th,.ikx-ov .ikx-roe .table-base td{padding-left:10px;padding-right:10px}
+  .ikx-ov .ikx-eps .table-base td.col-date,.ikx-ov .ikx-eps .table-base th.col-date,.ikx-ov .ikx-roe .table-base .col-date{padding-left:14px!important}
+  .ikx-ov .ikx-eps .table-base td.col-value,.ikx-ov .ikx-eps .table-base th.col-value,.ikx-ov .ikx-roe .table-base .col-value{padding-right:10px!important}
+  .ikx-ov .ikx-eps .btn-add{width:100%;min-width:0}
+  /* 左欄的統計格少一點欄數（寬度只剩一半） */
+  .ikx-ov .ikx-eps .stats-section,.ikx-ov .ikx-roe .stats-section{grid-template-columns:repeat(2,auto minmax(0,1fr))}
+  .ikx-ov .ikx-eps .stats-label[data-k='median'],.ikx-ov .ikx-roe .stats-label[data-k='median']{grid-column-start:auto}
+  .ikx-ov .ikx-roe .fcf-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ikx-ov .ikx-eps .revenue-stats-section{grid-template-columns:minmax(0,1fr)}
+  .ikx-ov .ikx-eps .monthly-revenue-summary{grid-row:auto;margin-bottom:8px}
+  .ikx-ov .ikx-roe .chart-section{height:340px}
+  /* 本益比：左欄整塊都是圖；殖利率：圖表撐滿左欄剩下的高度 */
+  .ikx-ov .ikx-body.ikx-pe > .chart-section{flex:1 1 auto;height:auto;min-height:360px}
+  .ikx-ov .ikx-body.ikx-pe > .scrollable-content{padding:14px 16px}
+  .ikx-ov .ikx-body.ikx-pe .pe-grid{grid-template-columns:minmax(0,1fr)}
+  .ikx-ov .ikx-body.ikx-dv > .chart-section{flex:1 1 auto;height:auto;min-height:300px}
+  .ikx-ov .ikx-body.ikx-dv > .scrollable-content{flex:none;overflow:visible}
+  .ikx-ov .ikx-dv .dv-head{border-bottom:0}
+}

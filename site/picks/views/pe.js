@@ -14,7 +14,7 @@ export function open(stockId, opts = {}) {
     return openView({
         title: `${s?.name ?? ''} - 本益比`,
         variant: 'dialog',
-        size: 'lg',
+        size: 'xl', // 電腦版：表格 / 統計放右欄（見 shell.css），一個畫面看完
         render: (body, api) => render(body, api, stockId, opts),
     });
 }

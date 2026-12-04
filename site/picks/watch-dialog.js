@@ -2,8 +2,9 @@
 //  - 全部：📊 今日漲跌幅排行（點個股 → 個股詳情）
 //  - 長期：🔭 長期展望推薦（點個股 → 個股詳情的「未來展望」分頁，對應 iKDx 的 DialogOutlook）
 //  - 左側：📈 左側交易推薦（K 值量規、跌勢標籤、分數算式）
-import { openView, useCss } from './views/shell.js';
-import { esc, t, logoSvg, themeStyle, redUp } from './util.js';
+import { useCss } from './views/shell.js';
+import { esc, t, logoSvg } from './util.js';
+import { open } from './profit-dialogs.js';
 import { isUS } from './data.js';
 import { recommendList, LONG_TERM_YEARS_AHEAD } from './watch.js';
 import { dec } from './profit-table.js';
@@ -83,11 +84,12 @@ const FORMULA = {
  */
 export function recommendDialog(rows, mode, onPick) {
     const list = recommendList(rows, mode);
-    const api = openView({
-        titleHtml: `<span class="pf-dttl">${esc(t(TITLE[mode]))}</span>`,
-        size: 'md',
-        render(body) {
-            body.innerHTML = `<div class="pf-dbody rec-body">${list.length ? '' : `<div class="pf-nodata">${t(EMPTY[mode])}</div>`}<div class="rec-list-scroll">${list.map((r, i) => card(r, i, mode)).join('')}</div><div class="rec-kd-formula">${FORMULA[mode]}</div></div>`;
+    // 電腦版：清單排成兩欄、說明放右側，10～15 名一個畫面看完
+    const api = open(
+        t(TITLE[mode]),
+        680,
+        (body) => {
+            body.innerHTML = `<div class="pf-dbody rec-body"><div class="rec-l">${list.length ? '' : `<div class="pf-nodata">${t(EMPTY[mode])}</div>`}<div class="rec-list-scroll">${list.map((r, i) => card(r, i, mode)).join('')}</div></div><div class="rec-kd-formula">${FORMULA[mode]}</div></div>`;
             const pick = (e) => {
                 const c = e.target.closest('[data-rid]');
                 if (!c) return;
@@ -99,9 +101,8 @@ export function recommendDialog(rows, mode, onPick) {
             body.addEventListener('click', pick);
             body.addEventListener('keydown', (e) => (e.key === 'Enter' || e.key === ' ') && e.target.closest('[data-rid]') && (e.preventDefault(), pick(e)));
         },
-    });
-    api.el.classList.add('pf-dlg');
-    api.el.style.cssText += `;${themeStyle()};--pf-w:680px`;
-    if (!redUp()) api.el.classList.add('greenup');
+        '',
+        list.length > 1 ? 1180 : 680,
+    );
     return api;
 }

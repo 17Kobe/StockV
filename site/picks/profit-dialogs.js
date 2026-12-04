@@ -22,10 +22,11 @@ const logoBox = (id, type, name, size, color) =>
     `<span class="pf-logo" style="width:${size}px;height:${size}px${color ? `;background:${color}22;border:1.5px solid ${color}66;color:${color}` : ''}">${logoSvg(id, type, (name || '').slice(0, 2))}</span>`;
 
 /** 共用外殼：iKDx 的置中 dialog，配色變數從 #picks 帶過來 */
-function open(title, width, render, extraTitle = '') {
+// width：手機 / 窄視窗的最大寬度（同 iKDx）；wide：電腦版（≥1000px）的寬度，內容改成多欄，一個畫面看完不用捲
+export function open(title, width, render, extraTitle = '', wide = width) {
     const api = openView({ titleHtml: `<span class="pf-dttl">${esc(title)}</span>${extraTitle}`, size: 'md', render });
     api.el.classList.add('pf-dlg');
-    api.el.style.cssText += `;${themeStyle()};--pf-w:${width}px`;
+    api.el.style.cssText += `;${themeStyle()};--pf-w:${width}px;--pf-wd:${wide}px`;
     if (!redUp()) api.el.classList.add('greenup');
     return api;
 }
@@ -52,25 +53,25 @@ export function todayDialog(o) {
     const chg = (it) => it.todayChange ?? it.change ?? 0;
     let chart = null;
     return open(o.title, 420, (body) => {
-        body.innerHTML = `<div class="pf-dbody">
+        body.innerHTML = `<div class="pf-dbody pf-today${items.length ? '' : ' empty'}"><div class="t1">
           <div class="pf-total"><div class="l">${esc(t(o.totalLabel || '今日總增減'))}</div><div class="v ${vcls(o.total)}">$ ${o.total >= 0 ? '+' : '-'}0</div></div>
           ${
               items.length
                   ? `<div class="pf-stitle">${esc(t(o.barLabel || '各股今日增減'))}</div>
-          <div class="pf-hbar" style="height:${Math.min(items.length, 10) * 36 + 16}px"><canvas></canvas></div>
-          <div class="pf-tlist">${items
+          <div class="pf-hbar" style="height:${Math.min(items.length, 10) * 36 + 16}px"><canvas></canvas></div></div>
+          <div class="t2"><div class="pf-stitle pf-wonly">${t('個股明細')}</div><div class="pf-tlist">${items
               .map(
                   (it, i) => `<div class="pf-trow">${logoBox(it.id, it.type, it.name, 34, STOCK_COLORS[i % STOCK_COLORS.length])}<div class="nm">${esc(it.name)}</div>${
                       it.changePercent != null ? `<div class="pc">${pctHtml(it.changePercent)}</div>` : ''
                   }<div class="ch"><span class="pf-badge ${vcls(chg(it))}">${signedMoney(chg(it))}</span></div></div>`,
               )
-              .join('')}</div>`
-                  : `<div class="pf-nodata">${t('今日尚無資產變動')}</div>`
+              .join('')}</div></div>`
+                  : `<div class="pf-nodata">${t('今日尚無資產變動')}</div></div>`
           }</div>`;
         animateNum(body.querySelector('.pf-total .v'), o.total, (v) => `$ ${o.total >= 0 ? '+' : '-'}${fmt(Math.abs(v))}`);
         if (items.length) drawHBar(body.querySelector('.pf-hbar canvas'), items.slice(0, 10), chg).then((c) => (chart = c));
         return () => chart?.destroy();
-    });
+    }, '', items.length > 4 ? 900 : items.length ? 760 : 420);
 }
 const deltaLabel = (v) => `$ ${Number(v) >= 0 ? '+' : '-'}${Math.abs(Number(v) || 0).toLocaleString()}`;
 async function drawHBar(canvas, items, chg) {
@@ -174,7 +175,7 @@ export function dividendDialog(o) {
     const L = DIV_LABELS[o.mode];
     const max = Math.max(1, ...o.byStock.map((s) => s.total));
     return open(t(L.dialogTitle), 680, (body) => {
-        body.innerHTML = `<div class="pf-dbody pf-divd">
+        body.innerHTML = `<div class="pf-dbody pf-divd"><div class="d1">
           <div class="pf-total"><div class="l">${esc(t(L.total))}</div><div class="v"><span class="pf-divbig">$&nbsp;+${fmt(o.total)}</span></div>
             ${o.thisYear > 0 ? `<div class="yr">${t('今年累計')} $&nbsp;+${fmt(o.thisYear)}</div>` : ''}</div>
           ${
@@ -186,7 +187,7 @@ export function dividendDialog(o) {
                         )
                         .join('')}</div>`
                   : ''
-          }
+          }</div><div class="d2">
           ${
               o.recent.length
                   ? `<div class="pf-stitle">${esc(t(L.recent))}</div><div class="pf-rlist">${o.recent
@@ -196,8 +197,8 @@ export function dividendDialog(o) {
                         )
                         .join('')}</div>`
                   : `<div class="pf-nodata">${t('目前沒有股利資料')}</div>`
-          }</div>`;
-    });
+          }</div></div>`;
+    }, '', 980);
 }
 
 /* ================= 累計損益統計 ================= */
@@ -327,13 +328,14 @@ export function sumDialog(rows) {
 
     function paint() {
         if (!body?.isConnected) return;
+        const keep = [...body.querySelectorAll('.pf-sum > div')].map((c) => c.scrollTop);
         const vm = valMap();
         const hasVal = Object.keys(vm).length > 0;
         const list = display(vm);
         const { d, cards } = kpis();
         const pie = items().slice(0, 8);
         const pieTotal = pie.reduce((n, s) => n + s.marketValue, 0);
-        body.innerHTML = `<div class="pf-dbody pf-sum">
+        body.innerHTML = `<div class="pf-dbody pf-sum${S.mode === 'pe' ? ' pe' : ''}"><div class="c1">
           <div class="pf-kpis">${cards
               .map(([l, v, s, c]) => `<div class="k" style="border-color:${c}33"><div class="gl" style="background:radial-gradient(circle,${c}22,transparent 70%)"></div><p class="l">${t(l)}</p><p class="v" style="color:${c}">${u(v)}</p><p class="s">${u(s)}</p></div>`)
               .join('')}</div>
@@ -343,7 +345,7 @@ export function sumDialog(rows) {
                 .join('')}</div></div>
             <div class="box"><p class="ct">${t('本金 vs 獲利')}</p><div class="pw dn"><canvas data-c="donut"></canvas><div class="cen"><div class="r">${u(cards[0][1])}</div><div class="rl">${t('報酬率')}</div></div></div>
               <div class="lg"><div><i style="background:#334155"></i><span class="n">${t('本金')}</span><span class="p" style="color:#a78bfa">${u(cards[2][1])}</span></div><div><i style="background:#ffd700"></i><span class="n">${t('獲利')}</span><span class="p" style="color:#22c55e">${u(cards[3][1])}</span></div></div></div>
-          </div>
+          </div></div><div class="c2">
           ${
               items().length
                   ? `<div class="pf-ctl"><div class="seg">${SUM_VIEW_MODES.map(([k, l]) => `<button data-sm="${k}" class="${S.mode === k ? 'on' : ''}">${t(l)}</button>`).join('')}</div>
@@ -351,13 +353,14 @@ export function sumDialog(rows) {
           <div class="pf-bbox"><p class="ct">${t(BAR_TITLE[S.mode])}</p><div class="bw"><canvas data-c="bar"></canvas></div>${
               S.mode === 'pe' ? `<div class="tl"><span style="color:${TIER_COLORS.cheap}">● ${t('便宜')} ≥${TIER_CHEAP}</span><span style="color:${TIER_COLORS.fair}">● ${t('合理')}</span><span style="color:${TIER_COLORS.expensive}">● ${t('偏貴')} &lt;${TIER_EXPENSIVE}</span></div>` : ''
           }</div>
-          ${S.mode === 'pe' && hasVal ? advice(vm) : ''}
-          <p class="pf-stt">${t('個股明細')}</p>`
+          ${S.mode === 'pe' && hasVal ? advice(vm) : ''}`
                   : ''
-          }
+          }</div><div class="c3">
+          ${items().length ? `<p class="pf-stt">${t('個股明細')}</p>` : ''}
           ${S.mode === 'pe' && !list.length ? `<p class="pf-em">${t('沒有符合篩選條件的股票')}</p>` : ''}
-          <div class="pf-slist">${list.map(stockCard).join('')}</div>
-          ${S.mode === 'pe' ? FORMULA : ''}</div>`;
+          <div class="pf-slist">${list.map(stockCard).join('')}</div></div>
+          ${S.mode === 'pe' ? `<div class="c4">${FORMULA}</div>` : ''}</div>`;
+        body.querySelectorAll('.pf-sum > div').forEach((c, i) => (c.scrollTop = keep[i] || 0));
         drawSumCharts(d, pie, list);
     }
     async function drawSumCharts(d, pie, list) {
@@ -502,6 +505,7 @@ export function sumDialog(rows) {
             return () => charts.forEach((c) => c.destroy());
         },
         toggle,
+        1240,
     );
     const tg = api.el.querySelector('.pf-tg');
     const flip = () => {

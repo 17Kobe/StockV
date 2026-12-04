@@ -14,7 +14,7 @@ export function open(stockId, opts = {}) {
     return openView({
         title: `${name} - EPS`,
         variant: 'dialog',
-        size: 'lg',
+        size: 'xl', // 電腦版：表格 / 統計放右欄（見 shell.css），一個畫面看完
         render: (body, api) => render(body, api, stockId, opts),
         onClose: opts.onClose,
     });

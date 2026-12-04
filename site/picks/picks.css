@@ -431,7 +431,9 @@
 @media (max-width:899px){
   .pk-tabs{gap:5px}
   /* 高度、圓角和全球市場頁的「全球 / 美洲 / 亞太」按鈕一樣（34px，同一個 .chip），文字縮小到 13px，三顆平分摘要卡右邊的寬度 */
-  .pk-tabs .chip{flex:1 1 0;min-width:0;justify-content:center;height:34px;padding:0 4px;font-size:13px}
+  .pk-tabs .chip{flex:1 1 0;min-width:0;justify-content:center;height:34px;padding:0 4px}
+  /* #picks button 的 font:inherit 會把 .chip 的 14px 蓋成繼承的 16px（所以之前改 13px 也沒生效），要加 #picks 才蓋得回來；字級、粗細和全球市場的 .chip 一樣 */
+  #picks .pk-tabs .chip{font-size:14px;font-weight:700}
   .pk-tabs .chip .ci{display:none}
   .pk-tools{gap:4px}
   .pk-tools .chip{width:28px;height:26px;padding:0;justify-content:center}
