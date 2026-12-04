@@ -319,7 +319,7 @@ function onSub(e) {
 }
 // 第二層子篩選 + 左側摘要卡：三個分頁共用同一份 DOM，內容由 SUBS / SUM_LABEL 決定
 function updSub() {
-    if (ui.tab === 'asset') return; // 資產負債：子篩選的位置改放淨資產 / 負債率（updAssetSum）
+    if (ui.tab === 'asset') return; // 資產負債沒有子篩選（updAssetSum 會清空並由 CSS 隱藏）
     const cur = subKey();
     const list = SUBS[ui.tab];
     el.querySelector('.pk-sub').innerHTML = list
@@ -556,8 +556,7 @@ function updAssetSum(tot) {
     rt.innerHTML = '';
     const today = AD.todayChange().total;
     sum.querySelector('.sr').innerHTML = `<button class="pf-chip-t" data-sum="today">${t('今')} <b class="${PT.vcls(today)}">${esc(fmtMoney(today))}</b></button>`;
-    // 子篩選的位置：淨資產・負債率（iKDx 資產負債直方圖的標題）
-    el.querySelector('.pk-sub').innerHTML = `<span class="as-net"><span class="lf">${t('淨資產')}</span><span class="ls">${t('淨值')}</span><b>${esc(fmtMoney(tot.net).replace(/^\+/, ''))}</b><i></i><span class="lf">${t('負債率')}</span><span class="ls">${t('負債')}</span><b>${tot.leverage.toFixed(1)}%</b></span>`;
+    el.querySelector('.pk-sub').innerHTML = ''; // 淨資產・負債率下方圖表已有，資產負債不放子篩選（回到個股時 updSub 會重畫）
     btn.className = 'pf-sv as-sv';
     const value = tot.assets;
     const text = `$ ${Math.round(value).toLocaleString('en-US')}`;

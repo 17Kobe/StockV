@@ -13,28 +13,16 @@
 #picks .pk-tabs .pk-soon .ci{filter:grayscale(.6)}
 .pk-tabs .pk-soon .soon{position:absolute;top:-6px;right:-4px;font-style:normal;font-size:9px;line-height:12px;font-weight:700;padding:0 3px;border-radius:5px;
   background:var(--gold-d);color:#fff8e6;border:1px solid var(--outline);white-space:nowrap}
-/* 子篩選的位置：淨資產・負債率 */
-#picks.bal .pk-sub{justify-content:center;padding:2px 10px;min-height:28px}
-#picks.bal .pk-sub::before{content:none}
-.as-net{display:flex;align-items:center;gap:4px;min-width:0;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;color:var(--pk-text-2)}
-.as-net b{font-family:var(--num);color:var(--pk-text);font-weight:700}
-.as-net i{flex:none;width:1px;height:12px;background:var(--pk-border);margin:0 3px}
+/* 資產負債沒有子篩選（淨資產・負債率下方圖表已有）：整列隱藏，手機版篩選列的第二排也跟著收掉 */
+#picks.bal .pk-sub{display:none}
 #picks.bal .pk-fab{display:none}
 @media (max-width:899px){
-  /* 手機：資產負債沒有檢視切換，淨資產・負債率佔滿第二列 */
+  /* 手機：資產負債沒有檢視切換 */
   #picks.bal .pk-tools{display:none}
-  #picks.bal .pk-sub{grid-column:2 / -1}
-  /* 第二列很窄：標籤縮成「淨值 / 負債」 */
-  #picks.bal .as-net{font-size:12px;gap:3px}
-  #picks.bal .as-net .lf{display:none}
 }
-.as-net .ls{display:none}
-@media (max-width:899px){ #picks.bal .as-net .ls{display:inline} }
 @media (min-width:900px){
   /* 搜尋框（加自選股用）在資產負債沒用：只藏起來不拿掉，摘要卡才會和個股頁在同一個位置 */
   #picks.bal .pk-search{visibility:hidden}
-  #picks.bal .pk-sub{width:auto;padding:3px 14px}
-  .as-net{font-size:13px}
 }
 
 /* ---------- 內容：我的資產 / 我的負債 + 圖表 ---------- */

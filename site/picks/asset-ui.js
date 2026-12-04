@@ -10,7 +10,7 @@ import * as ADlg from './asset-dialogs.js';
 import { esc, t, logoSvg, isDark } from './util.js';
 import { useCss, actionSheet } from './views/shell.js';
 
-useCss('../assets.css?v=20261204l');
+useCss('../assets.css?v=20261204m');
 
 const money = (n) => `$ ${Math.round(Number(n) || 0).toLocaleString('zh-TW')}`;
 const ICON = {
