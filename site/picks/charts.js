@@ -13,7 +13,7 @@ let uid = 0;
 const f1 = (v) => (Math.round(v * 10) / 10).toFixed(1);
 const f2 = (v) => (Math.round(v * 100) / 100).toFixed(2);
 
-function limitOf(list, method, dflt) {
+export function limitOf(list, method, dflt) {
     const p = (list || []).find((x) => x.method === method);
     return p && p.limit !== '' && p.limit != null && !isNaN(+p.limit) ? +p.limit : dflt;
 }
@@ -90,11 +90,21 @@ function signalDots(s, rows, F, valAt, h) {
     return out;
 }
 
-const svgOpen = (w, h, cls) => `<svg class="pk-svg ${cls}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">`;
+// data-n / data-ix / data-w 讓點擊時（chart-tip.js）能由座標反推是第幾根；x 起點固定 6（見 frame）
+const svgOpen = (w, h, cls, F, n) =>
+    `<svg class="pk-svg ${cls}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"${F ? ` data-n="${n}" data-ix="${F.ix}" data-w="${w}"` : ''} aria-hidden="true">`;
+
+/** 小圖實際畫的那幾根資料（點擊提示框要用同一份）。kind：kd / rsi / k */
+export function rowsOf(s, kind, n = 26) {
+    if (kind === 'kd') return (s.data?.weeklyKdj || []).filter((r) => r && typeof r[1] === 'number' && typeof r[2] === 'number').slice(-n);
+    if (kind === 'rsi') return (s.data?.weeklyRsi || []).filter((r) => r && typeof r[1] === 'number').slice(-n);
+    if (kind === 'k') return (s.data?.weekly || []).filter((r) => r && r.length >= 5).slice(-n);
+    throw new Error(`rowsOf: unknown chart kind ${kind} (expected kd/rsi/k)`);
+}
 const empty = (w, h) => `${svgOpen(w, h, 'empty')}<text x="${w / 2}" y="${h / 2 + 4}" text-anchor="middle" font-size="12" fill="#888">無資料</text></svg>`;
 
 export function kdSvg(s, w, h, dark, n = 26) {
-    const rows = (s.data?.weeklyKdj || []).filter((r) => r && typeof r[1] === 'number' && typeof r[2] === 'number').slice(-n);
+    const rows = rowsOf(s, 'kd', n);
     if (rows.length < 2 || w < 40) return empty(w, h);
     const Z = dark ? ZONE.dark : ZONE.light;
     const F = frame(w, h, rows.length, -20, 102);
@@ -106,7 +116,7 @@ export function kdSvg(s, w, h, dark, n = 26) {
         `<polyline points="${p.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ')}" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round"/>`;
     const last = rows.at(-1);
     return (
-        svgOpen(w, h, 'kd') +
+        svgOpen(w, h, 'kd', F, rows.length) +
         [20, 50, 80].map((v) => `<line x1="0" x2="${F.pw}" y1="${F.y(v).toFixed(1)}" y2="${F.y(v).toFixed(1)}" stroke="${Z.grid}"/>`).join('') +
         zoneFill(kp, F.y(sellL), true, Z.over, w, h) +
         zoneFill(kp, F.y(buyL), false, Z.under, w, h) +
@@ -114,13 +124,13 @@ export function kdSvg(s, w, h, dark, n = 26) {
         line(dp, KD.d) +
         signalDots(s, rows, F, (sig, i) => sig.k ?? rows[i][1], h) +
         axisLabels([80, 50, 20], F, w, Z.axis) +
-        `<text x="${F.pw - 4}" y="${h - 4}" text-anchor="end" font-size="11" font-weight="700"><tspan fill="${KD.k}">K: ${f2(last[1])}</tspan><tspan fill="${KD.d}"> D: ${f2(last[2])}</tspan></text>` +
+        `<text class="pk-lbl" x="${F.pw - 4}" y="${h - 4}" text-anchor="end" font-size="11" font-weight="700"><tspan fill="${KD.k}">K: ${f2(last[1])}</tspan><tspan fill="${KD.d}"> D: ${f2(last[2])}</tspan></text>` +
         '</svg>'
     );
 }
 
 export function rsiSvg(s, w, h, dark, n = 26) {
-    const rows = (s.data?.weeklyRsi || []).filter((r) => r && typeof r[1] === 'number').slice(-n);
+    const rows = rowsOf(s, 'rsi', n);
     if (rows.length < 2 || w < 40) return empty(w, h);
     const Z = dark ? ZONE.dark : ZONE.light;
     const F = frame(w, h, rows.length, -20, 102);
@@ -129,20 +139,20 @@ export function rsiSvg(s, w, h, dark, n = 26) {
     const p = rows.map((r, i) => [F.x(i), F.y(r[1])]);
     const last = rows.at(-1);
     return (
-        svgOpen(w, h, 'rsi') +
+        svgOpen(w, h, 'rsi', F, rows.length) +
         [lo, 50, hi].map((v) => `<line x1="0" x2="${F.pw}" y1="${F.y(v).toFixed(1)}" y2="${F.y(v).toFixed(1)}" stroke="${Z.grid}"/>`).join('') +
         zoneFill(p, F.y(hi), true, Z.over, w, h) +
         zoneFill(p, F.y(lo), false, Z.under, w, h) +
         `<polyline points="${p.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ')}" fill="none" stroke="${RSI_C}" stroke-width="2" stroke-linejoin="round"/>` +
         signalDots(s, rows, F, (sig, i) => sig.rsi ?? rows[i][1], h) +
         axisLabels([...new Set([Math.round(hi), 50, Math.round(lo)])], F, w, Z.axis) +
-        `<text x="${F.pw - 4}" y="${h - 4}" text-anchor="end" font-size="11" font-weight="700" fill="${RSI_C}">RSI: ${f2(last[1])}</text>` +
+        `<text class="pk-lbl" x="${F.pw - 4}" y="${h - 4}" text-anchor="end" font-size="11" font-weight="700" fill="${RSI_C}">RSI: ${f2(last[1])}</text>` +
         '</svg>'
     );
 }
 
 export function kSvg(s, w, h, dark, n = 26) {
-    const rows = (s.data?.weekly || []).filter((r) => r && r.length >= 5).slice(-n);
+    const rows = rowsOf(s, 'k', n);
     if (rows.length < 2 || w < 40) return empty(w, h);
     const Z = dark ? ZONE.dark : ZONE.light;
     const keys = new Set(rows.map((r) => String(r[0])));
@@ -159,7 +169,7 @@ export function kSvg(s, w, h, dark, n = 26) {
     const F = frame(w, h, rows.length, min, max, 6, 14, 8);
     const idx = new Map(rows.map((r, i) => [String(r[0]), i]));
     const bw = Math.max(2, Math.min(10, F.ix * 0.62));
-    let out = svgOpen(w, h, 'kline');
+    let out = svgOpen(w, h, 'kline', F, rows.length);
     const poly = (arr, k, attrs) => {
         const pts = arr
             .map((r) => [idx.get(String(r[0])), r[k]])
@@ -192,6 +202,6 @@ export function kSvg(s, w, h, dark, n = 26) {
     out += `<text x="${w - 2}" y="12" text-anchor="end" font-size="10" fill="${Z.axis}">${fmt(max - pad)}</text>`;
     out += `<text x="${w - 2}" y="${h - 16}" text-anchor="end" font-size="10" fill="${Z.axis}">${fmt(min + pad)}</text>`;
     const m60 = ma60.at(-1)?.[1];
-    out += `<text x="${F.pw - 4}" y="${h - 2}" text-anchor="end" font-size="10.5" font-weight="700">${m60 != null ? `<tspan fill="#e67e22">MA60 ${fmt(m60)}</tspan> ` : ''}<tspan fill="${Z.axis}">收 ${fmt(lastC)}</tspan></text>`;
+    out += `<text class="pk-lbl" x="${F.pw - 4}" y="${h - 2}" text-anchor="end" font-size="10.5" font-weight="700">${m60 != null ? `<tspan fill="#e67e22">MA60 ${fmt(m60)}</tspan> ` : ''}<tspan fill="${Z.axis}">收 ${fmt(lastC)}</tspan></text>`;
     return out + '</svg>';
 }

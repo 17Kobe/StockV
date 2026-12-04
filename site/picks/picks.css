@@ -97,8 +97,9 @@
 .pk-sres .tp.us{background:#f56c6c}.pk-sres .tp.fund{background:#e6a23c}.pk-sres .tp.etf{background:#7c3aed}
 .pk-sres .pk-snm{flex:1;min-width:0;color:var(--pk-text);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pk-sres .id{font-size:13px;color:var(--pk-text-3)}
-.pk-sres .add{flex:none;width:30px;height:30px;border-radius:50%;border:0;background:var(--pk-brand);color:var(--pk-brand-t);font-weight:900;font-size:18px;line-height:1}
-.pk-sres li.added .add{background:var(--pk-card-2);color:var(--pk-text-3);font-size:11px;width:auto;padding:0 8px;border-radius:12px}
+/* 前面加 #picks：電腦版下拉在 #picks 裡，會被 `#picks button{color:inherit}` 蓋掉顏色（暗模式變成淺灰字壓在黃底上看不清楚） */
+#picks .pk-sres .add,.pk-sres .add{flex:none;width:30px;height:30px;border-radius:50%;border:0;background:var(--pk-brand);color:var(--pk-brand-t);font-weight:900;font-size:18px;line-height:1}
+#picks .pk-sres li.added .add,.pk-sres li.added .add{background:var(--pk-card-2);color:var(--pk-text-3);font-size:11px;width:auto;padding:0 8px;border-radius:12px}
 .pk-sempty{padding:18px;text-align:center;color:var(--pk-text-3);font-size:13px}
 
 /* ---------- 內容區 ---------- */
@@ -283,7 +284,6 @@
 .wl-yr{float:left;margin-left:0;font-size:11px}
 @media (min-width:768px){
   .wl-nm{display:block;white-space:nowrap;text-overflow:ellipsis;-webkit-line-clamp:unset}
-}
 }
 
 /* ---------- 對話框（手機底部滑出，電腦置中） ---------- */
@@ -534,3 +534,15 @@
 :where(html[data-theme="light"]) #picks.greenup .pk-sum .pk-dn,
 :where(html[data-theme="light"]) #picks .pk-sum .sv.pf .pk-dn,
 :where(html[data-theme="light"]) #picks .pk-sum .pf-chip-t .pk-dn{color:var(--pk-dn)!important}
+
+/* ---------- 週線小圖點擊提示框（chart-tip.js；照 iKDx：白底、掛在 body、蓋過卡片與對話框） ---------- */
+.pk-ctip{position:fixed;left:0;top:0;z-index:99999;max-width:min(260px,calc(100vw - 20px));padding:8px 10px;border-radius:8px;border:1px solid #e0e0e0;background:rgba(255,255,255,.95);color:#222;
+  font-family:var(--font);font-size:13px;line-height:1.5;font-variant-numeric:tabular-nums;box-shadow:0 2px 8px rgba(0,0,0,.18);pointer-events:none;opacity:0;visibility:hidden;transition:opacity .1s ease}
+.pk-ctip.on{opacity:1;visibility:visible}
+.pk-ctip .dt{font-weight:600;margin-bottom:2px}
+.pk-ctip b{font-weight:600}
+.pk-ctip .rs{margin-top:4px}
+.pk-ctip .tg{display:inline-block;padding:0 4px;border-radius:5px;font-weight:600;font-size:11px;color:#fff;line-height:1.5}
+.pk-ctip .nt{margin-top:2px;color:#999;font-size:11px}
+.pk-ctip .bb{margin-top:2px}
+.pk-svg{cursor:pointer}

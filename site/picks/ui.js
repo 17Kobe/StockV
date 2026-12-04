@@ -7,6 +7,7 @@ import { openDetail, closeDetail } from './detail.js';
 import { openPick } from './views/open.js';
 import { closeAllViews } from './views/shell.js';
 import { kdSvg, rsiSvg, kSvg } from './charts.js';
+import { showChartTip, labelHit } from './chart-tip.js';
 import { initReorder, isReordering } from './reorder.js';
 import { fetchAllStocks } from './data.js';
 import * as W from './watch.js';
@@ -903,8 +904,13 @@ function onBodyClick(e) {
             return openPick(s.trade?.holdingStats?.totalShares ? 'holding' : 'trade', s.id);
         case 'metric':
             return openPick(a.dataset.m, s.id);
-        case 'chart':
-            return D.chartDialog(s, CHARTS[chartIdx(s.id)]);
+        case 'chart': {
+            // 點右下角的「K: D:」文字才開大圖對話框；點圖的其它地方是提示框（同 iKDx）
+            const svg = e.target.closest('svg.pk-svg');
+            if (!svg || svg.classList.contains('empty')) return;
+            if (labelHit(e, svg)) return D.chartDialog(s, CHARTS[chartIdx(s.id)]);
+            return showChartTip(e, svg, s);
+        }
     }
 }
 

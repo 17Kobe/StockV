@@ -2,6 +2,7 @@
 // 交易記錄、策略、策略回測、持倉明細、EPS / 本益比 / ROE / 殖利率改用從 iKDx 移植的 views/*.js
 import * as store from './store.js';
 import { kdSvg, rsiSvg, kSvg } from './charts.js';
+import { showChartTip, hideChartTip } from './chart-tip.js';
 import { fetchAllStocks, isUS } from './data.js';
 import { t, esc, fmtNum, fmtYmd, signalClass, logoSvg, isDark, toast, openDialog, confirmDialog } from './util.js';
 
@@ -107,7 +108,7 @@ function chartsHtml(s, w, kinds = ['k', 'kd', 'rsi'], n = 52) {
 const boxW = (d) => Math.max(260, (d.body.clientWidth || 480) - 44);
 
 export function chartDialog(s, kind) {
-    const d = openDialog({ title: `📉 ${head(s)}`, cls: 'wide' });
+    const d = openDialog({ title: `📉 ${head(s)}`, cls: 'wide', onClose: hideChartTip });
     const kd = s.data?.weeklyKdj?.at(-1),
         rsi = s.data?.weeklyRsi?.at(-1),
         wk = s.data?.weekly?.at(-1),
@@ -139,6 +140,11 @@ export function chartDialog(s, kind) {
     const order = kind === 'rsi' ? ['rsi', 'kd', 'k'] : kind === 'k' ? ['k', 'kd', 'rsi'] : ['kd', 'rsi', 'k'];
     d.body.innerHTML = `<div class="pk-sec">${info[kind] || info.kd}</div><div id="pkCh"></div>`;
     requestAnimationFrame(() => (d.body.querySelector('#pkCh').innerHTML = chartsHtml(s, boxW(d), order)));
+    // 大圖也一樣：點圖出提示框
+    d.body.addEventListener('click', (e) => {
+        const svg = e.target.closest('svg.pk-svg');
+        if (svg && !svg.classList.contains('empty')) showChartTip(e, svg, s);
+    });
 }
 
 /* ================= 說明小視窗（布林情境、W底 / M頭…） ================= */
