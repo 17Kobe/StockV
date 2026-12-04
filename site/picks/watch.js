@@ -195,21 +195,21 @@ export function panelOf(rows, mode) {
     if (mode === 'long') {
         const top = rows.filter((r) => r.upside != null).sort((a, b) => b.upside - a.upside)[0];
         return top
-            ? { label: '長期展望推薦', row: top, sub: `${top.targetYear} 目標`, val: `${top.upside >= 0 ? '+' : '-'}${Math.abs(top.upside * 100).toFixed(1)}%`, dir: top.upside }
-            : { label: '長期展望推薦', empty: '尚無長期推薦' };
+            ? { label: '長期推薦', row: top, sub: `${top.targetYear} 目標`, val: `${top.upside >= 0 ? '+' : '-'}${Math.abs(top.upside * 100).toFixed(1)}%`, dir: top.upside }
+            : { label: '長期推薦', empty: '尚無長期推薦' };
     }
     if (mode === 'left') {
         const top = rows.filter((r) => r.leftScore != null).sort((a, b) => b.leftScore - a.leftScore)[0];
         return top
-            ? { label: '左側交易推薦', row: top, sub: top.leftDropType, subColor: DROP_COLOR[top.leftDropType], k: top.leftK.toFixed(1), dir: 0 }
-            : { label: '左側交易推薦', empty: '今日無推薦' };
+            ? { label: '左側推薦', row: top, sub: top.leftDropType, subColor: DROP_COLOR[top.leftDropType], k: top.leftK.toFixed(1), dir: 0 }
+            : { label: '左側推薦', empty: '今日無推薦' };
     }
     const top = rows
         .filter((r) => !SKIP_TYPES.has(r.type) && r.lastPrice > 0 && r.changePercent)
         .sort((a, b) => Math.abs(b.changePercent) - Math.abs(a.changePercent))[0];
     return top
-        ? { label: '今日漲跌焦點', row: top, sub: top.changePercent >= 0 ? '漲幅最大' : '跌幅最大', val: `${top.changePercent >= 0 ? '+' : '-'}${Math.abs(top.changePercent).toFixed(1)}%`, dir: top.changePercent }
-        : { label: '今日漲跌焦點', empty: '今日無異動' };
+        ? { label: '漲跌焦點', row: top, sub: top.changePercent >= 0 ? '漲幅' : '跌幅', val: `${top.changePercent >= 0 ? '+' : '-'}${Math.abs(top.changePercent).toFixed(1)}%`, dir: top.changePercent }
+        : { label: '漲跌焦點', empty: '今日無異動' };
 }
 
 /**

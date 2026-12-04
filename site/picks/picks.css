@@ -8,6 +8,8 @@
   --pk-shadow:0 2px 8px rgba(0,0,0,.25);
   /* 數字字型沿用 iKDx：Inter（Google Fonts，index.html 載入；沒載到時退回 Roboto / SF Pro / Segoe UI 系統字） + 等寬數字（tabular-nums），每個數字寬度一致、並排時小數點對得齊；
      取代全站預設的窄字 Barlow Semi Condensed（較窄、數字寬度不一）。對話框、詳情頁在 body 底下，靠 util.js 的 themeStyle 一起帶過去 */
+  /* 股名 / 存半差 標記的中文字型：與舊 iKDx 的 $font-family-base 完全相同（英文數字先、中文走 PingFang SC / 微軟雅黑），字形與粗細才會跟舊專案一樣 */
+  --font-cjk:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans TC','Noto Sans SC','Source Han Sans TC',sans-serif;
   --num:'Inter','Roboto','SF Pro Display',-apple-system,'Segoe UI',system-ui,sans-serif;
   font-variant-numeric:tabular-nums;
 }
@@ -136,7 +138,7 @@
 .pk-card.err .pk-date::after{content:' ⚠️';font-size:11px}
 
 /* 動作按鈕：手機版藏在左側，右滑露出（iKDx 的 SwipeCell 左側 230px） */
-.pk-acts{position:absolute;left:0;top:0;bottom:0;width:230px;display:flex;z-index:0;visibility:hidden}
+.pk-acts{position:absolute;left:0;top:0;bottom:0;width:230px;display:flex;z-index:0;visibility:hidden;touch-action:pan-y}
 .pk-card.acts-on .pk-acts{visibility:visible}
 .pk-acts button{flex:1;border:0;font-size:15px;font-weight:700;color:#fff;writing-mode:horizontal-tb;padding:0 2px;line-height:1.15}
 .pk-acts .a-trade{background:#e74c3c}.pk-acts .a-policy{background:#f39c12}
@@ -170,13 +172,11 @@
 .pk-id.long{font-size:10px}
 .pk-op{font-size:12px;font-weight:700;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--pk-border);background:var(--pk-card);font-size:12px;font-weight:700;display:grid;place-items:center;padding:0;line-height:1}
 /* #picks button 的 font / color: inherit 權重比單一 class 高，名稱粗體、存 / 半 / 差的字色與字級要加 #picks 才蓋得過去 */
-#picks .pk-name{font-size:16px;font-weight:900}
-#picks .pk-name .nt{-webkit-text-stroke:.25px #fff}
-/* 中文字型最粗只有 Semibold（PingFang 沒有 Black），font-weight:900 看不出更粗；加一圈很細的白色描邊補成接近舊專案的粗度 */
+#picks .pk-name{font-family:var(--font-cjk);font-size:16px;font-weight:700}
 /* 名稱一律 16px；兩行名稱 / 超過 4 個字的名稱只收緊字距與上下內距，不再縮小字 */
 #picks .pk-name.ml,#picks .pk-name.long{letter-spacing:0}
 #picks .pk-name.ml{line-height:1.22;padding-top:2px;padding-bottom:2px}
-#picks .pk-op{font-size:12px;font-weight:700;line-height:1}
+#picks .pk-op{font-family:var(--font-cjk);font-size:12px;font-weight:700;line-height:1}
 #picks .pk-op.op-long{color:#6dd600}#picks .pk-op.op-half{color:#26c1ff}#picks .pk-op.op-trade{color:#ffa443}#picks .pk-op.op-none{color:#bbb}
 .pk-price{font-size:20px;font-weight:700;font-family:var(--num);font-variant-numeric:tabular-nums;line-height:1.1;white-space:nowrap;color:var(--pk-text)}
 .pk-price small{font-size:.72em}
@@ -451,7 +451,7 @@
   .pk-top{display:flex;flex-wrap:wrap;gap:8px 10px;padding:12px 12px 8px}
   .pk-search{order:1;display:block;position:relative;flex:none;width:260px}
   .pk-results{right:auto;width:max(100%,336px)}
-  .pk-sum{order:2;flex:none;width:280px;height:46px;display:flex;align-items:center;gap:8px;padding:0 14px}
+  .pk-sum{order:2;flex:none;width:340px;height:46px;display:flex;align-items:center;gap:8px;padding:0 14px}
   .pk-sum .sv{margin-left:auto;font-size:18px}
   .pk-tabs{order:3;flex:none;gap:7px}
   .pk-sub{order:4;flex:none;width:210px;padding:3px 3px 3px 10px}
@@ -495,13 +495,17 @@
 .pk-medal{position:absolute;left:9px;top:3px;z-index:3;font-size:16px;line-height:1;pointer-events:none}
 
 /* ---------- 觀察分頁上方摘要卡的推薦內容（全 = 漲跌焦點、長期 = 長期展望推薦、左側 = 左側交易推薦） ---------- */
-.pk-sum .sv.rec{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;overflow:visible;font-size:12px;font-weight:700;line-height:1.25;text-shadow:none}
-.pk-sum .rn{-webkit-text-stroke:.25px #fff;flex:0 1 auto;min-width:0;padding:2px 7px;border-radius:10px;background:rgb(64,158,255);color:#fff;font-size:17px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk-sum .sv.rec{display:flex;align-items:center;justify-content:flex-start;min-width:0;overflow:visible;font-size:12px;font-weight:700;line-height:1.25;text-shadow:none}
+.pk-sum .rn{font-family:var(--font-cjk);flex:0 1 auto;max-width:100%;min-width:0;padding:2px 8px;border-radius:10px;background:rgb(64,158,255);color:#fff;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pk-sum .rn.us{background:#f56c6c}.pk-sum .rn.fund{background:#e6a23c}.pk-sum .rn.idx{background:#919191}.pk-sum .rn.crypto{background:#f3c60d}
-.pk-sum .ri{display:flex;flex:none;flex-direction:column;align-items:flex-end}
 .pk-sum .bl{color:#60a5fa}
-.pk-sum .ri i{font-style:normal;color:#aaa}
 .pk-sum .re{font-size:13px;color:var(--cream);font-weight:700}
+/* 右上角的小標籤，和價差分頁的 .pf-chip-t 同款：深色半透明底 + 淺框 */
+.pk-sum .sr:has(.rc){overflow:visible;justify-self:end}
+.pk-sum .rc{display:inline-flex;align-items:center;gap:3px;height:20px;padding:0 6px;border:1px solid rgba(255,255,255,.18);border-radius:8px;background:rgba(0,0,0,.28);font-size:12px;font-weight:700;white-space:nowrap;color:var(--cream);text-shadow:none}
+.pk-sum .rc i{font-style:normal;color:#aaa}
+.pk-sum .rc b{font-family:var(--num);font-weight:700}
 .pk-sum .pk-up{color:#ff6b6b!important}.pk-sum .pk-dn{color:#22c55e!important}
 #picks.greenup .pk-sum .pk-up{color:#22c55e!important}#picks.greenup .pk-sum .pk-dn{color:#ff6b6b!important}
-@media (min-width:900px){ .pk-sum .sv.rec{margin-left:auto;flex:1;justify-content:flex-end} }
+@media (max-width:899px){ .pk-sum .rc{height:19px;padding:0 5px;font-size:11px} }
+@media (min-width:900px){ .pk-sum .sr:has(.rc){order:3;flex:none} .pk-sum .sv.rec{margin-left:0;flex:1;min-width:0} }

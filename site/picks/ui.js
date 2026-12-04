@@ -322,7 +322,8 @@ function updSum(rows, list) {
     const p = W.panelOf(rows, mode);
     const sum = el.querySelector('.pk-sum');
     sum.querySelector('.sl').textContent = t(p.label);
-    sum.querySelector('.sr').textContent = '';
+    const sr = sum.querySelector('.sr');
+    sr.textContent = '';
     const sv = sum.querySelector('.sv');
     sv.className = 'sv rec';
     clearSumClick(sv);
@@ -333,11 +334,15 @@ function updSum(rows, list) {
     sv.setAttribute('role', 'button');
     sv.tabIndex = 0;
     if (p.empty) return void (sv.innerHTML = `<span class="re">${esc(t(p.empty))}</span>`);
-    const info =
+    // 右上角小標籤（像價差分頁的「今 +$350」）：全 = 漲幅 / 跌幅 +2.7%、長期 = 2030 +374.6%、左側 = 跌勢 K 值
+    sr.innerHTML =
         mode === 'left'
-            ? `<span style="color:${p.subColor || '#60a5fa'}">${esc(p.sub)}</span><span><i>K</i> <span class="bl">${p.k}</span></span>`
-            : `<span class="bl">${esc(p.sub)}</span><span class="${p.dir >= 0 ? 'pk-up' : 'pk-dn'}">${esc(p.val)}</span>`;
-    sv.innerHTML = `<span class="rn ${nameClass(p.row.type)}">${esc(p.row.name)}</span><span class="ri">${info}</span>`;
+            ? `<span class="rc"><span style="color:${p.subColor || '#60a5fa'}">${esc(p.sub)}</span> <i>K</i> <b class="bl">${p.k}</b></span>`
+            : `<span class="rc"><span class="bl">${esc(mode === 'long' ? String(p.row.targetYear) : p.sub)}</span> <b class="${p.dir >= 0 ? 'pk-up' : 'pk-dn'}">${esc(p.val)}</b></span>`;
+    // 名稱整行都給它：名稱越長字越小（不再被截成 3 個字）
+    const n = [...p.row.name].length;
+    const fs = n <= 5 ? 17 : n <= 6 ? 16 : n <= 8 ? 14 : 12;
+    sv.innerHTML = `<span class="rn ${nameClass(p.row.type)}" style="font-size:${fs}px">${esc(p.row.name)}</span>`;
 }
 function clearSumClick(sv) {
     delete sv.dataset.sum;
@@ -511,6 +516,7 @@ function updProfitSum(rows) {
     if (!sv.querySelector('.pf-sv')) {
         sv.className = 'sv pf';
         sv.innerHTML = '<button class="pf-sv" data-sum="total"></button><span class="pf-rt"></span>';
+        pfShown = { k: '', v: 0 }; // 按鈕是剛重建的（例如從觀察切過來），是空的；不清掉記錄的話下面會當成「數值沒變」而不填數字
     }
     const btn = sv.querySelector('.pf-sv'),
         rt = sv.querySelector('.pf-rt');
@@ -832,7 +838,9 @@ let g = null;
 function onPointerDown(e) {
     if (desktop.matches || ui.view !== 'card' || (e.pointerType === 'mouse' && e.button !== 0)) return;
     const card = e.target.closest('.pk-card');
-    if (!card || e.target.closest('.pk-acts')) return;
+    if (!card) return;
+    // 動作按鈕區（交易記錄 / 策略 / 刪除 / 更多）只有在露出的狀態下才能從它上面左滑收回；沒露出時它在卡片後面，本來就按不到
+    if (e.target.closest('.pk-acts') && ui.openId !== card.dataset.id) return;
     g = { card, id: card.dataset.id, x0: e.clientX, y0: e.clientY, mode: null, pid: e.pointerId, dx: 0 };
     window.addEventListener('pointermove', onPointerMove, { passive: false });
     window.addEventListener('pointerup', onPointerUp);
