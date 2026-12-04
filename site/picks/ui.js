@@ -50,7 +50,6 @@ import {
 useCss('../profit.css');
 
 const desktop = matchMedia('(min-width:900px)');
-const darkMQ = matchMedia('(prefers-color-scheme: dark)');
 const CHARTS = ['kd', 'rsi', 'k'];
 const CHART_LABEL = { kd: 'KD', rsi: 'RSI', k: t('K線') };
 const ACT_W = 230; // 手機右滑露出的動作區寬度（同 iKDx SwipeCell）
@@ -278,7 +277,7 @@ function initFab() {
 
 /* ================= 主題（設定裡的亮暗模式，app.js 寫在 <html data-theme>） ================= */
 function themeNow() {
-    return document.documentElement.dataset.theme || (darkMQ.matches ? 'dark' : 'light');
+    return document.documentElement.dataset.theme;
 }
 function applyTheme() {
     el.dataset.theme = themeNow();

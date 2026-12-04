@@ -682,3 +682,89 @@ html[lang="ko"] .bubble .rn.sec{letter-spacing:1.6px}
    它們的位置要等停下來才排得準，停下後排一次再淡入。 */
 #map > g.decor,#map > g.folk-layer,#map > g.geo-layer,#map > g.landmarks,#map > g.markers,#map > g.bubbles,#map > g.topics{transition:opacity .22s ease}
 #map.flying > g.decor,#map.flying > g.folk-layer,#map.flying > g.geo-layer,#map.flying > g.landmarks,#map.flying > g.markers,#map.flying > g.bubbles,#map.flying > g.topics{opacity:0;transition-duration:.1s}
+
+/* ---------- 亮色模式（<html data-theme="light">，設定裡切換；預設是上面的暗色）----------
+   圖層列、概況卡、金框按鈕、彈窗、提示框、骰子 / 災難選單換成淺色面板，保留金色框線。
+   地圖本身與地圖上的旗幟 / 卡片（.bubble）目前只有暗色版，不在這裡處理。
+   寫法：用 :where() 把前綴的權重歸零，這裡的規則和上面暗色的規則權重相同、靠「寫在後面」覆蓋，
+   所以 .chip.on、.gtab.on 這類「選取中」的規則（權重較高）不會被亮色蓋掉。
+   淺色面板的字色靠覆寫 --cream / --gold-l / --panel 等變數，內部原本用變數的規則不必逐條改 */
+:where(html[data-theme="light"]) :is(#rail,#hud,#sheet,#ctip,#toast,#dzBtn,#dzMenu,.gbtn,.pk-sum,.as-hd){
+  --cream:#1f2d45;
+  --gold-l:#8a6410;
+  --rim:#c4a24e;
+  --outline:rgba(31,45,69,.4);
+  --panel:linear-gradient(180deg,#ffffff 0%,#f4f7fb 60%,#e6ecf4 100%);
+}
+:where(html[data-theme="light"]) .gbtn{
+  background:linear-gradient(180deg,#ffffff 0%,#f0f4f9 55%,#dde5ef 100%);
+  box-shadow:0 0 0 1px var(--outline),inset 0 0 0 1px rgba(255,255,255,.9),inset 0 -2px 3px rgba(31,45,69,.08),0 2px 4px rgba(31,45,69,.28);
+  text-shadow:none;
+}
+:where(html[data-theme="light"]) .gpanel{
+  box-shadow:0 0 0 1px var(--outline),inset 0 0 0 1px rgba(255,255,255,.9),0 4px 12px rgba(31,45,69,.3);
+}
+/* 圖層列（選單） */
+:where(html[data-theme="light"]) #rail{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 -4px 12px rgba(31,45,69,.28);
+}
+:where(html[data-theme="light"]) .rl .rt{text-shadow:none}
+:where(html[data-theme="light"]) .rl:hover .ri{background:rgba(196,162,78,.18)}
+:where(html[data-theme="light"]) #rail .brand{border-bottom-color:rgba(196,162,78,.5)}
+/* 概況卡 */
+:where(html[data-theme="light"]) .bar{background:#dce4ee}
+/* 彈窗 */
+:where(html[data-theme="light"]) #sheet .box{
+  box-shadow:0 0 0 1px var(--outline),inset 0 0 0 1px rgba(255,255,255,.9),0 -6px 24px rgba(31,45,69,.35);
+}
+:where(html[data-theme="light"]) #sheet .back{background:rgba(31,45,69,.4)}
+:where(html[data-theme="light"]) .px{color:var(--cream)}
+:where(html[data-theme="light"]) .hd .big{filter:drop-shadow(0 2px 2px rgba(31,45,69,.35))}
+:where(html[data-theme="light"]) .gtab.on,
+:where(html[data-theme="light"]) .dz-it.on{
+  background:linear-gradient(180deg,#fff0bf 0%,#f0c75e 50%,#c89533 100%);border-color:var(--rim);color:var(--ink);
+  box-shadow:0 0 0 1px var(--outline),inset 0 0 0 1px rgba(255,250,225,.6),0 0 8px rgba(255,210,100,.4);
+}
+:where(html[data-theme="light"]) .gtab.on b,
+:where(html[data-theme="light"]) .dz-it.on{color:var(--ink)}
+:where(html[data-theme="light"]) .dz-it:hover{background:rgba(196,162,78,.16)}
+/* 角色 / 地標說明視窗 */
+:where(html[data-theme="light"]) #ctip{
+  box-shadow:0 0 0 1px var(--outline),inset 0 0 0 1px rgba(255,255,255,.9),0 10px 24px rgba(31,45,69,.4);
+}
+:where(html[data-theme="light"]) #ctip .tn{background:linear-gradient(180deg,#b8860b 0%,#8a6410 100%);-webkit-background-clip:text;background-clip:text;filter:none}
+:where(html[data-theme="light"]) #ctip .ti{background:radial-gradient(circle at 35% 30%,#ffffff 0%,#e8eef7 60%,#cfd9e8 100%);box-shadow:0 0 0 1px var(--rim),inset 0 1px 2px rgba(255,255,255,.8)}
+:where(html[data-theme="light"]) #ctip .tm{background:rgba(31,45,69,.06);border-color:rgba(196,162,78,.45)}
+:where(html[data-theme="light"]) #ctip .trw b{color:var(--cream)}
+:where(html[data-theme="light"]) #ctip .trw i{color:#2f6fed}
+:where(html[data-theme="light"]) #ctip .tps,
+:where(html[data-theme="light"]) #ctip .th{border-color:rgba(196,162,78,.45)}
+/* 提示訊息 */
+:where(html[data-theme="light"]) #toast{box-shadow:0 0 0 1px var(--outline),0 6px 16px rgba(31,45,69,.35)}
+:where(html[data-theme="light"]) .logo b{background:linear-gradient(180deg,#c89a2c 0%,#8a6410 100%);-webkit-background-clip:text;background-clip:text;filter:none}
+
+/* ---------- 亮色模式：地圖上的國家旗幟 / 主題卡片（.bubble）----------
+   底板漸層的色票在 app.js 的 <defs>（#bannerBg 營業中、#bannerOff 休市），用 CSS 的 stop-color 直接蓋掉；
+   名稱色帶（漲跌色）、名稱金字、時間膠囊維持原樣，只換底板上的字與細線。
+   漲跌色、地緣狀態色這些 JS 寫進去的顏色，由 app.js 的 THEME_TEXT 依主題挑深淺 */
+:where(html[data-theme="light"]) #bannerBg stop:first-child{stop-color:#ffffff}
+:where(html[data-theme="light"]) #bannerBg stop:last-child{stop-color:#e3eaf4}
+:where(html[data-theme="light"]) #bannerOff stop:first-child{stop-color:#eef0f4}
+:where(html[data-theme="light"]) #bannerOff stop:last-child{stop-color:#d2d8e2}
+:where(html[data-theme="light"]) .bubble{--cream:#1f2d45;--gold-l:#8a6410;--rim:#c4a24e;--outline:rgba(31,45,69,.5)}
+/* 引線、國旗框、輪播小圓點畫在地圖或彩色色帶上，維持亮金色 */
+:where(html[data-theme="light"]) .bubble :is(.mlead,.flag-b,.dots){--gold-l:#ffe7a3;--outline:rgba(6,11,21,.85)}
+:where(html[data-theme="light"]) .bubble .inner{stroke:rgba(196,162,78,.4)}
+:where(html[data-theme="light"]) .bubble .sep{stroke:rgba(196,162,78,.7)}
+:where(html[data-theme="light"]) .bubble .tail{fill:#e6ecf5}
+:where(html[data-theme="light"]) .bubble .rbg.odd{fill:rgba(31,45,69,.05)}
+:where(html[data-theme="light"]) .bubble text{stroke:rgba(255,255,255,.75)}
+:where(html[data-theme="light"]) .bubble .rv,
+:where(html[data-theme="light"]) .bubble .t2{fill:var(--cream)}
+:where(html[data-theme="light"]) .bubble .rk{fill:#1f78a8}
+/* 經濟數據卡的區塊底色：深色版是飽和的深藍 / 青 / 紫 / 灰，淺色版改成同色系的淡色 */
+:where(html[data-theme="light"]) .bubble .rbg.g0{fill:rgba(47,111,237,.16)}
+:where(html[data-theme="light"]) .bubble .rbg.g1{fill:rgba(16,150,170,.17)}
+:where(html[data-theme="light"]) .bubble .rbg.g2{fill:rgba(100,90,220,.15)}
+:where(html[data-theme="light"]) .bubble .rbg.g3{fill:rgba(84,104,140,.17)}
+:where(html[data-theme="light"]) .bubble .rbg[class*=" g"]{stroke:rgba(31,45,69,.12)}

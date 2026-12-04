@@ -53,25 +53,25 @@
 #picks .as-ur button:disabled{opacity:.35;cursor:default}
 .as-ur svg{width:16px;height:16px}
 .as-empty{margin:4px 0 8px;padding:14px;border-radius:12px;background:var(--pk-card);color:var(--pk-text-3);text-align:center;font-size:14px;box-shadow:0 0 0 1px var(--outline)}
-#picks .as-add{display:block;width:100%;height:40px;margin-top:2px;border-radius:12px;font-size:15px;font-weight:700;color:var(--ink);
+#picks .as-add{display:block;width:fit-content;min-width:160px;max-width:100%;height:34px;margin:2px auto 0;padding:0 28px;border-radius:12px;font-size:14px;font-weight:700;color:var(--ink);
   border:1px solid var(--gold-l);background:linear-gradient(180deg,#fff0bf 0%,#f0c75e 50%,#c89533 100%);box-shadow:0 0 0 1px var(--outline),0 2px 6px rgba(0,0,0,.45)}
 #picks .as-add:active{transform:scale(.98)}
 
 /* 資產卡片：沿用個股卡片的金框與左側色帶（色帶改成資產屬性的顏色） */
-.as-grid,.as-auto{display:flex;flex-direction:column;gap:6px;margin-bottom:6px}
+.as-grid,.as-auto{display:flex;flex-direction:column;gap:3px;margin-bottom:6px}
 .as-grid:empty{display:none}
 .as-card{margin:0}
 .as-card::before{background:var(--as-c)!important}
-#picks .as-main{height:52px;align-items:center;gap:8px;padding:0 10px 0 12px}
-#picks .as-nm{flex:1;min-width:0;height:36px;border:0;outline:0;border-radius:8px;background:transparent;padding:0 6px;font-family:var(--font-cjk);font-size:16px;font-weight:700;text-align:left;
+#picks .as-main{height:36px;align-items:center;gap:8px;padding:0 10px 0 12px}
+#picks .as-nm{flex:1;min-width:0;height:26px;border:0;outline:0;border-radius:8px;background:transparent;padding:0 6px;font-family:var(--font-cjk);font-size:16px;font-weight:700;text-align:left;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #picks .as-nm::placeholder{color:var(--pk-text-3);font-weight:400}
 #picks input.as-nm:focus{background:var(--pk-input);box-shadow:inset 0 0 0 1.5px var(--pk-primary)}
 #picks .as-nm.ro{cursor:pointer}
 .as-auto .pk-logo{width:22px;height:22px}
-#picks .as-tp{flex:none;height:22px;padding:0 8px;border-radius:11px;font-size:12px;font-weight:700;line-height:20px;color:var(--as-c);
+#picks .as-tp{flex:none;height:18px;padding:0 8px;border-radius:11px;font-size:12px;font-weight:700;line-height:16px;color:var(--as-c);
   border:1px solid color-mix(in srgb,var(--as-c) 55%,transparent);background:color-mix(in srgb,var(--as-c) 12%,transparent)}
-#picks .as-amt{flex:none;min-width:116px;height:36px;padding:0 10px;border:0;border-radius:8px;background:var(--pk-input);font-family:var(--num);font-size:16px;font-weight:700;color:var(--pk-text);text-align:right;white-space:nowrap}
+#picks .as-amt{flex:none;min-width:116px;height:26px;padding:0 10px;border:0;border-radius:8px;background:var(--pk-input);font-family:var(--num);font-size:15px;font-weight:700;color:var(--pk-text);text-align:right;white-space:nowrap}
 #picks .as-amt.debt{color:#e25555}
 #picks .as-card.auto .as-amt{background:transparent;cursor:pointer}
 .as-btns,.as-more{display:none}
@@ -116,10 +116,10 @@
   /* 卡片牆的直排橫捲（.pk-grid）不用在這裡：一列一張往下排 */
   .pk-grid.as-grid{height:auto;display:flex;overflow:visible;padding-bottom:0}
   .pk-grid.as-grid .pk-card{height:auto;display:block}
-  #picks .as-main{height:48px}
+  #picks .as-main{height:32px}
   #picks .as-amt{min-width:130px}
   .as-btns{display:flex;flex:none;gap:4px}
-  #picks .as-btns button{height:28px;padding:0 9px;border-radius:7px;font-size:12px;font-weight:700;border:1px solid var(--pk-border);background:var(--pk-card-2);color:var(--pk-text-2)}
+  #picks .as-btns button{height:22px;padding:0 9px;border-radius:7px;font-size:12px;font-weight:700;border:1px solid var(--pk-border);background:var(--pk-card-2);color:var(--pk-text-2)}
   #picks .as-btns button:hover{background:var(--pk-card)}
   #picks .as-btns .a-type{color:#8e6bd8}#picks .as-btns .a-hist{color:#1989fa}#picks .as-btns .a-del{color:#ee0a24}
   .as-card .pk-acts{display:none}
@@ -128,7 +128,7 @@
 @media (min-width:900px) and (max-width:1279px){
   .as-wrap{grid-template-columns:minmax(360px,42%) minmax(0,1fr)}
   .as-btns{display:none}
-  #picks .as-more{display:grid;place-items:center;flex:none;width:30px;height:30px;padding:0;border-radius:8px;border:1px solid var(--pk-border);background:var(--pk-card-2);color:var(--pk-text-2);font-size:18px;font-weight:900;line-height:1}
+  #picks .as-more{display:grid;place-items:center;flex:none;width:24px;height:24px;padding:0;border-radius:8px;border:1px solid var(--pk-border);background:var(--pk-card-2);color:var(--pk-text-2);font-size:18px;font-weight:900;line-height:1}
   #picks .as-amt{min-width:110px}
 }
 
@@ -192,3 +192,10 @@
   .as-sum.two > div{max-height:var(--pf-colh);overflow:auto;padding-right:4px}
   .as-hist{max-height:var(--pf-colh);overflow:auto}
 }
+
+/* ---------- 亮色模式：「我的資產 / 我的負債」標題列換成淺色底（變數覆寫見 style.css 最後的亮色區塊） ---------- */
+:where(html[data-theme="light"]) .as-hd{
+  background:linear-gradient(180deg,#ffffff,#e9eff7);border-color:var(--rim);
+  box-shadow:0 0 0 1px var(--outline),inset 0 0 0 1px rgba(255,255,255,.9),0 2px 5px rgba(31,45,69,.25);text-shadow:none;
+}
+:where(html[data-theme="light"]) #picks .as-ur button{border-color:rgba(31,45,69,.25);background:rgba(31,45,69,.06)}

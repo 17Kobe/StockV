@@ -514,3 +514,23 @@
 #picks.greenup .pk-sum .pk-up{color:#22c55e!important}#picks.greenup .pk-sum .pk-dn{color:#ff6b6b!important}
 @media (max-width:899px){ .pk-sum .rc{height:19px;padding:0 5px;font-size:11px} }
 @media (min-width:900px){ .pk-sum .sr:has(.rc){order:3;flex:none} .pk-sum .sv.rec{margin-left:0;flex:1;min-width:0} }
+
+/* ---------- 亮色模式（<html data-theme="light">）：摘要卡、資產標題列、小標籤換成淺色底（寫法見 style.css 最後的亮色區塊） ---------- */
+:where(html[data-theme="light"]) .pk-sum{
+  background:var(--pk-sum-bg,linear-gradient(180deg,#ffffff,#e9eff7));color:var(--gold-l);border-color:var(--rim);
+  box-shadow:0 0 0 1px var(--outline),inset 0 0 0 1px rgba(255,255,255,.9),0 2px 5px rgba(31,45,69,.3);text-shadow:none;
+}
+:where(html[data-theme="light"]) .pk-sum .rc,
+:where(html[data-theme="light"]) #picks .pf-chip-t{background:rgba(31,45,69,.06);border-color:rgba(31,45,69,.2)}
+:where(html[data-theme="light"]) .pk-sum .rc i{color:#667085}
+:where(html[data-theme="light"]) .pk-sum .bl{color:#2563eb}
+:where(html[data-theme="light"]) #picks .pf-sv{text-shadow:none}
+/* 摘要卡的漲跌色：暗色底用亮一點的紅 / 綠，淺色底回到一般的漲跌色（含綠漲紅跌） */
+:where(html[data-theme="light"]) #picks .pk-sum .pk-up,
+:where(html[data-theme="light"]) #picks.greenup .pk-sum .pk-up,
+:where(html[data-theme="light"]) #picks .pk-sum .sv.pf .pk-up,
+:where(html[data-theme="light"]) #picks .pk-sum .pf-chip-t .pk-up{color:var(--pk-up)!important}
+:where(html[data-theme="light"]) #picks .pk-sum .pk-dn,
+:where(html[data-theme="light"]) #picks.greenup .pk-sum .pk-dn,
+:where(html[data-theme="light"]) #picks .pk-sum .sv.pf .pk-dn,
+:where(html[data-theme="light"]) #picks .pk-sum .pf-chip-t .pk-dn{color:var(--pk-dn)!important}

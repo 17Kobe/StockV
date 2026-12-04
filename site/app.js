@@ -59,7 +59,12 @@
         geo: { icon: '⚔️', label: $t('地緣'), mlon: 85 },
     };
     // 地緣狀態的色帶與文字顏色
-    const TONES = { ok: '#79e3a0', warn: '#ffc66b', bad: '#ff8d85' };
+    // 亮暗模式各一套：暗色底用亮一點的顏色，淺色底用深一點的顏色（切換主題時由 applyTheme 套用）
+    const THEME_TEXT = {
+        dark: { flat: '#a8b3c7', red: 'hsl(4,88%,64%)', green: 'hsl(140,70%,52%)', tones: { ok: '#79e3a0', warn: '#ffc66b', bad: '#ff8d85' }, plain: '#fff' },
+        light: { flat: '#5b6b84', red: 'hsl(4,76%,46%)', green: 'hsl(140,70%,29%)', tones: { ok: '#15803d', warn: '#a15c00', bad: '#c0332b' }, plain: '#1f2d45' },
+    };
+    const TONES = { ...THEME_TEXT.dark.tones };
     const TONE_BAND = { ok: '#2b7a4d', warn: '#9a6a17', bad: '#8d2c2c' };
     // 區域檢視至少放大幾倍；塞不下的小市場會留在畫面外（拖曳即可看到）
     const REGION_MIN_K = 1.5;
@@ -3226,9 +3231,11 @@
     // 介面改成深色遊戲面板，漲跌色要用較亮的版本才看得清楚
     // 平盤（四捨五入到小數 2 位是 0.00%）不算漲也不算跌：文字和色帶用灰色，不要被當成「上漲」上紅色
     const isFlat = (pct) => !(Math.abs(pct) >= 0.005);
-    const FLAT_TEXT = '#a8b3c7',
-        FLAT_BAND = '#4a5466';
-    const pctColor = (pct) => (isFlat(pct) ? FLAT_TEXT : isRed(pct) ? 'hsl(4,88%,64%)' : 'hsl(140,70%,52%)');
+    let FLAT_TEXT = THEME_TEXT.dark.flat,
+        PLAIN_TEXT = THEME_TEXT.dark.plain; // 切換主題時由 applyTheme 更新
+    const FLAT_BAND = '#4a5466';
+    let themeText = THEME_TEXT.dark;
+    const pctColor = (pct) => (isFlat(pct) ? FLAT_TEXT : isRed(pct) ? themeText.red : themeText.green);
     const bandColor = (pct) => (isFlat(pct) ? FLAT_BAND : isRed(pct) ? 'hsl(4,62%,38%)' : 'hsl(146,55%,28%)');
     // 休市的色帶仍依漲跌上色，但比開盤中暗、飽和度低，看得出已經收盤
     const closedBandColor = (pct) => (isFlat(pct) ? FLAT_BAND : isRed(pct) ? 'hsl(4,42%,31%)' : 'hsl(146,36%,24%)');
@@ -7484,6 +7491,7 @@
             rp.attrQ('x', w - 8)
                 .attrQ('y', y + 13.5)
                 .styleQ('fill', big ? '#fff' : x.col)
+                .styleQ('stroke', big ? 'rgba(0,0,0,.45)' : null) // 實心底色上的白字：亮模式的白色描邊會讓它糊掉，維持深色描邊
                 .numQ(x.chg, true);
         });
     }
@@ -7732,7 +7740,7 @@
                     ? `<div style="margin-top:8px;padding:2px 8px;background:#1f7f95;border-radius:4px"><b style="color:#fff;letter-spacing:4px">${esc(x.sec)}</b></div>`
                     : x.note
                       ? `<div>${esc(x.note)}</div>`
-                      : `<div><b>${esc(x.lab)}</b>　<span style="color:${x.vcol || '#fff'}">${esc(x.val)}</span>${x.chg ? `　${x.pq ? pctSpan(x.cd, esc(x.chg)) : `<span style="color:${x.col}">${esc(x.chg)}</span>`}` : ''}${x.ref ? `　<span class="small">${esc(x.ref)}${x.stale ? ' ⚠️' + $t('沿用舊資料') : ''}</span>` : ''}</div>`,
+                      : `<div><b>${esc(x.lab)}</b>　<span style="color:${x.vcol || PLAIN_TEXT}">${esc(x.val)}</span>${x.chg ? `　${x.pq ? pctSpan(x.cd, esc(x.chg)) : `<span style="color:${x.col}">${esc(x.chg)}</span>`}` : ''}${x.ref ? `　<span class="small">${esc(x.ref)}${x.stale ? ' ⚠️' + $t('沿用舊資料') : ''}</span>` : ''}</div>`,
             )
             .join('');
         const quoted = c.rows.some((r) => r.s || r.calc);
@@ -8766,6 +8774,7 @@
                 const big = !!cq && Math.abs(cp) >= BIG_MOVE;
                 t2.select('.pc')
                     .attrQ('fill', big ? '#fff' : pctColor(cp))
+                    .styleQ('stroke', big ? 'rgba(0,0,0,.45)' : null)
                     .numQ(ps, true);
                 if (big) {
                     // t2 整行置中：算出漲跌幅這一段的位置（lb + va + 5px 間距 + pc）
@@ -8871,6 +8880,7 @@
                         .attrQ('y', y + 13.5)
                         .styleQ('font-size', fs ? `${fs.rp}px` : null)
                         .styleQ('fill', big ? '#fff' : rq ? pctColor(rq.pct) : null)
+                        .styleQ('stroke', big ? 'rgba(0,0,0,.45)' : null)
                         .numQ(ps, true);
                 });
             } else {
@@ -8880,6 +8890,7 @@
                 t1.select('.a').textQ(hasFlag ? '' : m.flag);
                 t1.select('.m')
                     .attrQ('fill', big ? '#fff' : col)
+                    .styleQ('stroke', big ? 'rgba(0,0,0,.45)' : null)
                     .attrQ('dx', adx)
                     .textQ(ms);
                 if (big) {
@@ -9614,17 +9625,20 @@
         state.highlightId = null;
         paintLand();
     }
-    // 亮暗模式（設定裡切換；auto 跟系統）。結果寫在 <html data-theme>，各圖層自己決定怎麼配色：
-    // 目前個股圖層（site/picks）已有亮 / 暗兩套，全球市場的亮色版之後再做
-    const darkMQ = window.matchMedia('(prefers-color-scheme: dark)');
-    const themePref = () => store.get('theme', store.get('picksTheme', null) || 'auto');
+    // 亮暗模式（設定裡切換，只有亮 / 暗兩種，預設暗）。結果寫在 <html data-theme>，各圖層自己決定怎麼配色：
+    // 個股圖層（site/picks）與共用的介面（圖層列、篩選列、按鈕、面板）有亮 / 暗兩套，全球市場地圖上的旗幟卡片目前只有暗色版
+    // 舊版存過的 'auto'（跟系統）不再支援，一律視為暗
+    const themePref = () => (store.get('theme', store.get('picksTheme', null) || 'dark') === 'light' ? 'light' : 'dark');
     function applyTheme() {
-        const p = themePref();
-        document.documentElement.dataset.theme = p === 'auto' ? (darkMQ.matches ? 'dark' : 'light') : p;
+        const theme = themePref();
+        document.documentElement.dataset.theme = theme;
+        themeText = THEME_TEXT[theme];
+        FLAT_TEXT = themeText.flat;
+        PLAIN_TEXT = themeText.plain;
+        Object.assign(TONES, themeText.tones);
         window.dispatchEvent(new Event('stockv:prefs'));
     }
     applyTheme();
-    if (darkMQ.addEventListener) darkMQ.addEventListener('change', () => themePref() === 'auto' && applyTheme());
     function openSettings() {
         const pref = I18n.pref();
         const cur = I18n.LANGS.find((l) => l.code === I18n.lang);
@@ -9639,8 +9653,7 @@
     <button class="big-btn gbtn" data-act="color">${state.redUp ? '🔴 ' + $t('紅漲綠跌（點我切換）') : '🟢 ' + $t('綠漲紅跌（點我切換）')}</button>
     <button class="big-btn gbtn" data-act="anim">${state.anim ? '🎬 ' + $t('動畫：開（點我關閉）') : '⏸️ ' + $t('動畫：關（點我開啟）')}</button>
     <h3 style="margin-top:16px">🌓 ${$t('亮暗模式')}</h3>
-    <div class="gtabs langs">${[
-        ['auto', $t('自動')],
+    <div class="gtabs langs" style="grid-template-columns:repeat(2,minmax(0,1fr))">${[
         ['light', '☀️ ' + $t('亮')],
         ['dark', '🌙 ' + $t('暗')],
     ]
@@ -9649,7 +9662,6 @@
                 `<button class="gtab gbtn${themePref() === v ? ' on' : ''}" data-act="theme" data-v="${v}" aria-pressed="${themePref() === v}"><b>${esc(l)}</b></button>`,
         )
         .join('')}</div>
-    <p class="small">${$t('「自動」跟著系統。目前先套用在個股頁，全球市場的亮色版之後再做。')}</p>
     <h3 style="margin-top:16px">🌐 ${$t('語言')}</h3>
     <div class="gtabs langs">${langBtn('auto', $t('自動'))}${I18n.LANGS.map((l) => langBtn(l.code, l.name)).join('')}</div>
     <p class="small">${$t('目前顯示：{name}。「自動」會跟著瀏覽器的語言；如果偵測錯了，直接點選要用的語言，之後會記住你的選擇。', { name: cur.name })}${I18n.source === 'url' ? ' ' + $t('（這次由網址的 lang 參數指定）') : ''}</p>
@@ -9685,6 +9697,7 @@
         if (a.dataset.act === 'theme') {
             store.set('theme', a.dataset.v);
             applyTheme();
+            refreshView(); // 旗幟 / 卡片上的漲跌色跟著主題換
         }
         if (a.dataset.act === 'anim') {
             state.anim = !state.anim;
