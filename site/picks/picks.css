@@ -215,8 +215,8 @@
 .pk-dots i{width:4px;height:4px;border-radius:50%;background:var(--pk-text-3);opacity:.45}
 .pk-dots i.on{opacity:1;background:var(--pk-primary)}
 /* 四個指標標籤（EPS、本益比、ROE、殖利率），每張圖都疊在左邊 */
-.pk-metrics{position:absolute;left:2px;top:2px;display:flex;flex-direction:column;gap:3px;z-index:2}
-.pk-mt{display:flex;align-items:center;justify-content:space-between;gap:2px;width:68px;height:18px;border:0;border-radius:10px;padding:0 4px;font-size:12px;font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.2);font-family:var(--num);white-space:nowrap}
+.pk-metrics{position:absolute;left:2px;top:2px;display:flex;flex-direction:column;gap:3px;z-index:2;pointer-events:none}
+.pk-mt{pointer-events:auto;display:flex;align-items:center;justify-content:space-between;gap:2px;width:68px;height:18px;border:0;border-radius:10px;padding:0 4px;font-size:12px;font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.2);font-family:var(--num);white-space:nowrap}
 /* .pk-mt 是 <button>，#picks button 的 font:inherit 會把上面的 12px 蓋成繼承的 16px，所以字級、粗細要加 #picks 才有效 */
 #picks .pk-mt{font-size:12px;font-weight:700;line-height:1}
 #picks .pk-mt .v{font-weight:400}
@@ -537,7 +537,7 @@
 
 /* ---------- 週線小圖點擊提示框（chart-tip.js；照 iKDx：白底、掛在 body、蓋過卡片與對話框） ---------- */
 .pk-ctip{position:fixed;left:0;top:0;z-index:99999;max-width:min(260px,calc(100vw - 20px));padding:8px 10px;border-radius:8px;border:1px solid #e0e0e0;background:rgba(255,255,255,.95);color:#222;
-  font-family:var(--font);font-size:13px;line-height:1.5;font-variant-numeric:tabular-nums;box-shadow:0 2px 8px rgba(0,0,0,.18);pointer-events:none;opacity:0;visibility:hidden;transition:opacity .1s ease}
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans TC','Noto Sans SC',sans-serif;font-weight:400;font-size:13px;line-height:1.5;font-variant-numeric:tabular-nums;box-shadow:0 2px 8px rgba(0,0,0,.18);pointer-events:none;opacity:0;visibility:hidden;transition:opacity .1s ease}
 .pk-ctip.on{opacity:1;visibility:visible}
 .pk-ctip .dt{font-weight:600;margin-bottom:2px}
 .pk-ctip b{font-weight:600}
