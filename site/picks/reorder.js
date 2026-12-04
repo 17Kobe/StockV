@@ -31,7 +31,8 @@ export function initReorder(opt) {
         if (s) return;
         if (e.pointerType === 'mouse' && e.button !== 0) return;
         const card = e.target.closest('.pk-grid .pk-card');
-        if (!card || e.target.closest('.pk-acts') || !opt.canDrag()) return;
+        // 輸入框（資產名稱）裡按住拖是選字，不是排序
+        if (!card || e.target.closest('.pk-acts,input,textarea') || !opt.canDrag()) return;
         const touch = e.pointerType !== 'mouse';
         s = { opt, card, pid: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, touch, timer: 0, drag: false };
         window.addEventListener('pointermove', onMove);

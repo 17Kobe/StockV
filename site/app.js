@@ -79,7 +79,7 @@
         },
         // 個股：自選股（iKDx 移過來的），程式在 site/picks/（ES module），切換圖層時以 'stockv:layer' 事件通知
         { k: 'picks', icon: '📊', label: $t('個股'), title: $t('個股'), desc: $t('個股報價、走勢與公司資訊'), ready: true },
-        { k: 'balance', icon: '⚖️', label: $t('資產負債'), title: $t('資產負債'), desc: $t('資產、負債與淨值') },
+        { k: 'balance', icon: '⚖️', label: $t('資產負債'), title: $t('資產負債'), desc: $t('資產、負債與淨值'), ready: true },
     ];
     // 左側圖層列的簡單線條圖示（取代 emoji，風格更統一乾淨）：key 對應 LAYERS 的 k
     const RAIL_ICONS = {
@@ -7888,7 +7888,7 @@
         const topicMode = !!TOPICS[state.activeRegion];
         // 遊戲模式：只顯示地圖和動畫，隱藏所有卡片（和 topicMode 一起讓旗幟消失，但不顯示主題卡片）
         // 個股圖層的背景和冒險一樣有動物與特效，但不顯示旗幟卡片（卡片會被個股的卡片蓋住）
-        const gameMode = state.activeRegion === 'game' || state.layer === 'picks';
+        const gameMode = state.activeRegion === 'game' || isPicksLayer(state.layer);
         const size = Math.max(19, Math.min(30, 14 + k * 2.8)); // 動物身高（px），放大地圖時略微變大
         const rects = [],
             vis = new Map();
@@ -9350,7 +9350,11 @@
     }
     // 目前圖層是否顯示世界地圖（冒險、全球市場共用同一張地圖）
     function onMapLayer() {
-        return state.layer === 'stocks' || state.layer === 'adventure' || state.layer === 'picks';
+        return state.layer === 'stocks' || state.layer === 'adventure' || isPicksLayer(state.layer);
+    }
+    // 個股、資產負債共用 #picks 圖層（picks/ui.js），地圖背景與顯示規則相同
+    function isPicksLayer(k) {
+        return k === 'picks' || k === 'balance';
     }
     // 個股圖層的背景視角：和全球市場的「全球」篩選相同（可左右拖曳）
     const PICKS_REGION = 'all';
@@ -9361,7 +9365,7 @@
         store.set('layer', k);
         $('#stage')?.classList.toggle('layer-adventure', k === 'adventure');
         // 個股圖層：地圖只當背景（留地形，動物、旗幟、海面與天氣特效都收起來，見 style.css 的 .layer-picks）
-        $('#stage')?.classList.toggle('layer-picks', k === 'picks');
+        $('#stage')?.classList.toggle('layer-picks', isPicksLayer(k));
         document.documentElement.dataset.layer = k;
         window.dispatchEvent(new CustomEvent('stockv:layer', { detail: { layer: k } }));
         document.querySelectorAll('#layers .rl').forEach((b) => {
@@ -9372,7 +9376,7 @@
     }
     function switchLayer(k, animate) {
         setLayer(k);
-        state.activeRegion = k === 'adventure' ? 'game' : k === 'picks' ? PICKS_REGION : marketRegion();
+        state.activeRegion = k === 'adventure' ? 'game' : isPicksLayer(k) ? PICKS_REGION : marketRegion();
         updateChips();
         applyRegion(animate);
         renderHud();
@@ -9811,8 +9815,9 @@
             layer = 'stocks';
         } else if (hash === 'adventure') layer = 'adventure';
         else if (hash === 'picks') layer = 'picks';
+        else if (hash === 'balance') layer = 'balance';
         if (layer === 'adventure') state.activeRegion = 'game';
-        else if (layer === 'picks') state.activeRegion = PICKS_REGION;
+        else if (isPicksLayer(layer)) state.activeRegion = PICKS_REGION;
 
         buildSvg();
         buildRail();

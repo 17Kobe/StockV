@@ -46,32 +46,46 @@ export function animateNum(el, end, fmtFn, from = 0, duration = 1100) {
 
 /* ================= 今日價差 / 今年股利明細 ================= */
 /**
- * @param {{title:string,totalLabel?:string,barLabel?:string,total:number,items:{id,name,type,todayChange?,change?,changePercent?}[]}} o
+ * @param {{title:string,totalLabel?:string,barLabel?:string,total:number,items:{id,name,type,todayChange?,change?,changePercent?}[],manual?:{id,name,delta}[]}} o
+ *   manual：手動資產今天的變動（資產負債的「今日資產增減明細」才有，同 iKDx DialogTodayChange 的 manualItems）
  */
 export function todayDialog(o) {
     const items = o.items || [];
+    const manual = o.manual || [];
     const chg = (it) => it.todayChange ?? it.change ?? 0;
+    const any = items.length || manual.length;
+    const subtotal = (v) => `<div class="pf-tsub"><span>${t('小計')}</span><span class="${vcls(v)}">${signedMoney(v)}</span></div>`;
+    const stockSum = items.reduce((n, it) => n + chg(it), 0);
+    const manualSum = manual.reduce((n, it) => n + (it.delta || 0), 0);
     let chart = null;
     return open(o.title, 420, (body) => {
-        body.innerHTML = `<div class="pf-dbody pf-today${items.length ? '' : ' empty'}"><div class="t1">
+        const stockList = items.length
+            ? `<div class="pf-stitle pf-wonly">${t('個股明細')}</div><div class="pf-tlist">${items
+                  .map(
+                      (it, i) => `<div class="pf-trow">${logoBox(it.id, it.type, it.name, 34, STOCK_COLORS[i % STOCK_COLORS.length])}<div class="nm">${esc(it.name)}</div>${
+                          it.changePercent != null ? `<div class="pc">${pctHtml(it.changePercent)}</div>` : ''
+                      }<div class="ch"><span class="pf-badge ${vcls(chg(it))}">${signedMoney(chg(it))}</span></div></div>`,
+                  )
+                  .join('')}</div>${manual.length ? subtotal(stockSum) : ''}`
+            : '';
+        const manualList = manual.length
+            ? `<div class="pf-stitle">🏦 ${t('手動資產變動')}</div><div class="pf-tlist">${manual
+                  .map((it) => `<div class="pf-trow"><div class="nm">${esc(it.name)}</div><div class="ch ${vcls(it.delta)}">${signedMoney(it.delta)}</div></div>`)
+                  .join('')}</div>${subtotal(manualSum)}`
+            : '';
+        body.innerHTML = `<div class="pf-dbody pf-today${any ? '' : ' empty'}${items.length ? '' : ' nobar'}"><div class="t1">
           <div class="pf-total"><div class="l">${esc(t(o.totalLabel || '今日總增減'))}</div><div class="v ${vcls(o.total)}">$ ${o.total >= 0 ? '+' : '-'}0</div></div>
           ${
               items.length
                   ? `<div class="pf-stitle">${esc(t(o.barLabel || '各股今日增減'))}</div>
-          <div class="pf-hbar" style="height:${Math.min(items.length, 10) * 36 + 16}px"><canvas></canvas></div></div>
-          <div class="t2"><div class="pf-stitle pf-wonly">${t('個股明細')}</div><div class="pf-tlist">${items
-              .map(
-                  (it, i) => `<div class="pf-trow">${logoBox(it.id, it.type, it.name, 34, STOCK_COLORS[i % STOCK_COLORS.length])}<div class="nm">${esc(it.name)}</div>${
-                      it.changePercent != null ? `<div class="pc">${pctHtml(it.changePercent)}</div>` : ''
-                  }<div class="ch"><span class="pf-badge ${vcls(chg(it))}">${signedMoney(chg(it))}</span></div></div>`,
-              )
-              .join('')}</div></div>`
-                  : `<div class="pf-nodata">${t('今日尚無資產變動')}</div></div>`
-          }</div>`;
+          <div class="pf-hbar" style="height:${Math.min(items.length, 10) * 36 + 16}px"><canvas></canvas></div>`
+                  : ''
+          }${any ? '' : `<div class="pf-nodata">${t('今日尚無資產變動')}</div>`}</div>
+          ${any ? `<div class="t2">${stockList}${manualList}</div>` : ''}</div>`;
         animateNum(body.querySelector('.pf-total .v'), o.total, (v) => `$ ${o.total >= 0 ? '+' : '-'}${fmt(Math.abs(v))}`);
         if (items.length) drawHBar(body.querySelector('.pf-hbar canvas'), items.slice(0, 10), chg).then((c) => (chart = c));
         return () => chart?.destroy();
-    }, '', items.length > 4 ? 900 : items.length ? 760 : 420);
+    }, '', items.length > 4 ? 900 : any ? 760 : 420);
 }
 const deltaLabel = (v) => `$ ${Number(v) >= 0 ? '+' : '-'}${Math.abs(Number(v) || 0).toLocaleString()}`;
 async function drawHBar(canvas, items, chg) {

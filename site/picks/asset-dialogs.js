@@ -1,0 +1,152 @@
+// 資產負債分頁的對話框（移植 iKDx Finance.vue 的累計資產明細 Popup、DialogAssetHistory.vue、Asset.vue 的金額鍵盤 / 計算機 / 屬性選單）
+import * as A from './asset-store.js';
+import { nameColor, QUICK_TYPES } from './asset-data.js';
+import { open } from './profit-dialogs.js';
+import { actionSheet, confirmBox } from './views/shell.js';
+import { esc, t, LS, logoSvg, isDark } from './util.js';
+import { dec, vcls } from './profit-table.js';
+
+const fmt = (n) => Math.round(Number(n) || 0).toLocaleString('zh-TW');
+const money = (n) => `$ ${fmt(n)}`;
+const signed = (v) => `$ ${v >= 0 ? '+' : '-'}${fmt(Math.abs(v))}`;
+
+/* ================= 累計資產明細 ================= */
+/** @param {{auto:any[], manual:any[], assets:number}} tot  asset-data.js totals() */
+export function sumDialog(tot) {
+    const dark = isDark();
+    const stocks = tot.auto;
+    const manual = tot.manual.map((m) => ({ ...m, amount: Number(m.amount) || 0 })).sort((a, b) => b.amount - a.amount);
+    let mode = LS.get('assetDetailStockDisplayMode', 'rate'); // 'rate' 報酬率 / 'gain' 損益金額
+    const two = stocks.length && manual.length;
+    return open(`📊 ${t('累計資產明細')}`, 520, (body) => {
+        const paint = () => {
+            const stockRows = stocks
+                .map((s) => {
+                    const badge =
+                        mode === 'rate'
+                            ? s.returnRate
+                                ? `<span class="as-badge ${vcls(s.returnRate)}">${dec(`${s.returnRate > 0 ? '+' : ''}${s.returnRate.toFixed(1)}%`, false, true)}</span>`
+                                : ''
+                            : `<span class="as-badge ${vcls(s.gainAmount)}">${signed(s.gainAmount)}</span>`;
+                    return `<div class="as-row"><div class="nmw"><span class="nm" style="color:${nameColor(s, dark)}">${esc(s.name)}</span><span class="pf-logo" style="width:18px;height:18px">${logoSvg(s.stockId, s.stype, '')}</span></div><div class="rt">${badge}<span class="am">${money(s.amount)}</span></div></div>`;
+                })
+                .join('');
+            body.innerHTML = `<div class="pf-dbody as-sum${two ? ' two' : ''}">
+              ${
+                  stocks.length
+                      ? `<div class="a1"><div class="as-sh"><span>📈 ${t('持有股票')}</span><button class="as-tgl" data-mode>${t(mode === 'rate' ? '切換→損益金額' : '切換→報酬率')}</button></div>${stockRows}
+                <div class="as-subt"><span>${t('小計')}</span><span class="am">${money(A.sum(stocks))}</span></div></div>`
+                      : ''
+              }<div class="a2">
+              ${
+                  manual.length
+                      ? `<div class="as-sh"><span>🏦 ${t('手動資產')}</span></div>${manual
+                            .map((m) => `<div class="as-row"><span class="nm" style="color:${nameColor(m, dark)}">${esc(m.name || t('未命名'))}</span><span class="am">${money(m.amount)}</span></div>`)
+                            .join('')}<div class="as-subt"><span>${t('小計')}</span><span class="am">${money(A.sum(manual))}</span></div>`
+                      : ''
+              }
+              ${!stocks.length && !manual.length ? `<div class="pf-nodata">${t('尚未添加任何資產')}</div>` : ''}
+              <div class="as-div"></div><div class="as-total"><span>💰 ${t('總資產')}</span><span class="am">${money(tot.assets)}</span></div></div></div>`;
+        };
+        paint();
+        body.addEventListener('click', (e) => {
+            if (!e.target.closest('[data-mode]')) return;
+            mode = mode === 'rate' ? 'gain' : 'rate';
+            LS.set('assetDetailStockDisplayMode', mode);
+            paint();
+        });
+    }, '', two ? 900 : 520);
+}
+
+/* ================= 單一項目的變動歷史 ================= */
+const TYPE_LABEL = { manual_edit: '手動修改', income: '收入', expense: '支出', transfer: '轉帳', initial_load: '初始載入' };
+export function historyDialog(item) {
+    const recs = A.itemRecords(item.id);
+    return open(`${item.name || t('明細')} - ${t('變動歷史')}`, 420, (body) => {
+        body.innerHTML = `<div class="pf-dbody as-hist">${
+            recs.length
+                ? recs
+                      .map(
+                          (r) => `<div class="as-hi"><div class="hh"><span class="tb ${esc(r.type)}">${t(TYPE_LABEL[r.type] || r.type)}</span><span class="tm">${esc(r.timestamp)}</span></div>
+              <div class="hb"><span class="o">${fmt(r.oldAmount)}</span><span class="ar">→</span><span class="n">${fmt(r.newAmount)}</span><span class="d ${vcls(r.delta)}">(${r.delta >= 0 ? '+' : ''}${fmt(r.delta)})</span></div>
+              ${r.description ? `<div class="ds">${esc(t(r.description))}</div>` : ''}</div>`,
+                      )
+                      .join('')
+                : `<div class="pf-nodata">${t('尚無變動記錄')}</div>`
+        }</div>`;
+    }, '', 560);
+}
+
+/* ================= 金額鍵盤 / 計算機 ================= */
+// iKDx 用 Vant NumberKeyboard 改金額、另一個計算機算式；這裡合成一個：可以直接輸入金額，也可以打算式（例如 12000+3500*2），按「完成」才存
+const KEYS = ['7', '8', '9', '÷', '4', '5', '6', '×', '1', '2', '3', '-', '0', '00', '.', '+', 'C', '⌫', '(', ')'];
+function evalExpr(expr) {
+    const s = String(expr).replace(/[×x]/g, '*').replace(/÷/g, '/').replace(/,/g, '').trim();
+    if (!s) return 0;
+    if (!/^[0-9+\-*/(). ]+$/.test(s)) return null; // 只允許數字、四則運算、括號與小數點
+    try {
+        const v = new Function(`'use strict';return (${s})`)();
+        return typeof v === 'number' && isFinite(v) ? Math.round(v) : null;
+    } catch {
+        return null;
+    }
+}
+export function amountDialog(item, calc = false) {
+    const title = calc ? `🧮 ${t('計算機')}` : `${item.isDebt ? t('負債金額') : t('資產金額')}`;
+    let expr = calc ? '' : String(Number(item.amount) || 0);
+    const v = open(`${title}・${item.name || t('未命名')}`, 360, (body, api) => {
+        body.innerHTML = `<div class="pf-dbody as-calc"><input class="as-expr" inputmode="none" autocomplete="off" spellcheck="false" aria-label="${t('金額或算式')}">
+          <div class="as-res"></div><div class="as-keys">${KEYS.map((k) => `<button data-k="${k}" class="${/[0-9.]/.test(k) ? 'n' : k === 'C' ? 'c' : 'o'}">${k}</button>`).join('')}</div>
+          <div class="as-cbtns"><button class="as-cancel" data-x="0">${t('取消')}</button><button class="as-ok" data-x="1">${t('完成')}</button></div></div>`;
+        const inp = body.querySelector('.as-expr');
+        const res = body.querySelector('.as-res');
+        const show = () => {
+            inp.value = expr;
+            const r = evalExpr(expr);
+            res.textContent = r == null ? t('算式有誤') : `= $ ${fmt(r)}`;
+            res.classList.toggle('err', r == null);
+        };
+        show();
+        // 電腦可以直接打字；手機用下面的按鍵（inputmode=none 不叫出系統鍵盤）
+        if (matchMedia('(pointer:fine)').matches) inp.removeAttribute('inputmode');
+        inp.addEventListener('input', () => ((expr = inp.value), show()));
+        const done = () => {
+            const r = evalExpr(expr);
+            if (r == null) return show();
+            A.update(item.id, { amount: r });
+            api.close();
+        };
+        inp.addEventListener('keydown', (e) => e.key === 'Enter' && (e.preventDefault(), done()));
+        body.addEventListener('click', (e) => {
+            const k = e.target.closest('[data-k]')?.dataset.k;
+            if (k) {
+                if (k === 'C') expr = '';
+                else if (k === '⌫') expr = expr.slice(0, -1);
+                else expr = expr === '0' && /[0-9]/.test(k) ? k : expr + k;
+                return show();
+            }
+            const x = e.target.closest('[data-x]');
+            if (x) return x.dataset.x === '1' ? done() : api.close();
+        });
+        setTimeout(() => {
+            inp.focus();
+            inp.setSelectionRange(inp.value.length, inp.value.length);
+        }, 50);
+    }, '', 380);
+    v.el.classList.add('as-calc-dlg');
+    return v;
+}
+
+/* ================= 屬性 / 刪除 ================= */
+export async function typeSheet(item) {
+    const cur = item.type || '';
+    const pick = await actionSheet(
+        QUICK_TYPES.map(([value, name]) => ({ value, name: t(name), subname: value === cur ? t('目前') : '' })),
+        { title: t('資產屬性'), cancel: t('取消') },
+    );
+    if (pick) A.update(item.id, { type: pick.value });
+}
+export async function removeItem(item) {
+    const ok = await confirmBox(`${t('確定要刪除')}「${esc(item.name || t('未命名'))}」${t('嗎？')}`, { title: t(item.isDebt ? '刪除負債' : '刪除資產'), ok: t('刪除'), cancel: t('取消'), danger: true });
+    if (ok) A.remove(item.id);
+}

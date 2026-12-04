@@ -1,0 +1,179 @@
+// 資產負債的資料（移植 iKDx asset-store.js，不含預算 / 收支）：
+//  - 手動資產與負債清單：{ id, name, type, amount, isDebt, order, description }
+//  - assetHistory：每天一筆手動資產 / 負債合計快照 [{ date, manualAssetTotal, liabilityTotal }]（走勢圖、歷年結算用）
+//  - assetItemHistory：單一項目的金額變動記錄 { [id]: [{ id, timestamp, type, oldAmount, newAmount, delta, description }] }
+// 都存在 stockv-picks 的 meta store（key：assets / assetHistory / assetItemHistory），不用升級 IndexedDB 版本。
+// 持股市值不存在這裡：由 profit-data.js 的目前持股即時算出，畫面上當成「自動資產」顯示。
+import { getFromDb, putToDb } from './libs/idb-lib.js';
+
+const KEY = { list: 'assets', history: 'assetHistory', items: 'assetItemHistory' };
+const MAX_ITEM_HISTORY = 200; // 每個項目最多保留的變動記錄（同 iKDx）
+const MAX_UNDO = 10;
+
+let items = [];
+let history = [];
+let itemHistory = {};
+let loaded = null;
+const undoStack = [];
+const redoStack = [];
+const listeners = new Set();
+
+export const on = (fn) => (listeners.add(fn), () => listeners.delete(fn));
+const emit = () => listeners.forEach((fn) => fn());
+
+const pad = (n) => String(n).padStart(2, '0');
+export function todayYmd(d = new Date()) {
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+const nowStamp = (d = new Date()) => `${todayYmd(d)} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+const clone = (v) => JSON.parse(JSON.stringify(v));
+const byOrder = (a, b) => (a.order ?? 0) - (b.order ?? 0);
+
+export function init() {
+    if (loaded) return loaded;
+    loaded = (async () => {
+        const [l, h, ih] = await Promise.all([KEY.list, KEY.history, KEY.items].map((k) => getFromDb('meta', k).catch(() => null)));
+        items = Array.isArray(l?.list) ? l.list : [];
+        history = Array.isArray(h?.list) ? h.list.sort((a, b) => a.date.localeCompare(b.date)) : [];
+        itemHistory = ih?.map && typeof ih.map === 'object' ? ih.map : {};
+        // 今天還沒有快照就先補一筆，走勢圖的 carry-forward 才接得上
+        if (items.length && !history.some((x) => x.date === todayYmd())) recordSnapshot();
+        emit();
+    })();
+    return loaded;
+}
+
+/* ---------- 讀取 ---------- */
+export const assets = () => items.filter((x) => !x.isDebt).sort(byOrder);
+export const debts = () => items.filter((x) => x.isDebt).sort(byOrder);
+export const get = (id) => items.find((x) => String(x.id) === String(id));
+export const assetHistory = () => history;
+export const sum = (arr) => arr.reduce((n, x) => n + (Number(x.amount) || 0), 0);
+export const canUndo = () => undoStack.length > 0;
+export const canRedo = () => redoStack.length > 0;
+/** 指定項目的變動記錄（新到舊） */
+export const itemRecords = (id) => [...(itemHistory[id] || [])].sort((a, b) => b.timestamp.localeCompare(a.timestamp));
+
+/** 今日手動資產的變動（負債不算，同 iKDx Finance.vue todayManualChangeItems） */
+export function todayManualChanges() {
+    const today = todayYmd();
+    const out = [];
+    for (const [id, recs] of Object.entries(itemHistory)) {
+        if (!Array.isArray(recs)) continue;
+        const delta = recs.filter((r) => r.timestamp?.startsWith(today)).reduce((n, r) => n + (r.delta || 0), 0);
+        if (Math.abs(delta) < 1) continue;
+        const it = get(id);
+        if (!it || it.isDebt) continue;
+        out.push({ id, name: it.name || '未命名', delta: Math.round(delta) });
+    }
+    return out.sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta));
+}
+
+/** 每年最後一筆快照（歷年結算用） */
+export function yearlySnapshots() {
+    const out = {};
+    history.forEach((h) => (out[h.date.slice(0, 4)] = { manualAssetTotal: h.manualAssetTotal || 0, liabilityTotal: h.liabilityTotal || 0 }));
+    return out;
+}
+
+/* ---------- 存檔 ---------- */
+let saveT = 0;
+function save() {
+    clearTimeout(saveT);
+    saveT = setTimeout(flush, 300);
+    clearTimeout(snapT);
+    snapT = setTimeout(recordSnapshot, 1500);
+    emit();
+}
+let snapT = 0;
+function recordSnapshot() {
+    const date = todayYmd();
+    const entry = { date, manualAssetTotal: sum(assets()), liabilityTotal: sum(debts()) };
+    const i = history.findIndex((h) => h.date === date);
+    if (i >= 0) history[i] = entry;
+    else history.push(entry);
+    history.sort((a, b) => a.date.localeCompare(b.date));
+    putToDb('meta', { key: KEY.history, list: history }).catch((e) => console.error('[assets] 快照存檔失敗', e));
+}
+export function flush() {
+    clearTimeout(saveT);
+    saveT = 0;
+    return putToDb('meta', { key: KEY.list, list: clone(items) }).catch((e) => console.error('[assets] 存檔失敗', e));
+}
+let ihT = 0;
+function saveItemHistory() {
+    clearTimeout(ihT);
+    ihT = setTimeout(() => putToDb('meta', { key: KEY.items, map: itemHistory }).catch((e) => console.error('[assets] 變動記錄存檔失敗', e)), 300);
+}
+// 離開頁面 / 切到背景時把還沒寫進去的變更先存
+function flushAll() {
+    if (saveT) flush();
+    if (snapT) (clearTimeout(snapT), (snapT = 0), recordSnapshot());
+    if (ihT) (clearTimeout(ihT), (ihT = 0), putToDb('meta', { key: KEY.items, map: itemHistory }).catch(() => {}));
+}
+addEventListener('pagehide', flushAll);
+document.addEventListener('visibilitychange', () => document.hidden && flushAll());
+
+function snapshot() {
+    undoStack.push(clone(items));
+    if (undoStack.length > MAX_UNDO) undoStack.shift();
+    redoStack.length = 0;
+}
+function recordChange(id, oldAmount, newAmount, description = '手動修改金額') {
+    const delta = newAmount - oldAmount;
+    if (Math.abs(delta) < 0.01) return;
+    const list = (itemHistory[id] ||= []);
+    list.push({ id: Date.now() + Math.random(), timestamp: nowStamp(), type: 'manual_edit', oldAmount, newAmount, delta, description });
+    if (list.length > MAX_ITEM_HISTORY) itemHistory[id] = list.slice(-MAX_ITEM_HISTORY);
+    saveItemHistory();
+}
+
+/* ---------- 修改 ---------- */
+export function add(isDebt) {
+    snapshot();
+    const same = isDebt ? debts() : assets();
+    const item = { id: `a${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, name: '', type: isDebt ? '' : '現金', amount: 0, isDebt: !!isDebt, order: (same.at(-1)?.order ?? 0) + 1000, description: '' };
+    items.push(item);
+    save();
+    return item;
+}
+export function update(id, patch) {
+    const it = get(id);
+    if (!it) return;
+    const keys = Object.keys(patch).filter((k) => patch[k] !== it[k]);
+    if (!keys.length) return;
+    snapshot();
+    if ('amount' in patch && patch.amount !== it.amount) recordChange(it.id, Number(it.amount) || 0, Number(patch.amount) || 0);
+    Object.assign(it, patch);
+    save();
+}
+export function remove(id) {
+    const i = items.findIndex((x) => String(x.id) === String(id));
+    if (i < 0) return;
+    snapshot();
+    items.splice(i, 1);
+    save();
+}
+/** 拖曳排序後：依 ids 的順序重新給 order */
+export function reorder(ids) {
+    snapshot();
+    ids.forEach((id, i) => {
+        const it = get(id);
+        if (it) it.order = (i + 1) * 1000;
+    });
+    save();
+}
+export function undo() {
+    if (!undoStack.length) return;
+    redoStack.push(clone(items));
+    if (redoStack.length > MAX_UNDO) redoStack.shift();
+    items = undoStack.pop();
+    save();
+}
+export function redo() {
+    if (!redoStack.length) return;
+    undoStack.push(clone(items));
+    if (undoStack.length > MAX_UNDO) undoStack.shift();
+    items = redoStack.pop();
+    save();
+}

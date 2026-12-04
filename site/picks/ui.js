@@ -18,6 +18,10 @@ import * as PC from './profit-charts.js';
 import * as PD from './profit-dialogs.js';
 import { recommendDialog } from './watch-dialog.js';
 import { useCss } from './views/shell.js';
+import * as A from './asset-store.js';
+import * as AU from './asset-ui.js';
+import * as AD from './asset-data.js';
+import * as ADlg from './asset-dialogs.js';
 import {
     t,
     esc,
@@ -59,6 +63,7 @@ const ui = {
     chartIdx: LS.get('picksChartIdx', {}),
     sort: LS.get('picksSort', { key: null, dir: -1 }),
     pfSort: LS.get('picksPfSort', {}), // 價差 / 股利列表的排序 { 'diff-now': {key, dir} }
+    layer: 'picks', // 'picks' 個股 | 'balance' 資產負債（共用同一個 #picks，資產負債時 tab = 'asset'）
     started: false,
     active: false,
     openId: null, // 手機版目前露出動作按鈕的卡片
@@ -120,6 +125,8 @@ function build() {
           <button class="chip gbtn" data-tab="stock" aria-pressed="false"><span class="ci">${ICON.tabStock}</span>${t('觀察')}</button>
           <button class="chip gbtn" data-tab="diff" aria-pressed="false"><span class="ci">${ICON.tabDiff}</span>${t('價差')}</button>
           <button class="chip gbtn" data-tab="div" aria-pressed="false"><span class="ci">💰</span>${t('股利')}</button>
+          <button class="chip gbtn" data-tab="asset" aria-pressed="false" hidden><span class="ci">💼</span>${t('資產')}</button>
+          <button class="chip gbtn pk-soon" data-tab="budget" aria-pressed="false" aria-disabled="true" hidden><span class="ci">📒</span>${t('預算')}<i class="soon">${t('即將')}</i></button>
         </div>
         <div class="pk-tools">
           <span class="csep pk-vsep" aria-hidden="true"></span>
@@ -143,22 +150,28 @@ function build() {
     el.querySelector('.pk-sub').addEventListener('click', onSub);
     el.querySelector('.pk-sum').addEventListener('click', onSumClick);
     el.querySelector('.pk-sum').addEventListener('keydown', (e) => (e.key === 'Enter' || e.key === ' ') && e.target.dataset.sum === 'rec' && (e.preventDefault(), onSumClick(e)));
-    body.addEventListener('change', (e) => ui.tab !== 'stock' && PC.onCheck(e.target, body.querySelector('.pf-charts'), pfChartOpts()));
+    body.addEventListener('change', (e) => {
+        if (ui.tab === 'asset') return AU.onChange(e);
+        if (ui.tab !== 'stock') PC.onCheck(e.target, body.querySelector('.pf-charts'), pfChartOpts());
+    });
+    body.addEventListener('keydown', (e) => ui.tab === 'asset' && AU.onKeyDown(e));
+    body.addEventListener('focusout', () => ui.tab === 'asset' && AU.onFocusOut(body));
     body.addEventListener('scroll', PC.hideTip, { capture: true, passive: true });
-    P.onCharts(() => ui.active && ui.tab !== 'stock' && renderProfit());
+    P.onCharts(() => ui.active && (ui.tab === 'asset' ? scheduleRender() : ui.tab !== 'stock' && renderProfit()));
+    A.on(() => ui.active && ui.tab === 'asset' && scheduleRender());
     initFab();
     body.addEventListener('click', onBodyClick);
     body.addEventListener('pointerdown', onPointerDown);
     initReorder({
         root: el,
         body,
-        canDrag: () => ui.view === 'card' && ui.tab === 'stock' && subKey() === 'all', // 長期 / 左側是依分數排序，不能手動拖
+        canDrag: () => ui.tab === 'asset' || (ui.view === 'card' && ui.tab === 'stock' && subKey() === 'all'), // 長期 / 左側是依分數排序，不能手動拖
         onStart: () => {
             cleanup(); // 長按已經成立，放掉進行中的左右滑動手勢
             closeActs();
         },
         onDrop: (ids) =>
-            store.reorder(ids).catch((e) => {
+            ui.tab === 'asset' ? A.reorder(ids) : store.reorder(ids).catch((e) => {
                 console.error('[picks] 儲存排序失敗', e);
                 toast(t('排序儲存失敗，請重新整理後再試'));
             }),
@@ -276,6 +289,8 @@ function applyTheme() {
 function onChips(e) {
     const b = e.target.closest('button');
     if (!b) return;
+    if (b.dataset.tab === 'budget') return toast(`🚧 ${t('預算即將推出')}`);
+    if (b.dataset.tab === 'asset') return;
     if (b.dataset.tab) {
         ui.tab = b.dataset.tab;
         LS.set('picksTab', ui.tab);
@@ -303,6 +318,7 @@ function onSub(e) {
 }
 // 第二層子篩選 + 左側摘要卡：三個分頁共用同一份 DOM，內容由 SUBS / SUM_LABEL 決定
 function updSub() {
+    if (ui.tab === 'asset') return; // 資產負債：子篩選的位置改放淨資產 / 負債率（updAssetSum）
     const cur = subKey();
     const list = SUBS[ui.tab];
     el.querySelector('.pk-sub').innerHTML = list
@@ -359,9 +375,14 @@ function updChips() {
         });
     mark('[data-tab]', (b) => b.dataset.tab === ui.tab);
     mark('[data-view]', (b) => b.dataset.view === ui.view);
-    // 價差、股利只有列表，不顯示卡片 / 列表切換
+    // 價差、股利、資產只有列表，不顯示卡片 / 列表切換
     const stock = ui.tab === 'stock';
     el.querySelectorAll('[data-view],.pk-vsep').forEach((x) => (x.hidden = !stock));
+    // 個股：觀察 / 價差 / 股利；資產負債：資產 / 預算（預算還沒做）
+    const bal = ui.layer === 'balance';
+    el.querySelectorAll('.pk-tabs [data-tab]').forEach((x) => (x.hidden = (x.dataset.tab === 'asset' || x.dataset.tab === 'budget') !== bal));
+    el.classList.toggle('bal', bal);
+    el.setAttribute('aria-label', t(bal ? '資產負債' : '個股'));
 }
 function updStatus() {
     const st = el.querySelector('.pk-status');
@@ -462,7 +483,7 @@ function pfChartOpts(rows = pfRowsNow()) {
 }
 // 列表與摘要卡每次重畫；圖表區只在換分頁 / 子篩選時重建，資料沒變的圖表不重畫
 function renderProfit() {
-    if (!el || !ui.active || ui.tab === 'stock') return;
+    if (!el || !ui.active || (ui.tab !== 'diff' && ui.tab !== 'div')) return;
     const tab = ui.tab,
         mode = subKey();
     let wrap = body.querySelector('.pf-wrap');
@@ -486,7 +507,7 @@ let pfInit = false;
 function ensureProfit() {
     if (!pfInit) {
         pfInit = true;
-        P.loadUsd().then(() => ui.active && ui.tab !== 'stock' && renderProfit());
+        P.loadUsd().then(() => ui.active && (ui.tab === 'asset' ? scheduleRender() : ui.tab !== 'stock' && renderProfit()));
         P.loadCachedCharts();
     }
     P.loadDividends().then((got) => {
@@ -496,6 +517,60 @@ function ensureProfit() {
         if (ui.active && ui.tab !== 'stock') renderProfit();
     });
     P.scheduleCharts(800);
+}
+
+/* ================= 資產負債（移植 iKDx Finance.vue 的資產分頁；內容區見 asset-ui.js） ================= */
+// iKDx 的「累計資產」在頁面最下方；這裡放到和「目前價差」同一個摘要卡位置：累計資產 = 持股市值 + 手動資產（不扣負債）
+let asInit = false;
+function ensureAssets() {
+    if (!asInit) {
+        asInit = true;
+        A.init()
+            .then(() => ui.active && ui.tab === 'asset' && render())
+            .catch((e) => {
+                console.error('[picks] 載入資產失敗', e);
+                toast(t('資產資料載入失敗'));
+            });
+    }
+    ensureProfit(); // 持股市值、走勢、歷年結算都來自價差的資料
+}
+function renderAssets() {
+    const tot = AU.render(body);
+    updAssetSum(tot);
+}
+function updAssetSum(tot) {
+    const sum = el.querySelector('.pk-sum');
+    sum.dataset.tab = 'asset';
+    sum.querySelector('.sl').textContent = t('累計資產');
+    const sv = sum.querySelector('.sv');
+    clearSumClick(sv);
+    if (!sv.querySelector('.pf-sv')) {
+        sv.className = 'sv pf';
+        sv.innerHTML = '<button class="pf-sv" data-sum="total"></button><span class="pf-rt"></span>';
+        pfShown = { k: '', v: 0 };
+    }
+    const btn = sv.querySelector('.pf-sv'),
+        rt = sv.querySelector('.pf-rt');
+    rt.innerHTML = '';
+    const today = AD.todayChange().total;
+    sum.querySelector('.sr').innerHTML = `<button class="pf-chip-t" data-sum="today">${t('今')} <b class="${PT.vcls(today)}">${esc(fmtMoney(today))}</b></button>`;
+    // 子篩選的位置：淨資產・負債率（iKDx 資產負債直方圖的標題）
+    el.querySelector('.pk-sub').innerHTML = `<span class="as-net"><span class="lf">${t('淨資產')}</span><span class="ls">${t('淨值')}</span><b>${esc(fmtMoney(tot.net).replace(/^\+/, ''))}</b><i></i><span class="lf">${t('負債率')}</span><span class="ls">${t('負債')}</span><b>${tot.leverage.toFixed(1)}%</b></span>`;
+    btn.className = 'pf-sv as-sv';
+    const value = tot.assets;
+    const text = `$ ${Math.round(value).toLocaleString('en-US')}`;
+    fitSum(btn, rt, text);
+    if (pfShown.k !== 'asset' || pfShown.v !== value) {
+        PD.animateNum(btn, value, (v) => esc(`$ ${Math.round(v).toLocaleString('en-US')}`), pfShown.k === 'asset' ? pfShown.v : 0);
+        pfShown = { k: 'asset', v: value };
+    }
+}
+function onAssetSumClick(b) {
+    if (b.dataset.sum === 'today') {
+        const d = AD.todayChange();
+        return PD.todayDialog({ title: `📅 ${t('今日資產增減明細')}`, total: d.total, items: d.stocks, manual: d.manual });
+    }
+    ADlg.sumDialog(AD.totals());
 }
 
 // 摘要卡：價差 = 累計價差 / 報酬率 / 今日價差；股利 = 累積股利 / 今年股利（點金額、點「今」「今年」都會開明細）
@@ -570,14 +645,23 @@ function fitSum(btn, rt, text) {
     };
     const padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0); // 徽章底色的左右內距也要算進去
     const room = (withRate) => sv.clientWidth - (withRate && rt.innerHTML ? rt.offsetWidth + 6 : 0) - 2 - padX;
-    for (let px = max; px >= 15; px--) if (width(px) <= room(true)) return void (btn.style.fontSize = `${px}px`);
+    // canvas 量的寬度不含等寬數字（tabular-nums），實際字會寬一點：放進最終文字後若還是溢出就再縮
+    const set = (px, min) => {
+        btn.style.fontSize = `${px}px`;
+        const keep = btn.innerHTML;
+        btn.textContent = text;
+        while (px > min && btn.scrollWidth > btn.clientWidth + 0.5) btn.style.fontSize = `${--px}px`;
+        btn.innerHTML = keep;
+    };
+    for (let px = max; px >= 15; px--) if (width(px) <= room(true)) return set(px, 13);
     rt.hidden = true;
-    for (let px = max; px >= 13; px--) if (width(px) <= room(false)) return void (btn.style.fontSize = `${px}px`);
+    for (let px = max; px >= 13; px--) if (width(px) <= room(false)) return set(px, 13);
     btn.style.fontSize = '13px';
 }
 function onSumClick(e) {
     const b = e.target.closest('[data-sum]');
     if (!b) return;
+    if (ui.tab === 'asset') return onAssetSumClick(b);
     if (ui.tab === 'stock') {
         if (b.dataset.sum !== 'rec') return;
         // 全部 → 個股詳情；長期 → 個股詳情的「未來展望」分頁；左側只看清單
@@ -656,6 +740,19 @@ function render() {
     if (!el || !ui.active) return;
     applyTheme();
     updChips();
+    if (ui.tab === 'asset') {
+        body.classList.add('list', 'pf', 'as');
+        ensureAssets();
+        renderAssets();
+        ui.openId = null;
+        updStatus();
+        return;
+    }
+    if (body.classList.contains('as')) {
+        body.classList.remove('as');
+        AU.destroy();
+        body.innerHTML = '';
+    }
     const arr = store.list();
     const rates = arr.map((s) => s.trade?.holdingStats?.returnRate).filter(num);
     rateRange = { min: Math.min(0, ...rates), max: Math.max(0, ...rates) };
@@ -703,6 +800,7 @@ function onStoreChange(id) {
     const s = store.get(id);
     const sel = `[data-id="${CSS.escape(id)}"]`;
     if (ui.tab !== 'stock') {
+        // 價差 / 股利 / 資產：更新完才重畫；交易、股價變了要重算下方圖表
         // 價差 / 股利：更新完才重畫列表；交易、股價變了要重算下方圖表
         if (!s?._busy) {
             P.scheduleCharts();
@@ -748,6 +846,11 @@ function onBodyClick(e) {
         suppressClick = false;
         e.preventDefault();
         return;
+    }
+    if (ui.tab === 'asset') {
+        // 右滑露出的動作按鈕以外的地方：先收回
+        if (ui.openId && !e.target.closest('.pk-acts')) return closeActs();
+        return AU.onClick(e, { closeActs, openStock: (id) => store.get(id) && openDetail(store.get(id)) });
     }
     if (ui.tab !== 'stock') return onProfitClick(e);
     const th = e.target.closest('th[data-sort]');
@@ -836,9 +939,10 @@ function hideActsLater(card) {
 /* ================= 手機手勢：右滑露出動作、左滑換圖 ================= */
 let g = null;
 function onPointerDown(e) {
-    if (desktop.matches || ui.view !== 'card' || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    if (desktop.matches || (ui.view !== 'card' && ui.tab !== 'asset') || (e.pointerType === 'mouse' && e.button !== 0)) return;
     const card = e.target.closest('.pk-card');
     if (!card) return;
+    if (card.classList.contains('auto')) return; // 持股自動資產沒有動作按鈕
     // 動作按鈕區（交易記錄 / 策略 / 刪除 / 更多）只有在露出的狀態下才能從它上面左滑收回；沒露出時它在卡片後面，本來就按不到
     if (e.target.closest('.pk-acts') && ui.openId !== card.dataset.id) return;
     g = { card, id: card.dataset.id, x0: e.clientX, y0: e.clientY, mode: null, pid: e.pointerId, dx: 0 };
@@ -856,12 +960,14 @@ function onPointerMove(e) {
         const open = ui.openId === g.id;
         if (ui.openId && !open) closeActs();
         const ci = chartIdx(g.id);
+        // 資產卡片沒有圖表可換：只有右滑露出動作按鈕
+        if (g.card.classList.contains('as-card') && !open && dx < 0) return cleanup();
         g.mode = open ? 'acts' : dx > 0 && ci === 0 ? 'acts' : 'chart';
         g.tm = e.timeStamp; // 手勢開始的時間（用事件的硬體時間戳，主執行緒卡頓不會讓速度算慢），放開時用來算甩動速度
         g.base = open ? ACT_W : 0;
         g.main = g.card.querySelector('.pk-main');
         g.track = g.card.querySelector('.pk-track');
-        g.w = g.track.parentElement.clientWidth;
+        g.w = g.track?.parentElement.clientWidth || 0; // 資產卡片沒有圖表軌道
         (g.mode === 'acts' ? g.main : g.track).classList.add('drag');
         if (g.mode === 'acts') g.card.classList.add('acts-on');
         // 先把相鄰的圖畫好
@@ -993,13 +1099,25 @@ function deactivate() {
     if (el) el.hidden = true;
 }
 
+// 個股（picks）與資產負債（balance）共用這個圖層：資產負債時分頁固定為 'asset'，回到個股時還原上次的分頁
 function onLayer(layer) {
-    if (layer === 'picks') activate();
-    else if (ui.active) deactivate();
+    if (layer === 'picks' || layer === 'balance') {
+        const changed = ui.layer !== layer;
+        ui.layer = layer;
+        ui.tab = layer === 'balance' ? 'asset' : LS.get('picksTab', 'stock');
+        if (!['stock', 'diff', 'div', 'asset'].includes(ui.tab)) ui.tab = 'stock';
+        if (changed && ui.active) {
+            closeAllDialogs();
+            closeAllViews();
+            closeDetail();
+            PC.hideTip();
+        }
+        activate();
+    } else if (ui.active) deactivate();
 }
 window.addEventListener('stockv:layer', (e) => onLayer(e.detail?.layer));
 // 「紅漲綠跌」在設定裡切換（同一頁用 stockv:prefs，其它分頁用 storage 事件）
 window.addEventListener('stockv:prefs', () => ui.active && render());
 window.addEventListener('storage', (e) => e.key === 'redUp' && ui.active && render());
 if (document.documentElement.dataset.layer) onLayer(document.documentElement.dataset.layer);
-window.StockVPicks = { refresh: () => store.refresh(), store };
+window.StockVPicks = { refresh: () => store.refresh(), store, assets: A };
