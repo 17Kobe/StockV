@@ -1,0 +1,485 @@
+{
+    "2330": {
+        "id": "2330",
+        "order": 1000,
+        "name": "台積電",
+        "type": "twse",
+        "policy": {
+            "settings": {
+                "buy": [
+                    {
+                        "method": "kd_gold",
+                        "limit": 37
+                    },
+                    {
+                        "method": "kd_w",
+                        "limit": 2
+                    },
+                    {
+                        "method": "previous_buy_down",
+                        "limit": 5
+                    }
+                ],
+                "sell": [
+                    {
+                        "method": "rsi_m",
+                        "limit": 2
+                    },
+                    {
+                        "method": "kd_dead",
+                        "limit": 85
+                    },
+                    {
+                        "method": "rsi_over_bought",
+                        "limit": 96
+                    },
+                    {
+                        "method": "earn",
+                        "limit": 0
+                    },
+                    {
+                        "method": "previous_sell_up",
+                        "limit": 5
+                    }
+                ],
+                "sell1_ratio": 0,
+                "sell2_ratio": 0.1,
+                "operationType": "long"
+            }
+        },
+        "trade": {
+            "holding": [
+                {
+                    "price": 1875,
+                    "shares": 5,
+                    "type": "buy",
+                    "date": "2026-03-19"
+                },
+                {
+                    "price": 1870,
+                    "shares": 5,
+                    "type": "buy",
+                    "date": "2026-03-24"
+                },
+                {
+                    "price": 1835,
+                    "shares": 5,
+                    "type": "buy",
+                    "date": "2026-03-24"
+                },
+                {
+                    "price": 1845,
+                    "shares": 5,
+                    "type": "buy",
+                    "date": "2026-03-26"
+                },
+                {
+                    "price": 1780,
+                    "shares": 5,
+                    "type": "buy",
+                    "date": "2026-03-31"
+                },
+                {
+                    "price": 1820,
+                    "shares": 10,
+                    "type": "buy",
+                    "date": "2026-04-02"
+                },
+                {
+                    "price": 2390,
+                    "shares": 1,
+                    "type": "buy",
+                    "date": "2026-09-14"
+                },
+                {
+                    "price": 2440,
+                    "shares": 1,
+                    "type": "buy",
+                    "date": "2026-10-16"
+                },
+                {
+                    "price": 2395,
+                    "shares": 1,
+                    "type": "buy",
+                    "date": "2026-10-19"
+                }
+            ]
+        }
+    },
+    "QQQ": {
+        "id": "QQQ",
+        "order": 2000,
+        "name": "QQQ",
+        "type": "us_etf",
+        "currency": "USD",
+        "policy": {
+            "settings": {
+                "buy": [
+                    {
+                        "method": "kd_gold",
+                        "limit": 64
+                    },
+                    {
+                        "method": "kd_w",
+                        "limit": 2
+                    }
+                ],
+                "sell": [
+                    {
+                        "method": "rsi_m",
+                        "limit": 2
+                    },
+                    {
+                        "method": "kd_dead",
+                        "limit": 82
+                    }
+                ],
+                "sell1_ratio": 0,
+                "sell2_ratio": 0.1,
+                "operationType": "long"
+            }
+        },
+        "trade": {
+            "holding": [
+                {
+                    "price": 599.96,
+                    "shares": 0.50004,
+                    "type": "buy",
+                    "date": "2026-03-17"
+                },
+                {
+                    "price": 589.3,
+                    "shares": 0.50908,
+                    "type": "buy",
+                    "date": "2026-03-20"
+                },
+                {
+                    "price": 589.14,
+                    "shares": 0.3948,
+                    "type": "buy",
+                    "date": "2026-03-25"
+                },
+                {
+                    "price": 570.6,
+                    "shares": 0.35051,
+                    "type": "buy",
+                    "date": "2026-03-27"
+                },
+                {
+                    "price": 567.14,
+                    "shares": 0.17632,
+                    "type": "buy",
+                    "date": "2026-03-31"
+                },
+                {
+                    "price": 581.87,
+                    "shares": 0.17186,
+                    "type": "buy",
+                    "date": "2026-04-02"
+                },
+                {
+                    "price": 574.19,
+                    "shares": 0.17416,
+                    "type": "buy",
+                    "date": "2026-04-03"
+                },
+                {
+                    "price": 717.92,
+                    "shares": 0.13929,
+                    "type": "buy",
+                    "date": "2026-06-08"
+                },
+                {
+                    "price": 644.1882,
+                    "shares": 0.155235,
+                    "type": "buy",
+                    "date": "2026-11-23"
+                }
+            ]
+        }
+    },
+    "NVDA": {
+        "id": "NVDA",
+        "order": 3000,
+        "name": "輝達",
+        "type": "us_stock",
+        "currency": "USD",
+        "policy": {
+            "settings": {
+                "buy": [
+                    {
+                        "method": "kd_gold",
+                        "limit": 43
+                    },
+                    {
+                        "method": "kd_w",
+                        "limit": 2
+                    }
+                ],
+                "sell": [
+                    {
+                        "method": "rsi_m",
+                        "limit": 2
+                    },
+                    {
+                        "method": "kd_dead",
+                        "limit": 80
+                    }
+                ],
+                "sell1_ratio": 0.33,
+                "sell2_ratio": 1,
+                "operationType": ""
+            }
+        },
+        "trade": {
+            "holding": [
+                {
+                    "price": 185,
+                    "shares": 1.62164,
+                    "type": "buy",
+                    "date": "2026-03-17"
+                },
+                {
+                    "price": 174.84,
+                    "shares": 1.14391,
+                    "type": "buy",
+                    "date": "2026-03-24"
+                },
+                {
+                    "price": 169.26,
+                    "shares": 1.1816,
+                    "type": "buy",
+                    "date": "2026-03-31"
+                },
+                {
+                    "price": 176,
+                    "shares": 1.13638,
+                    "type": "buy",
+                    "date": "2026-04-02"
+                },
+                {
+                    "price": 210,
+                    "shares": 0.4762,
+                    "type": "buy",
+                    "date": "2026-06-08"
+                },
+                {
+                    "price": 194.266,
+                    "shares": 0.51477,
+                    "type": "buy",
+                    "date": "2026-07-01"
+                }
+            ]
+        }
+    },
+    "MSFT": {
+        "id": "MSFT",
+        "order": 4000,
+        "name": "微軟",
+        "type": "us_stock",
+        "currency": "USD",
+        "policy": {
+            "settings": {
+                "buy": [
+                    {
+                        "method": "kd_gold",
+                        "limit": 62
+                    },
+                    {
+                        "method": "kd_w",
+                        "limit": 2
+                    }
+                ],
+                "sell": [
+                    {
+                        "method": "rsi_m",
+                        "limit": 2
+                    },
+                    {
+                        "method": "kd_dead",
+                        "limit": 80
+                    }
+                ],
+                "sell1_ratio": 0,
+                "sell2_ratio": 0.1,
+                "operationType": "long"
+            }
+        },
+        "trade": {
+            "holding": [
+                {
+                    "price": 404.94,
+                    "shares": 0.740855,
+                    "type": "buy",
+                    "date": "2026-05-01"
+                },
+                {
+                    "price": 407.42,
+                    "shares": 1.22724,
+                    "type": "buy",
+                    "date": "2026-05-06"
+                },
+                {
+                    "price": 420,
+                    "shares": 0.47619,
+                    "type": "buy",
+                    "date": "2026-05-07"
+                },
+                {
+                    "price": 414.1,
+                    "shares": 0.724465,
+                    "type": "buy",
+                    "date": "2026-06-08"
+                },
+                {
+                    "price": 377.815,
+                    "shares": 0.264685,
+                    "type": "buy",
+                    "date": "2026-07-01"
+                }
+            ]
+        }
+    },
+    "F00001EM6G": {
+        "id": "F00001EM6G",
+        "order": 5000,
+        "name": "元大2至10年投資級企業債券基金",
+        "type": "fund",
+        "policy": {
+            "settings": {
+                "buy": [
+                    {
+                        "method": "kd_gold",
+                        "limit": 54
+                    },
+                    {
+                        "method": "kd_w",
+                        "limit": 2
+                    },
+                    {
+                        "method": "previous_buy_down",
+                        "limit": 5
+                    },
+                    {
+                        "method": "annual_fixed_date_buy",
+                        "limit": "01/18"
+                    }
+                ],
+                "sell": [
+                    {
+                        "method": "rsi_m",
+                        "limit": 2
+                    },
+                    {
+                        "method": "kd_dead",
+                        "limit": 77
+                    },
+                    {
+                        "method": "rsi_over_bought",
+                        "limit": 87
+                    },
+                    {
+                        "method": "earn",
+                        "limit": 0
+                    },
+                    {
+                        "method": "previous_sell_up",
+                        "limit": 5
+                    }
+                ],
+                "sell1_ratio": 0,
+                "sell2_ratio": 0.1,
+                "operationType": "half"
+            }
+        },
+        "trade": {
+            "holding": [
+                {
+                    "price": 9.3875,
+                    "shares": 2062.8,
+                    "type": "buy",
+                    "date": "2026-03-26"
+                },
+                {
+                    "price": 9.5395,
+                    "shares": 1048.2,
+                    "type": "buy",
+                    "date": "2026-06-02"
+                }
+            ]
+        }
+    },
+    "USD": {
+        "id": "USD",
+        "order": 10000,
+        "name": "美元匯率",
+        "type": "currency",
+        "hidden": true,
+        "policy": {
+            "settings": {
+                "buy": [
+                    {
+                        "method": "kd_gold",
+                        "limit": 39
+                    },
+                    {
+                        "method": "kd_w",
+                        "limit": 2
+                    },
+                    {
+                        "method": "previous_buy_down",
+                        "limit": 5
+                    }
+                ],
+                "sell": [
+                    {
+                        "method": "rsi_m",
+                        "limit": 2
+                    },
+                    {
+                        "method": "kd_dead",
+                        "limit": 77
+                    },
+                    {
+                        "method": "rsi_over_bought",
+                        "limit": 97
+                    },
+                    {
+                        "method": "earn",
+                        "limit": 0
+                    },
+                    {
+                        "method": "previous_sell_up",
+                        "limit": 5
+                    }
+                ],
+                "sell1_ratio": 0.33,
+                "sell2_ratio": 1,
+                "operationType": ""
+            }
+        }
+    },
+    "TAIEX": {
+        "id": "TAIEX",
+        "order": 11000,
+        "name": "加權指數",
+        "type": "index",
+        "hidden": true
+    },
+    "SP500": {
+        "id": "SP500",
+        "order": 12000,
+        "name": "S&P 500",
+        "type": "index",
+        "hidden": true,
+        "currency": "USD"
+    },
+    "SOX": {
+        "id": "SOX",
+        "order": 13000,
+        "name": "費城半導體",
+        "type": "index",
+        "hidden": true,
+        "currency": "USD"
+    }
+}

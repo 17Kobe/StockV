@@ -1,0 +1,52 @@
+[
+    {
+        "id": "default::china_telecom_stock",
+        "name": "中華電存股",
+        "type": "無",
+        "amount": 837980,
+        "icon": "mdi:chart-line",
+        "color": "#1976d2",
+        "isDebt": false,
+        "order": 1
+    },
+    {
+        "id": "default::jianglai_bank_saving",
+        "name": "將來銀活存",
+        "type": "現金",
+        "amount": 0,
+        "icon": "mdi:bank",
+        "color": "#388e3c",
+        "isDebt": false,
+        "order": 2
+    },
+    {
+        "id": "default::yushan_bank_saving",
+        "name": "玉山銀行活存",
+        "type": "現金",
+        "amount": 2389,
+        "icon": "mdi:bank",
+        "color": "#ffa726",
+        "isDebt": false,
+        "order": 3
+    },
+    {
+        "id": "default::changhua_mortgage",
+        "name": "彰銀房貸",
+        "type": "負債",
+        "amount": 1332388,
+        "icon": "mdi:home-minus",
+        "color": "#f44336",
+        "isDebt": true,
+        "order": 4
+    },
+    {
+        "id": "default::jianglai_car_loan",
+        "name": "將來車貸",
+        "type": "負債",
+        "amount": 114430,
+        "icon": "mdi:credit-card",
+        "color": "#e91e63",
+        "isDebt": true,
+        "order": 5
+    }
+]

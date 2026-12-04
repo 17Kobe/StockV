@@ -23,6 +23,7 @@ import * as A from './asset-store.js';
 import * as AU from './asset-ui.js';
 import * as AD from './asset-data.js';
 import * as ADlg from './asset-dialogs.js';
+import { openXd, XD_HASH } from './xd.js';
 import {
     t,
     esc,
@@ -1120,6 +1121,15 @@ function onLayer(layer) {
         activate();
     } else if (ui.active) deactivate();
 }
+// 開發者工具（iKDx 的 #/xd）：網址是 #/xd 時開對話框。對話框的配色變數掛在 #picks 上，所以還沒建過 #picks 要先建
+function syncXd() {
+    if (location.hash !== XD_HASH) return;
+    if (!el) build();
+    applyTheme();
+    openXd();
+}
+window.addEventListener('hashchange', syncXd);
+syncXd();
 window.addEventListener('stockv:layer', (e) => onLayer(e.detail?.layer));
 // 「紅漲綠跌」在設定裡切換（同一頁用 stockv:prefs，其它分頁用 storage 事件）
 window.addEventListener('stockv:prefs', () => ui.active && render());

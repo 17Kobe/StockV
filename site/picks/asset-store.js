@@ -163,6 +163,35 @@ export function reorder(ids) {
     });
     save();
 }
+/**
+ * 用一份預設清單整個取代目前的資產 / 負債（iKDx loadDefaultList1 / 2）：
+ * 與舊金額有差的項目寫一筆「載入預設資產清單」變動記錄，並立刻存檔與記錄今天的快照
+ * @param {object[]} list default_asset_list_*.json
+ * @param {string} label 變動記錄的說明，例如「載入預設資產清單1」
+ * @returns {Promise<number>} 載入的項目數
+ */
+export async function loadDefault(list, label) {
+    if (!Array.isArray(list)) throw new Error(`loadDefault: 資產清單必須是陣列（收到 ${typeof list}）`);
+    await init();
+    const oldAmount = new Map(items.map((x) => [String(x.id), Number(x.amount) || 0]));
+    items = list.map((x, i) => ({ ...x, id: x.id ?? `a${Date.now().toString(36)}${i}` }));
+    const stamp = nowStamp();
+    for (const it of items) {
+        const newAmount = Number(it.amount) || 0;
+        const old = oldAmount.get(String(it.id)) ?? 0;
+        const delta = newAmount - old;
+        if (Math.abs(delta) < 1) continue;
+        (itemHistory[it.id] ||= []).push({ id: Date.now() + Math.random(), timestamp: stamp, type: 'initial_load', oldAmount: old, newAmount, delta, description: label });
+    }
+    undoStack.length = 0;
+    redoStack.length = 0;
+    clearTimeout(saveT); // 之前排隊中的存檔不用了，這裡直接寫（寫入失敗要讓呼叫端看到，不走會吞錯誤的 flush）
+    saveT = 0;
+    await Promise.all([putToDb('meta', { key: KEY.list, list: clone(items) }), putToDb('meta', { key: KEY.items, map: itemHistory })]);
+    recordSnapshot();
+    emit();
+    return items.length;
+}
 export function undo() {
     if (!undoStack.length) return;
     redoStack.push(clone(items));

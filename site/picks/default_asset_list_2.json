@@ -1,0 +1,12 @@
+[
+    {
+        "id": "default::cash",
+        "name": "將來銀活存",
+        "type": "現金",
+        "amount": 73135,
+        "icon": "mdi:bank",
+        "color": "#ffa726",
+        "isDebt": false,
+        "order": 1
+    }
+]

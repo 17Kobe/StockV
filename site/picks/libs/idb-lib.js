@@ -74,3 +74,16 @@ export function putManyToDb(storeName, records) {
 export function deleteFromDb(storeName, id) {
     return run(storeName, 'readwrite', (s) => s.delete(id));
 }
+
+export function clearDb(storeName) {
+    return run(storeName, 'readwrite', (s) => s.clear());
+}
+
+/** 同一個交易裡清空再寫入全部：要嘛整份換掉，要嘛（失敗時）維持原狀，不會留下一半 */
+export function replaceAllInDb(storeName, records) {
+    const stamp = new Date().toISOString();
+    return run(storeName, 'readwrite', (s) => {
+        s.clear();
+        for (const r of records) s.put({ ...r, updated_at: stamp });
+    });
+}

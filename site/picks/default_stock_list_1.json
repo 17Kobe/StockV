@@ -1,0 +1,3166 @@
+{
+    "1215": {
+        "id": "1215",
+        "order": 26000,
+        "name": "卜蜂",
+        "type": "twse",
+        "policy": {
+            "settings": {
+                "buy": [
+                    {
+                        "method": "kd_gold",
+                        "limit": 45
+                    },
+                    {
+                        "method": "kd_w",
+                        "limit": 2
+                    },
+                    {
+                        "method": "previous_buy_down",
+                        "limit": 5
+                    }
+                ],
+                "sell": [
+                    {
+                        "method": "rsi_m",
+                        "limit": 2
+                    },
+                    {
+                        "method": "kd_dead",
+                        "limit": 77
+                    },
+                    {
+                        "method": "rsi_over_bought",
+                        "limit": 95
+                    },
+                    {
+                        "method": "earn",
+                        "limit": 0
+                    },
+                    {
+                        "method": "previous_sell_up",
+                        "limit": 5
+                    }
+                ],
+                "sell1_ratio": 0.33,
+                "sell2_ratio": 1,
+                "operationType": ""
+            }
+        }
+    },
+    "2308": {
+        "id": "2308",
+        "order": 14000,
+        "name": "台達電",
+        "type": "twse",
+        "policy": {
+            "settings": {
+                "buy": [
+                    {
+                        "method": "kd_gold",
+                        "limit": 53
+                    },
+                    {
+                        "method": "kd_w",
+                        "limit": 2
+                    },
+                    {
+                        "method": "previous_buy_down",
+                        "limit": 5
+                    },
+                    {
+                        "method": "annual_fixed_date_buy",
+                        "limit": "05/11"
+                    }
+                ],
+                "sell": [
+                    {
+                        "method": "rsi_m",
+                        "limit": 2
+                    },
+                    {
+                        "method": "kd_dead",
+                        "limit": 81
+                    },
+                    {
+                        "method": "rsi_over_bought",
+                        "limit": 87
+                    },
+                    {
+                        "method": "earn",
+                        "limit": 0
+                    },
+                    {
+                        "method": "previous_sell_up",
+                        "limit": 5
+                    }
+                ],
+                "sell1_ratio": 0.33,
+                "sell2_ratio": 1,
+                "operationType": "trade"
+            }
+        },
+        "trade": {
+            "holding": [
+                {
+                    "price": 1220,
+                    "shares": 0,
+                    "type": "buy",
+                    "date": "2026-11-04"
+                }
+            ]
+        }
+    },
+    "2317": {
+        "id": "2317",
+        "order": 24000,
+        "name": "鴻海",
+        "type": "twse",
+        "policy": {
+            "settings": {
+                "buy": [
+                    {
+                        "method": "kd_gold",
+                        "limit": 30
+                    },
+                    {
+                        "method": "kd_w",
+                        "limit": 2
+                    },
+                    {
+                        "method": "previous_buy_down",
+                        "limit": 5
+                    }
+                ],
+                "sell": [
+                    {
+                        "method": "rsi_m",
+                        "limit": 2
+                    },
+                    {
+                        "method": "kd_dead",
+                        "limit": 74
+                    },
+                    {
+                        "method": "rsi_over_bought",
+                        "limit": 97
+                    },
+                    {
+                        "method": "earn",
+                        "limit": 0
+                    },
+                    {
+                        "method": "previous_sell_up",
+                        "limit": 5
+                    }
+                ],
+                "sell1_ratio": 0.33,
+                "sell2_ratio": 1,
+                "operationType": ""
+            }
+        }
+    },
+    "2330": {
+        "id": "2330",
+        "order": 1000,
+        "name": "台積電",
+        "type": "twse",
+        "policy": {
+            "settings": {
+                "buy": [
+                    {
+                        "method": "kd_gold",
+                        "limit": 37
+                    },
+                    {
+                        "method": "kd_w",
+                        "limit": 2
+                    },
+                    {
+                        "method": "previous_buy_down",
+                        "limit": 5
+                    },
+                    {
+                        "method": "kd_k_value",
+                        "limit": 68
+                    }
+                ],
+                "sell": [
+                    {
+                        "method": "rsi_m",
+                        "limit": 2
+                    },
+                    {
+                        "method": "kd_dead",
+                        "limit": 85
+                    },
+                    {
+                        "method": "rsi_over_bought",
+                        "limit": 96
+                    },
+                    {
+                        "method": "earn",
+                        "limit": 0
+                    },
+                    {
+                        "method": "previous_sell_up",
+                        "limit": 5
+                    }
+                ],
+                "sell1_ratio": 0,
+                "sell2_ratio": 0.1,
+                "operationType": "long"
+            }
+        },
+        "trade": {
+            "holding": [
+                {
+                    "price": 842,
+                    "shares": 20,
+                    "type": "buy",
+                    "date": "2024-05-31"
+                },
+                {
+                    "price": 962,
+                    "shares": 30,
+                    "type": "buy",
+                    "date": "2024-06-19"
+                },
+                {
+                    "price": 929,
+                    "shares": 10,
+                    "type": "buy",
+                    "date": "2024-07-26"
+                },
+                {
+                    "price": 925,
+                    "shares": 10,
+                    "type": "buy",
+                    "date": "2024-08-09"
+                },
+                {
+                    "price": 961,
+                    "shares": 10,
+                    "type": "buy",
+                    "date": "2024-08-21"
+                },
+                {
+                    "price": 897,
+                    "shares": 10,
+                    "type": "buy",
+                    "date": "2024-09-04"
+                },
+                {
+                    "price": 1010,
+                    "shares": 15,
+                    "type": "buy",
+                    "date": "2025-03-06"
+                },
+                {
+                    "price": 876,
+                    "shares": 10,
+                    "type": "buy",
+                    "date": "2025-04-11"
+                },
+                {
+                    "price": 877,
+                    "shares": 10,
+                    "type": "buy",
+                    "date": "2025-04-15"
+                },
+                {
+                    "price": 857,
+                    "shares": 10,
+                    "type": "buy",
+                    "date": "2025-04-16"
+                },
+                {
+                    "price": 855,
+                    "shares": 10,
+                    "type": "buy",
+                    "date": "2025-04-18"
+                },
+                {
+                    "price": 827,
+                    "shares": 10,
+                    "type": "buy",
+                    "date": "2025-04-22"
+                },
+                {
+                    "price": 1145,
+                    "shares": 15,
+                    "type": "buy",
+                    "date": "2025-08-23"
+                },
+                {
+                    "price": 1155,
+                    "shares": 10,
+                    "type": "buy",
+                    "date": "2025-09-01"
+                },
+                {
+                    "price": 1225,
+                    "shares": 20,
+                    "type": "buy",
+                    "date": "2025-09-10"
+                },
+                {
+                    "price": 1480,
+                    "shares": 5,
+                    "type": "buy",
+                    "date": "2025-11-05"
+                },
+                {
+                    "price": 1460,
+                    "shares": 5,
+                    "type": "buy",
+                    "date": "2025-11-07"
+                },
+                {
+                    "price": 1435,
+                    "shares": 5,
+                    "type": "buy",
+                    "date": "2025-11-14"
+                },
+                {
+                    "price": 1395,
+                    "shares": 5,
+                    "type": "buy",
+                    "date": "2025-11-21"
+                },
+                {
+                    "price": 1885,
+                    "shares": 5,
+                    "type": "buy",
+                    "date": "2026-03-01"
+                },
+                {
+                    "price": 1790,
+                    "shares": 5,
+                    "type": "buy",
+                    "date": "2026-03-09"
+                },
+                {
+                    "price": 1915,
+                    "shares": 5,
+                    "type": "buy",
+                    "date": "2026-03-11"
+                },
+                {
+                    "price": 1895,
+                    "shares": 5,
+                    "type": "buy",
+                    "date": "2026-03-12"
+                },
+                {
+                    "price": 1875,
+                    "shares": 5,
+                    "type": "buy",
+                    "date": "2026-03-19"
+                },
+                {
+                    "price": 1780,
+                    "shares": 5,
+                    "type": "buy",
+                    "date": "2026-03-31"
+                },
+                {
+                    "price": 2375,
+                    "shares": 2,
+                    "type": "buy",
+                    "date": "2026-07-17"
+                },
+                {
+                    "price": 2345,
+                    "shares": 2,
+                    "type": "buy",
+                    "date": "2026-07-27"
+                },
+                {
+                    "price": 2390,
+                    "shares": 1,
+                    "type": "buy",
+                    "date": "2026-09-14"
+                },
+                {
+                    "price": 2440,
+                    "shares": 1,
+                    "type": "buy",
+                    "date": "2026-10-16"
+                },
+                {
+                    "price": 2395,
+                    "shares": 1,
+                    "type": "buy",
+                    "date": "2026-10-19"
+                },
+                {
+                    "price": 2285,
+                    "shares": 1,
+                    "type": "buy",
+                    "date": "2026-11-09"
+                },
+                {
+                    "price": 2190,
+                    "shares": 1,
+                    "type": "buy",
+                    "date": "2026-11-18"
+                },
+                {
+                    "price": 2005,
+                    "shares": 1,
+                    "type": "buy",
+                    "date": "2026-11-23"
+                },
+                {
+                    "price": 2155,
+                    "shares": 1,
+                    "type": "buy",
+                    "date": "2026-11-26"
+                }
+            ]
+        }
+    },
+    "2412": {
+        "id": "2412",
+        "order": 25000,
+        "name": "中華電",
+        "type": "twse",
+        "policy": {
+            "settings": {
+                "buy": [
+                    {
+                        "method": "kd_gold",
+                        "limit": 62
+                    },
+                    {
+                        "method": "kd_w",
+                        "limit": 2
+                    },
+                    {
+                        "method": "previous_buy_down",
+                        "limit": 5
+                    },
+                    {
+                        "method": "annual_fixed_date_buy",
+                        "limit": "10/29"
+                    }
+                ],
+                "sell": [
+                    {
+                        "method": "rsi_m",
+                        "limit": 2
+                    },
+                    {
+                        "method": "kd_dead",
+                        "limit": 87
+                    },
+                    {
+                        "method": "rsi_over_bought",
+                        "limit": 92
+                    },
+                    {
+                        "method": "earn",
+                        "limit": 0
+                    },
+                    {
+                        "method": "previous_sell_up",
+                        "limit": 5
+                    }
+                ],
+                "sell1_ratio": 0.33,
+                "sell2_ratio": 1,
+                "operationType": ""
+            }
+        }
+    },
+    "2454": {
+        "id": "2454",
+        "order": 2000,
+        "name": "聯發科",
+        "type": "twse",
+        "policy": {
+            "settings": {
+                "buy": [
+                    {
+                        "method": "kd_gold",
+                        "limit": 62
+                    },
+                    {
+                        "method": "kd_w",
+                        "limit": 2
+                    },
+                    {
+                        "method": "previous_buy_down",
+                        "limit": 5
+                    },
+                    {
+                        "method": "annual_fixed_date_buy",
+                        "limit": "05/13"
+                    },
+                    {
+                        "method": "kd_k_value",
+                        "limit": 36
+                    }
+                ],
+                "sell": [
+                    {
+                        "method": "rsi_m",
+                        "limit": 2
+                    },
+                    {
+                        "method": "kd_dead",
+                        "limit": 79
+                    },
+                    {
+                        "method": "rsi_over_bought",
+                        "limit": 90
+                    },
+                    {
+                        "method": "earn",
+                        "limit": 0
+                    },
+                    {
+                        "method": "previous_sell_up",
+                        "limit": 5
+                    },
+                    {
+                        "method": "rsi_value",
+                        "limit": 86
+                    }
+                ],
+                "sell1_ratio": 0,
+                "sell2_ratio": 0.2,
+                "operationType": "half"
+            }
+        },
+        "trade": {
+            "holding": [
+                {
+                    "price": 1115,
+                    "shares": 15,
+                    "type": "buy",
+                    "date": "2024-05-14"
+                },
+                {
+                    "price": 1255,
+                    "shares": 10,
+                    "type": "buy",
+                    "date": "2024-08-20"
+                },
+                {
+                    "price": 1140,
+                    "shares": 10,
+                    "type": "buy",
+                    "date": "2024-09-20"
+                },
+                {
+                    "price": 1295,
+                    "shares": 15,
+                    "type": "buy",
+                    "date": "2025-07-04"
+                },
+                {
+                    "price": 1385,
+                    "shares": 10,
+                    "type": "buy",
+                    "date": "2025-09-23"
+                },
+                {
+                    "price": 1295,
+                    "shares": 5,
+                    "type": "buy",
+                    "date": "2025-10-01"
+                },
+                {
+                    "price": 1300,
+                    "shares": 5,
+                    "type": "buy",
+                    "date": "2025-10-23"
+                },
+                {
+                    "price": 1305,
+                    "shares": 5,
+                    "type": "buy",
+                    "date": "2025-10-29"
+                },
+                {
+                    "price": 1285,
+                    "shares": 5,
+                    "type": "buy",
+                    "date": "2025-11-07"
+                },
+                {
+                    "price": 1275,
+                    "shares": 5,
+                    "type": "buy",
+                    "date": "2025-11-07"
+                },
+                {
+                    "price": 1250,
+                    "shares": 5,
+                    "type": "buy",
+                    "date": "2025-11-11"
+                }
+            ],
+            "priceDiffHistory": [
+                {
+                    "id": 1780643679546,
+                    "price": 4320,
+                    "shares": 15,
+                    "cost": 10365,
+                    "avgCostPrice": 691,
+                    "totalRevenue": 64800,
+                    "profit": 54435,
+                    "returnRate": 525.1808972503618,
+                    "type": "sell",
+                    "date": "2026-05-26",
+                    "sources": [
+                        {
+                            "buyDate": "2023-08-25",
+                            "buyPrice": 691,
+                            "totalBuyShares": 20,
+                            "soldShares": 15,
+                            "exchangeRate": 1
+                        }
+                    ]
+                },
+                {
+                    "id": 1780643757424,
+                    "price": 4690,
+                    "shares": 10,
+                    "cost": 11150,
+                    "avgCostPrice": 1115,
+                    "totalRevenue": 46900,
+                    "profit": 35750,
+                    "returnRate": 320.627802690583,
+                    "type": "sell",
+                    "date": "2026-05-27",
+                    "sources": [
+                        {
+                            "buyDate": "2024-05-14",
+                            "buyPrice": 1115,
+                            "totalBuyShares": 25,
+                            "soldShares": 10,
+                            "exchangeRate": 1
+                        }
+                    ]
+                }
+            ]
+        }
+    },
+    "2731": {
+        "id": "2731",
+        "order": 27000,
+        "name": "雄獅",
+        "type": "twse",
+        "policy": {
+            "settings": {
+                "buy": [
+                    {
+                        "method": "kd_gold",
+                        "limit": 61
+                    },
+                    {
+                        "method": "kd_w",
+                        "limit": 2
+                    },
+                    {
+                        "method": "previous_buy_down",
+                        "limit": 5
+                    }
+                ],
+                "sell": [
+                    {
+                        "method": "rsi_m",
+                        "limit": 2
+                    },
+                    {
+                        "method": "kd_dead",
+                        "limit": 63
+                    },
+                    {
+                        "method": "rsi_over_bought",
+                        "limit": 95
+                    },
+                    {
+                        "method": "earn",
+                        "limit": 0
+                    },
+                    {
+                        "method": "previous_sell_up",
+                        "limit": 5
+                    }
+                ],
+                "sell1_ratio": 0.33,
+                "sell2_ratio": 1,
+                "operationType": ""
+            }
+        }
+    },
+    "2885": {
+        "id": "2885",
+        "order": 13000,
+        "name": "元大金",
+        "type": "twse",
+        "policy": {
+            "settings": {
+                "buy": [
+                    {
+                        "method": "kd_gold",
+                        "limit": 56
+                    },
+                    {
+                        "method": "kd_w",
+                        "limit": 2
+                    },
+                    {
+                        "method": "previous_buy_down",
+                        "limit": 5
+                    },
+                    {
+                        "method": "annual_fixed_date_buy",
+                        "limit": "01/11"
+                    },
+                    {
+                        "method": "kd_k_value",
+                        "limit": 35
+                    }
+                ],
+                "sell": [
+                    {
+                        "method": "rsi_m",
+                        "limit": 2
+                    },
+                    {
+                        "method": "kd_dead",
+                        "limit": 81
+                    },
+                    {
+                        "method": "rsi_over_bought",
+                        "limit": 93
+                    },
+                    {
+                        "method": "earn",
+                        "limit": 0
+                    },
+                    {
+                        "method": "previous_sell_up",
+                        "limit": 5
+                    },
+                    {
+                        "method": "rsi_value",
+                        "limit": 90
+                    }
+                ],
+                "sell1_ratio": 0.25,
+                "sell2_ratio": 0.33,
+                "operationType": "half"
+            }
+        },
+        "trade": {
+            "holding": [
+                {
+                    "price": 32.15,
+                    "shares": 1000,
+                    "type": "buy",
+                    "date": "2025-08-13"
+                }
+            ]
+        }
+    },
+    "2891": {
+        "id": "2891",
+        "order": 23000,
+        "name": "中信金",
+        "type": "twse",
+        "policy": {
+            "settings": {
+                "buy": [
+                    {
+                        "method": "kd_gold",
+                        "limit": 58
+                    },
+                    {
+                        "method": "kd_w",
+                        "limit": 2
+                    },
+                    {
+                        "method": "previous_buy_down",
+                        "limit": 5
+                    }
+                ],
+                "sell": [
+                    {
+                        "method": "rsi_m",
+                        "limit": 2
+                    },
+                    {
+                        "method": "kd_dead",
+                        "limit": 86
+                    },
+                    {
+                        "method": "rsi_over_bought",
+                        "limit": 88
+                    },
+                    {
+                        "method": "earn",
+                        "limit": 0
+                    },
+                    {
+                        "method": "previous_sell_up",
+                        "limit": 5
+                    }
+                ],
+                "sell1_ratio": 0.33,
+                "sell2_ratio": 1,
+                "operationType": "trade"
+            }
+        }
+    },
+    "NVDA": {
+        "id": "NVDA",
+        "order": 3000,
+        "name": "輝達",
+        "type": "us_stock",
+        "currency": "USD",
+        "policy": {
+            "settings": {
+                "buy": [
+                    {
+                        "method": "kd_gold",
+                        "limit": 43
+                    },
+                    {
+                        "method": "kd_w",
+                        "limit": 2
+                    },
+                    {
+                        "method": "previous_buy_down",
+                        "limit": 5
+                    },
+                    {
+                        "method": "kd_k_value",
+                        "limit": 30
+                    }
+                ],
+                "sell": [
+                    {
+                        "method": "rsi_m",
+                        "limit": 2
+                    },
+                    {
+                        "method": "kd_dead",
+                        "limit": 85
+                    },
+                    {
+                        "method": "rsi_over_bought",
+                        "limit": 97
+                    },
+                    {
+                        "method": "earn",
+                        "limit": 0
+                    },
+                    {
+                        "method": "previous_sell_up",
+                        "limit": 5
+                    },
+                    {
+                        "method": "rsi_value",
+                        "limit": 94
+                    }
+                ],
+                "sell1_ratio": 0,
+                "sell2_ratio": 0.25,
+                "operationType": "trade"
+            }
+        },
+        "trade": {
+            "holding": [
+                {
+                    "price": 186.5,
+                    "shares": 3.171,
+                    "type": "buy",
+                    "date": "2026-01-05"
+                },
+                {
+                    "price": 174.84,
+                    "shares": 1.14391,
+                    "type": "buy",
+                    "date": "2026-03-24"
+                },
+                {
+                    "price": 169.26,
+                    "shares": 0.59085,
+                    "type": "buy",
+                    "date": "2026-03-31"
+                },
+                {
+                    "price": 176,
+                    "shares": 0.56819,
+                    "type": "buy",
+                    "date": "2026-04-02"
+                },
+                {
+                    "price": 210,
+                    "shares": 0.4762,
+                    "type": "buy",
+                    "date": "2026-06-08"
+                },
+                {
+                    "price": 194.266,
+                    "shares": 0.51477,
+                    "type": "buy",
+                    "date": "2026-07-01"
+                },
+                {
+                    "price": 207.87,
+                    "shares": 0.48109,
+                    "type": "buy",
+                    "date": "2026-11-02"
+                },
+                {
+                    "price": 203.7863,
+                    "shares": 0.49073,
+                    "type": "buy",
+                    "date": "2026-11-04"
+                },
+                {
+                    "price": 205.5962,
+                    "shares": 0.48641,
+                    "type": "buy",
+                    "date": "2026-11-04"
+                },
+                {
+                    "price": 192.59,
+                    "shares": 0.51926,
+                    "type": "buy",
+                    "date": "2026-11-05"
+                },
+                {
+                    "price": 183.46,
+                    "shares": 0.5451,
+                    "type": "buy",
+                    "date": "2026-11-05"
+                },
+                {
+                    "price": 193.0562,
+                    "shares": 0.518,
+                    "type": "buy",
+                    "date": "2026-11-06"
+                },
+                {
+                    "price": 176.0796,
+                    "shares": 0.56795,
+                    "type": "buy",
+                    "date": "2026-11-10"
+                },
+                {
+                    "price": 159.0694,
+                    "shares": 0.62868,
+                    "type": "buy",
+                    "date": "2026-11-23"
+                }
+            ]
+        }
+    },
+    "ORCL": {
+        "id": "ORCL",
+        "order": 5000,
+        "name": "甲骨文",
+        "type": "us_stock",
+        "currency": "USD",
+        "policy": {
+            "settings": {
+                "buy": [
+                    {
+                        "method": "kd_gold",
+                        "limit": 62
+                    },
+                    {
+                        "method": "kd_w",
+                        "limit": 2
+                    },
+                    {
+                        "method": "previous_buy_down",
+                        "limit": 5
+                    },
+                    {
+                        "method": "kd_k_value",
+                        "limit": 20
+                    }
+                ],
+                "sell": [
+                    {
+                        "method": "rsi_m",
+                        "limit": 2
+                    },
+                    {
+                        "method": "kd_dead",
+                        "limit": 85
+                    },
+                    {
+                        "method": "rsi_over_bought",
+                        "limit": 96
+                    },
+                    {
+                        "method": "earn",
+                        "limit": 0
+                    },
+                    {
+                        "method": "previous_sell_up",
+                        "limit": 5
+                    }
+                ],
+                "sell1_ratio": 0.33,
+                "sell2_ratio": 1,
+                "operationType": "trade"
+            }
+        },
+        "trade": {
+            "holding": [
+                {
+                    "price": 232.1827,
+                    "shares": 2.58419,
+                    "type": "buy",
+                    "date": "2026-06-02"
+                },
+                {
+                    "price": 217.86,
+                    "shares": 1.37768,
+                    "type": "buy",
+                    "date": "2026-06-08"
+                },
+                {
+                    "price": 213.9187,
+                    "shares": 4.20722,
+                    "type": "buy",
+                    "date": "2026-06-09"
+                },
+                {
+                    "price": 192.045,
+                    "shares": 0.52073,
+                    "type": "buy",
+                    "date": "2026-06-16"
+                },
+                {
+                    "price": 146.3504,
+                    "shares": 0.68332,
+                    "type": "buy",
+                    "date": "2026-07-01"
+                },
+                {
+                    "price": 144.47,
+                    "shares": 0.69221,
+                    "type": "buy",
+                    "date": "2026-07-07"
+                },
+                {
+                    "price": 117.64,
+                    "shares": 0.85009,
+                    "type": "buy",
+                    "date": "2026-07-27"
+                },
+                {
+                    "price": 126.42,
+                    "shares": 0.79105,
+                    "type": "buy",
+                    "date": "2026-07-30"
+                },
+                {
+                    "price": 143.8398,
+                    "shares": 0.6925,
+                    "type": "buy",
+                    "date": "2026-08-04"
+                },
+                {
+                    "price": 140.6,
+                    "shares": 0.71127,
+                    "type": "buy",
+                    "date": "2026-09-16"
+                },
+                {
+                    "price": 135.6669,
+                    "shares": 1.47423,
+                    "type": "buy",
+                    "date": "2026-09-24"
+                },
+                {
+                    "price": 133.58,
+                    "shares": 0.74865,
+                    "type": "buy",
+                    "date": "2026-09-29"
+                },
+                {
+                    "price": 141.3179,
+                    "shares": 0.70765,
+                    "type": "buy",
+                    "date": "2026-10-08"
+                },
+                {
+                    "price": 139.53,
+                    "shares": 1.43341,
+                    "type": "buy",
+                    "date": "2026-10-12"
+                },
+                {
+                    "price": 130.362599,
+                    "shares": 1.53422,
+                    "type": "buy",
+                    "date": "2026-10-15"
+                },
+                {
+                    "price": 130.3,
+                    "shares": 2.30241,
+                    "type": "buy",
+                    "date": "2026-10-19"
+                },
+                {
+                    "price": 130.084499,
+                    "shares": 1.5375,
+                    "type": "buy",
+                    "date": "2026-10-19"
+                },
+                {
+                    "price": 128.6317,
+                    "shares": 0.77745,
+                    "type": "buy",
+                    "date": "2026-10-21"
+                },
+                {
+                    "price": 126.85,
+                    "shares": 0.78837,
+                    "type": "buy",
+                    "date": "2026-10-22"
+                },
+                {
+                    "price": 125.2974,
+                    "shares": 0.79814,
+                    "type": "buy",
+                    "date": "2026-11-02"
+                },
+                {
+                    "price": 122.6747,
+                    "shares": 0.8152,
+                    "type": "buy",
+                    "date": "2026-11-03"
+                },
+                {
+                    "price": 119.2887,
+                    "shares": 0.83834,
+                    "type": "buy",
+                    "date": "2026-11-05"
+                },
+                {
+                    "price": 114.218,
+                    "shares": 0.87556,
+                    "type": "buy",
+                    "date": "2026-11-05"
+                },
+                {
+                    "price": 117.91,
+                    "shares": 0.84814,
+                    "type": "buy",
+                    "date": "2026-11-06"
+                },
+                {
+                    "price": 118.5031,
+                    "shares": 0.8439,
+                    "type": "buy",
+                    "date": "2026-11-10"
+                },
+                {
+                    "price": 117.585,
+                    "shares": 0.85049,
+                    "type": "buy",
+                    "date": "2026-11-23"
+                },
+                {
+                    "price": 101.3367,
+                    "shares": 0.98685,
+                    "type": "buy",
+                    "date": "2026-11-25"
+                }
+            ]
+        }
+    },
+    "BRK-B": {
+        "id": "BRK-B",
+        "order": 8000,
+        "name": "波克夏",
+        "type": "us_stock",
+        "currency": "USD",
+        "policy": {
+            "settings": {
+                "buy": [
+                    {
+                        "method": "kd_gold",
+                        "limit": 59
+                    },
+                    {
+                        "method": "kd_w",
+                        "limit": 2
+                    },
+                    {
+                        "method": "previous_buy_down",
+                        "limit": 5
+                    },
+                    {
+                        "method": "kd_k_value",
+                        "limit": 25
+                    }
+                ],
+                "sell": [
+                    {
+                        "method": "rsi_m",
+                        "limit": 2
+                    },
+                    {
+                        "method": "kd_dead",
+                        "limit": 91
+                    },
+                    {
+                        "method": "rsi_over_bought",
+                        "limit": 93
+                    },
+                    {
+                        "method": "earn",
+                        "limit": 0
+                    },
+                    {
+                        "method": "previous_sell_up",
+                        "limit": 5
+                    }
+                ],
+                "sell1_ratio": 0,
+                "sell2_ratio": 0.25,
+                "operationType": "half"
+            }
+        },
+        "trade": {
+            "holding": [
+                {
+                    "price": 469.6,
+                    "shares": 0.79855,
+                    "type": "buy",
+                    "date": "2026-04-28"
+                },
+                {
+                    "price": 519.8665,
+                    "shares": 0.19236,
+                    "type": "buy",
+                    "date": "2026-10-13"
+                }
+            ],
+            "priceDiffHistory": [
+                {
+                    "id": 1793321312051,
+                    "price": 544.4305,
+                    "shares": 1.1793,
+                    "cost": 599.756601,
+                    "avgCostPrice": 508.57000000000005,
+                    "totalRevenue": 642.04688865,
+                    "profit": 42.29028764999998,
+                    "returnRate": 7.051241716971111,
+                    "type": "sell",
+                    "date": "2026-10-30",
+                    "sources": [
+                        {
+                            "buyDate": "2025-11-26",
+                            "buyPrice": 508.57,
+                            "totalBuyShares": 2.35859,
+                            "soldShares": 1.1793,
+                            "exchangeRate": 30.94
+                        }
+                    ]
+                },
+                {
+                    "id": 1793755966222,
+                    "price": 522.76,
+                    "shares": 0.58965,
+                    "cost": 299.8783005,
+                    "avgCostPrice": 508.57000000000005,
+                    "totalRevenue": 308.245434,
+                    "profit": 8.367133499999966,
+                    "returnRate": 2.7901763768999235,
+                    "type": "sell",
+                    "date": "2026-11-04",
+                    "sources": [
+                        {
+                            "buyDate": "2025-11-26",
+                            "buyPrice": 508.57,
+                            "totalBuyShares": 2.35859,
+                            "soldShares": 0.58965,
+                            "exchangeRate": 30.94
+                        }
+                    ]
+                },
+                {
+                    "id": 1793848908769,
+                    "price": 563.9847,
+                    "shares": 0.58964,
+                    "cost": 299.8732148,
+                    "avgCostPrice": 508.57,
+                    "totalRevenue": 332.547938508,
+                    "profit": 32.67472370799999,
+                    "returnRate": 10.89617948365023,
+                    "type": "sell",
+                    "date": "2026-11-05",
+                    "sources": [
+                        {
+                            "buyDate": "2025-11-26",
+                            "buyPrice": 508.57,
+                            "totalBuyShares": 2.35859,
+                            "soldShares": 0.58964,
+                            "exchangeRate": 30.94
+                        }
+                    ]
+                },
+                {
+                    "id": 1794438301817,
+                    "price": 579.8152,
+                    "shares": 0.39468,
+                    "cost": 196.58221439999997,
+                    "avgCostPrice": 498.0799999999999,
+                    "totalRevenue": 228.841463136,
+                    "profit": 32.25924873600002,
+                    "returnRate": 16.410054609701263,
+                    "type": "sell",
+                    "date": "2026-11-11",
+                    "sources": [
+                        {
+                            "buyDate": "2026-02-09",
+                            "buyPrice": 498.08,
+                            "totalBuyShares": 0.39468,
+                            "soldShares": 0.39468,
+                            "exchangeRate": 31.125
+                        }
+                    ]
+                },
+                {
+                    "id": 1794624567698,
+                    "price": 594.68,
+                    "shares": 0.26619,
+                    "cost": 125.002824,
+                    "avgCostPrice": 469.6,
+                    "totalRevenue": 158.29786919999998,
+                    "profit": 33.295045199999976,
+                    "returnRate": 26.63543441226574,
+                    "type": "sell",
+                    "date": "2026-11-13",
+                    "sources": [
+                        {
+                            "buyDate": "2026-04-28",
+                            "buyPrice": 469.6,
+                            "totalBuyShares": 1.06474,
+                            "soldShares": 0.26619,
+                            "exchangeRate": 31.12
+                        }
+                    ]
+                }
+            ]
+        }
+    },
+    "GDX": {
+        "id": "GDX",
+        "order": 7000,
+        "name": "GDX",
+        "type": "us_etf",
+        "currency": "USD",
+        "policy": {
+            "settings": {
+                "buy": [
+                    {
+                        "method": "kd_gold",
+                        "limit": 58
+                    },
+                    {
+                        "method": "kd_w",
+                        "limit": 2
+                    },
+                    {
+                        "method": "previous_buy_down",
+                        "limit": 5
+                    }
+                ],
+                "sell": [
+                    {
+                        "method": "rsi_m",
+                        "limit": 2
+                    },
+                    {
+                        "method": "kd_dead",
+                        "limit": 79
+                    },
+                    {
+                        "method": "rsi_over_bought",
+                        "limit": 87
+                    },
+                    {
+                        "method": "earn",
+                        "limit": 0
+                    },
+                    {
+                        "method": "previous_sell_up",
+                        "limit": 5
+                    }
+                ],
+                "sell1_ratio": 0.33,
+                "sell2_ratio": 1,
+                "operationType": "trade"
+            }
+        },
+        "trade": {
+            "holding": [
+                {
+                    "price": 88.39,
+                    "shares": 1.1314,
+                    "type": "buy",
+                    "date": "2026-10-12"
+                },
+                {
+                    "price": 83.2935,
+                    "shares": 1.20063,
+                    "type": "buy",
+                    "date": "2026-10-22"
+                }
+            ]
+        }
+    },
+    "ANT": {
+        "id": "ANT",
+        "order": 6000,
+        "name": "Anthropic",
+        "type": "us_stock",
+        "currency": "USD",
+        "policy": {
+            "settings": {
+                "buy": [
+                    {
+                        "method": "kd_gold",
+                        "limit": 60
+                    },
+                    {
+                        "method": "kd_w",
+                        "limit": 2
+                    },
+                    {
+                        "method": "previous_buy_down",
+                        "limit": 5
+                    },
+                    {
+                        "method": "kd_k_value",
+                        "limit": 25
+                    }
+                ],
+                "sell": [
+                    {
+                        "method": "rsi_m",
+                        "limit": 2
+                    },
+                    {
+                        "method": "kd_dead",
+                        "limit": 80
+                    },
+                    {
+                        "method": "rsi_over_bought",
+                        "limit": 90
+                    },
+                    {
+                        "method": "earn",
+                        "limit": 0
+                    },
+                    {
+                        "method": "previous_sell_up",
+                        "limit": 5
+                    },
+                    {
+                        "method": "rsi_value",
+                        "limit": 90
+                    }
+                ],
+                "sell1_ratio": 0,
+                "sell2_ratio": 0.2,
+                "operationType": "long"
+            }
+        },
+        "trade": {
+            "holding": [
+                {
+                    "price": 82.79,
+                    "shares": 0,
+                    "type": "buy",
+                    "date": "2026-11-26"
+                }
+            ]
+        }
+    },
+    "00772B": {
+        "id": "00772B",
+        "order": 9000,
+        "name": "中信高評級公司債",
+        "type": "tpex",
+        "policy": {
+            "settings": {
+                "buy": [
+                    {
+                        "method": "kd_gold",
+                        "limit": 35
+                    },
+                    {
+                        "method": "kd_w",
+                        "limit": 2
+                    },
+                    {
+                        "method": "previous_buy_down",
+                        "limit": 5
+                    },
+                    {
+                        "method": "kd_k_value",
+                        "limit": 25
+                    }
+                ],
+                "sell": [
+                    {
+                        "method": "rsi_m",
+                        "limit": 2
+                    },
+                    {
+                        "method": "kd_dead",
+                        "limit": 40
+                    },
+                    {
+                        "method": "rsi_over_bought",
+                        "limit": 55
+                    },
+                    {
+                        "method": "earn",
+                        "limit": 0
+                    },
+                    {
+                        "method": "previous_sell_up",
+                        "limit": 5
+                    },
+                    {
+                        "method": "rsi_value",
+                        "limit": 50
+                    }
+                ],
+                "sell1_ratio": 0,
+                "sell2_ratio": 0.33,
+                "operationType": "half"
+            }
+        },
+        "trade": {
+            "holding": [
+                {
+                    "price": 32.93,
+                    "shares": 0,
+                    "type": "buy",
+                    "date": "2026-11-25"
+                }
+            ]
+        }
+    },
+    "F00001EM6G": {
+        "id": "F00001EM6G",
+        "order": 10000,
+        "name": "元大2至10年投資級企業債券基金",
+        "type": "fund",
+        "policy": {
+            "settings": {
+                "buy": [
+                    {
+                        "method": "kd_gold",
+                        "limit": 54
+                    },
+                    {
+                        "method": "kd_w",
+                        "limit": 2
+                    },
+                    {
+                        "method": "previous_buy_down",
+                        "limit": 5
+                    },
+                    {
+                        "method": "annual_fixed_date_buy",
+                        "limit": "01/18"
+                    }
+                ],
+                "sell": [
+                    {
+                        "method": "rsi_m",
+                        "limit": 2
+                    },
+                    {
+                        "method": "kd_dead",
+                        "limit": 77
+                    },
+                    {
+                        "method": "rsi_over_bought",
+                        "limit": 87
+                    },
+                    {
+                        "method": "earn",
+                        "limit": 0
+                    },
+                    {
+                        "method": "previous_sell_up",
+                        "limit": 5
+                    }
+                ],
+                "sell1_ratio": 0,
+                "sell2_ratio": 0.1,
+                "operationType": "half"
+            }
+        },
+        "trade": {
+            "holding": [
+                {
+                    "price": 9.5395,
+                    "shares": 1048.3,
+                    "type": "buy",
+                    "date": "2026-06-02"
+                },
+                {
+                    "price": 9.782,
+                    "shares": 1022.3,
+                    "type": "buy",
+                    "date": "2026-02-26"
+                },
+                {
+                    "price": 9.2358,
+                    "shares": 885.5,
+                    "type": "buy",
+                    "date": "2025-07-14"
+                }
+            ],
+            "priceDiffHistory": [
+                {
+                    "id": 1794221902884,
+                    "price": 9.4937,
+                    "shares": 2176.3,
+                    "cost": 19995.478779999998,
+                    "avgCostPrice": 9.187831999264805,
+                    "totalRevenue": 20661.139310000002,
+                    "profit": 665.6605300000047,
+                    "returnRate": 3.3290552195520107,
+                    "type": "sell",
+                    "date": "2026-11-09",
+                    "sources": [
+                        {
+                            "buyDate": "2025-07-21",
+                            "buyPrice": 9.245,
+                            "totalBuyShares": 1081.1,
+                            "soldShares": 1081.1,
+                            "exchangeRate": 1
+                        },
+                        {
+                            "buyDate": "2026-10-12",
+                            "buyPrice": 9.1314,
+                            "totalBuyShares": 1095.2,
+                            "soldShares": 1095.2,
+                            "exchangeRate": 1
+                        }
+                    ]
+                },
+                {
+                    "id": 1794980715666,
+                    "price": 9.4746,
+                    "shares": 2117,
+                    "cost": 21737.08472,
+                    "avgCostPrice": 10.267871856400566,
+                    "totalRevenue": 20057.7282,
+                    "profit": -1679.3565199999975,
+                    "returnRate": -7.725767008925738,
+                    "type": "sell",
+                    "date": "2026-11-09",
+                    "sources": [
+                        {
+                            "buyDate": "2024-03-21",
+                            "buyPrice": 10.1959,
+                            "totalBuyShares": 980.8,
+                            "soldShares": 980.8,
+                            "exchangeRate": 1
+                        },
+                        {
+                            "buyDate": "2024-11-30",
+                            "buyPrice": 10.33,
+                            "totalBuyShares": 1936.8,
+                            "soldShares": 1136.2,
+                            "exchangeRate": 1
+                        }
+                    ]
+                },
+                {
+                    "id": 1794980783698,
+                    "price": 9.4107,
+                    "shares": 2096.5,
+                    "cost": 21314.586449999995,
+                    "avgCostPrice": 10.166747650846647,
+                    "totalRevenue": 19729.53255,
+                    "profit": -1585.0538999999953,
+                    "returnRate": -7.436475034212994,
+                    "type": "sell",
+                    "date": "2026-11-12",
+                    "sources": [
+                        {
+                            "buyDate": "2024-11-30",
+                            "buyPrice": 10.33,
+                            "totalBuyShares": 800.6,
+                            "soldShares": 800.6,
+                            "exchangeRate": 1
+                        },
+                        {
+                            "buyDate": "2025-02-20",
+                            "buyPrice": 10.2669,
+                            "totalBuyShares": 978,
+                            "soldShares": 978,
+                            "exchangeRate": 1
+                        },
+                        {
+                            "buyDate": "2025-06-11",
+                            "buyPrice": 9.4475,
+                            "totalBuyShares": 2117,
+                            "soldShares": 317.9,
+                            "exchangeRate": 1
+                        }
+                    ]
+                },
+                {
+                    "id": 1796352836925,
+                    "price": 9.5042,
+                    "shares": 1068.9,
+                    "cost": 10098.43275,
+                    "avgCostPrice": 9.4475,
+                    "totalRevenue": 10159.039380000002,
+                    "profit": 60.60663000000204,
+                    "returnRate": 0.6001587721619678,
+                    "type": "sell",
+                    "date": "2026-11-26",
+                    "sources": [
+                        {
+                            "buyDate": "2025-06-11",
+                            "buyPrice": 9.4475,
+                            "totalBuyShares": 1799.1,
+                            "soldShares": 1068.9,
+                            "exchangeRate": 1
+                        }
+                    ]
+                },
+                {
+                    "id": 1796352984496,
+                    "price": 9.5041,
+                    "shares": 974,
+                    "cost": 9179.41102,
+                    "avgCostPrice": 9.424446632443532,
+                    "totalRevenue": 9256.9934,
+                    "profit": 77.58237999999983,
+                    "returnRate": 0.8451781909641501,
+                    "type": "sell",
+                    "date": "2026-11-26",
+                    "sources": [
+                        {
+                            "buyDate": "2025-06-11",
+                            "buyPrice": 9.4475,
+                            "totalBuyShares": 730.2,
+                            "soldShares": 730.2,
+                            "exchangeRate": 1
+                        },
+                        {
+                            "buyDate": "2025-07-04",
+                            "buyPrice": 9.3554,
+                            "totalBuyShares": 1068.9,
+                            "soldShares": 243.8,
+                            "exchangeRate": 1
+                        }
+                    ]
+                },
+                {
+                    "id": 1796353072044,
+                    "price": 9.5031,
+                    "shares": 1022.3,
+                    "cost": 9540.440299999998,
+                    "avgCostPrice": 9.332329355375133,
+                    "totalRevenue": 9715.019129999999,
+                    "profit": 174.57883000000038,
+                    "returnRate": 1.8298823168570157,
+                    "type": "sell",
+                    "date": "2026-11-27",
+                    "sources": [
+                        {
+                            "buyDate": "2025-07-04",
+                            "buyPrice": 9.3554,
+                            "totalBuyShares": 825.1,
+                            "soldShares": 825.1,
+                            "exchangeRate": 1
+                        },
+                        {
+                            "buyDate": "2025-07-14",
+                            "buyPrice": 9.2358,
+                            "totalBuyShares": 1082.7,
+                            "soldShares": 197.2,
+                            "exchangeRate": 1
+                        }
+                    ]
+                }
+            ]
+        }
+    },
+    "MSFT": {
+        "id": "MSFT",
+        "order": 11000,
+        "name": "微軟",
+        "type": "us_stock",
+        "currency": "USD",
+        "policy": {
+            "settings": {
+                "buy": [
+                    {
+                        "method": "kd_gold",
+                        "limit": 62
+                    },
+                    {
+                        "method": "kd_w",
+                        "limit": 2
+                    },
+                    {
+                        "method": "previous_buy_down",
+                        "limit": 5
+                    },
+                    {
+                        "method": "kd_k_value",
+                        "limit": 12
+                    }
+                ],
+                "sell": [
+                    {
+                        "method": "rsi_m",
+                        "limit": 2
+                    },
+                    {
+                        "method": "kd_dead",
+                        "limit": 85
+                    },
+                    {
+                        "method": "rsi_over_bought",
+                        "limit": 96
+                    },
+                    {
+                        "method": "earn",
+                        "limit": 0
+                    },
+                    {
+                        "method": "previous_sell_up",
+                        "limit": 5
+                    }
+                ],
+                "sell1_ratio": 0.33,
+                "sell2_ratio": 1,
+                "operationType": "trade"
+            }
+        },
+        "trade": {
+            "holding": [
+                {
+                    "price": 420,
+                    "shares": 0.348275,
+                    "type": "buy",
+                    "date": "2026-05-07"
+                },
+                {
+                    "price": 414.1,
+                    "shares": 0.724465,
+                    "type": "buy",
+                    "date": "2026-06-08"
+                },
+                {
+                    "price": 377.815,
+                    "shares": 0.264685,
+                    "type": "buy",
+                    "date": "2026-07-01"
+                }
+            ],
+            "priceDiffHistory": [
+                {
+                    "id": 1792680739785,
+                    "price": 533.37,
+                    "shares": 1.482,
+                    "cost": 603.1646352,
+                    "avgCostPrice": 406.99368097165996,
+                    "totalRevenue": 790.45434,
+                    "profit": 187.28970479999998,
+                    "returnRate": 31.05117473240082,
+                    "type": "sell",
+                    "date": "2026-10-16",
+                    "sources": [
+                        {
+                            "buyDate": "2026-05-06",
+                            "buyPrice": 407.42,
+                            "totalBuyShares": 1.22724,
+                            "soldShares": 1.22724,
+                            "exchangeRate": 31.08
+                        },
+                        {
+                            "buyDate": "2026-05-01",
+                            "buyPrice": 404.94,
+                            "totalBuyShares": 0.740855,
+                            "soldShares": 0.25476,
+                            "exchangeRate": 31.26
+                        }
+                    ]
+                },
+                {
+                    "id": 1793848835956,
+                    "price": 550.67,
+                    "shares": 0.61362,
+                    "cost": 248.47928280000002,
+                    "avgCostPrice": 404.94,
+                    "totalRevenue": 337.9021254,
+                    "profit": 89.42284259999997,
+                    "returnRate": 35.98804761199189,
+                    "type": "sell",
+                    "date": "2026-11-05",
+                    "sources": [
+                        {
+                            "buyDate": "2026-05-01",
+                            "buyPrice": 404.94,
+                            "totalBuyShares": 0.740855,
+                            "soldShares": 0.61362,
+                            "exchangeRate": 31.26
+                        }
+                    ]
+                }
+            ]
+        }
+    },
+    "QQQ": {
+        "id": "QQQ",
+        "order": 12000,
+        "name": "QQQ",
+        "type": "us_etf",
+        "currency": "USD",
+        "policy": {
+            "settings": {
+                "buy": [
+                    {
+                        "method": "kd_gold",
+                        "limit": 64
+                    },
+                    {
+                        "method": "kd_w",
+                        "limit": 2
+                    },
+                    {
+                        "method": "previous_buy_down",
+                        "limit": 5
+                    },
+                    {
+                        "method": "kd_k_value",
+                        "limit": 25
+                    }
+                ],
+                "sell": [
+                    {
+                        "method": "rsi_m",
+                        "limit": 2
+                    },
+                    {
+                        "method": "kd_dead",
+                        "limit": 90
+                    },
+                    {
+                        "method": "rsi_over_bought",
+                        "limit": 94
+                    },
+                    {
+                        "method": "earn",
+                        "limit": 0
+                    },
+                    {
+                        "method": "previous_sell_up",
+                        "limit": 5
+                    },
+                    {
+                        "method": "rsi_value",
+                        "limit": 80
+                    }
+                ],
+                "sell1_ratio": 0,
+                "sell2_ratio": 0.1,
+                "operationType": "half"
+            }
+        },
+        "trade": {
+            "holding": [
+                {
+                    "price": 623.79,
+                    "shares": 0.96187,
+                    "type": "buy",
+                    "date": "2025-12-11"
+                },
+                {
+                    "price": 608.91,
+                    "shares": 0.49385,
+                    "type": "buy",
+                    "date": "2026-03-05"
+                },
+                {
+                    "price": 589.3,
+                    "shares": 0.50908,
+                    "type": "buy",
+                    "date": "2026-03-20"
+                },
+                {
+                    "price": 589.14,
+                    "shares": 0.33948,
+                    "type": "buy",
+                    "date": "2026-03-25"
+                },
+                {
+                    "price": 567.14,
+                    "shares": 0.35265,
+                    "type": "buy",
+                    "date": "2026-03-31"
+                },
+                {
+                    "price": 581.87,
+                    "shares": 0.34372,
+                    "type": "buy",
+                    "date": "2026-04-02"
+                },
+                {
+                    "price": 574.19,
+                    "shares": 0.34832,
+                    "type": "buy",
+                    "date": "2026-04-03"
+                },
+                {
+                    "price": 717.92,
+                    "shares": 0.13929,
+                    "type": "buy",
+                    "date": "2026-06-08"
+                },
+                {
+                    "price": 685.855,
+                    "shares": 0.14581,
+                    "type": "buy",
+                    "date": "2026-11-03"
+                },
+                {
+                    "price": 659.45,
+                    "shares": 0.15164,
+                    "type": "buy",
+                    "date": "2026-11-06"
+                },
+                {
+                    "price": 644.1882,
+                    "shares": 0.155235,
+                    "type": "buy",
+                    "date": "2026-11-23"
+                }
+            ]
+        }
+    },
+    "MRVL": {
+        "id": "MRVL",
+        "order": 4000,
+        "name": "邁威爾科技",
+        "type": "us_stock",
+        "currency": "USD",
+        "policy": {
+            "settings": {
+                "buy": [
+                    {
+                        "method": "kd_gold",
+                        "limit": 34
+                    },
+                    {
+                        "method": "kd_w",
+                        "limit": 2
+                    },
+                    {
+                        "method": "previous_buy_down",
+                        "limit": 5
+                    },
+                    {
+                        "method": "kd_k_value",
+                        "limit": 24
+                    }
+                ],
+                "sell": [
+                    {
+                        "method": "rsi_m",
+                        "limit": 2
+                    },
+                    {
+                        "method": "kd_dead",
+                        "limit": 84
+                    },
+                    {
+                        "method": "rsi_over_bought",
+                        "limit": 98
+                    },
+                    {
+                        "method": "earn",
+                        "limit": 0
+                    },
+                    {
+                        "method": "previous_sell_up",
+                        "limit": 5
+                    },
+                    {
+                        "method": "rsi_value",
+                        "limit": 80
+                    }
+                ],
+                "sell1_ratio": 0.33,
+                "sell2_ratio": 1,
+                "operationType": "trade"
+            }
+        },
+        "trade": {
+            "holding": [
+                {
+                    "price": 151.2499,
+                    "shares": 1.32234,
+                    "type": "buy",
+                    "date": "2026-11-10"
+                },
+                {
+                    "price": 163.2735,
+                    "shares": 0.61249,
+                    "type": "buy",
+                    "date": "2026-11-11"
+                },
+                {
+                    "price": 158.8812,
+                    "shares": 0.62943,
+                    "type": "buy",
+                    "date": "2026-11-13"
+                },
+                {
+                    "price": 145.7339,
+                    "shares": 0.68621,
+                    "type": "buy",
+                    "date": "2026-11-16"
+                },
+                {
+                    "price": 148.185,
+                    "shares": 0.67486,
+                    "type": "buy",
+                    "date": "2026-11-17"
+                },
+                {
+                    "price": 144.2958,
+                    "shares": 0.69305,
+                    "type": "buy",
+                    "date": "2026-11-23"
+                },
+                {
+                    "price": 143.8801,
+                    "shares": 0.69505,
+                    "type": "buy",
+                    "date": "2026-11-23"
+                },
+                {
+                    "price": 120.5068,
+                    "shares": 0.82987,
+                    "type": "buy",
+                    "date": "2026-11-25"
+                },
+                {
+                    "price": 134.48,
+                    "shares": 0.74364,
+                    "type": "buy",
+                    "date": "2026-11-27"
+                }
+            ]
+        }
+    },
+    "GOOGL": {
+        "id": "GOOGL",
+        "order": 15000,
+        "name": "谷歌",
+        "type": "us_stock",
+        "currency": "USD",
+        "policy": {
+            "settings": {
+                "buy": [
+                    {
+                        "method": "kd_gold",
+                        "limit": 36
+                    },
+                    {
+                        "method": "kd_w",
+                        "limit": 2
+                    },
+                    {
+                        "method": "previous_buy_down",
+                        "limit": 5
+                    }
+                ],
+                "sell": [
+                    {
+                        "method": "rsi_m",
+                        "limit": 2
+                    },
+                    {
+                        "method": "kd_dead",
+                        "limit": 91
+                    },
+                    {
+                        "method": "rsi_over_bought",
+                        "limit": 91
+                    },
+                    {
+                        "method": "earn",
+                        "limit": 0
+                    },
+                    {
+                        "method": "previous_sell_up",
+                        "limit": 5
+                    }
+                ],
+                "sell1_ratio": 0,
+                "sell2_ratio": 0.1,
+                "operationType": "half"
+            }
+        },
+        "trade": {
+            "holding": [
+                {
+                    "price": 280.03,
+                    "shares": 0,
+                    "type": "buy",
+                    "date": "2026-11-04"
+                }
+            ]
+        }
+    },
+    "0056": {
+        "id": "0056",
+        "order": 16000,
+        "name": "元大高股息",
+        "type": "twse",
+        "policy": {
+            "settings": {
+                "buy": [
+                    {
+                        "method": "kd_gold",
+                        "limit": 48
+                    },
+                    {
+                        "method": "kd_w",
+                        "limit": 2
+                    },
+                    {
+                        "method": "previous_buy_down",
+                        "limit": 5
+                    },
+                    {
+                        "method": "annual_fixed_date_buy",
+                        "limit": "10/24"
+                    },
+                    {
+                        "method": "kd_k_value",
+                        "limit": 43
+                    }
+                ],
+                "sell": [
+                    {
+                        "method": "rsi_m",
+                        "limit": 2
+                    },
+                    {
+                        "method": "kd_dead",
+                        "limit": 85
+                    },
+                    {
+                        "method": "rsi_over_bought",
+                        "limit": 92
+                    },
+                    {
+                        "method": "earn",
+                        "limit": 0
+                    },
+                    {
+                        "method": "previous_sell_up",
+                        "limit": 5
+                    },
+                    {
+                        "method": "rsi_value",
+                        "limit": 90
+                    }
+                ],
+                "sell1_ratio": 0.25,
+                "sell2_ratio": 0.33,
+                "operationType": "half"
+            }
+        }
+    },
+    "VOO": {
+        "id": "VOO",
+        "order": 17000,
+        "name": "VOO",
+        "type": "us_etf",
+        "currency": "USD",
+        "policy": {
+            "settings": {
+                "buy": [
+                    {
+                        "method": "kd_gold",
+                        "limit": 48
+                    },
+                    {
+                        "method": "kd_w",
+                        "limit": 2
+                    },
+                    {
+                        "method": "previous_buy_down",
+                        "limit": 5
+                    },
+                    {
+                        "method": "kd_k_value",
+                        "limit": 15
+                    }
+                ],
+                "sell": [
+                    {
+                        "method": "rsi_m",
+                        "limit": 2
+                    },
+                    {
+                        "method": "kd_dead",
+                        "limit": 92
+                    },
+                    {
+                        "method": "rsi_over_bought",
+                        "limit": 91
+                    },
+                    {
+                        "method": "earn",
+                        "limit": 0
+                    },
+                    {
+                        "method": "previous_sell_up",
+                        "limit": 5
+                    }
+                ],
+                "sell1_ratio": 0.33,
+                "sell2_ratio": 1,
+                "operationType": "trade"
+            }
+        }
+    },
+    "TSLA": {
+        "id": "TSLA",
+        "order": 18000,
+        "name": "特斯拉",
+        "type": "us_stock",
+        "currency": "USD",
+        "policy": {
+            "settings": {
+                "buy": [
+                    {
+                        "method": "kd_gold",
+                        "limit": 54
+                    },
+                    {
+                        "method": "kd_w",
+                        "limit": 2
+                    },
+                    {
+                        "method": "previous_buy_down",
+                        "limit": 5
+                    }
+                ],
+                "sell": [
+                    {
+                        "method": "rsi_m",
+                        "limit": 2
+                    },
+                    {
+                        "method": "kd_dead",
+                        "limit": 84
+                    },
+                    {
+                        "method": "rsi_over_bought",
+                        "limit": 97
+                    },
+                    {
+                        "method": "earn",
+                        "limit": 0
+                    },
+                    {
+                        "method": "previous_sell_up",
+                        "limit": 5
+                    }
+                ],
+                "sell1_ratio": 0,
+                "sell2_ratio": 0.25,
+                "operationType": "half"
+            }
+        }
+    },
+    "AAPL": {
+        "id": "AAPL",
+        "order": 19000,
+        "name": "蘋果",
+        "type": "us_stock",
+        "currency": "USD",
+        "policy": {
+            "settings": {
+                "buy": [
+                    {
+                        "method": "kd_gold",
+                        "limit": 45
+                    },
+                    {
+                        "method": "kd_w",
+                        "limit": 2
+                    },
+                    {
+                        "method": "previous_buy_down",
+                        "limit": 5
+                    }
+                ],
+                "sell": [
+                    {
+                        "method": "rsi_m",
+                        "limit": 2
+                    },
+                    {
+                        "method": "kd_dead",
+                        "limit": 88
+                    },
+                    {
+                        "method": "rsi_over_bought",
+                        "limit": 96
+                    },
+                    {
+                        "method": "earn",
+                        "limit": 0
+                    },
+                    {
+                        "method": "previous_sell_up",
+                        "limit": 5
+                    }
+                ],
+                "sell1_ratio": 0,
+                "sell2_ratio": 0.1,
+                "operationType": "half"
+            }
+        }
+    },
+    "MU": {
+        "id": "MU",
+        "order": 19100,
+        "name": "美光科技",
+        "type": "us_stock",
+        "currency": "USD",
+        "policy": {
+            "settings": {
+                "buy": [
+                    {
+                        "method": "kd_gold",
+                        "limit": 54
+                    },
+                    {
+                        "method": "kd_w",
+                        "limit": 2
+                    },
+                    {
+                        "method": "previous_buy_down",
+                        "limit": 5
+                    },
+                    {
+                        "method": "kd_k_value",
+                        "limit": 27
+                    }
+                ],
+                "sell": [
+                    {
+                        "method": "rsi_m",
+                        "limit": 2
+                    },
+                    {
+                        "method": "kd_dead",
+                        "limit": 92
+                    },
+                    {
+                        "method": "rsi_over_bought",
+                        "limit": 96
+                    },
+                    {
+                        "method": "earn",
+                        "limit": 0
+                    },
+                    {
+                        "method": "previous_sell_up",
+                        "limit": 5
+                    },
+                    {
+                        "method": "rsi_value",
+                        "limit": 52
+                    }
+                ],
+                "sell1_ratio": 0,
+                "sell2_ratio": 0.1,
+                "operationType": "half"
+            }
+        }
+    },
+    "TSM": {
+        "id": "TSM",
+        "order": 19200,
+        "name": "台積電ADR",
+        "type": "us_stock",
+        "currency": "USD"
+    },
+    "00631L": {
+        "id": "00631L",
+        "order": 19300,
+        "name": "元大台灣50正2",
+        "type": "twse",
+        "policy": {
+            "settings": {
+                "buy": [
+                    {
+                        "method": "kd_k_value",
+                        "limit": 20
+                    },
+                    {
+                        "method": "kd_w",
+                        "limit": 2
+                    },
+                    {
+                        "method": "rsi_w",
+                        "limit": 2
+                    }
+                ],
+                "sell": [
+                    {
+                        "method": "rsi_m",
+                        "limit": 2
+                    },
+                    {
+                        "method": "rsi_over_bought",
+                        "limit": 90
+                    }
+                ],
+                "sell1_ratio": 0.33,
+                "sell2_ratio": 1,
+                "operationType": "trade"
+            }
+        }
+    },
+    "00632R": {
+        "id": "00632R",
+        "order": 20000,
+        "name": "元大台灣50反1",
+        "type": "twse",
+        "policy": {
+            "settings": {
+                "buy": [
+                    {
+                        "method": "kd_k_value",
+                        "limit": 6
+                    },
+                    {
+                        "method": "kd_w",
+                        "limit": 2
+                    },
+                    {
+                        "method": "rsi_w",
+                        "limit": 2
+                    }
+                ],
+                "sell": [
+                    {
+                        "method": "rsi_m",
+                        "limit": 2
+                    },
+                    {
+                        "method": "rsi_over_bought",
+                        "limit": 90
+                    }
+                ],
+                "sell1_ratio": 0.33,
+                "sell2_ratio": 1,
+                "operationType": "trade"
+            }
+        }
+    },
+    "0052": {
+        "id": "0052",
+        "order": 21000,
+        "name": "富邦科技",
+        "type": "twse",
+        "policy": {
+            "settings": {
+                "buy": [
+                    {
+                        "method": "kd_gold",
+                        "limit": 45
+                    },
+                    {
+                        "method": "kd_w",
+                        "limit": 2
+                    },
+                    {
+                        "method": "previous_buy_down",
+                        "limit": 5
+                    },
+                    {
+                        "method": "annual_fixed_date_buy",
+                        "limit": "10/24"
+                    }
+                ],
+                "sell": [
+                    {
+                        "method": "rsi_m",
+                        "limit": 2
+                    },
+                    {
+                        "method": "kd_dead",
+                        "limit": 89
+                    },
+                    {
+                        "method": "rsi_over_bought",
+                        "limit": 97
+                    },
+                    {
+                        "method": "earn",
+                        "limit": 0
+                    },
+                    {
+                        "method": "previous_sell_up",
+                        "limit": 5
+                    }
+                ],
+                "sell1_ratio": 0.33,
+                "sell2_ratio": 1,
+                "operationType": "trade"
+            }
+        }
+    },
+    "00713": {
+        "id": "00713",
+        "order": 22000,
+        "name": "元大台灣高息低波",
+        "type": "twse",
+        "policy": {
+            "settings": {
+                "buy": [
+                    {
+                        "method": "kd_gold",
+                        "limit": 48
+                    },
+                    {
+                        "method": "kd_w",
+                        "limit": 2
+                    },
+                    {
+                        "method": "previous_buy_down",
+                        "limit": 5
+                    },
+                    {
+                        "method": "annual_fixed_date_buy",
+                        "limit": "04/24"
+                    }
+                ],
+                "sell": [
+                    {
+                        "method": "rsi_m",
+                        "limit": 2
+                    },
+                    {
+                        "method": "kd_dead",
+                        "limit": 84
+                    },
+                    {
+                        "method": "rsi_over_bought",
+                        "limit": 95
+                    },
+                    {
+                        "method": "earn",
+                        "limit": 0
+                    },
+                    {
+                        "method": "previous_sell_up",
+                        "limit": 5
+                    }
+                ],
+                "sell1_ratio": 0.33,
+                "sell2_ratio": 1,
+                "operationType": "trade"
+            }
+        }
+    },
+    "00679B": {
+        "id": "00679B",
+        "order": 28000,
+        "name": "元大美債20年",
+        "type": "tpex",
+        "policy": {
+            "settings": {
+                "buy": [
+                    {
+                        "method": "kd_gold",
+                        "limit": 39
+                    },
+                    {
+                        "method": "kd_w",
+                        "limit": 2
+                    },
+                    {
+                        "method": "previous_buy_down",
+                        "limit": 5
+                    },
+                    {
+                        "method": "annual_fixed_date_buy",
+                        "limit": "11/03"
+                    }
+                ],
+                "sell": [
+                    {
+                        "method": "rsi_m",
+                        "limit": 2
+                    },
+                    {
+                        "method": "kd_dead",
+                        "limit": 64
+                    },
+                    {
+                        "method": "rsi_over_bought",
+                        "limit": 95
+                    },
+                    {
+                        "method": "earn",
+                        "limit": 0
+                    },
+                    {
+                        "method": "previous_sell_up",
+                        "limit": 5
+                    }
+                ],
+                "sell1_ratio": 0.33,
+                "sell2_ratio": 1,
+                "operationType": ""
+            }
+        }
+    },
+    "F000001V09": {
+        "id": "F000001V09",
+        "order": 29000,
+        "name": "安聯台灣智慧基金",
+        "type": "fund",
+        "policy": {
+            "settings": {
+                "buy": [
+                    {
+                        "method": "kd_gold",
+                        "limit": 62
+                    },
+                    {
+                        "method": "kd_w",
+                        "limit": 2
+                    },
+                    {
+                        "method": "previous_buy_down",
+                        "limit": 5
+                    },
+                    {
+                        "method": "annual_fixed_date_buy",
+                        "limit": "09/25"
+                    }
+                ],
+                "sell": [
+                    {
+                        "method": "rsi_m",
+                        "limit": 2
+                    },
+                    {
+                        "method": "kd_dead",
+                        "limit": 86
+                    },
+                    {
+                        "method": "rsi_over_bought",
+                        "limit": 94
+                    },
+                    {
+                        "method": "earn",
+                        "limit": 0
+                    },
+                    {
+                        "method": "previous_sell_up",
+                        "limit": 5
+                    }
+                ],
+                "sell1_ratio": 0,
+                "sell2_ratio": 0.1,
+                "operationType": "half"
+            }
+        },
+        "trade": {
+            "holding": [
+                {
+                    "price": 119.06,
+                    "shares": 66.168,
+                    "type": "buy",
+                    "date": "2025-05-22"
+                },
+                {
+                    "price": 128.85,
+                    "shares": 3.539,
+                    "type": "buy",
+                    "date": "2025-06-27"
+                },
+                {
+                    "price": 172.79,
+                    "shares": 2.639,
+                    "type": "buy",
+                    "date": "2025-12-03"
+                }
+            ]
+        }
+    },
+    "F00000VTAH": {
+        "id": "F00000VTAH",
+        "order": 30000,
+        "name": "富達全球科技基金",
+        "type": "fund",
+        "currency": "USD",
+        "policy": {
+            "settings": {
+                "buy": [
+                    {
+                        "method": "kd_gold",
+                        "limit": 62
+                    },
+                    {
+                        "method": "kd_w",
+                        "limit": 2
+                    },
+                    {
+                        "method": "previous_buy_down",
+                        "limit": 5
+                    },
+                    {
+                        "method": "annual_fixed_date_buy",
+                        "limit": "07/15"
+                    }
+                ],
+                "sell": [
+                    {
+                        "method": "rsi_m",
+                        "limit": 2
+                    },
+                    {
+                        "method": "kd_dead",
+                        "limit": 89
+                    },
+                    {
+                        "method": "rsi_over_bought",
+                        "limit": 95
+                    },
+                    {
+                        "method": "earn",
+                        "limit": 0
+                    },
+                    {
+                        "method": "previous_sell_up",
+                        "limit": 5
+                    }
+                ],
+                "sell1_ratio": 0,
+                "sell2_ratio": 0.1,
+                "operationType": "half"
+            }
+        },
+        "trade": {
+            "holding": [
+                {
+                    "price": 73.9,
+                    "shares": 20.5105,
+                    "type": "buy",
+                    "date": "2026-06-10"
+                }
+            ]
+        }
+    },
+    "F0GBR04AR8": {
+        "id": "F0GBR04AR8",
+        "order": 31000,
+        "name": "貝萊德世界黃金基金A2",
+        "type": "fund",
+        "currency": "USD",
+        "policy": {
+            "settings": {
+                "buy": [
+                    {
+                        "method": "kd_gold",
+                        "limit": 26
+                    },
+                    {
+                        "method": "kd_w",
+                        "limit": 2
+                    },
+                    {
+                        "method": "previous_buy_down",
+                        "limit": 5
+                    },
+                    {
+                        "method": "annual_fixed_date_buy",
+                        "limit": "05/13"
+                    }
+                ],
+                "sell": [
+                    {
+                        "method": "rsi_m",
+                        "limit": 2
+                    },
+                    {
+                        "method": "kd_dead",
+                        "limit": 61
+                    },
+                    {
+                        "method": "rsi_over_bought",
+                        "limit": 92
+                    },
+                    {
+                        "method": "earn",
+                        "limit": 0
+                    },
+                    {
+                        "method": "previous_sell_up",
+                        "limit": 5
+                    }
+                ],
+                "sell1_ratio": 0,
+                "sell2_ratio": 0.1,
+                "operationType": "half"
+            }
+        },
+        "trade": {
+            "priceDiffHistory": [
+                {
+                    "id": 1782544447729,
+                    "price": 89.16,
+                    "shares": 17.513,
+                    "cost": 972.3,
+                    "avgCostPrice": 55.5187574944327,
+                    "totalRevenue": 1561.45908,
+                    "profit": 589.1590800000001,
+                    "returnRate": 60.594372107374284,
+                    "type": "sell",
+                    "date": "2026-06-10",
+                    "sources": [
+                        {
+                            "buyDate": "2025-12-03",
+                            "buyPrice": 85.05,
+                            "totalBuyShares": 6,
+                            "soldShares": 6,
+                            "exchangeRate": 30.92
+                        },
+                        {
+                            "buyDate": "2025-12-03",
+                            "buyPrice": 75.95,
+                            "totalBuyShares": 0,
+                            "soldShares": 0,
+                            "exchangeRate": 30.92
+                        },
+                        {
+                            "buyDate": "2025-06-27",
+                            "buyPrice": 59.09,
+                            "totalBuyShares": 0,
+                            "soldShares": 0,
+                            "exchangeRate": 28.755
+                        },
+                        {
+                            "buyDate": "2025-04-15",
+                            "buyPrice": 46.2,
+                            "totalBuyShares": 10,
+                            "soldShares": 10,
+                            "exchangeRate": 32.1
+                        }
+                    ]
+                }
+            ]
+        }
+    },
+    "F0GBR04K8F": {
+        "id": "F0GBR04K8F",
+        "order": 32000,
+        "name": "貝萊德世界能源基金A2",
+        "type": "fund",
+        "currency": "USD",
+        "policy": {
+            "settings": {
+                "buy": [
+                    {
+                        "method": "kd_gold",
+                        "limit": 50
+                    },
+                    {
+                        "method": "kd_w",
+                        "limit": 2
+                    },
+                    {
+                        "method": "previous_buy_down",
+                        "limit": 5
+                    }
+                ],
+                "sell": [
+                    {
+                        "method": "rsi_m",
+                        "limit": 2
+                    },
+                    {
+                        "method": "kd_dead",
+                        "limit": 74
+                    },
+                    {
+                        "method": "rsi_over_bought",
+                        "limit": 85
+                    },
+                    {
+                        "method": "earn",
+                        "limit": 0
+                    },
+                    {
+                        "method": "previous_sell_up",
+                        "limit": 5
+                    }
+                ],
+                "sell1_ratio": 0,
+                "sell2_ratio": 0.1,
+                "operationType": "half"
+            }
+        }
+    },
+    "BTCUSDT": {
+        "id": "BTCUSDT",
+        "order": 32100,
+        "name": "比特幣",
+        "type": "crypto",
+        "currency": "USD",
+        "policy": {
+            "settings": {
+                "buy": [
+                    {
+                        "method": "kd_gold",
+                        "limit": 27
+                    },
+                    {
+                        "method": "kd_w",
+                        "limit": 2
+                    },
+                    {
+                        "method": "previous_buy_down",
+                        "limit": 5
+                    },
+                    {
+                        "method": "annual_fixed_date_buy",
+                        "limit": "12/30"
+                    }
+                ],
+                "sell": [
+                    {
+                        "method": "rsi_m",
+                        "limit": 2
+                    },
+                    {
+                        "method": "kd_dead",
+                        "limit": 85
+                    },
+                    {
+                        "method": "rsi_over_bought",
+                        "limit": 97
+                    },
+                    {
+                        "method": "earn",
+                        "limit": 0
+                    },
+                    {
+                        "method": "previous_sell_up",
+                        "limit": 5
+                    }
+                ],
+                "sell1_ratio": 0.33,
+                "sell2_ratio": 1,
+                "operationType": ""
+            }
+        }
+    },
+    "USD": {
+        "id": "USD",
+        "order": 32200,
+        "name": "美元匯率",
+        "type": "currency",
+        "policy": {
+            "settings": {
+                "buy": [
+                    {
+                        "method": "kd_gold",
+                        "limit": 39
+                    },
+                    {
+                        "method": "kd_w",
+                        "limit": 2
+                    },
+                    {
+                        "method": "previous_buy_down",
+                        "limit": 5
+                    }
+                ],
+                "sell": [
+                    {
+                        "method": "rsi_m",
+                        "limit": 2
+                    },
+                    {
+                        "method": "kd_dead",
+                        "limit": 77
+                    },
+                    {
+                        "method": "rsi_over_bought",
+                        "limit": 97
+                    },
+                    {
+                        "method": "earn",
+                        "limit": 0
+                    },
+                    {
+                        "method": "previous_sell_up",
+                        "limit": 5
+                    }
+                ],
+                "sell1_ratio": 0.33,
+                "sell2_ratio": 1,
+                "operationType": ""
+            }
+        }
+    },
+    "TAIEX": {
+        "id": "TAIEX",
+        "order": 33000,
+        "name": "加權指數",
+        "type": "index"
+    },
+    "SP500": {
+        "id": "SP500",
+        "order": 34000,
+        "name": "S&P 500",
+        "type": "index",
+        "currency": "USD"
+    },
+    "SOX": {
+        "id": "SOX",
+        "order": 35000,
+        "name": "費城半導體",
+        "type": "index",
+        "currency": "USD"
+    }
+}

@@ -2,7 +2,7 @@
 // 清單存在 IndexedDB 的 stock-info；股價歷史與週線指標由 calc-weekly-policy-worker 讀寫 stock-data；
 // 交易損益、基本面指標分別交給 calc-trade-worker、calc-stats-worker 計算
 import { workerPoolManager } from './workers/worker-pool.js';
-import { getAllFromDb, getFromDb, putToDb, deleteFromDb } from './libs/idb-lib.js';
+import { getAllFromDb, getFromDb, putToDb, deleteFromDb, clearDb, replaceAllInDb } from './libs/idb-lib.js';
 import {
     fetchNewDaily,
     fetchRealtime,
@@ -159,10 +159,8 @@ export async function setPolicy(id, settings) {
     await refreshOne(id, { force: true });
 }
 
-// 交易記錄：holding（買進）、priceDiffHistory（賣出，含成本與來源批次）
-export async function setTrade(id, holding, priceDiffHistory) {
-    const s = stocks.get(id);
-    if (!s) return;
+// 已實現損益統計（賣出歷史的股數、成本、收入、損益、報酬率）
+function diffStats(priceDiffHistory) {
     const sum = (f) => priceDiffHistory.reduce((a, t) => a + f(t), 0);
     const st = {
         totalShares: sum((t) => +t.shares || 0),
@@ -171,7 +169,53 @@ export async function setTrade(id, holding, priceDiffHistory) {
     };
     st.profit = st.totalRevenue - st.totalCost;
     st.returnRate = st.totalCost > 0 ? (st.profit / st.totalCost) * 100 : 0;
-    s.trade = { ...(s.trade || {}), holding, priceDiffHistory, priceDiffHistoryStats: st };
+    return st;
+}
+
+/**
+ * 用一份清單整個取代目前的自選股（iKDx loadDefaultStockListWithTrade）：清掉 stock-info、寫入新清單，
+ * 含賣出記錄卻缺統計欄位的補算，最後在背景更新價格與指標。回傳載入的股票數與含交易記錄的股票數
+ * @param {object[]} entries default_stock_list_*.json 的各支股票
+ */
+export async function replaceAll(entries) {
+    if (!Array.isArray(entries) || !entries.length) throw new Error(`replaceAll: 清單必須是非空陣列（收到 ${JSON.stringify(entries)?.slice(0, 40)}）`);
+    const bad = entries.find((e) => !e?.id);
+    if (bad) throw new Error(`replaceAll: 有股票缺少 id：${JSON.stringify(bad).slice(0, 80)}`);
+    const now = new Date().toISOString();
+    let withTrade = 0;
+    const next = new Map();
+    for (const e of entries) {
+        const s = { ...e, policy: { settings: e.policy?.settings || DEFAULT_POLICY() }, addedAt: now };
+        const hist = s.trade?.priceDiffHistory;
+        if (Array.isArray(hist) && hist.length && !s.trade.priceDiffHistoryStats) s.trade = { ...s.trade, priceDiffHistoryStats: diffStats(hist) };
+        if (s.trade && Object.keys(s.trade).length) withTrade++;
+        next.set(s.id, s);
+    }
+    await replaceAllInDb('stock-info', [...next.values()].map(plain)); // 寫入成功才換記憶體裡的清單
+    stocks.clear();
+    next.forEach((s, id) => stocks.set(id, s));
+    emit();
+    refresh([...stocks.keys()]); // 背景更新價格與指標，不阻塞回傳（refreshOne 內部已處理並記錄錯誤）
+    return { count: stocks.size, withTrade };
+}
+
+/**
+ * 強制重建所有股票的技術指標（iKDx forceRebuildAllStockData）：清空 stock-data 快取，
+ * 再從完整歷史資料重新計算週線 KD / RSI / 策略。回傳股票數與更新失敗的股票
+ */
+export async function rebuildAll() {
+    const ids = list().map((s) => s.id);
+    await clearDb('stock-data');
+    await refresh(ids, { force: true });
+    const failed = ids.filter((id) => stocks.get(id)?._err).map((id) => ({ id, err: stocks.get(id)._err }));
+    return { count: ids.length, failed };
+}
+
+// 交易記錄：holding（買進）、priceDiffHistory（賣出，含成本與來源批次）
+export async function setTrade(id, holding, priceDiffHistory) {
+    const s = stocks.get(id);
+    if (!s) return;
+    s.trade = { ...(s.trade || {}), holding, priceDiffHistory, priceDiffHistoryStats: diffStats(priceDiffHistory) };
     await calcHolding(s);
     await save(s);
     emit(id);
@@ -339,13 +383,13 @@ export async function refreshOne(id, { force = false } = {}) {
 
 // 同時最多更新 3 支，避免一次塞爆網路與 worker
 let running = null;
-export function refresh(ids) {
+export function refresh(ids, opts) {
     const queue = (ids || list().map((s) => s.id)).slice();
     const run = async () => {
         const next = async () => {
             const id = queue.shift();
             if (!id) return;
-            await refreshOne(id);
+            await refreshOne(id, opts);
             await next();
         };
         await Promise.all([next(), next(), next()]);
