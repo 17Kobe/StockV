@@ -6,11 +6,9 @@
   --pk-card:rgba(255,255,255,.96);--pk-solid:#fff;--pk-card-2:#f5f5f5;--pk-text:#333;--pk-text-2:#666;--pk-text-3:#999;--pk-border:#e8e8e8;
   --pk-panel:#eff3f6;--pk-input:#f8f9fa;--pk-primary:#1890ff;--pk-brand:#fde500;--pk-brand-t:#322b0d;
   --pk-shadow:0 2px 8px rgba(0,0,0,.25);
-  /* 數字字型沿用 iKDx：Inter（Google Fonts，index.html 載入；沒載到時退回 Roboto / SF Pro / Segoe UI 系統字） + 等寬數字（tabular-nums），每個數字寬度一致、並排時小數點對得齊；
-     取代全站預設的窄字 Barlow Semi Condensed（較窄、數字寬度不一）。對話框、詳情頁在 body 底下，靠 util.js 的 themeStyle 一起帶過去 */
-  /* 股名 / 存半差 標記的中文字型：與舊 iKDx 的 $font-family-base 完全相同（英文數字先、中文走 PingFang SC / 微軟雅黑），字形與粗細才會跟舊專案一樣 */
+     /* 中文與數字都用 iKDx 的字型（$font-family-base）：英文數字先走系統字（Windows 的 Segoe UI、macOS / iOS 的 -apple-system），中文接 PingFang SC / 微軟雅黑 / Noto Sans TC */
   --font-cjk:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans TC','Noto Sans SC','Source Han Sans TC',sans-serif;
-  --num:'Inter','Roboto','SF Pro Display',-apple-system,'Segoe UI',system-ui,sans-serif;
+     --num:var(--font-cjk);
   font-variant-numeric:tabular-nums;
 }
 #picks[hidden]{display:none}
@@ -149,7 +147,7 @@
 .pk-cardbar{display:none}
 
 /* 名稱欄（iKDx StockName：左邊名稱 / 代號，右邊股價 / 漲跌 / 日期，底部損益條） */
-.pk-ncol{flex:none;width:178px;display:flex;flex-direction:column;padding:5px 4px 0 2px}
+.pk-ncol{flex:none;width:178px;display:flex;flex-direction:column;padding:5px 4px 0 2px;font-family:var(--font-cjk)}
 .pk-nrow{flex:1;display:flex;min-height:0}
 .pk-nl{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
 .pk-nr{flex:none;width:68px;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:1px}
@@ -220,7 +218,7 @@
 /* .pk-mt 是 <button>，#picks button 的 font:inherit 會把上面的 12px 蓋成繼承的 16px，所以字級、粗細要加 #picks 才有效 */
 #picks .pk-mt{font-size:12px;font-weight:700;line-height:1}
 #picks .pk-mt .v{font-weight:400}
-.pk-mt .l{font-size:9px;opacity:.85;color:#222326;font-family:var(--font);white-space:nowrap;letter-spacing:0}
+.pk-mt .l{font-size:9px;opacity:.85;color:#222326;font-family:var(--font-cjk);white-space:nowrap;letter-spacing:0}
 .pk-mt .v small{font-size:9px}
 .pk-mt.eps{background:rgba(231,255,251,.9);color:rgb(62,207,188)}
 .pk-mt.peRatio{background:rgba(241,255,209,.9);color:rgb(81,177,35)}
