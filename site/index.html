@@ -34,6 +34,18 @@
 
         <main id="stage">
             <canvas id="terrain" aria-hidden="true"></canvas>
+            <!-- 上次的地形畫面快照：重新整理時先鋪上去，地形圖磚畫好後淡出；視角對不上就由 app.js 拿掉（見 app.js 的 checkMapSnap） -->
+            <img id="mapSnap" alt="" aria-hidden="true" hidden style="position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;transition:opacity .45s" />
+            <script>
+                try {
+                    var snapSrc = localStorage.getItem('stockv.mapSnap.img');
+                    if (snapSrc) {
+                        var snapEl = document.getElementById('mapSnap');
+                        snapEl.src = snapSrc;
+                        snapEl.hidden = false;
+                    }
+                } catch (e) {}
+            </script>
             <!-- 海面特效（sea.js，WebGL）：海浪、波光、焦散、水下生物、船的水波 -->
             <canvas id="sea" aria-hidden="true"></canvas>
             <canvas id="aurora" aria-hidden="true"></canvas>
@@ -90,7 +102,7 @@
         <script src="globe.js"></script>
         <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
         <script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
-        <script src="terrain.js?v=20261205p"></script>
+        <script src="terrain.js?v=20261205q"></script>
         <script src="sea.js?v=20261205p"></script>
         <script src="disasters.js"></script>
         <script src="geosprites.js?v=20261125a"></script>
@@ -100,7 +112,7 @@
         <script src="folk25.js?v=20261127a"></script>
         <script src="natives.js?v=20261127a"></script>
         <script src="tips.js?v=20261201a"></script>
-        <script src="app.js?v=20261205p"></script>
+        <script src="app.js?v=20261205q"></script>
         <!-- 個股（自選股）圖層：原生 ES module + Web Worker + IndexedDB，見 site/picks/ -->
         <script type="module" src="picks/ui.js?v=20261205r"></script>
     </body>

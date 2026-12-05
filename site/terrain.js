@@ -1131,6 +1131,7 @@ function draw(ctx, t, S0, W, H, dpr) {
 
   const { z, n, ts, x0, x1, y0, y1 } = tileRange(t, S0, W, H, dpr);
   const sprites = [];
+  let complete = true; // 畫面上的圖磚是不是全部都用目標層級畫好的（回傳給 app.js，決定何時拿掉上次的畫面快照）
   for (let y = y0; y <= y1; y++) {
     const Y0 = Math.round((t.y + y * ts) * dpr), Y1 = Math.round((t.y + (y + 1) * ts) * dpr);
     for (let x = x0; x <= x1; x++) {
@@ -1147,6 +1148,7 @@ function draw(ctx, t, S0, W, H, dpr) {
       }
       // 還沒處理好：順便請上兩層的圖磚（一張頂 16 張，很快就能先蓋滿畫面），
       // 先用已完成、最接近的上層圖磚放大頂替
+      complete = false;
       if (z >= 5) get(z - 2, xi >> 2, y >> 2, true).seen = frame;
       for (let d = 1; d <= Math.min(z, 12); d++) {
         const p = get(z - d, xi >> d, y >> d, false);
@@ -1165,6 +1167,7 @@ function draw(ctx, t, S0, W, H, dpr) {
     const s = w / TS;
     ctx.drawImage(e.spr, X0 - PAD * s, Y0 - PAD * s, (TS + PAD * 2) * s, (TS + PAD * 2) * s);
   }
+  return complete;
 }
 
 // 背景預先處理這些畫面（d3 zoom transform 陣列）會用到的圖磚：畫面上的圖磚都好了才開始，

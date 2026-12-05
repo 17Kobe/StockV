@@ -3564,6 +3564,78 @@
         ],
         maxK = 16;
 
+    /* ---------- 上次的地形畫面快照（index.html 的 #mapSnap） ----------
+       地形圖磚有 IndexedDB 磁碟快取，但重新整理時主執行緒忙著建地圖，資料庫要 2～4 秒才開得起來，
+       地形常常 5～10 秒才畫完（之前只看得到深色海洋）。所以地形畫好、畫面停住後，把地形畫布縮成一張 JPEG
+       存進 localStorage；下次開頁時 index.html 一載入就先把它鋪上去，等地形圖磚全部畫好再淡出。
+       畫面大小或視角跟存的時候不一樣（例如換了篩選、視窗大小不同）就不用 */
+    const SNAP_KEY = 'stockv.mapSnap',
+        SNAP_VER = 1,
+        SNAP_MAX_W = 1600, // 快照最寬幾 px（約 150～300KB）
+        SNAP_REFRESH = 10 * 60000; // 同一個視角超過 10 分鐘就重存一次（晨昏線會移動）
+    const mapSnap = { el: null, view: null, on: false, timer: 0, saveTimer: 0, savedKey: '', savedAt: 0 };
+    const viewOf = (t) => ({ x: t.x, y: t.y, k: t.k });
+    const sameView = (a, b) => !!a && !!b && Math.abs(a.x - b.x) < 1.5 && Math.abs(a.y - b.y) < 1.5 && Math.abs(a.k / b.k - 1) < 0.002;
+    // init 設好第一個視角後呼叫：快照的版本、畫面大小、視角都跟現在一樣才留著，不然直接拿掉
+    function checkMapSnap() {
+        const el = document.getElementById('mapSnap');
+        if (!el) return;
+        let m = null;
+        try {
+            m = JSON.parse(localStorage.getItem(SNAP_KEY + '.meta') || 'null');
+        } catch {}
+        if (el.hidden || !m || m.v !== SNAP_VER || m.w !== W || m.h !== H || !sameView(m, state.t)) {
+            el.remove();
+            return;
+        }
+        mapSnap.el = el;
+        mapSnap.view = viewOf(state.t);
+        mapSnap.on = true;
+        mapSnap.timer = setTimeout(() => hideMapSnap(false), 15000); // 地形一直畫不完（離線等）也不要一直蓋著
+    }
+    function hideMapSnap(instant) {
+        if (!mapSnap.on) return;
+        mapSnap.on = false;
+        clearTimeout(mapSnap.timer);
+        const el = mapSnap.el;
+        if (instant) return el.remove();
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 500);
+    }
+    // 每次地形重畫後呼叫。done：畫面上的圖磚是不是全部畫好了（Terrain.draw 的回傳值）
+    function afterTerrainDraw(done) {
+        if (mapSnap.on) {
+            if (!sameView(mapSnap.view, state.t)) hideMapSnap(true); // 地圖被拖動 / 縮放：快照對不上了
+            else if (done) hideMapSnap(false);
+        }
+        clearTimeout(mapSnap.saveTimer);
+        if (done) mapSnap.saveTimer = setTimeout(saveMapSnap, 2500); // 停住 2.5 秒沒再重畫才存
+    }
+    function saveMapSnap() {
+        if (!tctx || !W || document.hidden || mapSnap.on) return;
+        const key = `${SNAP_VER}|${W}x${H}|${state.t.x.toFixed(1)}|${state.t.y.toFixed(1)}|${state.t.k.toFixed(4)}`,
+            now = Date.now();
+        if (key === mapSnap.savedKey && now - mapSnap.savedAt < SNAP_REFRESH) return;
+        try {
+            const s = Math.min(1, SNAP_MAX_W / W),
+                c = document.createElement('canvas');
+            c.width = Math.round(W * s);
+            c.height = Math.round(H * s);
+            // CPU 畫布：只在這裡把地形畫布讀回來一次（toDataURL 在 GPU 畫布上會卡住等 GPU）
+            c.getContext('2d', { willReadFrequently: true }).drawImage(tctx.canvas, 0, 0, c.width, c.height);
+            const url = c.toDataURL('image/jpeg', 0.72);
+            localStorage.setItem(SNAP_KEY + '.img', url);
+            localStorage.setItem(SNAP_KEY + '.meta', JSON.stringify({ v: SNAP_VER, w: W, h: H, ...viewOf(state.t) }));
+            mapSnap.savedKey = key;
+            mapSnap.savedAt = now;
+        } catch {
+            // 空間不足等：清掉，避免下次用到舊的
+            try {
+                localStorage.removeItem(SNAP_KEY + '.img');
+                localStorage.removeItem(SNAP_KEY + '.meta');
+            } catch {}
+        }
+    }
     /* ---------- 遊戲風地形（實作在 terrain.js） ---------- */
     let tctx = null,
         dpr = 1,
@@ -3575,7 +3647,8 @@
         terrainRaf = 0;
         if (tctx && W) {
             Dbg.at('terrain.draw');
-            Terrain.draw(tctx, state.t, S0, W, H, dpr);
+            const done = Terrain.draw(tctx, state.t, S0, W, H, dpr);
+            afterTerrainDraw(done);
             // 海面特效的陸海遮罩要在蓋夜色之前取（夜色會把海水的藍色洗掉）
             Dbg.at('terrain.seaSnapshot');
             if (window.Sea) Sea.snapshot(tctx.canvas);
@@ -9866,6 +9939,7 @@
         layoutGeometry();
         updateChips();
         applyRegion(false);
+        checkMapSnap(); // 視角定好了：上次的地形快照對得上就留著，等地形畫好再淡出
         renderHud();
         scheduleLayout();
         initDisasters();
