@@ -3685,18 +3685,21 @@
     };
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)'); // 系統要求減少動態時，動物就待在原地
     let walkRaf = 0,
-        walkLast = 0;
+        walkLast = 0,
+        walkT = performance.now() / 1000; // 主迴圈的動畫時間（秒）；個股圖層時停住不前進
     // 效能：PC 高更新率螢幕（120/144Hz）上主迴圈會跟著跑到 144fps，每幀都重畫全螢幕的雲/煙火 canvas，
     // 跟同時開著的 YouTube 搶 GPU（Chrome 所有視窗共用同一個 GPU 行程，內顯尤其明顯）。
-    // 這裡設上限：視窗有焦點時最多 30fps，沒焦點（例如在旁邊看影片）降到 15fps；
+    // 這裡設上限：視窗有焦點時最多 20fps，沒焦點（例如在旁邊看影片）降到 12fps；
     // 遊戲模式全畫面每幀在內顯上約要 7~18ms 的 GPU 光柵化，60fps 時會把 GPU 吃滿。
     // 地圖平移 / 縮放不受這個上限影響（由 d3-zoom 事件直接重畫）。
     // 特效（雲、極光、藍眼淚、煙火、烏雲）再各自節流（見 fxFps），CSS 動畫也跟著這個迴圈走（見 stepCssAnims）
     let winFocused = document.hasFocus();
     window.addEventListener('focus', () => (winFocused = true));
     window.addEventListener('blur', () => (winFocused = false));
-    const loopFps = () => (winFocused ? 30 : 15);
-    const fxFps = () => (winFocused ? 30 : 10);
+    // 2026-12 從 30 / 15 降到 20 / 12：headless 量測平常放著不動時，主執行緒和 GPU 程序都約 100% 忙碌，
+    // 其中 JS 只佔約 15%，其餘是每一幀的樣式重算、排版、重畫與 GPU 光柵化，大致跟幀數成正比
+    const loopFps = () => (winFocused ? 20 : 12);
+    const fxFps = () => (winFocused ? 20 : 10);
     // 特效 canvas 本來就是柔邊 sprite，不需要用到 3 倍 DPR，最多 1.5 倍就看不出差別，像素量少很多
     const fxDpr = () => Math.min(dpr, 1.5);
 
@@ -3771,9 +3774,21 @@
         assetOpen = now - assetStartAt > 8000 || (lastTileAt > 0 && now - lastTileAt > 400);
         return assetOpen;
     }
+    // assetQLo：畫面外 / 收起來的圖（還沒量過大小）的 SVG 解析，只換成凍結版用，不急。
+    // 一次只做一張、而且只在瀏覽器閒置時做，不跟地形圖磚、畫面上的圖搶主執行緒（約 345 張，一起排進一般佇列時，
+    // 重新整理後地形要 5～10 秒才畫完）
+    const assetQLo = [];
+    let assetLoBusy = false,
+        assetLoWait = false;
     function queueAsset(job, hi) {
-        (hi ? assetQHi : assetQ).push(job);
+        (hi === 'lo' ? assetQLo : hi ? assetQHi : assetQ).push(job);
         pumpAssets();
+    }
+    function runAsset(job, done) {
+        Promise.resolve()
+            .then(job)
+            .catch(() => {})
+            .then(done);
     }
     function pumpAssets() {
         if (!assetGateOpen()) {
@@ -3783,25 +3798,49 @@
         while (assetBusy < ASSET_JOBS && (assetQHi.length || assetQ.length)) {
             const job = assetQHi.length ? assetQHi.shift() : assetQ.shift();
             assetBusy++;
-            Promise.resolve()
-                .then(job)
-                .catch(() => {})
-                .then(() => {
-                    assetBusy--;
+            runAsset(job, () => {
+                assetBusy--;
+                pumpAssets();
+            });
+        }
+        if (!assetQLo.length || assetLoBusy || assetLoWait || assetBusy || assetQHi.length || assetQ.length) return;
+        assetLoWait = true;
+        const idle = window.requestIdleCallback || ((f) => setTimeout(f, 50));
+        idle(
+            () => {
+                assetLoWait = false;
+                if (assetBusy || assetQHi.length || assetQ.length || !assetQLo.length) return pumpAssets();
+                assetLoBusy = true;
+                runAsset(assetQLo.shift(), () => {
+                    assetLoBusy = false;
                     pumpAssets();
                 });
-        }
+            },
+            { timeout: 300 }, // 一直不閒置時最多等 0.3 秒：約 300 個檔案最慢 1～2 分鐘做完（分頁進背景時沒做完的原始 SVG 會先拿掉，見 setAnimHref）
+        );
     }
     // 每張 SVG 解析一次：有沒有動畫、長寬比、凍結版 SVG（data: URL，不另外建 Blob）；建好之前是 Promise
     const svgMeta = new Map();
-    function svgInfo(url) {
+    const svgLoJobs = new Map(); // 排在 assetQLo 還沒開始的解析工作：url → job（畫面上的圖要用時改排到一般佇列）
+    // lo：只是畫面外的圖要用（排到最低優先）
+    function svgInfo(url, lo) {
         const got = svgMeta.get(url);
         if (got && !(got instanceof Promise)) return got;
+        if (got && !lo && svgLoJobs.has(url)) {
+            const job = svgLoJobs.get(url),
+                i = assetQLo.indexOf(job);
+            svgLoJobs.delete(url);
+            if (i >= 0) {
+                assetQLo.splice(i, 1);
+                queueAsset(job);
+            }
+        }
         if (!got)
             svgMeta.set(
                 url,
-                new Promise((res) =>
-                    queueAsset(() =>
+                new Promise((res) => {
+                    const job = () => (
+                        svgLoJobs.delete(url),
                         fetch(url)
                             .then((r) => r.text())
                             .then((txt) => {
@@ -3827,9 +3866,11 @@
                                 svgMeta.set(url, info);
                                 res();
                                 refreshHrefs(url);
-                            }),
-                    ),
-                ),
+                            })
+                    );
+                    if (lo) svgLoJobs.set(url, job);
+                    queueAsset(job, lo ? 'lo' : false);
+                }),
             );
         return null;
     }
@@ -3919,7 +3960,7 @@
         return null;
     }
     const SVGNS = 'http://www.w3.org/2000/svg';
-    const LIVE_FPS = 15; // 保留動畫的圖每秒推進幾次
+    const LIVE_FPS = 10; // 保留動畫的圖每秒推進幾次（主迴圈 20fps，每兩幀推進一次）
     const liveImgs = new Set(); // 目前疊著 <use> 播動畫的 <image>
     let liveSeq = 0,
         smilT = 0,
@@ -3995,7 +4036,7 @@
         // 切 tab 回來時也會讓 Chrome 主執行緒卡死（headless 重現：原本約一半機率卡住，不載原始 SVG 就不會）。
         // 解析好之後一律換成凍結版（沒有動畫），不分凍結模式，避免每次失焦 / 取得焦點都重新換一次圖
         if (img._px == null) {
-            const info = svgInfo(url);
+            const info = svgInfo(url, true); // 最低優先：閒置時才解析（見 assetQLo）
             return info && info.anim ? info.still : url; // 還在解析：先用原檔，解析完 refreshHrefs 會換掉
         }
         const info = svgInfo(url);
@@ -4147,11 +4188,15 @@
         if (now == null) return;
         if (now - cssScanAt > 1000) {
             cssScanAt = now;
-            const stage = $('#stage');
+            const stage = $('#stage'),
+                picks = $('#picks');
             for (const a of document.getAnimations()) {
                 if (cssAnims.has(a) || !(window.CSSAnimation && a instanceof CSSAnimation)) continue;
                 const tg = a.effect && a.effect.target;
                 if (!tg || !stage.contains(tg) || a.currentTime == null) continue;
+                // 個股圖層（#picks 也在 #stage 裡）的介面動畫交給瀏覽器照常播：
+                // 個股圖層時主迴圈停住，這裡接手的話它們會跟著凍結
+                if (picks && picks.contains(tg)) continue;
                 cssAnims.set(a, now - a.currentTime);
                 a.pause();
             }
@@ -4191,15 +4236,25 @@
         fxLastT = state.t;
         fxLastW = W;
         fxLastH = H;
-        const dt = Math.min(0.1, (now - walkLast) / 1000);
-        walkLast = now;
-        const t = now / 1000;
         // 每 60 秒更新一次晨昏線（地球自轉 1°/4min，60 秒移動 0.25° 肉眼不察）
-        if (Math.floor(t / 60) !== walkStep._nightMin) {
-            walkStep._nightMin = Math.floor(t / 60);
+        if (Math.floor(now / 60000) !== walkStep._nightMin) {
+            walkStep._nightMin = Math.floor(now / 60000);
             scheduleTerrain();
             updateLandmarkNight();
         }
+        // 個股 / 資產負債圖層：地圖只是背景，動物、特效、動畫全部停在原地（時間不前進），
+        // 只有地圖被拖動 / 縮放、視窗大小改變時才補畫一幀讓雲、天氣等圖層跟上地圖。
+        // 不然背景的地圖一直在跑，會跟個股圖層搶主執行緒和 IndexedDB（實測點「個股」到清單出現要 0.3～4.6 秒）
+        const bgOnly = isPicksLayer(state.layer);
+        if (bgOnly && !fxViewMoved) {
+            walkLast = now;
+            if (!document.hidden) walkRaf = requestAnimationFrame(walkStep);
+            return;
+        }
+        const dt = bgOnly ? 0 : Math.min(0.1, (now - walkLast) / 1000);
+        walkLast = now;
+        if (!bgOnly) walkT = now / 1000;
+        const t = walkT;
         for (const m of state.maps) {
             const w = walkers.get(m.s);
             if (!w || !w.vis) continue;

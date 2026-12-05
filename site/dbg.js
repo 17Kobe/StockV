@@ -68,9 +68,16 @@
     saveMeta();
     put(K_LOG, '[]');
 
+    // 主迴圈每幀的步驟（frame*、idle*）很頻繁，只記在記憶體、由心跳每 0.5 秒寫一次：
+    // 每個都寫 localStorage 的話一秒兩百多次，會跟 IndexedDB 搶同一個儲存服務
+    let curAt = 0;
     function at(s) {
         if (s === 'frame') frame++;
         stage = s;
+        if (/^(frame|idle)/.test(s)) return;
+        const now = performance.now();
+        if (now - curAt < 100) return; // 其他步驟最多每 0.1 秒寫一次
+        curAt = now;
         saveCur();
     }
     function ev(s) {

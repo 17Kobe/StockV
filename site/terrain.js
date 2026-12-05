@@ -19,7 +19,6 @@
  */
 (function terrainModule() {
 'use strict';
-const Dbg = (typeof window !== 'undefined' && window.Dbg) || { at() {}, ev() {} }; // 暫時的除錯紀錄（dbg.js）
 
 const IS_WORKER = typeof document === 'undefined';
 const SELF_URL = IS_WORKER ? null : (document.currentScript && document.currentScript.src) || null;
@@ -41,9 +40,14 @@ let pool = null, jobId = 0, dlActive = 0, pfq = [], pfBusy = 0;
 const jobs = new Map();
 
 /* ================= 磁碟快取（IndexedDB；主執行緒讀、Worker 寫） ================= */
-// 原始碼雜湊：繪製方式一改，舊的圖磚就不會再被讀到
+// 原始碼雜湊：繪製方式一改，舊的圖磚就不會再被讀到。
+// 整行 // 註解、空白行、提到 Dbg（暫時的除錯紀錄）的行不算：只改註解或加 / 拿掉除錯碼時，不用整批重畫約 270 張圖磚
 const SRC_VER = (() => {
-  const s = terrainModule.toString();
+  const s = terrainModule
+    .toString()
+    .split('\n')
+    .filter((l) => { const t = l.trim(); return t && !t.startsWith('//') && !/\bDbg\b/.test(t); })
+    .join('\n');
   let h = 2166136261;
   for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
   return (h >>> 0).toString(36);
@@ -722,11 +726,6 @@ function disablePool(why) {
   pumpDl();
 }
 function onJobDone(w, d) {
-  Dbg.at('terrain.jobDone');
-  onJobDoneRaw(w, d);
-  Dbg.at('idle（terrain.jobDone 完）');
-}
-function onJobDoneRaw(w, d) {
   w.busy--;
   const e = jobs.get(d.id);
   jobs.delete(d.id);
@@ -738,11 +737,6 @@ function onJobDoneRaw(w, d) {
   if (pending.length) kick();
 }
 function pump() {
-  Dbg.at('terrain.pump');
-  pumpRaw();
-  Dbg.at('idle（terrain.pump 完）');
-}
-function pumpRaw() {
   procRaf = 0;
   pending.sort(byNeed); // 畫面上最近需要的先處理
   if (pool) {

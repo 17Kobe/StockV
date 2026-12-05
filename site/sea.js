@@ -52,7 +52,11 @@
     cpuH = 0,
     cpuAt = -1e9,
     cpuDirty = true,
+    snapAt = -1e9, // 上一次 snapshot（地形重畫）的時間
     waterFrac = 1;
+  // 地圖停止變動多久之後才讀 CPU 遮罩：讀遮罩要把 GPU 畫布的像素同步讀回來（getImageData 會等 GPU 做完所有工作），
+  // 載入中 / 拖曳時地形一直重畫，每 450ms 讀一次就佔掉主執行緒約四分之一（實測重新整理後 6 秒內 1.4 秒）
+  const CPU_SETTLE = 1000;
   let blank = false; // 上一張畫的是空白（畫面上沒有海）
   const creatures = [];
   let spawnAcc = 1,
@@ -527,7 +531,7 @@ void main() {
     return d > 62 ? 1 + (cpu[o + 1] > 175 ? 1 : 0) : 0; // 0 陸地 / 1 海 / 2 淺海
   }
   function readCpuMask(now) {
-    if (!hasMask || !cpuDirty || now - cpuAt < 450) return;
+    if (!hasMask || !cpuDirty || now - cpuAt < 450 || now - snapAt < CPU_SETTLE) return;
     cpuAt = now;
     cpuDirty = false;
     const w = Math.max(1, Math.ceil(W * CPU_S)),
@@ -765,6 +769,7 @@ void main() {
     Dbg.at('sea.snapshot.drawImage');
     sctx.drawImage(src, 0, 0, snap.width, snap.height);
     hasMask = maskDirty = cpuDirty = true;
+    snapAt = performance.now();
   }
   const fr = (x) => x - Math.floor(x);
   // p：{ t: d3 zoom transform, S0, time（秒，動畫關閉時不前進）, dt（這一幀要推進的秒數）, sunLon（度）, decl（弳）,
