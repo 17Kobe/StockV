@@ -1,5 +1,5 @@
 // 觀察分頁的列表（表格）：欄位、寬度、數字格式、顏色全部照 iKDx 的 WatchList.vue。
-import { esc, t, fmtDay, signalClass, logoHtml } from './util.js';
+import { esc, t, fmtDay, signalClass, logoHtml, nameWrapClass } from './util.js';
 import { isUS } from './data.js';
 import { NEAR_YEAR, MEDAL_KEY, DROP_COLOR } from './watch.js';
 
@@ -75,7 +75,7 @@ function cell(k, r, medal, longYear) {
     switch (k) {
         case 'name': {
             const sig = r.s.signalBadge ? `<span class="wl-sig ${signalClass(r.s.signalBadge)}" data-act="signal">${esc(r.s.signalBadge)}</span>` : '';
-            return `<div class="wl-name">${logoHtml(r.s)}<span class="wl-nmw"><span class="wl-nm" style="color:${typeColor(r.type)}">${esc(r.name)}</span>${sig}</span></div>`;
+            return `<div class="wl-name">${logoHtml(r.s)}<span class="wl-nmw"><span class="wl-nm${nameWrapClass(r.name)}" style="color:${typeColor(r.type)}">${esc(r.name)}</span>${sig}</span></div>`;
         }
         case 'changePercent': {
             const p = r.changePercent;

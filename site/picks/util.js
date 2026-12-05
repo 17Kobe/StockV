@@ -96,6 +96,8 @@ export function nameClass(type) {
     if (type === 'crypto') return 'crypto';
     return '';
 }
+// 純英文／數字的名稱不換行（超出以 … 截斷）；含中日韓字的名稱維持可換行
+export const nameWrapClass = (name) => (/[\u2e80-\u9fff\uf900-\ufaff\uff00-\uffef]/.test(String(name)) ? '' : ' en');
 export function nameHtml(s) {
     const br = stockNameLineBreaks[s.id];
     const name = isUS(s.type) && s.type === 'us_etf' ? s.id : s.name || s.id;
