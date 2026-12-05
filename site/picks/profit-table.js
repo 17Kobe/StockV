@@ -210,18 +210,19 @@ function divCell(k, r) {
 export function tableHtml(tab, mode, rows, sort) {
     const keys = colsOf(tab, mode);
     const width = (k) => (k === 'name' ? (wide.matches ? 240 : 76) : colDef(tab, mode, k)[1]);
-    const total = keys.reduce((n, k) => n + width(k), 0);
+    const PAD = 12; // 最右側的留白欄，讓表頭底色與列的分隔線延伸到卡片右邊框前
+    const total = keys.reduce((n, k) => n + width(k), PAD);
     const cell = tab === 'diff' ? diffCell : divCell;
     const body = rows.length
         ? rows
-              .map((r) => `<tr data-pfid="${esc(r.id)}" data-sid="${esc(r.stockId || r.id)}">${keys.map((k) => `<td class="${k === 'name' ? 'nm' : ''}${['detail', 'actions', 'action'].includes(k) ? ' ac' : ''}">${cell(k, r)}</td>`).join('')}</tr>`)
+              .map((r) => `<tr data-pfid="${esc(r.id)}" data-sid="${esc(r.stockId || r.id)}">${keys.map((k) => `<td class="${k === 'name' ? 'nm' : ''}${['detail', 'actions', 'action'].includes(k) ? ' ac' : ''}">${cell(k, r)}</td>`).join('')}<td class="pf-pad"></td></tr>`)
               .join('')
-        : `<tr class="pf-emptyrow"><td class="nm"></td><td colspan="${keys.length - 1}">${t(tab === 'diff' ? (mode === 'hist' ? '還沒有賣出記錄' : '還沒有持股，可在卡片的「交易記錄」設定') : '目前沒有股利資料')}</td></tr>`;
-    return `<div class="pk-tablewrap pf-tablewrap"><table class="pk-table pf-table" style="width:${total}px"><colgroup>${keys.map((k) => `<col style="width:${width(k)}px">`).join('')}</colgroup><thead><tr>${keys
+        : `<tr class="pf-emptyrow"><td class="nm"></td><td colspan="${keys.length}">${t(tab === 'diff' ? (mode === 'hist' ? '還沒有賣出記錄' : '還沒有持股，可在卡片的「交易記錄」設定') : '目前沒有股利資料')}</td><td class="pf-pad"></td></tr>`;
+    return `<div class="pk-tablewrap pf-tablewrap"><table class="pk-table pf-table" style="width:${total}px"><colgroup>${keys.map((k) => `<col style="width:${width(k)}px">`).join('')}<col style="width:${PAD}px"></colgroup><thead><tr>${keys
         .map((k) => {
             const [title, , sortable] = colDef(tab, mode, k);
             const on = sort?.key === k;
             return `<th${sortable ? ` data-pfsort="${k}"` : ''} class="${k === 'name' ? 'nm ' : ''}${on ? 'sorted' : ''}${sortable ? '' : ' ns'}">${esc(t(title)).replace('\n', '<br>')}${sortable ? `<i class="so">${on ? (sort.dir > 0 ? '▲' : '▼') : '⇅'}</i>` : ''}</th>`;
         })
-        .join('')}</tr></thead><tbody>${body}</tbody></table></div>`;
+        .join('')}<th class="pf-pad ns"></th></tr></thead><tbody>${body}</tbody></table></div>`;
 }
