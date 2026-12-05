@@ -359,7 +359,7 @@ function updSum(rows, list) {
     // 名稱整行都給它：名稱越長字越小（不再被截成 3 個字）
     // 依「視覺寬度」決定字級，不是字數：英數字寬度約中文字的 0.6 倍，用字數算的話 9 個字母的 Anthropic 會縮成 12px，比 2 個字的輝達（17px）小很多
     const n = [...p.row.name].reduce((w, ch) => w + (ch.charCodeAt(0) < 0x2e80 ? 0.6 : 1), 0);
-    const fs = n <= 5 ? 17 : n <= 6 ? 16 : n <= 8 ? 14 : 12;
+    const fs = n <= 4 ? 22 : n <= 6 ? 20 : n <= 8 ? 17 : 14;
     sv.innerHTML = `<span class="rn ${nameClass(p.row.type)}" style="font-size:${fs}px">${esc(p.row.name)}</span>`;
 }
 function clearSumClick(sv) {
@@ -548,19 +548,17 @@ function updAssetSum(tot) {
     clearSumClick(sv);
     if (!sv.querySelector('.pf-sv')) {
         sv.className = 'sv pf';
-        sv.innerHTML = '<button class="pf-sv" data-sum="total"></button><span class="pf-rt"></span>';
+        sv.innerHTML = '<button class="pf-sv" data-sum="total"></button>';
         pfShown = { k: '', v: 0 };
     }
-    const btn = sv.querySelector('.pf-sv'),
-        rt = sv.querySelector('.pf-rt');
-    rt.innerHTML = '';
+    const btn = sv.querySelector('.pf-sv');
     const today = AD.todayChange().total;
     sum.querySelector('.sr').innerHTML = `<button class="pf-chip-t" data-sum="today">${t('今')} <b class="${PT.vcls(today)}">${esc(fmtMoney(today))}</b></button>`;
     el.querySelector('.pk-sub').innerHTML = ''; // 淨資產・負債率下方圖表已有，資產負債不放子篩選（回到個股時 updSub 會重畫）
     btn.className = 'pf-sv as-sv';
     const value = tot.assets;
     const text = `$ ${Math.round(value).toLocaleString('en-US')}`;
-    fitSum(btn, rt, text);
+    fitSum(btn, text);
     if (pfShown.k !== 'asset' || pfShown.v !== value) {
         PD.animateNum(btn, value, (v) => esc(`$ ${Math.round(v).toLocaleString('en-US')}`), pfShown.k === 'asset' ? pfShown.v : 0);
         pfShown = { k: 'asset', v: value };
@@ -591,52 +589,46 @@ function updProfitSum(rows) {
     clearSumClick(sv);
     if (!sv.querySelector('.pf-sv')) {
         sv.className = 'sv pf';
-        sv.innerHTML = '<button class="pf-sv" data-sum="total"></button><span class="pf-rt"></span>';
+        sv.innerHTML = '<button class="pf-sv" data-sum="total"></button>';
         pfShown = { k: '', v: 0 }; // 按鈕是剛重建的（例如從觀察切過來），是空的；不清掉記錄的話下面會當成「數值沒變」而不填數字
     }
-    const btn = sv.querySelector('.pf-sv'),
-        rt = sv.querySelector('.pf-rt');
+    const btn = sv.querySelector('.pf-sv');
+    // 第一列右側的小標籤：價差 = 報酬率 + 今日價差，股利 = 今年股利（都和資產的「今」同款）
     let value,
         ready = true,
-        chip = '';
+        chips = '';
     if (ui.tab === 'diff') {
         const s = P.diffSummary(rows);
         value = s.value;
         ready = mode === 'hist' || s.ready || !rows.length; // 股價還沒載入前不顯示 $0（iKDx priceDiffPanelReady）
-        rt.className = `pf-rt ${PT.vcls(s.returnRate)}`;
-        rt.innerHTML = s.returnRate ? PT.dec(`${(s.returnRate * 100).toFixed(2)}%`, false, true) : '';
+        if (s.returnRate) chips += `<span class="pf-chip-t"><b class="${PT.vcls(s.returnRate)}">${PT.dec(`${(s.returnRate * 100).toFixed(2)}%`, false, true)}</b></span>`;
         if (mode !== 'hist') {
             const today = rows.reduce((n, r) => n + (r.todayChange || 0), 0);
-            chip = `<button class="pf-chip-t" data-sum="today">${t('今')} <b class="${PT.vcls(today)}">${esc(fmtMoney(today))}</b></button>`;
+            chips += `<button class="pf-chip-t" data-sum="today">${t('今')} <b class="${PT.vcls(today)}">${esc(fmtMoney(today))}</b></button>`;
         }
     } else {
         value = P.divTotal(rows);
-        rt.className = 'pf-rt';
-        rt.innerHTML = '';
         const year = P.thisYearItems().reduce((n, x) => n + x.change, 0);
-        if (year > 0) chip = `<button class="pf-chip-t" data-sum="year">${t('今年')} <b class="pk-up">${esc(fmtMoney(year))}</b></button>`;
+        if (year > 0) chips = `<button class="pf-chip-t" data-sum="year">${t('今年')} <b class="pk-up">${esc(fmtMoney(year))}</b></button>`;
     }
-    sum.querySelector('.sr').innerHTML = chip;
+    sum.querySelector('.sr').innerHTML = ready ? chips : '';
     btn.className = `pf-sv${ui.tab === 'div' ? ' div' : ''} ${ui.tab === 'div' ? (value > 0 ? 'pk-up' : '') : PT.vcls(value)}`;
     if (!ready) {
         btn.textContent = '—';
-        rt.innerHTML = '';
-        sum.querySelector('.sr').innerHTML = '';
         pfShown = { k: '', v: 0 };
         return;
     }
-    fitSum(btn, rt, pfMoney(value));
+    fitSum(btn, pfMoney(value));
     const k = pfKey();
     if (pfShown.k !== k || pfShown.v !== value) {
         PD.animateNum(btn, value, (v) => esc(pfMoney(v)), pfShown.k === k ? pfShown.v : 0);
         pfShown = { k, v: value };
     }
 }
-// 金額完整顯示不截斷：依摘要卡寬度縮小字級（22→15px），還放不下就先藏報酬率（點金額的明細裡有），最小 13px
+// 金額完整顯示不截斷：依摘要卡寬度縮小字級（22→13px，最小 13px）
 const fitCtx = document.createElement('canvas').getContext('2d');
-function fitSum(btn, rt, text) {
+function fitSum(btn, text) {
     btn.style.fontSize = '';
-    rt.hidden = false;
     const sv = btn.parentElement;
     const cs = getComputedStyle(btn);
     const max = parseFloat(cs.fontSize) || 22;
@@ -645,7 +637,7 @@ function fitSum(btn, rt, text) {
         return fitCtx.measureText(text).width;
     };
     const padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0); // 徽章底色的左右內距也要算進去
-    const room = (withRate) => sv.clientWidth - (withRate && rt.innerHTML ? rt.offsetWidth + 6 : 0) - 2 - padX;
+    const room = sv.clientWidth - padX - 2;
     // canvas 量的寬度不含等寬數字（tabular-nums），實際字會寬一點：放進最終文字後若還是溢出就再縮
     const set = (px, min) => {
         btn.style.fontSize = `${px}px`;
@@ -654,9 +646,7 @@ function fitSum(btn, rt, text) {
         while (px > min && btn.scrollWidth > btn.clientWidth + 0.5) btn.style.fontSize = `${--px}px`;
         btn.innerHTML = keep;
     };
-    for (let px = max; px >= 15; px--) if (width(px) <= room(true)) return set(px, 13);
-    rt.hidden = true;
-    for (let px = max; px >= 13; px--) if (width(px) <= room(false)) return set(px, 13);
+    for (let px = max; px >= 13; px--) if (width(px) <= room) return set(px, 13);
     btn.style.fontSize = '13px';
 }
 function onSumClick(e) {

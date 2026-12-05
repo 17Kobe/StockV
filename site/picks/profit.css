@@ -1,6 +1,6 @@
 /* ================= 價差 / 股利分頁（移植 iKDx PriceDiff.vue、Dividend.vue、Profit.vue 的樣式） ================= */
 
-/* ---------- 摘要卡：第一列「目前價差 ……… 今 +$1,234」，第二列「$ +123,456 ……… 12.34%」 ---------- */
+/* ---------- 摘要卡：第一列「目前價差 ……… 12.34% 今 +$1,234」，第二列「$ +123,456」（手機版也是這個位置，同資產負債） ---------- */
 .pk-sum .sr:has(.pf-chip-t){overflow:visible}
 .pk-sum .sv.pf{display:flex;align-items:baseline;gap:6px;min-width:0;overflow:visible;text-shadow:none}
 #picks .pf-sv{flex:0 1 auto;min-width:0;border:0;background:transparent;padding:0;font-family:var(--num);font-size:22px;font-weight:800;line-height:1.15;
@@ -12,9 +12,7 @@
 #picks .pf-sv.pk-dn{background:color-mix(in srgb,var(--pk-dn) 20%,transparent)}
 #picks .pf-sv.div{border-radius:8px}
 #picks .pf-sv.div.pk-up{background:color-mix(in srgb,var(--pk-up) 10%,transparent)}
-.pf-rt[hidden]{display:none}
-.pf-rt{flex:none;margin-left:auto;font-family:var(--num);font-size:12px;font-weight:700}
-.pf-rt small.u{font-size:.8em}
+.pf-chip-t + .pf-chip-t{margin-left:4px}
 #picks .pf-chip-t{border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.28);border-radius:8px;padding:0 4px;height:19px;font-size:10.5px;font-weight:700;
   color:var(--cream);white-space:nowrap;letter-spacing:0;line-height:17px}
 /* 標籤（目前價差 / 預期股利）不被今日 / 今年標籤擠成「…」 */
