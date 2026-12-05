@@ -1,0 +1,10 @@
+const {chromium}=require('D:/Code/iKDx/node_modules/playwright');
+const fs=require('fs');
+const s=fs.readFileSync('ref_tsmc_text.svg','utf8');
+const d=s.match(/ d="([^"]+)"/)[1];
+const letters=d.replace(/^m250\.66 208\.5v-4\.1l-220 0\.129v8\.275l220-0\.154v-4\.15z/,'M250.66 208.5');
+fs.writeFileSync('tsmc_letters.txt',letters);
+(async()=>{const b=await chromium.launch({channel:'chrome'});const p=await b.newPage();
+await p.setContent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 220"><path id="a" d="${letters}"/></svg>`);
+console.log(await p.evaluate(()=>{const r=document.getElementById('a').getBBox();return [r.x,r.y,r.width,r.height].map(v=>v.toFixed(2)).join(' ')}));
+await b.close();})();
