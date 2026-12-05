@@ -23,6 +23,17 @@
 .pk-sum .sv.pf .pk-up,.pk-sum .pf-chip-t .pk-up{color:#ff7a7a!important}.pk-sum .sv.pf .pk-dn,.pk-sum .pf-chip-t .pk-dn{color:#3ee07a!important}
 #picks.greenup .pk-sum .sv.pf .pk-up,#picks.greenup .pk-sum .pf-chip-t .pk-up{color:#3ee07a!important}
 #picks.greenup .pk-sum .sv.pf .pk-dn,#picks.greenup .pk-sum .pf-chip-t .pk-dn{color:#ff7a7a!important}
+/* 手機版價差摘要卡：第一列「目前價差 ……… 報酬率」（報酬率靠右，不再和名稱擠在一起）；
+   「今 -$1.8萬」改放在累計金額的右上角（第二列右側，和金額同一格，允許稍微壓到金額尾數，但不會碰到上面的報酬率）。
+   金額本身的字級不動。 */
+@media (max-width:899px){
+  .pk-sum[data-tab="diff"] .sr{display:contents}
+  .pk-sum[data-tab="diff"] .sl{grid-column:1;grid-row:1}
+  .pk-sum[data-tab="diff"] .sv{grid-column:1/-1;grid-row:2}
+  .pk-sum[data-tab="diff"] .pf-chip-t{margin-left:0}
+  .pk-sum[data-tab="diff"] span.pf-chip-t{grid-column:2;grid-row:1;justify-self:end;align-self:center}
+  .pk-sum[data-tab="diff"] button.pf-chip-t{grid-column:2;grid-row:2;justify-self:end;align-self:start;margin-top:-1px;margin-right:-6px;z-index:1;background:rgba(0,0,0,.1);border-color:rgba(255,255,255,.12)}
+}
 @media (min-width:900px){
   .pk-sum[data-tab="diff"],.pk-sum[data-tab="div"]{width:370px}
   .pk-sum[data-tab="diff"] .sl,.pk-sum[data-tab="div"] .sl{flex:none}
