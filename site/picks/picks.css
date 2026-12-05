@@ -506,7 +506,7 @@
 .pk-medal{position:absolute;left:9px;top:3px;z-index:3;font-size:16px;line-height:1;pointer-events:none}
 
 /* ---------- 觀察分頁上方摘要卡的推薦內容（全 = 漲跌焦點、長期 = 長期展望推薦、左側 = 左側交易推薦） ---------- */
-.pk-sum .sv.rec{display:flex;align-items:center;justify-content:flex-start;min-width:0;overflow:visible;font-size:12px;font-weight:700;line-height:1.25;text-shadow:none}
+.pk-sum .sv.rec{display:flex;align-items:center;justify-content:center;min-width:0;overflow:visible;font-size:12px;font-weight:700;line-height:1.25;text-shadow:none}
 .pk-sum .rn{font-family:var(--font-cjk);flex:0 1 auto;max-width:100%;min-width:0;padding:2px 8px;border-radius:10px;background:rgb(64,158,255);color:#fff;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pk-sum .rn.us{background:#f56c6c}.pk-sum .rn.fund{background:#e6a23c}.pk-sum .rn.idx{background:#919191}.pk-sum .rn.crypto{background:#f3c60d}
 .pk-sum .bl{color:#60a5fa}
