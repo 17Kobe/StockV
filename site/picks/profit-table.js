@@ -56,7 +56,8 @@ const NAME = ['名稱', 0, true];
 const DIFF_C = {
     name: NAME,
     priceDiff: ['價差', 80, true],
-    returnRate: ['報酬率', 54, true],
+    // 報酬率在 StockV 的 14px 字級下（如 208.00%、-23.57%）超過 iKDx 的 54px，會溢出欄位而不靠右；加寬到 66
+    returnRate: ['報酬率', 66, true],
     marketValue: ['市值', 78, true],
     changePercent: ['漲跌幅', 71, true],
     principal: ['本金', 78, true],
