@@ -62,7 +62,8 @@ export const fmtYmd = (s) => {
 export function fmtPriceDate(s) {
     if (!s.lastPriceDate) return '';
     const tm = s.lastPriceTime;
-    if (tm && !isSettlementTime(s.type, tm)) return tm.slice(0, 5);
+    // lastPriceTime 已是本地時間，是否收盤看 lastPriceFinal（舊資料沒有這個欄位時才退回用市場時間判斷）
+    if (tm && (s.lastPriceFinal === undefined ? !isSettlementTime(s.type, tm) : !s.lastPriceFinal)) return tm.slice(0, 5);
     return fmtDay(s.lastPriceDate);
 }
 export function fmtMoney(v) {

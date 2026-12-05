@@ -206,3 +206,48 @@ export function isSettlementTime(type, time) {
     if (isUS(type)) return time === '04:00:00' || time === '05:00:00' || time >= '16:00:00';
     return time === '13:30:00';
 }
+
+/* ---------- 時區：資料維持市場時間，畫面一律轉成使用者本地時間 ----------
+ * 資料來源（iKDx-realtime）的日期與時間約定：
+ *   - 台股 / 基金 / 其他：日期與時間都是台北時間（Asia/Taipei），收盤 13:30
+ *   - 美股日線：日期 = 美東交易日 + 1 天（沿用 iKDx 格式，等於台灣收盤日）
+ *   - 美股即時價：日期與時間都是美東當地（America/New_York），收盤 16:00
+ * 這裡把「資料日期 + 市場時間」換成絕對時間（UTC epoch ms），再轉成本地日期與時間，
+ * 之後要支援其他國家只要在 marketOf 加市場即可。
+ */
+const marketOf = (type) =>
+    isUS(type) ? { tz: 'America/New_York', close: '16:00:00', dateShift: -1 } : { tz: 'Asia/Taipei', close: '13:30:00', dateShift: 0 };
+function tzOffset(ts, tz) {
+    const p = Object.fromEntries(
+        new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' })
+            .formatToParts(new Date(ts))
+            .map((x) => [x.type, x.value]),
+    );
+    return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second) - Math.floor(ts / 1000) * 1000;
+}
+function zonedTs(y, m, d, hh, mm, ss, tz) {
+    const guess = Date.UTC(y, m - 1, d, hh, mm, ss);
+    return guess - tzOffset(guess - tzOffset(guess, tz), tz);
+}
+const p2 = (n) => String(n).padStart(2, '0');
+/** 即時價的日期換成日線的日期約定（美股：美東日期 + 1 天；其他不變），讓兩者能直接比較 */
+export function rtDataDate(type, date) {
+    const d = String(date || '');
+    const sh = -marketOf(type).dateShift;
+    if (!sh || !/^\d{8}$/.test(d)) return d;
+    const t = new Date(Date.UTC(+d.slice(0, 4), +d.slice(4, 6) - 1, +d.slice(6, 8) + sh));
+    return `${t.getUTCFullYear()}${p2(t.getUTCMonth() + 1)}${p2(t.getUTCDate())}`;
+}
+/** 資料日期（日線約定）+ 市場時間（沒給就當收盤）→ 絕對時間 epoch ms；格式不對回傳 null */
+export function priceTs(type, dataDate, marketTime) {
+    const d = String(dataDate || '').replace(/\D/g, '');
+    if (d.length < 8) return null;
+    const mk = marketOf(type);
+    const [hh, mm, ss] = String(marketTime || mk.close).split(':').map((x) => parseInt(x, 10) || 0);
+    return zonedTs(+d.slice(0, 4), +d.slice(4, 6), +d.slice(6, 8) + mk.dateShift, hh, mm, ss || 0, mk.tz);
+}
+/** 絕對時間 → 本地日期 'YYYYMMDD' 與時間 'HH:MM:SS' */
+export function localStamp(ts) {
+    const d = new Date(ts);
+    return { date: `${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}`, time: `${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}` };
+}

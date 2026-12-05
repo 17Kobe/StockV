@@ -12,6 +12,9 @@ import {
     isUS,
     isSettlementTime,
     marketOpen,
+    rtDataDate,
+    priceTs,
+    localStamp,
 } from './data.js';
 
 const hc = navigator.hardwareConcurrency || 4;
@@ -275,7 +278,7 @@ async function calcMetric(s, daily, weekly) {
 
 // iKDx-realtime 的即時報價沒有的欄位是 "-"（例如 ["20261201","-","-","-",2330,"-","11:03:00"]）：
 // 同一天就用當天日線補開高低與成交量，新的一天就用收盤價當開高低，否則週線會被字串弄壞
-function cleanRealtime(rt, sameDay) {
+function cleanRealtime(rt, sameDay, date = String(rt[0])) {
     const n = (v) => {
         const x = Number(String(v ?? '').replace(/,/g, ''));
         return isFinite(x) && String(v).trim() !== '' && v !== '-' ? x : null;
@@ -285,7 +288,7 @@ function cleanRealtime(rt, sameDay) {
     const h = Math.max(n(rt[2]) ?? (sameDay ? n(sameDay[2]) : null) ?? c, c);
     const l = Math.min(n(rt[3]) ?? (sameDay ? n(sameDay[3]) : null) ?? c, c);
     const v = n(rt[5]) ?? (sameDay ? n(sameDay[5]) : null) ?? 0;
-    return [String(rt[0]), o, h, l, c, v];
+    return [date, o, h, l, c, v];
 }
 
 function applyPolicyResult(s, r, rtTime) {
@@ -298,8 +301,13 @@ function applyPolicyResult(s, r, rtTime) {
         s.lastPrice = c;
         s.lastPriceChange = p != null ? Math.round((c - p) * 10000) / 10000 : 0;
         s.lastPriceChangePercent = p ? Math.round(((c - p) / p) * 10000) / 100 : 0;
-        s.lastPriceDate = String(last[0]);
-        s.lastPriceTime = rtTime || (isUS(s.type) ? '05:00:00' : '13:30:00');
+        // 資料保留市場時間，畫面與「今日價差」一律用本地日期時間（美股週五收盤 = 台灣週六 05:00）
+        const ts = priceTs(s.type, last[0], rtTime);
+        const lp = ts == null ? { date: String(last[0]), time: rtTime || '' } : localStamp(ts);
+        s.lastPriceTs = ts;
+        s.lastPriceDate = lp.date;
+        s.lastPriceTime = lp.time;
+        s.lastPriceFinal = !rtTime || isSettlementTime(s.type, rtTime); // true = 已收盤的價格，畫面顯示日期；false = 盤中，顯示時間
     }
     const w = (a) => (Array.isArray(a) ? a.slice(-CHART_WEEKS) : []);
     s.data = {
@@ -351,12 +359,12 @@ export async function refreshOne(id, { force = false } = {}) {
         const rt = await fetchRealtime(id);
         let rtTime = '';
         if (rt && lastD) {
-            const d = String(rt[0]);
+            const d = rtDataDate(s.type, rt[0]); // 美股即時價是美東日期，換成日線的日期約定才能和 lastD 比較
             const t = rt[6] || '';
             if (d > lastD || (d === lastD && !isSettlementTime(s.type, t))) {
                 const r2 = await policyPool.executeTask('calcSinglePolicy', {
                     stockId: id,
-                    newDailyData: [cleanRealtime(rt, d === lastD ? dailyNow.at(-1) : null)],
+                    newDailyData: [cleanRealtime(rt, d === lastD ? dailyNow.at(-1) : null, d)],
                     policySettings: settings,
                     isRealtime: true,
                     skipSave: true,
