@@ -2644,18 +2644,6 @@
         }, // 義大利：布魯內萊斯基穹頂（佛羅倫斯大教堂）
         { src: 'critters/leaning-tower.svg', lon: 10.4, lat: 42.8, mode: 'still', face: 'F', iso: 'tower', isoK: 0.8, deco: true, landmark: true }, // 比薩斜塔（緯度比布魯內萊斯基穹頂更南，搬到這裡排在後面才會蓋在穹頂上面；isoK 0.8 縮小）
         {
-            src: 'critters/fallingwater.svg',
-            lon: -79.47,
-            lat: 39.908,
-            mode: 'still',
-            face: 'F',
-            iso: 'building',
-            isoK: 1.3,
-            sea: true,
-            deco: true,
-            landmark: true,
-        }, // 美國：流水別墅（isoK 1.3 放大）
-        {
             src: 'critters/villa-savoye.svg',
             lon: 2.0953,
             lat: 48.9169,
@@ -2858,16 +2846,6 @@
             deco: true,
             landmark: true,
         }, // 帛琉：星象島（Ngercheu／Carp Island，往東拉開）
-        {
-            src: 'critters/beirut-terraces.svg',
-            lon: 35.5018,
-            lat: 33.8938,
-            mode: 'still',
-            face: 'F',
-            iso: 'tower',
-            deco: true,
-            landmark: true,
-        }, // 黎巴嫩：貝魯特垂直森林（Beirut Terraces）
     ];
     // 統一 2.5D 風格的圖示（規格見 docs/icons.html）：不各自手調 s，改用 iso 類別統一決定地圖上的大小，
     // 人物、建築、高塔、自然景觀之間的比例才會一致。以人物為 1 單位：建築約 1.6 倍、高塔與自然景觀約 1.9 倍
@@ -9140,7 +9118,6 @@
             'critters/fleet-columbus.svg',
             'critters/napoleon-bonaparte.svg',
             'critters/camel-caravan.svg',
-            'critters/hokkaido-king-crab.svg',
             'critters/kremlin-moscow.svg',
             'critters/shanghai.svg',
             'critters/santa-sleigh.svg',
@@ -9171,16 +9148,12 @@
             'critters/siberian-train.svg',
             'critters/samarkand.svg',
             'critters/nikola-tesla.svg',
-            'critters/harbin-ice-world.svg',
             'critters/taipei101.svg',
             'critters/boracay.svg',
             'critters/marina-bay-sands.svg',
             // 第三批補充（前 70 → 前 80）：尼加拉瀑布本來就在 LOD_MEGA 保證顯示，不重複列
             'critters/cactus-mexico.svg',
             'critters/uluru.svg',
-            'critters/grand-palace.svg',
-            'critters/pompeii.svg',
-            'critters/pamukkale.svg',
             // 聖母峰：原本只是一般世界地標（第 3 層），全球縮小視角常被雜湊名額擠掉，使用者反饋一般情況看不到，改成強制顯示
             'critters/everest.svg',
             // 冰島小火山：同樣原本只是一般世界地標，使用者反饋一般情況看不到，改成強制顯示
@@ -9189,18 +9162,36 @@
             'critters/aconcagua.svg',
             'critters/denali.svg',
             // 馬特洪峰、白朗峰：使用者希望兩座山在一般情況能同時看到，原本都是第 3 層一般地標，可能其中一個被名額擠掉，改成強制顯示
-            'critters/matterhorn.svg',
             'critters/mont-blanc.svg',
+            // 12-06 使用者指定：全球縮小視角也要看到
+            'critters/hot-balloon.svg',
+            'critters/ganges-diyas.svg',
+            'critters/forbidden-city.svg',
+            'critters/colosseum.svg',
             // 吉力馬札羅山：使用者反饋預設（一般縮小視角）也要看到，改成強制顯示
             'critters/kilimanjaro.svg',
             'critters/greek-house.svg',
             'critters/hanging-gardens.svg',
-            'critters/persepolis.svg',
             'critters/kraken.svg',
         ]);
         // 使用者指定「全球縮小視角不要出現」的清單：優先度最低，全球視角的名額幾乎都被上面幾層吃光，
         // 這層通常拿不到名額而被收起來；放大地圖到名額不再受限時（budgetPool 沒超過 lodBudget）一樣會正常顯示
         const LOD_DEMOTE = new Set([
+            // 12-06 使用者指定：全球縮小視角不要出現（放大後照常顯示）
+            'critters/grand-palace.svg',
+            'critters/red-fort.svg',
+            'critters/emei-mountain.svg',
+            'critters/edge-of-the-world.svg',
+            'critters/masjid-al-haram.svg',
+            'critters/hegra.svg',
+            'critters/isfahan-shah-mosque.svg',
+            'critters/persepolis.svg',
+            'critters/pamukkale.svg',
+            'critters/matterhorn.svg',
+            'critters/hokkaido-king-crab.svg',
+            'critters/n-seoul-tower.svg',
+            'critters/harbin-ice-world.svg',
+            'critters/pompeii.svg',
             'critters/beaver.svg',
             'critters/red-crowned-crane.svg',
             'critters/penguin.svg',
