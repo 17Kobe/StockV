@@ -1222,5 +1222,16 @@ if (IS_WORKER) {
   return;
 }
 
-window.Terrain = { init, draw, prefetch };
+// GPU 行程重啟（顯示卡驅動重設、GPU 記憶體不足等）後，記憶體裡的圖磚畫布內容全部被清空，畫上去是透明的，
+// 地形就整片不見（使用者看到的是白色 / 黑色底）。這時把記憶體快取整個丟掉重來：大部分圖磚會從 IndexedDB 磁碟快取讀回來
+function reset() {
+  if (!opt) return;
+  for (const v of cache.values()) drop(v);
+  cache.clear();
+  pending.length = 0;
+  for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) get(2, x, y, true).pin = true;
+  opt.onUpdate();
+}
+
+window.Terrain = { init, draw, prefetch, reset };
 })();

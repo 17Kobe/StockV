@@ -142,6 +142,29 @@
   </ul>
 </div>
 
+<h2 id="gpu">2026-12-06 追加：GPU 行程重啟後地圖變白 / 卡死</h2>
+<p><b>症狀：</b>從個股切回全球市場時，地圖整片變白而且一直白（卡片、動物照常），console 出現 <code>WebGL: CONTEXT_LOST_WEBGL: loseContext: context lost</code>。另外偶爾沒切 tab、放久了也會卡死。</p>
+<p><b>重現：</b><code>.tmp_work/gpucrash.mjs</code> 用 CDP 的 <code>Browser.crashGpuProcess</code> 讓 GPU 行程當掉（模擬顯示卡驅動重設、GPU 記憶體不足）。<code>.tmp_work/bis.sh &lt;名稱&gt; "&lt;當掉前先執行的 JS&gt;"</code> 可以做二分測試，結果附加到 <code>bis-results.txt</code>。</p>
+<div class="wrap"><table>
+<thead><tr><th>條件（GPU 當掉前先做）</th><th>結果</th></tr></thead>
+<tbody>
+<tr><td>修正前（committed 版本與當時工作版本）</td><td class="bad">幾乎每次主執行緒卡死；沒卡死的那次地形整片消失（只剩底色）</td></tr>
+<tr><td>關掉所有特效 <code>?no=sea,clouds,aurora,wfx,biolum,live</code>、拿掉國界、拿掉所有濾鏡</td><td class="bad">仍卡死</td></tr>
+<tr><td>拿掉 / 隱藏 <code>#map</code></td><td class="ok">不卡</td></tr>
+<tr><td>只隱藏 blob: / data: / &lt;use&gt;</td><td class="bad">仍卡死</td></tr>
+<tr><td>只隱藏 PNG 圖片</td><td class="bad">仍卡死</td></tr>
+<tr><td>只隱藏原始 .svg 圖片（載入 25 秒時約 380 張）</td><td class="ok">不卡</td></tr>
+<tr><td>修正後（載入 8 秒、25 秒時當掉，共 4 次有效）</td><td class="ok">都不卡，約 1 秒後地形自動重建回來</td></tr>
+</tbody></table></div>
+<p><b>根因：</b>跟切 tab 卡死同一類：頁面上留著原始 SVG 圖片時，GPU 行程重啟會讓 renderer 主執行緒卡死。12-05 為了加快載入，把畫面外圖示的解析改成閒置時才做，結果原始 SVG 留在頁面上的時間變長（約 1 分鐘），更容易撞上。
+地形變白則是另一個問題：GPU 重啟後，記憶體裡的地形圖磚、雲朵貼圖等畫布內容全部被清空，之後重畫用的也是空的圖磚。</p>
+<p><b>修正：</b></p>
+<ul>
+  <li><code>hrefFor</code>：還沒量過大小（畫面外 / 收起來）的圖，解析完之前<b>不放圖片</b>（<code>href=""</code>），解析完才放凍結版。這些圖本來就看不到。</li>
+  <li><code>watchGpuLoss</code> / <code>recoverGpu</code>：地形畫布收到 <code>contextrestored</code>（或 <code>contextlost</code> 後 4 秒還沒接回來）時，<code>Terrain.reset()</code> 丟掉記憶體裡的圖磚、從 IndexedDB 重讀，並重做雲、極光、藍眼淚、烏雲貼圖與骰子。</li>
+</ul>
+<p class="dim">GPU 行程為什麼會重啟（驅動重設、記憶體不足）沒有查；這次只確保重啟後不卡死、畫面會自己回來。</p>
+
 <h2 id="debug">除錯工具</h2>
 <h3><code>site/dbg.js</code>（暫時，觀察幾天後移除）</h3>
 <ul>

@@ -3636,6 +3636,39 @@
             } catch {}
         }
     }
+    /* ---------- GPU 行程重啟後的復原 ----------
+       顯示卡驅動重設、GPU 記憶體不足時，Chrome 會重啟 GPU 行程：所有用 GPU 的畫布（地形、雲、極光、海面 WebGL，
+       以及記憶體裡的地形圖磚、雲朵貼圖）內容都會被清空。瀏覽器會自動把畫布「接回來」（contextrestored），
+       但內容是空的：地形整片變成白 / 黑底，而且之後重畫也一樣是空的（畫上去的圖磚本身就是空的）。
+       console 會出現「WebGL: CONTEXT_LOST_WEBGL」。這裡在地形畫布接回來時，把這些快取全部重做一次 */
+    let gpuLostTimer = 0;
+    function watchGpuLoss(cv) {
+        cv.addEventListener('contextlost', () => {
+            Dbg.ev('GPU：地形畫布 contextlost');
+            clearTimeout(gpuLostTimer);
+            gpuLostTimer = setTimeout(recoverGpu, 4000); // 保險：一直沒收到 contextrestored 也重做一次
+        });
+        cv.addEventListener('contextrestored', () => {
+            Dbg.ev('GPU：地形畫布 contextrestored');
+            clearTimeout(gpuLostTimer);
+            recoverGpu();
+        });
+    }
+    function recoverGpu() {
+        clearTimeout(gpuLostTimer);
+        Dbg.ev('GPU：重建地形圖磚與特效貼圖');
+        hideMapSnap(true);
+        if (window.Terrain && Terrain.reset) Terrain.reset();
+        if (AURORA.sprites) AURORA.sprites = auroraSprites();
+        AURORA.drawn = false;
+        _biolumSprite = null;
+        _cloudSprite = null;
+        if (rebuildCloudSprites) rebuildCloudSprites(0);
+        const dc = $('#diceCanvas');
+        if (dc && !diceRolling) drawDice(dc, diceSpinX, diceSpinY);
+        fxLastT = null; // 下一幀當成地圖移動過：雲、天氣、極光都立刻重畫
+        scheduleTerrain();
+    }
     /* ---------- 遊戲風地形（實作在 terrain.js） ---------- */
     let tctx = null,
         dpr = 1,
@@ -3889,7 +3922,7 @@
                     pumpAssets();
                 });
             },
-            { timeout: 300 }, // 一直不閒置時最多等 0.3 秒：約 300 個檔案最慢 1～2 分鐘做完（分頁進背景時沒做完的原始 SVG 會先拿掉，見 setAnimHref）
+            { timeout: 150 }, // 一直不閒置時最多等 0.15 秒：約 350 個檔案最慢約 1 分鐘做完（還沒做完的圖先不放圖片，見 hrefFor）
         );
     }
     // 每張 SVG 解析一次：有沒有動畫、長寬比、凍結版 SVG（data: URL，不另外建 Blob）；建好之前是 Promise
@@ -4108,9 +4141,13 @@
         // 這段期間不能留著原始 SVG：含 SMIL 動畫的外部 SVG <image> 就算在 display:none 的圖層裡（實測約 345 張），
         // 切 tab 回來時也會讓 Chrome 主執行緒卡死（headless 重現：原本約一半機率卡住，不載原始 SVG 就不會）。
         // 解析好之後一律換成凍結版（沒有動畫），不分凍結模式，避免每次失焦 / 取得焦點都重新換一次圖
+        // 2026-12-06：GPU 行程重啟（console 出現 CONTEXT_LOST_WEBGL）時，頁面上留著原始 SVG 一樣會讓主執行緒卡死
+        //（headless 重現：載入 25 秒時還有約 380 張原始 SVG，GPU 重啟後每次都卡死；把它們藏起來就不會）。
+        // 所以還沒解析完的圖先不放圖片（這些圖本來就在畫面外 / 收起來的圖層裡，看不到），解析完才放凍結版
         if (img._px == null) {
             const info = svgInfo(url, true); // 最低優先：閒置時才解析（見 assetQLo）
-            return info && info.anim ? info.still : url; // 還在解析：先用原檔，解析完 refreshHrefs 會換掉
+            if (!info) return ''; // 還在解析：解析完 refreshHrefs 會補上
+            return info.anim ? info.still : url;
         }
         const info = svgInfo(url);
         if (!info) return url; // 還在解析（或解析失敗）：先用原檔
@@ -4977,6 +5014,7 @@
         cloudT = 0,
         cloudAcc = 0,
         cloudDrawn = false;
+    let rebuildCloudSprites = null; // buildClouds 設定
     const clouds = [];
     const rng = (seed) => {
         let s = seed >>> 0;
@@ -5190,17 +5228,25 @@
         // 貼圖約要 100ms 以上，不在開場時一次做完：等地形先畫，再趁空檔一張一張做（還沒做好的雲先不畫）
         const cu = [],
             ci = [];
-        const jobs = [0, 1, 2, 3, 4, 5].map((i) => () => cu.push(makeCloudSprite(1234 + i * 777, false)));
-        jobs.splice(2, 0, () => ci.push(makeCloudSprite(9001, true)));
-        jobs.push(() => ci.push(makeCloudSprite(9314, true)));
         const idle = window.requestIdleCallback || ((f) => setTimeout(f, 30));
-        const next = () => {
-            if (!jobs.length) return;
-            jobs.shift()();
+        let gen = 0;
+        // GPU 行程重啟後貼圖內容會被清空，要整批重做（見 recoverGpu）
+        rebuildCloudSprites = (delay) => {
+            const my = ++gen;
+            cu.length = ci.length = 0;
+            const jobs = [0, 1, 2, 3, 4, 5].map((i) => () => cu.push(makeCloudSprite(1234 + i * 777, false)));
+            jobs.splice(2, 0, () => ci.push(makeCloudSprite(9001, true)));
+            jobs.push(() => ci.push(makeCloudSprite(9314, true)));
+            const next = () => {
+                if (!jobs.length || my !== gen) return;
+                jobs.shift()();
+                cloudDrawn = false;
+                idle(next, { timeout: 500 });
+            };
+            setTimeout(() => idle(next, { timeout: 500 }), delay);
             cloudDrawn = false;
-            idle(next, { timeout: 500 });
         };
-        setTimeout(() => idle(next, { timeout: 500 }), 1500);
+        rebuildCloudSprites(1500);
         const r = rng(42);
         for (let i = 0; i < CLOUD_N; i++) {
             const cirrus = i % 5 === 4; // 每 5 朵裡有 1 朵是高空的卷雲
@@ -5989,6 +6035,7 @@
         svg = d3.select('#map');
         const cv = $('#terrain');
         tctx = cv.getContext('2d', { alpha: false });
+        watchGpuLoss(cv);
         if (window.Sea) Sea.init($('#sea'), { bright: nightBrightAt, onReady: () => drawSea(0, true) });
         Terrain.init({
             dem: DEM_URL,
