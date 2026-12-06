@@ -2,6 +2,7 @@
 // 可點選 / 拖曳平移 / 雙指或滾輪縮放），下方分頁：持倉明細、策略回測、未來展望、EPS、本益比、ROE、殖利率、季節性。
 // 手機是全螢幕頁面，電腦是放大的視窗（同樣的版面，只是圖更高、分頁內容用多欄）
 import * as store from './store.js';
+import { zoneFill } from './charts.js';
 import * as D from './dialogs.js';
 import * as A from './analysis.js';
 import { fetchOutlook } from './data.js';
@@ -264,12 +265,10 @@ function niceTicks(min, max, n = 4) {
     for (let v = Math.ceil(min / step) * step; v <= max; v += step) out.push(v);
     return out;
 }
-function zone(pts, thrY, above, color, W, top, h) {
-    if (pts.length < 2) return '';
-    const id = `pdz${Math.random().toString(36).slice(2, 8)}`;
-    const poly = `${pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ')} ${pts.at(-1)[0].toFixed(1)},${thrY} ${pts[0][0].toFixed(1)},${thrY}`;
-    const r = above ? `<rect x="0" y="${top}" width="${W}" height="${Math.max(0, thrY - top)}"/>` : `<rect x="0" y="${thrY}" width="${W}" height="${Math.max(0, top + h - thrY)}"/>`;
-    return `<clipPath id="${id}">${r}</clipPath><polygon points="${poly}" fill="${color}" clip-path="url(#${id})"/>`;
+// 不用 <clipPath>（Intel 內顯上大量 clip-path 會讓 GPU 行程當掉，見 charts.js 的 zoneFill）：直接算出裁好的多邊形。
+// 原本的裁切矩形是 top～thrY / thrY～top+h，折線本來就在圖表範圍內，所以只需要裁門檻那一條線
+function zone(pts, thrY, above, color) {
+    return zoneFill(pts, thrY, above, color);
 }
 
 function drawChart(st) {

@@ -9,7 +9,6 @@ const CANDLE = { up: '#d41c1c', upB: '#af0b0b', dn: '#65b206', dnB: '#4f9900', f
 const BUY = '#ee3333',
     SELL = '#01aa00';
 
-let uid = 0;
 const f1 = (v) => (Math.round(v * 10) / 10).toFixed(1);
 const f2 = (v) => (Math.round(v * 100) / 100).toFixed(2);
 
@@ -32,14 +31,31 @@ function frame(w, h, n, min, max, padT = 4, padB = 4, padR = 10) {
 }
 
 // 以 K（或 RSI）折線為邊界，填滿超過門檻的區域（clipPath 只留門檻上方 / 下方）
-function zoneFill(pts, thrY, above, color, w, h) {
+// 2026-12-06：原本用 <clipPath> 把多邊形裁到門檻上方 / 下方。40 張卡片 × 每張 2～3 張小圖，頁面上有上百個 clip-path，
+// 在 Intel UHD 630 上切換個股 / 全球市場時會讓 Chrome 的 GPU 行程反覆當掉（藏起小圖就不會，見 docs/tab-freeze.html）。
+// 改成在 JS 裡直接算出裁好的多邊形（Sutherland–Hodgman，只裁一條水平線），畫出來一樣，但不用 clip-path
+export function clipY(poly, thrY, above) {
+    const inside = (p) => (above ? p[1] <= thrY : p[1] >= thrY);
+    const out = [];
+    for (let i = 0; i < poly.length; i++) {
+        const a = poly[i],
+            b = poly[(i + 1) % poly.length],
+            ia = inside(a),
+            ib = inside(b);
+        if (ia) out.push(a);
+        if (ia !== ib) {
+            const t = (thrY - a[1]) / (b[1] - a[1]);
+            out.push([a[0] + (b[0] - a[0]) * t, thrY]);
+        }
+    }
+    return out;
+}
+// 折線 pts 與門檻線之間、在門檻上方（above）或下方的區域，回傳 <polygon>（個股詳情頁 detail.js 也用這個）
+export function zoneFill(pts, thrY, above, color) {
     if (pts.length < 2) return '';
-    const id = `pkz${++uid}`;
-    const poly = `${pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ')} ${pts.at(-1)[0].toFixed(1)},${thrY.toFixed(1)} ${pts[0][0].toFixed(1)},${thrY.toFixed(1)}`;
-    const clip = above
-        ? `<rect x="0" y="0" width="${w}" height="${Math.max(0, thrY)}"/>`
-        : `<rect x="0" y="${thrY}" width="${w}" height="${Math.max(0, h - thrY)}"/>`;
-    return `<clipPath id="${id}">${clip}</clipPath><polygon points="${poly}" fill="${color}" clip-path="url(#${id})"/>`;
+    const poly = clipY([...pts, [pts.at(-1)[0], thrY], [pts[0][0], thrY]], thrY, above);
+    if (poly.length < 3) return '';
+    return `<polygon points="${poly.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ')}" fill="${color}"/>`;
 }
 
 function axisLabels(vals, F, w, color) {

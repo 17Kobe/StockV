@@ -33,6 +33,15 @@
                 if (el) el.style.display = 'none';
             }
             // biolum 和 aurora 共用 #aurora，關 biolum 不要藏 canvas（極光還要用）
+            // 診斷 GPU 行程當掉用（2026-12-06）：imgs 藏起地圖上所有圖示，map 藏起整張 #map，terrain 藏起地形畫布
+            const css = [];
+            if (FX_OFF.has('imgs')) css.push('#map image,#map use{display:none!important}');
+            if (FX_OFF.has('map')) css.push('#map{display:none!important}');
+            if (FX_OFF.has('terrain')) css.push('#terrain,#mapSnap{display:none!important}');
+            // 個股頁：logos 藏起股票 logo（含漸層 / 剪裁路徑的 SVG），charts 藏起卡片上的 KD / RSI / K 線小圖
+            if (FX_OFF.has('logos')) css.push('#picks .pk-logo{display:none!important}');
+            if (FX_OFF.has('charts')) css.push('#picks .pk-chart{visibility:hidden!important}');
+            if (css.length) document.head.appendChild(Object.assign(document.createElement('style'), { textContent: css.join('') }));
         };
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hide, { once: true });
         else hide();
@@ -3964,7 +3973,7 @@
     // 地圖縮放一次就有一批圖切到新尺寸，舊的 blob 如果不 revoke，Chrome 的 GPU 記憶體會一直漲
     // （144Hz + 內顯 + 數百張 SVG 時尤其明顯：合成器把每張都當 layer 留著），一段時間後 GPU 行程會凍住整個分頁。
     // 這裡設全域上限 BMP_LRU_MAX，超過就把最久沒用到的 blob revoke 掉。只動 blob: URL，data:/http: 的 info.still 不碰。
-    const BMP_LRU_MAX = 300;
+    const BMP_LRU_MAX = 150; // 2026-12-06 從 300 降到 150（GPU 行程在 Intel 內顯上反覆當掉，先減少貼圖記憶體）
     const bmpLru = new Map(); // 鍵：`${url}|${px}`；值：{ info, px, url }；Map 的插入順序就是 LRU 順序
     function touchBmp(key) {
         const v = bmpLru.get(key);
@@ -4184,7 +4193,7 @@
                 continue;
             }
             const need = r.width * pr;
-            img._npx = need <= 64 ? 64 : need <= 128 ? 128 : need <= 256 ? 256 : 512;
+            img._npx = need <= 64 ? 64 : need <= 128 ? 128 : 256; // 最大 256px（原本 512）：放大到很大時稍糊，但每張貼圖少 3/4 記憶體
             vis.push([Math.hypot(r.left + r.width / 2 - cx, r.top + r.height / 2 - cy), img]);
         }
         // 離畫面中心近的先處理：快照佇列照這個順序排，中間的圖最先換好

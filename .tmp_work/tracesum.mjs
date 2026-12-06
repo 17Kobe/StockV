@@ -23,6 +23,7 @@ await sleep(SETTLE);
 if (process.env.EVAL) await ev(process.env.EVAL);
 await send('Tracing.start', { transferMode: 'ReportEvents', traceConfig: { recordMode: 'recordContinuously',
   includedCategories: ['devtools.timeline', 'disabled-by-default-devtools.timeline', 'blink', 'cc', 'gpu', 'viz', 'toplevel', 'v8.execute'] } });
+if (process.env.DURING) ev(process.env.DURING);
 await sleep(DUR);
 await send('Tracing.end');
 await fin;
@@ -49,4 +50,7 @@ for (const [busy, name, top] of out.slice(0, 9)) {
   console.log(`\n[${name}] 忙 ${(busy / 1000).toFixed(0)}ms / ${DUR}ms`);
   console.log('   ' + top.filter(([, v]) => v > 5000).map(([n, v]) => `${n}=${(v / 1000).toFixed(0)}`).join(', '));
 }
+// GPU 主執行緒上最長的幾個工作（驅動逾時大約是單一工作超過 2 秒）
+const gk = Object.keys(tn).find((k) => tn[k] === 'CrGpuMain');
+if (gk) { const top = (byThread[gk] || []).filter((e) => e.dur > 0).sort((a, b) => b.dur - a.dur).slice(0, 6); console.log('\nGPU 最長工作:', top.map((e) => `${e.name}=${(e.dur / 1000).toFixed(0)}ms`).join(', ')); }
 ws.close(); proc.kill(); process.exit(0);
