@@ -9168,7 +9168,6 @@
             'critters/angkor-wat.svg',
             'critters/niagara-falls.svg',
             'critters/titanic.svg',
-            'critters/empire-state.svg',
             'critters/rushmore.svg',
         ]);
         // 使用者指定「全球縮小視角一定要出現」的清單：優先度比 LOD_MEGA 還高，用來把原本被動物
@@ -9189,7 +9188,6 @@
             'critters/burj-al-arab.svg',
             'critters/hongkong-skyline.svg',
             'critters/banff.svg',
-            'critters/temple-of-heaven.svg',
             'critters/ring-tailed-lemur.svg',
             'critters/gyeongbokgung.svg',
             'critters/treasure-ship.svg',
@@ -9204,12 +9202,10 @@
             'critters/louvre.svg',
             'critters/berlin-wall.svg',
             'critters/bagan.svg',
-            'critters/koala.svg',
             'critters/great-barrier-reef.svg',
             'critters/black-ship.svg',
             'critters/tatara-yami.svg',
             'critters/siberian-train.svg',
-            'critters/samarkand.svg',
             'critters/nikola-tesla.svg',
             'critters/taipei101.svg',
             'critters/boracay.svg',
@@ -9224,7 +9220,6 @@
             'critters/aconcagua.svg',
             'critters/denali.svg',
             // 馬特洪峰、白朗峰：使用者希望兩座山在一般情況能同時看到，原本都是第 3 層一般地標，可能其中一個被名額擠掉，改成強制顯示
-            'critters/mont-blanc.svg',
             // 12-06 使用者指定：全球縮小視角也要看到
             'critters/hot-balloon.svg',
             'critters/ganges-diyas.svg',
@@ -9242,7 +9237,13 @@
             // 12-06 使用者指定：最遠視角多看到這三個
             'critters/overwater-bungalow.svg',
             'critters/elephant-rock.svg',
-            'critters/changbai-mountain.svg',
+            // 12-07 使用者指定：最遠視角也要看到夏威夷火山、摩艾石像
+            'critters/hawaii-volcano.svg',
+            'critters/moai.svg',
+            'critters/huangshan-pine.svg',
+            'critters/galapagos.svg',
+            'critters/socotra.svg',
+            'critters/bora-bora.svg',
         ]);
         // 使用者指定「全球縮小視角不要出現」的清單：優先度最低，全球視角的名額幾乎都被上面幾層吃光，
         // 這層通常拿不到名額而被收起來；放大地圖到名額不再受限時（budgetPool 沒超過 lodBudget）一樣會正常顯示
@@ -9283,6 +9284,13 @@
             'critters/havana-cars.svg',
             'critters/chocolate-hills.svg',
             'critters/aso-volcano.svg',
+            // 12-07 使用者指定：最遠視角去掉（原本在 LOD_FORCE，已移出）
+            'critters/mont-blanc.svg',
+            'critters/temple-of-heaven.svg',
+            'critters/changbai-mountain.svg',
+            'critters/koala.svg',
+            'critters/samarkand.svg',
+            'critters/empire-state.svg',
             // 原本掛在旗幟卡片上的國家代表動物，現在獨立成裝飾項目，一樣排在最低優先度
             'critters/deer.svg',
             'animals/dog.png',
