@@ -447,6 +447,9 @@
   .pk-tabs,.pk-sub,.pk-tools{touch-action:pan-y}
   .pk-sum{padding:6px 10px;gap:2px 8px;grid-template-columns:auto minmax(0,1fr)}
   .pk-sum .sl,.pk-sum .sr{font-size:13px}
+  /* 第一列（標籤 + 右側小標籤）整體往上提 --sum-row1-up，各分頁共用同一個位置；要調高低只改這個變數 */
+  .pk-sum{--sum-row1-up:5px}
+  .pk-sum .sl,.pk-sum .sr{transform:translateY(calc(var(--sum-row1-up) * -1))}
   /* 第一列右側可以放兩個小標籤（報酬率 + 今日、今年…）：並排靠右，標籤字級和 .rc 一樣小 */
   .pk-sum .sr{display:flex;align-items:center;justify-content:flex-end;gap:4px;min-width:0}
   #picks .pf-chip-t{font-size:11px;height:20px;line-height:18px}

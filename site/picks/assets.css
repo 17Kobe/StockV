@@ -15,12 +15,13 @@
 #picks .pk-tabs .pk-soon .ci{filter:grayscale(.6)}
 .pk-tabs .pk-soon .soon{position:absolute;top:-6px;right:-4px;font-style:normal;font-size:9px;line-height:12px;font-weight:700;padding:0 3px;border-radius:5px;
   background:var(--gold-d);color:#fff8e6;border:1px solid var(--outline);white-space:nowrap}
-/* 資產負債沒有子篩選（淨資產・負債率下方圖表已有）：整列隱藏，手機版篩選列的第二排也跟著收掉 */
+/* 資產負債沒有子篩選（淨資產・負債率下方圖表已有）：電腦版整列隱藏；手機版只藏起來不拿掉，篩選列第二排才會和價差同高（摘要卡跨兩排，高度一樣） */
 #picks.bal .pk-sub{display:none}
 #picks.bal .pk-fab{display:none}
 @media (max-width:899px){
-  /* 手機：資產負債沒有檢視切換 */
-  #picks.bal .pk-tools{display:none}
+  /* 手機：資產負債沒有子篩選、檢視切換：看不見但仍佔位，摘要卡高度和位置才與價差 / 股利一致 */
+  #picks.bal .pk-sub{display:flex;visibility:hidden}
+  #picks.bal .pk-tools{visibility:hidden}
 }
 @media (min-width:900px){
   /* 搜尋框（加自選股用）在資產負債沒用：只藏起來不拿掉，摘要卡才會和個股頁在同一個位置 */

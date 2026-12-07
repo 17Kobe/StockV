@@ -31,8 +31,9 @@
   .pk-sum[data-tab="diff"] .sl{grid-column:1;grid-row:1}
   .pk-sum[data-tab="diff"] .sv{grid-column:1/-1;grid-row:2}
   .pk-sum[data-tab="diff"] .pf-chip-t{margin-left:0}
-  .pk-sum[data-tab="diff"] span.pf-chip-t{grid-column:2;grid-row:1;justify-self:end;align-self:center}
-  .pk-sum[data-tab="diff"] button.pf-chip-t{grid-column:2;grid-row:2;justify-self:end;align-self:start;margin-top:-1px;margin-right:-6px;z-index:1;background:rgba(0,0,0,.1);border-color:rgba(255,255,255,.12)}
+  /* 價差的 .sr 是 display:contents（transform 無效），報酬率標籤要自己跟著第一列上提；「今」標籤的 margin-top 再多扣同樣的量，和報酬率的間距不變 */
+  .pk-sum[data-tab="diff"] span.pf-chip-t{grid-column:2;grid-row:1;justify-self:end;align-self:center;transform:translateY(calc(var(--sum-row1-up) * -1))}
+  .pk-sum[data-tab="diff"] button.pf-chip-t{grid-column:2;grid-row:2;justify-self:end;align-self:start;margin-top:calc(-1px - var(--sum-row1-up));margin-right:-6px;z-index:1;background:rgba(0,0,0,.1);border-color:rgba(255,255,255,.12)}
 }
 @media (min-width:900px){
   .pk-sum[data-tab="diff"],.pk-sum[data-tab="div"]{width:370px}
