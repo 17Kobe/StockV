@@ -64,7 +64,8 @@ const ui = {
     chartIdx: LS.get('picksChartIdx', {}),
     sort: LS.get('picksSort', { key: null, dir: -1 }),
     pfSort: LS.get('picksPfSort', {}), // 價差 / 股利列表的排序 { 'diff-now': {key, dir} }
-    layer: 'picks', // 'picks' 個股 | 'balance' 資產負債（共用同一個 #picks，資產負債時 tab = 'asset'）
+    layer: 'picks', // 'picks' 個股 | 'balance' 資產負債（共用同一個 #picks，資產負債時 tab = 'asset' 資產 | 'budget' 預算）
+    balTab: 'asset', // 資產負債圖層目前的分頁（只記在這次開啟的頁面裡，切到別的圖層再回來還原）
     started: false,
     active: false,
     openId: null, // 手機版目前露出動作按鈕的卡片
@@ -127,7 +128,7 @@ function build() {
           <button class="chip gbtn" data-tab="diff" aria-pressed="false"><span class="ci">${ICON.tabDiff}</span>${t('價差')}</button>
           <button class="chip gbtn" data-tab="div" aria-pressed="false"><span class="ci">💰</span>${t('股利')}</button>
           <button class="chip gbtn" data-tab="asset" aria-pressed="false" hidden><span class="ci">💼</span>${t('資產')}</button>
-          <button class="chip gbtn pk-soon" data-tab="budget" aria-pressed="false" aria-disabled="true" hidden><span class="ci">📒</span>${t('預算')}<i class="soon">${t('即將')}</i></button>
+          <button class="chip gbtn pk-soon" data-tab="budget" aria-pressed="false" hidden><span class="ci">📒</span>${t('預算')}<i class="soon">${t('即將')}</i></button>
         </div>
         <div class="pk-tools">
           <span class="csep pk-vsep" aria-hidden="true"></span>
@@ -161,6 +162,7 @@ function build() {
     P.onCharts(() => ui.active && (ui.tab === 'asset' ? scheduleRender() : ui.tab !== 'stock' && renderProfit()));
     A.on(() => ui.active && ui.tab === 'asset' && scheduleRender());
     initFab();
+    initTabSwipe();
     body.addEventListener('click', onBodyClick);
     body.addEventListener('pointerdown', onPointerDown);
     initReorder({
@@ -287,16 +289,55 @@ function applyTheme() {
 }
 
 /* ================= 篩選列 ================= */
+// 切換主分頁：個股記在 localStorage（下次開啟還原），資產負債只記在 ui.balTab
+function setTab(tab) {
+    ui.tab = tab;
+    if (ui.layer === 'balance') ui.balTab = tab;
+    else LS.set('picksTab', tab);
+    render();
+}
+// 手機：在右上角篩選區（主分頁 + 子篩選 + 檢視按鈕，不含左邊摘要卡）左右滑動切換主分頁：左滑 = 下一個、右滑 = 上一個（順序同按鈕排列）
+// 電腦版與滑鼠不處理（按鈕就在旁邊）；要搭配 CSS 的 touch-action:pan-y，不然瀏覽器會把橫向滑動吃掉
+function initTabSwipe() {
+    const MIN_DX = 40;
+    const top = el.querySelector('.pk-top');
+    let sw = null;
+    let swallowClick = false;
+    top.addEventListener('pointerdown', (e) => {
+        sw = null;
+        if (desktop.matches || e.pointerType === 'mouse' || !e.isPrimary) return;
+        if (e.target.closest('.pk-sum, .pk-search')) return;
+        sw = { id: e.pointerId, x0: e.clientX, y0: e.clientY };
+    });
+    top.addEventListener('pointerup', (e) => {
+        if (!sw || e.pointerId !== sw.id) return;
+        const dx = e.clientX - sw.x0,
+            dy = e.clientY - sw.y0;
+        sw = null;
+        if (Math.abs(dx) < MIN_DX || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+        // 滑動結束在同一顆按鈕上時，瀏覽器接著會補發 click，吃掉它才不會多觸發一次按鈕
+        swallowClick = true;
+        setTimeout(() => (swallowClick = false), 400);
+        const order = [...el.querySelectorAll('.pk-tabs [data-tab]')].filter((b) => !b.hidden).map((b) => b.dataset.tab);
+        const next = order[order.indexOf(ui.tab) + (dx < 0 ? 1 : -1)];
+        if (next) setTab(next);
+    });
+    top.addEventListener('pointercancel', () => (sw = null));
+    top.addEventListener(
+        'click',
+        (e) => {
+            if (!swallowClick) return;
+            swallowClick = false;
+            e.stopPropagation();
+            e.preventDefault();
+        },
+        true,
+    );
+}
 function onChips(e) {
     const b = e.target.closest('button');
     if (!b) return;
-    if (b.dataset.tab === 'budget') return toast(`🚧 ${t('預算即將推出')}`);
-    if (b.dataset.tab === 'asset') return;
-    if (b.dataset.tab) {
-        ui.tab = b.dataset.tab;
-        LS.set('picksTab', ui.tab);
-        return render();
-    }
+    if (b.dataset.tab) return setTab(b.dataset.tab);
     if (b.dataset.view) {
         ui.view = b.dataset.view;
         LS.set('picksView', ui.view);
@@ -319,7 +360,7 @@ function onSub(e) {
 }
 // 第二層子篩選 + 左側摘要卡：三個分頁共用同一份 DOM，內容由 SUBS / SUM_LABEL 決定
 function updSub() {
-    if (ui.tab === 'asset') return; // 資產負債沒有子篩選（updAssetSum 會清空並由 CSS 隱藏）
+    if (ui.tab === 'asset' || ui.tab === 'budget') return; // 資產負債沒有子篩選（updAssetSum / renderBudget 會清空並由 CSS 隱藏）
     const cur = subKey();
     const list = SUBS[ui.tab];
     el.querySelector('.pk-sub').innerHTML = list
@@ -572,6 +613,22 @@ function onAssetSumClick(b) {
     ADlg.sumDialog(AD.totals());
 }
 
+// 預算分頁（還沒做）：先放佔位畫面，左右滑動與按鈕切換都已經接好，之後只要把內容畫進 renderBudget
+function renderBudget() {
+    const sum = el.querySelector('.pk-sum');
+    sum.dataset.tab = 'budget';
+    sum.querySelector('.sl').textContent = t('預算');
+    sum.querySelector('.sr').textContent = '';
+    const sv = sum.querySelector('.sv');
+    clearSumClick(sv);
+    sv.className = 'sv';
+    sv.textContent = '—';
+    el.querySelector('.pk-sub').innerHTML = '';
+    if (!body.querySelector('.pk-budget')) body.innerHTML = `<div class="pk-empty pk-budget gpanel"><p>📒 ${t('預算即將推出')}</p></div>`;
+    ui.openId = null;
+    updStatus();
+}
+
 // 摘要卡：價差 = 累計價差 / 報酬率 / 今日價差；股利 = 累積股利 / 今年股利（點金額、點「今」「今年」都會開明細）
 const PF_LABEL = {
     diff: { all: ['全部', '價差'], now: ['目前', '價差'], hist: ['已實現損益', ''] },
@@ -744,6 +801,7 @@ function render() {
         AU.destroy();
         body.innerHTML = '';
     }
+    if (ui.tab === 'budget') return renderBudget();
     const arr = store.list();
     const rates = arr.map((s) => s.trade?.holdingStats?.returnRate).filter(num);
     rateRange = { min: Math.min(0, ...rates), max: Math.max(0, ...rates) };
@@ -788,6 +846,7 @@ function onStoreChange(id) {
     // 拖曳中不能換掉 / 重畫卡片（被拖的那張一換掉就拖不下去了），放開後再補畫
     if (isReordering()) return void (dirtyDuringDrag = true);
     if (!id) return render();
+    if (ui.tab === 'budget') return; // 預算還沒有內容，不用跟著股價重畫
     const s = store.get(id);
     const sel = `[data-id="${CSS.escape(id)}"]`;
     if (ui.tab !== 'stock') {
@@ -843,6 +902,7 @@ function onBodyClick(e) {
         if (ui.openId && !e.target.closest('.pk-acts')) return closeActs();
         return AU.onClick(e, { closeActs, openStock: (id) => store.get(id) && openDetail(store.get(id)) });
     }
+    if (ui.tab === 'budget') return;
     if (ui.tab !== 'stock') return onProfitClick(e);
     const th = e.target.closest('th[data-sort]');
     if (th) {
@@ -1100,8 +1160,9 @@ function onLayer(layer) {
     if (layer === 'picks' || layer === 'balance') {
         const changed = ui.layer !== layer;
         ui.layer = layer;
-        ui.tab = layer === 'balance' ? 'asset' : LS.get('picksTab', 'stock');
-        if (!['stock', 'diff', 'div', 'asset'].includes(ui.tab)) ui.tab = 'stock';
+        const tabs = layer === 'balance' ? ['asset', 'budget'] : ['stock', 'diff', 'div'];
+        ui.tab = layer === 'balance' ? ui.balTab : LS.get('picksTab', 'stock');
+        if (!tabs.includes(ui.tab)) ui.tab = tabs[0];
         if (changed && ui.active) {
             closeAllDialogs();
             closeAllViews();

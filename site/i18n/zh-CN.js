@@ -107,7 +107,7 @@ I18n.add('zh-CN', {
   "目前顯示：{name}。「自動」會跟著瀏覽器的語言；如果偵測錯了，直接點選要用的語言，之後會記住你的選擇。": "当前显示：{name}。「自动」会跟着浏览器的语言；如果检测错了，直接点击要用的语言，之后会记住你的选择。",
   "（這次由網址的 lang 參數指定）": "（这次由网址的 lang 参数指定）",
   "時間以你所在的時區顯示：{tz}。": "时间以你所在的时区显示：{tz}。",
-  "資料來自 Yahoo Finance，由 GitHub Actions 定時抓取，通常延遲 15 分鐘以上，僅供娛樂參考，不構成投資建議。開盤狀態按各交易所常規時段推算，遇到假日會在資料停止更新後自動變為休市。": "数据来自 Yahoo Finance，由 GitHub Actions 定时抓取，通常延迟 15 分钟以上，仅供娱乐参考，不构成投资建议。开盘状态按各交易所常规时段推算，遇到假日会在数据停止更新后自动变为休市。",
+  "資料來自 Yahoo Finance，定時更新，通常延遲 15 分鐘以上，僅供娛樂參考，不構成投資建議。開盤狀態按各交易所常規時段推算，遇到假日會在資料停止更新後自動變為休市。": "数据来自 Yahoo Finance，定时更新，通常延迟 15 分钟以上，仅供娱乐参考，不构成投资建议。开盘状态按各交易所常规时段推算，遇到假日会在数据停止更新后自动变为休市。",
   "遊戲風地形由程式即時繪製：高度資料來自 AWS Terrain Tiles（Mapzen / SRTM 等），地貌判斷參考 Esri World Imagery（Esri、Maxar、Earthstar Geographics）。3D 動物與小角色圖示來自 Microsoft Fluent Emoji（MIT 授權），國旗圖來自 flagcdn.com。": "游戏风地形由程序即时绘制：高度数据来自 AWS Terrain Tiles（Mapzen / SRTM 等），地貌判断参考 Esri World Imagery（Esri、Maxar、Earthstar Geographics）。3D 动物与小角色图标来自 Microsoft Fluent Emoji（MIT 授权），国旗图来自 flagcdn.com。",
   "地圖載入失敗，請檢查網路後重新整理": "地图加载失败，请检查网络后刷新",
   "台股權值股小城市：台積電、聯發科、台達電": "台股权值股小城市：台积电、联发科、台达电",

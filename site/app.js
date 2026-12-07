@@ -522,14 +522,14 @@
         {
             src: 'critters/serengeti.svg',
             lon: 34.85,
-            lat: -2.35,
+            lat: -3.6,
             mode: 'still',
             face: 'F',
             iso: 'nature',
             deco: true,
             landmark: true,
             noShadow: true,
-        }, // 塞倫蓋提
+        }, // 塞倫蓋提（使用者要求偏南，避免與吉力馬札羅山 37.36,-3.07 重疊）
         {
             src: 'critters/torres-del-paine.svg',
             lon: -72.95,
@@ -9121,7 +9121,6 @@
         // 差別只是這層的名額 = 清單全部數量（不受雜湊篩選），保證全部出現
         const LOD_FORCE = new Set([
             'critters/potala-palace.svg',
-            'critters/footballer-brazil.svg',
             'critters/messi-football.svg',
             'critters/neuschwanstein.svg',
             'critters/fleet-columbus.svg',
@@ -9135,13 +9134,13 @@
             'critters/burj-al-arab.svg',
             'critters/hongkong-skyline.svg',
             'critters/banff.svg',
-            'critters/halong-bay.svg',
             'critters/temple-of-heaven.svg',
             'critters/ring-tailed-lemur.svg',
             'critters/gyeongbokgung.svg',
             'critters/treasure-ship.svg',
             // 第二批補充（前 50 → 前 70，多出來的名額換成這些）：紫禁城、帆船飯店已經在上面，不重複列
             'critters/petronas-towers.svg',
+            'critters/marina-bay-sands.svg',
             'critters/panama-canal.svg',
             'critters/caravel-dias.svg',
             'critters/amazon-boat.svg',
@@ -9159,7 +9158,6 @@
             'critters/nikola-tesla.svg',
             'critters/taipei101.svg',
             'critters/boracay.svg',
-            'critters/marina-bay-sands.svg',
             // 第三批補充（前 70 → 前 80）：尼加拉瀑布本來就在 LOD_MEGA 保證顯示，不重複列
             'critters/cactus-mexico.svg',
             'critters/uluru.svg',
@@ -9182,6 +9180,10 @@
             'critters/greek-house.svg',
             'critters/hanging-gardens.svg',
             'critters/kraken.svg',
+            // 12-06 使用者指定：桌山全球縮小視角也要看到
+            'critters/table-mountain.svg',
+            // 12-06 使用者指定：紐西蘭峽灣國家公園最遠視角也要看到
+            'critters/fiordland.svg',
         ]);
         // 使用者指定「全球縮小視角不要出現」的清單：優先度最低，全球視角的名額幾乎都被上面幾層吃光，
         // 這層通常拿不到名額而被收起來；放大地圖到名額不再受限時（budgetPool 沒超過 lodBudget）一樣會正常顯示
@@ -9206,6 +9208,22 @@
             'critters/penguin.svg',
             'critters/rms-olympic.svg',
             'critters/dhow.svg',
+            // 12-06 使用者指定：全球縮小視角不要出現（放大後照常顯示）；球王比利原本在 LOD_FORCE，已移出
+            'critters/birds-nest.svg',
+            'critters/jiuzhaigou.svg',
+            'critters/summer-palace.svg',
+            'critters/dead-sea.svg',
+            'critters/budapest-parliament.svg',
+            'critters/dubrovnik.svg',
+            'critters/guggenheim-bilbao.svg',
+            'critters/barcelos-rooster.svg',
+            'critters/footballer-brazil.svg',
+            // 12-06 使用者指定：下龍灣原本在 LOD_FORCE，已移出；妙香山也不要出現
+            'critters/halong-bay.svg',
+            'critters/myohyangsan.svg',
+            'critters/havana-cars.svg',
+            'critters/chocolate-hills.svg',
+            'critters/aso-volcano.svg',
             // 原本掛在旗幟卡片上的國家代表動物，現在獨立成裝飾項目，一樣排在最低優先度
             'critters/deer.svg',
             'animals/dog.png',
@@ -9274,12 +9292,21 @@
                 y < -size * 2 ||
                 y > H + size * 2 ||
                 // deco：各地代表動物，可以和市場動物重疊（只有旗幟、卡片、介面擋到才收起來）
-                // landmark：世界地標，完全免疫所有碰撞遮擋，永遠顯示
-                (!folk && !c.d.landmark && rects.some((q) => !(c.d.deco && q.an) && inter(r, q) / (r.w * r.h) > 0.15)) ||
-                (c.d.landmark && lmPlaced.some((q) => inter(lr, q) / (lr.w * lr.h) > 0.55));
-            if (!hide && c.d.landmark) lmPlaced.push(lr);
-            recs.push({ c, folk, fs, size, sp, z, x0, y0, x, y, hide });
+                // landmark：世界地標，完全免疫旗幟/卡片遮擋；地標彼此重疊的判定移到下面，依 LOD 優先層級處理
+                (!folk && !c.d.landmark && rects.some((q) => !(c.d.deco && q.an) && inter(r, q) / (r.w * r.h) > 0.15));
+            recs.push({ c, folk, fs, size, sp, z, x0, y0, x, y, hide, lr });
         }
+        // 地標互相重疊：重疊超過 55% 時只留一個。以前是「陣列裡排前面的優先」，結果被使用者設為不要出現
+        // （LOD_DEMOTE，例如馬特洪峰、北京國家體育場）的地標，會先佔位把後面的強制顯示地標（白朗峰、故宮…）擠掉。
+        // 改成依 LOD 優先層級（5 強制 > 4 超知名 > 3 一般地標…）由高到低處理，同層級內小的先處理（小圖示被大圖示蓋住 55% 就會消失，例如恆河河燈被聖母峰吞掉；大的先處理則小的永遠輸），再來才是陣列順序
+        recs.map((rec, i) => [rec, i])
+            .filter(([rec]) => rec.c.d.landmark && !rec.hide)
+            .sort((a, b) => critterPri(b[0].c) - critterPri(a[0].c) || a[0].z - b[0].z || a[1] - b[1])
+            .forEach(([rec]) => {
+                // 第 5 層（使用者指定一定要出現）不受重疊判定影響：即使和別的強制地標疊在一起（例如雙峰塔與濱海灣金沙）也都顯示
+                if (critterPri(rec.c) < 5 && lmPlaced.some((q) => inter(rec.lr, q) / (rec.lr.w * rec.lr.h) > 0.55)) rec.hide = true;
+                else lmPlaced.push(rec.lr);
+            });
         // 套用全域總量上限：不是「地標先搶完名額，動物/人物完全沒機會」的硬排序——世界地標有 155 個，
         // 單獨就會超過預設的 50 個上限，所以改用「每個層級保留一定配額」：最知名的那批（鐵達尼號、
         // 艾菲爾鐵塔…）優先拿到快一半名額，確保一定會出現；其它地標、人物/船艦、一般動物依序拿剩下的；
@@ -9577,6 +9604,9 @@
         $('#layers').onclick = (e) => {
             const b = e.target.closest('.rl');
             if (!b) return;
+            // 手機版設定是整頁：點導覽列切換圖層時先離開設定頁
+            const pg = $('#sheet');
+            if (!desktopMQ.matches && pg.classList.contains('page-sheet')) pg.hidden = true;
             const l = LAYERS.find((x) => x.k === b.dataset.k);
             if (!l.ready) toast(`🚧 ${l.icon} ${$t('{title}（{desc}）即將推出', { title: l.title, desc: l.desc })}`);
             else if (l.k !== state.layer) switchLayer(l.k, true);
@@ -9749,10 +9779,13 @@
     }
 
     /* ================= 彈窗 ================= */
-    function showSheet(html) {
+    function showSheet(html, cls = '') {
         const s = $('#sheet');
         const still = !s.hidden; // 已經打開時（例如切換分頁）就不要再播放滑入動畫
-        s.innerHTML = `<div class="back"></div><div class="box${still ? ' still' : ''}"><button class="x gbtn" aria-label="${$t('關閉')}">✕</button>${html}</div>`;
+        // 手機版整頁（cls === 'page'）要留出底部導覽列：量導覽列高度給 CSS 的 --rail-h 用
+        s.classList.toggle('page-sheet', cls === 'page');
+        if (cls === 'page') document.documentElement.style.setProperty('--rail-h', $('#rail').offsetHeight + 'px');
+        s.innerHTML = `<div class="back"></div><div class="box${still ? ' still' : ''}${cls ? ' ' + cls : ''}"><button class="x gbtn" aria-label="${$t('關閉')}">✕</button>${html}</div>`;
         s.hidden = false;
     }
     // 台股前十大公司的詳情卡；c 是 null 時（縮小時的小城市）列出全部十家
@@ -9841,8 +9874,8 @@
     <div class="gtabs langs">${langBtn('auto', $t('自動'))}${I18n.LANGS.map((l) => langBtn(l.code, l.name)).join('')}</div>
     <p class="small">${$t('目前顯示：{name}。「自動」會跟著瀏覽器的語言；如果偵測錯了，直接點選要用的語言，之後會記住你的選擇。', { name: cur.name })}${I18n.source === 'url' ? ' ' + $t('（這次由網址的 lang 參數指定）') : ''}</p>
     <p class="small">${$t('時間以你所在的時區顯示：{tz}。', { tz })}</p>
-    <p class="small">${$t('資料來自 Yahoo Finance，由 GitHub Actions 定時抓取，通常延遲 15 分鐘以上，僅供娛樂參考，不構成投資建議。開盤狀態按各交易所常規時段推算，遇到假日會在資料停止更新後自動變為休市。')}</p>
-    <p class="small">${$t('遊戲風地形由程式即時繪製：高度資料來自 AWS Terrain Tiles（Mapzen / SRTM 等），地貌判斷參考 Esri World Imagery（Esri、Maxar、Earthstar Geographics）。3D 動物與小角色圖示來自 Microsoft Fluent Emoji（MIT 授權），國旗圖來自 flagcdn.com。')}</p>`);
+    <p class="small">${$t('資料來自 Yahoo Finance，定時更新，通常延遲 15 分鐘以上，僅供娛樂參考，不構成投資建議。開盤狀態按各交易所常規時段推算，遇到假日會在資料停止更新後自動變為休市。')}</p>
+    <p class="small">${$t('遊戲風地形由程式即時繪製：高度資料來自 AWS Terrain Tiles（Mapzen / SRTM 等），地貌判斷參考 Esri World Imagery（Esri、Maxar、Earthstar Geographics）。3D 動物與小角色圖示來自 Microsoft Fluent Emoji（MIT 授權），國旗圖來自 flagcdn.com。')}</p>`, 'page');
     }
     function onSheetClick(e) {
         const s = $('#sheet');
@@ -9998,6 +10031,20 @@
         startWalk();
 
         $('#sheet').addEventListener('click', onSheetClick);
+        // 手機版設定整頁開著時，導覽列高亮「設定」而不是目前的圖層（和其它導覽頁一致）
+        const syncRailOn = () => {
+            const sh = $('#sheet');
+            const setOpen = !sh.hidden && sh.classList.contains('page-sheet') && !desktopMQ.matches;
+            $('#btnSet').classList.toggle('on', setOpen);
+            $('#btnSet').setAttribute('aria-pressed', setOpen);
+            document.querySelectorAll('#layers .rl').forEach((b) => {
+                const on = !setOpen && b.dataset.k === state.layer;
+                b.classList.toggle('on', on);
+                b.setAttribute('aria-pressed', on);
+            });
+        };
+        new MutationObserver(syncRailOn).observe($('#sheet'), { attributes: true, attributeFilter: ['hidden', 'class'] });
+        desktopMQ.addEventListener('change', syncRailOn);
         $('#btnSet').addEventListener('click', openSettings);
         // Esc：關掉詳情卡
         document.addEventListener('keydown', (e) => {

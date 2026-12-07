@@ -579,6 +579,20 @@ body.noanim .corps .bk,body.noanim .corps .flame{animation:none}
 #sheet .box.still{animation:none}
 @keyframes rise{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 #sheet .x{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;font-size:14px;padding:0}
+/* 設定：手機版整頁顯示，底部導覽列照常可見（桌面版 ≥900px 維持置中的視窗） */
+@media (max-width:899.98px){
+  #sheet.page-sheet{bottom:var(--rail-h,56px);z-index:5}
+  #sheet.page-sheet .back{display:none}
+  #sheet .box.page{
+    width:100%;height:100%;max-height:none;border:0;border-radius:0;box-shadow:none;
+    padding:calc(16px + env(safe-area-inset-top)) 16px 24px;
+    animation:pagein .22s ease-out;
+  }
+  #sheet .box.page.still{animation:none}
+  #sheet .box.page .x{top:calc(10px + env(safe-area-inset-top))}
+  #sheet .box.page h3:first-child{padding-right:44px}
+}
+@keyframes pagein{from{transform:translateX(32px);opacity:0}to{transform:none;opacity:1}}
 .hd{display:flex;align-items:center;gap:12px;padding-right:40px}
 .hd .big{font-size:44px;font-family:var(--emoji);line-height:1;filter:drop-shadow(0 0 2px #fff8e6) drop-shadow(0 3px 3px rgba(0,0,0,.5))}
 .nm{font-size:19px;font-weight:700;color:var(--gold-l)}

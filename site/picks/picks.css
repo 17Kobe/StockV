@@ -443,6 +443,8 @@
   .pk-tools .chip{width:28px;height:26px;padding:0;justify-content:center}
   /* 手機不放重整鈕（回到頁面時本來就會自動更新） */
   #picks .pk-tools [data-act="reload"]{display:none}
+  /* 篩選區左右滑動切換主分頁（ui.js initTabSwipe）：只留垂直方向給瀏覽器，橫向交給程式處理 */
+  .pk-tabs,.pk-sub,.pk-tools{touch-action:pan-y}
   .pk-sum{padding:6px 10px;gap:2px 8px;grid-template-columns:auto minmax(0,1fr)}
   .pk-sum .sl,.pk-sum .sr{font-size:13px}
   /* 第一列右側可以放兩個小標籤（報酬率 + 今日、今年…）：並排靠右，標籤字級和 .rc 一樣小 */
