@@ -3304,7 +3304,7 @@
     const NUM_TOK = /(\.\d+)|(\d[\d,]*)|(×100M|×10K|bp|[%KBM萬万만億亿억兆])/g;
     // 片段種類 cls：null 一般 / 'nd' 縮小且變灰 / 'nu' 只縮小（字色不變）
     // mode：不給 = 股價（指數、十大市值公司）：小數與單位都縮小變灰；
-    //       true = 漲跌幅：只縮小 % 和 bp（不變灰），小數維持原大小；
+    //       true = 漲跌幅：只縮小 %、bp 和 K（不變灰），小數維持原大小；
     //       'dec' = 商品 / 匯率 / 經濟數據等其他數值：小數縮小但字色不變，單位（萬、億、K、%…）縮小變灰
     function numParts(s, mode) {
         const uo = mode === true,
@@ -3333,7 +3333,7 @@
                 afterNum = true;
             } else {
                 // 單位只在緊接數字之後才縮小（避免誤傷其他文字）
-                const isUnit = afterNum && (!uo || m[0] === '%' || m[0] === 'bp');
+                const isUnit = afterNum && (!uo || m[0] === '%' || m[0] === 'bp' || m[0] === 'K');
                 push(m[0], isUnit ? (uo ? 'nu' : 'nd') : null);
             }
             last = NUM_TOK.lastIndex;
@@ -7352,10 +7352,10 @@
         switch (r.f || 'pct') {
             case 'idx':
                 return mk(Math.abs(d ?? 0).toFixed(1), { val: q.v.toFixed(1) });
-            case 'k': // 千人（非農就業新增人數）
-                return mk(fmtInt(Math.abs(d ?? 0)), { val: `${signed(q.v, fmtInt(Math.abs(q.v)))}K` });
+            case 'k': // 千人（非農就業新增人數）：變動值和數值同單位，也要帶 K
+                return mk(`${fmtInt(Math.abs(d ?? 0))}K`, { val: `${signed(q.v, fmtInt(Math.abs(q.v)))}K` });
             case 'claims':
-                return mk(fmtInt(Math.abs(d ?? 0)), { val: `${fmtInt(q.v)}K` });
+                return mk(`${fmtInt(Math.abs(d ?? 0))}K`, { val: `${fmtInt(q.v)}K` });
             case 'amt': {
                 const yi = toYi(q.v, q.unit);
                 if (yi == null) return { val: fmtInt(q.v), chg: '' };
@@ -7396,6 +7396,40 @@
         m = /^\d{4}-(\d{2})$/.exec(ref || '');
         return m ? monthLabel(+m[1]) : '';
     }
+    // 非農新增就業的白話說明（只在點開詳情時顯示）：把「K」「-6K」「▼150」各自講清楚，回傳多行文字
+    function econHintK(q) {
+        const abs = Math.abs(q.v);
+        const mm = /^\d{4}-(\d{2})$/.exec(q.ref || '');
+        if (!mm) throw new Error(`econHintK: unexpected ref ${JSON.stringify(q.ref)} (expected YYYY-MM)`);
+        const cur = monthLabel(+mm[1]);
+        const prevM = monthLabel(((+mm[1] + 10) % 12) + 1);
+        const lines = [];
+        lines.push(
+            q.v > 0
+                ? $t('{m}：非農就業增加 {k} 千人（約 {n} 個工作）', { m: cur, k: fmtInt(abs), n: fmtInt(abs * 1000) })
+                : q.v < 0
+                  ? $t('{m}：非農就業減少 {k} 千人（約 {n} 個工作），代表就業市場在縮減', { m: cur, k: fmtInt(abs), n: fmtInt(abs * 1000) })
+                  : $t('{m}：非農就業沒有增減', { m: cur }),
+        );
+        if (q.prev != null && q.d != null) {
+            const pv = signed(q.prev, fmtInt(Math.abs(q.prev)));
+            const dk = fmtInt(Math.abs(q.d));
+            lines.push(
+                q.d === 0
+                    ? $t('前期（{m}）{p} 千人，本期和前期相同', { m: prevM, p: pv })
+                    : $t('前期（{m}）{p} 千人；本期比前期{dir} {k} 千人，卡片上的 ▲▼ 就是這個差距', {
+                          m: prevM,
+                          p: pv,
+                          dir: q.d > 0 ? $t('多') : $t('少'),
+                          k: dk,
+                      }),
+            );
+        }
+        lines.push(
+            $t('單位「千人」：1 = 1,000 人。非農新增就業是美國非農業部門（不含農業）每月就業人數比上個月增加或減少多少，正數是增加、負數是減少；公布後常會在後續月份被修正。'),
+        );
+        return lines;
+    }
     // 一列資料要顯示的文字：名稱、數值、變動（含顏色）。行情從 state.quotes 取，沒有行情的用 markets.json 寫的 v / d
     function topicRowView(r) {
         if (r.sec) return { sec: r.sec };
@@ -7419,6 +7453,7 @@
             if (q) {
                 const x = econView(r, q);
                 Object.assign(v, { val: x.val, chg: x.chg, vcol: x.vcol || null, ref: econRefLabel(q.ref), stale: !!q.stale });
+                if (r.f === 'k') v.hint = econHintK(q);
                 // 持平（變動四捨五入後是 0）：用灰色的平盤色，不要有漲跌顏色
                 if (x.flat) Object.assign(v, { col: FLAT_TEXT, cd: 0 });
                 else {
@@ -7902,7 +7937,7 @@
                     ? `<div style="margin-top:8px;padding:2px 8px;background:#1f7f95;border-radius:4px"><b style="color:#fff;letter-spacing:4px">${esc(x.sec)}</b></div>`
                     : x.note
                       ? `<div>${esc(x.note)}</div>`
-                      : `<div><b>${esc(x.lab)}</b>　<span style="color:${x.vcol || PLAIN_TEXT}">${esc(x.val)}</span>${x.chg ? `　${x.pq ? pctSpan(x.cd, esc(x.chg)) : `<span style="color:${x.col}">${esc(x.chg)}</span>`}` : ''}${x.ref ? `　<span class="small">${esc(x.ref)}${x.stale ? ' ⚠️' + $t('沿用舊資料') : ''}</span>` : ''}</div>`,
+                      : `<div><b>${esc(x.lab)}</b>　<span style="color:${x.vcol || PLAIN_TEXT}">${esc(x.val)}</span>${x.chg ? `　${x.pq ? pctSpan(x.cd, esc(x.chg)) : `<span style="color:${x.col}">${esc(x.chg)}</span>`}` : ''}${x.ref ? `　<span class="small">${esc(x.ref)}${x.stale ? ' ⚠️' + $t('沿用舊資料') : ''}</span>` : ''}</div>${x.hint ? x.hint.map((h) => `<div class="small" style="margin:2px 0 2px 12px">${esc(h)}</div>`).join('') : ''}`,
             )
             .join('');
         const quoted = c.rows.some((r) => r.s || r.calc);

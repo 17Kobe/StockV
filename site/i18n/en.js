@@ -645,5 +645,13 @@ I18n.add('en', {
   "龍捲風": "Tornado",
   "火山爆發": "Volcanic Eruption",
   "瘋狗浪": "Rogue Wave",
-  "森林大火": "Wildfire"
+  "森林大火": "Wildfire",
+  "{m}：非農就業增加 {k} 千人（約 {n} 個工作）": "{m}: nonfarm payrolls rose by {k}K (about {n} jobs)",
+  "{m}：非農就業減少 {k} 千人（約 {n} 個工作），代表就業市場在縮減": "{m}: nonfarm payrolls fell by {k}K (about {n} jobs), meaning the labor market is shrinking",
+  "{m}：非農就業沒有增減": "{m}: nonfarm payrolls were unchanged",
+  "前期（{m}）{p} 千人，本期和前期相同": "Previous ({m}): {p}K; this period is the same",
+  "前期（{m}）{p} 千人；本期比前期{dir} {k} 千人，卡片上的 ▲▼ 就是這個差距": "Previous ({m}): {p}K; this period is {dir} {k}K than the previous one. That gap is the ▲▼ shown on the card",
+  "多": "higher by",
+  "少": "lower by",
+  "單位「千人」：1 = 1,000 人。非農新增就業是美國非農業部門（不含農業）每月就業人數比上個月增加或減少多少，正數是增加、負數是減少；公布後常會在後續月份被修正。": "Unit \"K\" = thousand people (1 = 1,000). Nonfarm payrolls is how many jobs the US economy (excluding farms) added or lost versus the prior month: positive means added, negative means lost. The figure is often revised in later months."
 });
