@@ -1806,6 +1806,16 @@
             landmark: true,
         }, // 沙烏地阿拉伯：黑格拉（瑪甸沙勒）Qasr al-Farid
         {
+            src: 'critters/elephant-rock.svg',
+            lon: 38.15,
+            lat: 26.5,
+            mode: 'still',
+            face: 'F',
+            iso: 'nature',
+            deco: true,
+            landmark: true,
+        }, // 沙烏地阿拉伯：埃爾奧拉大象岩 Jabal AlFil（實際約 26.66N 38.0E，離黑格拉太近，往東南挪開）
+        {
             src: 'critters/elbrus.svg',
             lon: 42.4453,
             lat: 43.3499,
@@ -2233,6 +2243,16 @@
             deco: true,
             landmark: true,
         }, // 中國：四川九寨溝
+        {
+            src: 'critters/changbai-mountain.svg',
+            lon: 128.06,
+            lat: 41.85,
+            mode: 'still',
+            face: 'F',
+            iso: 'nature',
+            deco: true,
+            landmark: true,
+        }, // 中國／北韓：長白山（天池實際約 42.0N；往南挪一點，讓出天池水怪的位置）
         // ── 第十二批補充（用戶列的清單：主題樂園、K-pop、中國景點、南北美洲、俄羅斯） ──
         {
             src: 'critters/universal-studios-osaka.svg',
