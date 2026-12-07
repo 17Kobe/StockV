@@ -105,8 +105,13 @@ function weeklyLabels() {
 /** 資產負債走勢：手動部分用每日快照往前帶（carry-forward），本週用目前金額；再疊加持股市值走勢 */
 export function trend() {
     const pd = P.chartData().trend || {};
-    const labels = pd.labels?.length ? pd.labels : weeklyLabels();
+    const labels = pd.labels?.length ? [...pd.labels] : weeklyLabels();
     const mv = pd.totalMarketValueTrend || [];
+    // 持股走勢是快取的（交易 / 股價沒變就不重算，假日或隔天開啟時最後一個標籤停在上次計算那天），
+    // 手動資產 / 負債只要有改，最後一個點就必須是今天，不然會落到「過去週」讀不到剛改的金額
+    const todayLabel = ymd(new Date());
+    const appendedToday = pd.labels?.length > 0 && labels.at(-1) < todayLabel;
+    if (appendedToday) labels.push(todayLabel);
     const hist = A.assetHistory();
     const curManual = A.sum(A.assets());
     const curDebt = A.sum(A.debts());
@@ -126,6 +131,7 @@ export function trend() {
     const manual = labels.map((l) => (l >= weekStart ? curManual : at(l)?.manualAssetTotal || 0));
     const debt = labels.map((l) => (l >= weekStart ? curDebt : at(l)?.liabilityTotal || 0));
     const stockAt = (i) => {
+        if (appendedToday && i === labels.length - 1) return A.sum(autoAssets()); // 補上的今天：用目前持股市值
         if (!mv.length) return 0;
         const j = pd.labels?.indexOf(labels[i]) ?? -1;
         return j >= 0 && mv[j] !== undefined ? Number(mv[j]) || 0 : i < mv.length ? Number(mv[i]) || 0 : 0;
