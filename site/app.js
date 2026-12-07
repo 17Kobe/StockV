@@ -9243,6 +9243,8 @@
             'critters/huangshan-pine.svg',
             'critters/galapagos.svg',
             'critters/socotra.svg',
+            // 12-07 使用者指定：獅子岩最遠視角也要看到
+            'critters/sigiriya.svg',
             'critters/bora-bora.svg',
         ]);
         // 使用者指定「全球縮小視角不要出現」的清單：優先度最低，全球視角的名額幾乎都被上面幾層吃光，
@@ -9291,6 +9293,7 @@
             'critters/koala.svg',
             'critters/samarkand.svg',
             'critters/empire-state.svg',
+            'critters/noah-ark.svg',
             // 原本掛在旗幟卡片上的國家代表動物，現在獨立成裝飾項目，一樣排在最低優先度
             'critters/deer.svg',
             'animals/dog.png',
