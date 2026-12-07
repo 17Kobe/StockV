@@ -386,7 +386,7 @@
         { src: 'critters/eiffel-tower.svg', lon: 2.3, lat: 48.3, mode: 'still', face: 'F', iso: 'tower', deco: true, landmark: true }, // 艾菲爾鐵塔
         { src: 'critters/big-ben.svg', lon: 0.8, lat: 51.0, mode: 'still', face: 'F', iso: 'tower', deco: true, landmark: true }, // 大笨鐘
         { src: 'critters/greek-house.svg', lon: 25.4, lat: 36.4, mode: 'still', face: 'F', iso: 'building', deco: true, landmark: true }, // 希臘聖托里尼
-        { src: 'critters/pyramid.svg', lon: 31.1, lat: 28.6, mode: 'still', face: 'F', iso: 'building', isoK: 1.6, deco: true, landmark: true }, // 吉薩金字塔（isoK 1.6 放大，上次 1.3 還不夠大；放大後某些縮放層級會蓋到地中海岸的海面，緯度從 29.97 往南移到 28.6）
+        { src: 'critters/pyramid.svg', lon: 28.6, lat: 26.0, mode: 'still', face: 'F', iso: 'building', isoK: 1.6, deco: true, landmark: true }, // 吉薩金字塔（isoK 1.6 放大，上次 1.3 還不夠大；放大後某些縮放層級會蓋到地中海岸的海面，緯度從 29.97 往南移到 28.6，使用者再要求偏南一點，再往南西改成 lon 28.6（再偏西） / lat 26.0，最遠視角圖示底部才不會壓到地中海）
         { src: 'critters/hot-balloon.svg', lon: 36.6, lat: 38.2, mode: 'still', iso: 'nature', isoK: 1.3, deco: true, landmark: true }, // 卡帕多奇亞熱氣球（isoK 1.3 放大）
         {
             src: 'critters/kremlin-moscow.svg',
@@ -1807,14 +1807,14 @@
         }, // 沙烏地阿拉伯：黑格拉（瑪甸沙勒）Qasr al-Farid
         {
             src: 'critters/elephant-rock.svg',
-            lon: 38.15,
+            lon: 40.0,
             lat: 26.5,
             mode: 'still',
             face: 'F',
             iso: 'nature',
             deco: true,
             landmark: true,
-        }, // 沙烏地阿拉伯：埃爾奧拉大象岩 Jabal AlFil（實際約 26.66N 38.0E，離黑格拉太近，往東南挪開）
+        }, // 沙烏地阿拉伯：埃爾奧拉大象岩 Jabal AlFil（實際約 26.66N 38.0E，離黑格拉太近，往東南挪開；最遠視角看起來壓在紅海上，經度再往東 38.15 → 40.0）
         {
             src: 'critters/elbrus.svg',
             lon: 42.4453,
@@ -9239,6 +9239,10 @@
             'critters/table-mountain.svg',
             // 12-06 使用者指定：紐西蘭峽灣國家公園最遠視角也要看到
             'critters/fiordland.svg',
+            // 12-06 使用者指定：最遠視角多看到這三個
+            'critters/overwater-bungalow.svg',
+            'critters/elephant-rock.svg',
+            'critters/changbai-mountain.svg',
         ]);
         // 使用者指定「全球縮小視角不要出現」的清單：優先度最低，全球視角的名額幾乎都被上面幾層吃光，
         // 這層通常拿不到名額而被收起來；放大地圖到名額不再受限時（budgetPool 沒超過 lodBudget）一樣會正常顯示
