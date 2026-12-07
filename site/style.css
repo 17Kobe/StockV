@@ -614,6 +614,21 @@ body.noanim .corps .bk,body.noanim .corps .flame{animation:none}
 #sheet h3{margin:0 0 6px;font-size:19px;color:var(--gold-l)}
 #sheet p.small{font-size:12px;opacity:.75;line-height:1.6;margin:10px 0 0}
 
+/* 手機版的個股 / 資產負債圖層：底部導覽列改成浮在內容上（不佔版面，內容可以延伸到螢幕底），
+   往下捲時 picks/rail-hide.js 在 <html> 加 .rail-hidden，導覽列滑出畫面；往上捲再滑回來（仿 Facebook App）。
+   其它圖層（冒險、全球市場）導覽列照常佔版面、不會收起 */
+@media (max-width:899.98px){
+  html:is([data-layer="picks"],[data-layer="balance"]) #rail{
+    position:fixed;left:0;right:0;bottom:0;transition:transform .25s ease;
+  }
+  /* 多推 16px：金色飾條與菱形飾釘突出在導覽列上緣外面，要一起藏起來 */
+  html.rail-hidden:is([data-layer="picks"],[data-layer="balance"]) #rail{transform:translateY(calc(100% + 16px))}
+  html:is([data-layer="picks"],[data-layer="balance"]) #toast{bottom:calc(var(--rail-h,56px) + 22px)}
+}
+@media (max-width:899.98px) and (prefers-reduced-motion:reduce){
+  html:is([data-layer="picks"],[data-layer="balance"]) #rail{transition:none}
+}
+
 /* ---------- 桌面 ---------- */
 @media (min-width:900px){
   body{flex-direction:row}

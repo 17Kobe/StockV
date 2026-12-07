@@ -285,8 +285,13 @@
   .wl-nm{display:block;white-space:nowrap;text-overflow:ellipsis;-webkit-line-clamp:unset}
 }
 
-/* 手機個股列表：.pk-body 底部 90px 留白會讓 max-height:100% 的表格少掉 90px，改為不留白讓表格填滿 */
-@media (max-width:899px){ .pk-body.list:not(.pf){padding-bottom:0} }
+/* 手機版：底部導覽列在個股 / 資產負債圖層浮在內容上（style.css），往下捲會收起（picks/rail-hide.js），所以內容底部要多留導覽列的高度（--rail-h，含安全區）。
+   個股列表：.pk-body 底部 90px 留白會讓 max-height:100% 的表格少掉 90px，改為只留導覽列的高度（導覽列收起時也不留，表格填滿到螢幕底） */
+@media (max-width:899px){
+  .pk-body{padding-bottom:calc(var(--rail-h,56px) + 90px + env(safe-area-inset-bottom))}
+  .pk-body.list:not(.pf){padding-bottom:var(--rail-h,56px)}
+  html.rail-hidden .pk-body.list:not(.pf){padding-bottom:0}
+}
 /* ---------- 對話框（手機底部滑出，電腦置中） ---------- */
 .pk-dlg{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end;justify-content:center;color:var(--pk-text);font-family:var(--font)}
 .pk-dlg .bk{position:absolute;inset:0;background:rgba(5,10,20,.55)}

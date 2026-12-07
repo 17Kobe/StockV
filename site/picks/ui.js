@@ -24,6 +24,7 @@ import * as AU from './asset-ui.js';
 import * as AD from './asset-data.js';
 import * as ADlg from './asset-dialogs.js';
 import { openXd, XD_HASH } from './xd.js';
+import { initRailHide, railReserve, showRail } from './rail-hide.js';
 import {
     t,
     esc,
@@ -218,6 +219,12 @@ function build() {
         if (!document.hidden && ui.active) store.refreshOpen();
     });
     store.on(onStoreChange);
+    // 手機：往下捲收起底部導覽列、往上捲再顯示；導覽列升降時浮動鈕跟著移動（有動畫）
+    initRailHide(el, () => {
+        const fab = el.querySelector('.pk-fab');
+        fab.classList.add('snap');
+        fabPlace();
+    });
 }
 
 /* ================= 新增股票浮動鈕（手機）：可拖曳，放開後吸附到左 / 右邊（同 iKDx 的 FloatingBubble axis="xy" magnetic="x"） ================= */
@@ -227,8 +234,10 @@ function fabPlace() {
     const W = el?.clientWidth,
         H = el?.clientHeight;
     if (!fab || !W || !H) return; // 圖層隱藏時沒有尺寸，等 activate 再排
-    const p = ui.fab || { side: 'r', y: H - FAB.size - FAB.gapY };
-    const y = Math.max(FAB.minY, Math.min(p.y, H - FAB.size - FAB.gapY));
+    // 手機版導覽列浮在內容上（顯示時佔住底部 railReserve() 高），浮動鈕要停在它上面
+    const bottom = H - railReserve();
+    const p = ui.fab || { side: 'r', y: bottom - FAB.size - FAB.gapY };
+    const y = Math.max(FAB.minY, Math.min(p.y, bottom - FAB.size - FAB.gapY));
     fab.style.right = 'auto';
     fab.style.bottom = 'auto';
     fab.style.top = `${y}px`;
@@ -256,7 +265,7 @@ function initFab() {
         const W = el.clientWidth,
             H = el.clientHeight;
         fab.style.left = `${Math.max(0, Math.min(drag.l0 + dx, W - FAB.size))}px`;
-        fab.style.top = `${Math.max(FAB.minY, Math.min(drag.t0 + dy, H - FAB.size))}px`;
+        fab.style.top = `${Math.max(FAB.minY, Math.min(drag.t0 + dy, H - railReserve() - FAB.size))}px`;
     });
     const end = (e) => {
         if (!drag || e.pointerId !== drag.id) return;
@@ -1147,6 +1156,7 @@ async function activate() {
 }
 function deactivate() {
     ui.active = false;
+    showRail();
     clearInterval(ui.timer);
     closeAllDialogs();
     closeAllViews();
@@ -1163,6 +1173,7 @@ function onLayer(layer) {
         const tabs = layer === 'balance' ? ['asset', 'budget'] : ['stock', 'diff', 'div'];
         ui.tab = layer === 'balance' ? ui.balTab : LS.get('picksTab', 'stock');
         if (!tabs.includes(ui.tab)) ui.tab = tabs[0];
+        if (changed) showRail(); // 切換個股 / 資產負債時導覽列一定要先顯示
         if (changed && ui.active) {
             closeAllDialogs();
             closeAllViews();
