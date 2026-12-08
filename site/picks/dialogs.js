@@ -4,7 +4,8 @@ import * as store from './store.js';
 import { kdSvg, rsiSvg, kSvg } from './charts.js';
 import { showChartTip, hideChartTip } from './chart-tip.js';
 import { fetchAllStocks, isUS } from './data.js';
-import { t, tn, esc, fmtNum, fmtYmd, signalClass, signalText, logoSvg, isDark, toast, openDialog, confirmDialog } from './util.js';
+import { calcWeeklyKdCrossPrice, calcWeeklyKValueTargetPrice, calcWeeklyRsiTargetPrice } from './libs/kd-cross-price.js';
+import { t, tn, esc, fmtNum, fmtYmd, signalClass, signalText, signalAnim, logoSvg, isDark, toast, openDialog, confirmDialog } from './util.js';
 
 /* ================= 策略選項（同 iKDx SheetStockPolicy） ================= */
 export const BUY_OPTS = [
@@ -34,12 +35,6 @@ export const SELL_OPTS = [
     ['stop_loss', '停損', 10, '%'],
     ['annual_fixed_date_sell', '每年固定日賣', '5/01', '賣'],
 ].map(([value, label, def, desc]) => ({ value, label, def, desc }));
-const REASON = Object.fromEntries([...BUY_OPTS, ...SELL_OPTS].map((o) => [o.value, o.label.replace(/^週 |^搭配 /, '')]));
-const reasonTags = (arr, cls = '') =>
-    (Array.isArray(arr) ? arr : [])
-        .map((r) => `<span class="pk-tag ${cls}">${esc(REASON[r] ? t(REASON[r]) : typeof r === 'string' ? r : JSON.stringify(r))}</span>`)
-        .join('');
-
 const head = (s) =>
     `${logoSvg(s.id, s.type) ? `<span class="pk-logo">${logoSvg(s.id, s.type)}</span>` : ''}${esc(tn(s.name || s.id))} <small>${esc(s.id)}</small>`;
 const kv = (pairs) =>
@@ -88,13 +83,112 @@ export function moreDialog(s) {
 }
 
 /* ================= 訊號 / 策略結果 / 持股 ================= */
+// 觸發條件列的圖示（同 iKDx DialogSignal）
+const REASON_ICON = {
+    kd_gold: '✨', kd_turn_up: '📈', kd_w: '〰️', rsi_over_sold: '📉', rsi_turn_up: '↗️', rsi_w: '〰️',
+    annual_fixed_date_buy: '📅', monthly_fixed_date_buy: '📆', cost_down: '💰', previous_buy_down: '⬇️', previous_sell_up: '⬆️',
+    kd_dead: '💀', kd_turn_down: '📉', kd_m: '〰️', rsi_over_bought: '📈', rsi_turn_down: '↘️', annual_fixed_date_sell: '📅',
+    kd_k_value: '🎯', rsi_value: '🎯', rsi_m: '〰️', earn: '💵', latest: '🕒', no_position: '📭', removed_by_ratio: '↪️', star3: '⭐', kd_k_value_step: '⛔',
+};
+// 不在策略選項裡、但 signalBadgeReason 會出現的原因
+const EXTRA_REASON = {
+    latest: '現在',
+    no_position: '無持股',
+    removed_by_ratio: '已被比例規則略過',
+    star3: '搭配 三星訊號',
+    kd_k_value_step: '未達加碼間距（階梯加碼）',
+};
+const BUY_EXTRA = new Set(['star3', 'kd_k_value_step']);
+const OPT_BY_KEY = Object.fromEntries([...BUY_OPTS, ...SELL_OPTS].map((o) => [o.value, o]));
+const SELL_KEYS = new Set(SELL_OPTS.map((o) => o.value));
+const FIXED_DATE_KEYS = new Set(['annual_fixed_date_buy', 'annual_fixed_date_sell']);
+
+function reasonSide(key) {
+    if (SELL_KEYS.has(key)) return 'sell';
+    if (OPT_BY_KEY[key] || BUY_EXTRA.has(key)) return 'buy';
+    return '';
+}
+// 條件文字：策略名稱 + 使用者設定的門檻（例：週 KD 黃金交叉 40 以下）
+function reasonText(key, limits) {
+    const opt = OPT_BY_KEY[key];
+    if (!opt) return EXTRA_REASON[key] ? t(EXTRA_REASON[key]) : typeof key === 'string' ? key : JSON.stringify(key);
+    const label = t(opt.label);
+    const limit = limits[key];
+    if (limit === undefined || limit === null || limit === '') return label;
+    if (FIXED_DATE_KEYS.has(key)) return `${label} ${limit}`;
+    return `${label} ${limit} ${t(opt.desc)}`;
+}
+// 大徽章下方的一句說明
+function signalHint(b) {
+    if (!b) return '';
+    if (b.includes('取消')) return t('訊號已取消');
+    if (b.startsWith('準小買')) return t('接近小買條件，可提前關注');
+    if (b.startsWith('準買x2') || b.startsWith('準大買')) return t('接近大買條件，留意機會');
+    if (b.startsWith('準買')) return t('接近買進條件，留意機會');
+    if (b.startsWith('準小賣')) return t('接近小賣條件，可提前關注');
+    if (b.startsWith('準大賣')) return t('接近大賣條件，留意風險');
+    if (b.startsWith('準賣')) return t('接近賣出條件，留意風險');
+    if (b.includes('買x2') || b.includes('大買')) return t('強力買進訊號已觸發');
+    if (b.includes('小買')) return t('小幅買進訊號已觸發');
+    if (b.includes('買')) return t('買進訊號已觸發');
+    if (b.includes('大賣')) return t('強力賣出訊號已觸發');
+    if (b.includes('小賣')) return t('小幅賣出訊號已觸發');
+    if (b.includes('賣')) return t('賣出訊號已觸發');
+    return '';
+}
+// 「準」訊號：依觸發原因即時推算本週要收在哪個價位才會成立
+function pricePredictions(s, reasons, limits) {
+    const weekly = s.data?.weekly;
+    if (!Array.isArray(weekly) || weekly.length < 2) return [];
+    const out = [];
+    if (reasons.includes('kd_gold')) {
+        const { crossPrice } = calcWeeklyKdCrossPrice(weekly);
+        if (crossPrice != null) out.push({ side: 'buy', label: t('本週收盤達此價即形成週 KD 黃金交叉'), op: '≥', price: crossPrice });
+    }
+    if (reasons.includes('kd_dead')) {
+        const { crossPrice } = calcWeeklyKdCrossPrice(weekly);
+        if (crossPrice != null) out.push({ side: 'sell', label: t('本週收盤達此價即形成週 KD 死亡交叉'), op: '≤', price: crossPrice });
+    }
+    if (reasons.includes('kd_k_value') && Number.isFinite(Number(limits.kd_k_value))) {
+        const k = Number(limits.kd_k_value);
+        const { targetPrice } = calcWeeklyKValueTargetPrice(weekly, k);
+        if (targetPrice != null) out.push({ side: 'buy', label: t('本週收盤達此價即使週 KD 的 K 值 ≤ {n}', { n: k }), op: '≤', price: targetPrice });
+    }
+    if (reasons.includes('rsi_value') && Number.isFinite(Number(limits.rsi_value))) {
+        const r = Number(limits.rsi_value);
+        const { targetPrice } = calcWeeklyRsiTargetPrice(weekly, r);
+        if (targetPrice != null) out.push({ side: 'sell', label: t('本週收盤達此價即使週 RSI 值 ≥ {n}', { n: r }), op: '≥', price: targetPrice });
+    }
+    return out;
+}
+
 export function signalDialog(s) {
     const b = s.signalBadge;
+    const reasons = Array.isArray(s.signalBadgeReason) ? s.signalBadgeReason : [];
+    const settings = s.policy?.settings || {};
+    const limits = Object.fromEntries([...(settings.buy || []), ...(settings.sell || [])].filter((x) => x?.method).map((x) => [x.method, x.limit]));
+    const side = !b || b.includes('取消') ? 'neutral' : b.includes('買') ? 'buy' : b.includes('賣') ? 'sell' : 'neutral';
+    const icon = signalAnim(b).icon;
+    const rows = reasons
+        .map((r) => `<div class="sd-row ${reasonSide(r)}"><span class="sd-ic">${REASON_ICON[r] || '•'}</span><span>${esc(reasonText(r, limits))}</span></div>`)
+        .join('');
+    const preds = b && b.includes('準') ? pricePredictions(s, reasons, limits) : [];
+    const sure = b && !b.includes('準') && !b.includes('取消');
+    const note = !b
+        ? ''
+        : sure
+          ? t('因為是按週線來看，所以就算是買賣訊號，必須是該週最後收盤值（通常為週五）才是確認的買賣訊號，否則訊號會因該週持續異動而重新計算買賣訊號。')
+          : t('「準」表示本週尚未收盤、條件可能成立；收盤後才確定。「取消」表示條件已不成立。');
     openDialog({
-        title: `🚦 ${t('買賣訊號')}　${head(s)}`,
-        html: `<div class="pk-sec"><span class="pk-tag ${signalClass(b)}" style="font-size:16px;padding:3px 10px">${esc(b ? signalText(b) : t('目前沒有訊號'))}</span></div>
-        <div class="pk-sec"><h4>${t('觸發條件')}</h4>${reasonTags(s.signalBadgeReason) || `<p class="pk-note">-</p>`}</div>
-        <p class="pk-note">${t('「準」表示本週尚未收盤、條件可能成立；收盤後才確定。「取消」表示條件已不成立。')}</p>`,
+        title: head(s),
+        cls: 'sd',
+        html: `<div class="sd-top ${side}">
+          <span class="sd-badge ${signalClass(b)}">${icon ? `<i>${icon}</i>` : ''}${esc(b ? signalText(b) : t('目前沒有訊號'))}</span>
+          <p>${esc(signalHint(b))}</p></div>
+        <div class="sd-sec"><div class="sd-sh"><span>${t('觸發條件')}</span><em>${t('{n} 項', { n: reasons.length })}</em></div>
+          ${rows ? `<div class="sd-list">${rows}</div>` : `<div class="sd-empty">${t('暫無觸發條件')}</div>`}</div>
+        ${note ? `<div class="sd-note"><span>ℹ️</span><span>${esc(note)}</span></div>` : ''}
+        ${preds.map((p) => `<div class="sd-pred ${p.side}"><span class="sd-pi">🎯</span><div><small>${esc(p.label)}</small><b>${p.op} ${p.price.toLocaleString('en-US', { maximumFractionDigits: 2 })}</b></div></div>`).join('')}`,
     });
 }
 

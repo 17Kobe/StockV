@@ -45,7 +45,7 @@
 .pk-tools .chip{width:34px;padding:0;justify-content:center}
 /* 摘要卡：觀察 = 長期推薦、價差 = 累計價差、股利 = 累積股利，數值隨子篩選變（資料之後再接） */
 .pk-sum{align-self:stretch;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:center;gap:2px 6px;padding:5px 9px;border-radius:12px;
-  background:var(--pk-sum-bg,linear-gradient(180deg,#2c5a86,#18324f));color:var(--gold-l);border:1px solid var(--gold);
+  background:var(--pk-sum-bg,var(--panel));color:var(--gold-l);border:1px solid var(--gold);
   box-shadow:0 0 0 1px var(--outline),inset 0 0 0 1px rgba(6,11,21,.55),0 3px 5px rgba(0,0,0,.5);text-shadow:0 1px 1px rgba(0,0,0,.5)}
 .pk-sum .sl,.pk-sum .sr{font-size:12px;font-weight:700;color:var(--cream);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pk-sum .sr{text-align:right}
@@ -57,7 +57,7 @@
 #picks .pk-sub button:hover{background:var(--pk-card-2)}
 #picks .pk-sub button.on{background:linear-gradient(180deg,#fff0bf 0%,#f0c75e 50%,#c89533 100%);color:var(--ink);box-shadow:inset 0 0 0 1px rgba(255,250,225,.55)}
 .pk-chips .chip{flex:none}
-#picks .pk-chips .chip{color:var(--cream)}
+#picks .pk-chips .chip{color:var(--cream);font-size:14px;font-weight:700}
 #picks .pk-chips .chip.on{color:var(--ink)}
 #picks .pk-chips [hidden]{display:none!important}
 /* 分組分隔線：亮金色細柱 + 深色描邊 + 光暈，在地圖上也看得清楚（手機版也顯示） */
@@ -625,3 +625,33 @@
   .as-hd{transition:border-color .16s ease,box-shadow .16s ease,filter .16s ease}
   .as-sec:hover > .as-hd{border-color:var(--gold-l);filter:brightness(1.12);box-shadow:0 0 0 1px var(--outline),0 0 9px rgba(240,199,94,.4),0 2px 5px rgba(0,0,0,.4)}
 }
+
+/* ---------- 訊號說明對話框（版型沿用 iKDx DialogSignal：大徽章 + 觸發條件列 + 週線提示 + 預測價） ---------- */
+.pk-dlg.sd .ct{padding-top:0}
+.sd-top{display:flex;flex-direction:column;align-items:center;gap:10px;margin:0 -16px 14px;padding:22px 20px 18px;border-bottom:1px solid var(--pk-border);background:var(--pk-card-2)}
+.sd-top.buy{background:linear-gradient(160deg,rgba(255,40,40,.16),rgba(255,40,40,.05));border-bottom-color:rgba(255,40,40,.3)}
+.sd-top.sell{background:linear-gradient(160deg,rgba(4,239,39,.16),rgba(4,239,39,.05));border-bottom-color:rgba(4,200,39,.3)}
+.sd-top p{margin:0;font-size:12px;color:var(--pk-text-3)}
+.sd-badge{display:inline-block;font-size:26px;font-weight:800;line-height:1.2;padding:8px 28px;border-radius:14px;letter-spacing:2px;box-shadow:0 2px 12px rgba(0,0,0,.18)}
+.sd-badge i{font-style:normal;font-size:20px;margin-right:-3px;vertical-align:middle}
+.sd-badge.signal-buy{box-shadow:0 4px 20px rgba(255,40,40,.4)}
+.sd-badge.signal-sell{box-shadow:0 4px 20px rgba(4,239,39,.4)}
+.sd-sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.sd-sh span{font-size:12px;font-weight:600;letter-spacing:.5px;color:var(--pk-text-3)}
+.sd-sh em{font-style:normal;font-size:11px;padding:2px 8px;border-radius:10px;color:var(--pk-text-3);background:var(--pk-card-2)}
+.sd-list{display:flex;flex-direction:column;gap:7px}
+.sd-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;border-left:3px solid transparent;background:var(--pk-card-2);font-size:13.5px;line-height:1.4;color:var(--pk-text)}
+.sd-row.buy{border-left-color:#ff4444}.sd-row.sell{border-left-color:#22cc44}
+.sd-ic{flex:none;width:22px;text-align:center;font-size:16px}
+.sd-empty{text-align:center;padding:24px 0;font-size:13px;color:var(--pk-text-3)}
+.sd-note{display:flex;align-items:flex-start;gap:8px;margin-top:14px;padding:10px 12px;border-radius:10px;border:1px solid rgba(230,170,40,.45);background:rgba(255,190,60,.12);font-size:12px;line-height:1.55;color:#8a6a1f}
+.pk-dlg[data-theme="dark"] .sd-note{color:#d9b870}
+.sd-pred{display:flex;align-items:center;gap:10px;margin-top:14px;padding:12px 14px;border-radius:12px;border:1px solid transparent}
+.sd-pred.buy{background:rgba(255,60,80,.1);border-color:rgba(255,60,80,.3)}
+.sd-pred.sell{background:rgba(30,180,100,.1);border-color:rgba(30,180,100,.3)}
+.sd-pi{flex:none;font-size:20px;line-height:1}
+.sd-pred div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.sd-pred small{font-size:12px;line-height:1.45;color:var(--pk-text-2)}
+.sd-pred b{font-size:22px;font-weight:800;letter-spacing:.5px}
+.sd-pred.buy b{color:#e23b4e}.sd-pred.sell b{color:#18a058}
+.pk-dlg[data-theme="dark"] .sd-pred.buy b{color:#ff7a88}.pk-dlg[data-theme="dark"] .sd-pred.sell b{color:#4ed98a}
