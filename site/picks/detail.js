@@ -600,10 +600,40 @@ const TAB_FN = {
     season: tabSeason,
 };
 let tabSeq = 0;
+// 切分頁時，分頁內容會先清空成「載入中…」，頁面變矮會讓捲軸被瀏覽器夾回最上面。
+// 先把分頁區撐到一個視窗高度並保留目前捲動位置；若已捲過圖表區（分頁列已吸頂），就停在分頁內容的頂端。
+// 回傳 release()：內容載入完成（DOM 穩定 300ms，最多 3 秒）後解除撐高
+function holdScroll(st, el, seq) {
+    const sc = st.wrap.querySelector('.pd-scroll');
+    const chart = st.wrap.querySelector('.pd-chart');
+    if (!sc || !chart) return () => {};
+    const prev = sc.scrollTop;
+    const chartBottom = prev + chart.getBoundingClientRect().bottom - sc.getBoundingClientRect().top;
+    el.style.minHeight = `${sc.clientHeight}px`;
+    sc.scrollTop = Math.min(prev, chartBottom);
+    return () => {
+        let timer = 0;
+        const mo = new MutationObserver(arm);
+        const finish = () => {
+            clearTimeout(timer);
+            clearTimeout(cap);
+            mo.disconnect();
+            if (seq === tabSeq) el.style.minHeight = '';
+        };
+        const cap = setTimeout(finish, 3000);
+        function arm() {
+            clearTimeout(timer);
+            timer = setTimeout(finish, 300);
+        }
+        mo.observe(el, { childList: true, subtree: true });
+        arm();
+    };
+}
 async function renderTab(st) {
     const el = st.wrap.querySelector('.pd-tab');
     if (!el) return;
     const seq = ++tabSeq;
+    const release = holdScroll(st, el, seq);
     st.view?.destroy();
     st.view = null;
     el.innerHTML = `<p class="pk-note">${t('載入中…')}</p>`;
@@ -622,6 +652,8 @@ async function renderTab(st) {
     } catch (e) {
         console.warn('[picks] 分頁載入失敗', e);
         el.innerHTML = `<p class="pk-note">😵 ${t('載入失敗')}：${esc(e.message)}</p>`;
+    } finally {
+        release();
     }
 }
 // 分頁裡的圖要知道實際寬度，放進 DOM 之後才畫
