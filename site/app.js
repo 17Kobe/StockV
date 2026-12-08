@@ -9739,6 +9739,9 @@
     }
 
     function buildChips() {
+        // 電腦版熱鍵（同個股頁：數字列 + 其下一排字母，位置上下相鄰）：1~5 = 區域、Q W E R T Y = 主題
+        const CHIP_HK_REGION = '12345';
+        const CHIP_HK_TOPIC = 'QWERTYUIOP';
         const defs = [
             ['all', '🌍', $t('全球')],
             ['americas', '🗽', $t('美洲')], // 美洲移到亞太左邊
@@ -9746,14 +9749,14 @@
             ['europe', '🏰', $t('歐洲')],
             ['mea', '🐪', $t('中東非洲')],
         ];
-        const chip = (k, i, t) =>
-            `<button class="chip gbtn" data-k="${k}" aria-pressed="false"><span class="ci">${i}</span>${t}</button>`;
+        const chip = (k, i, t, hk) =>
+            `<button class="chip gbtn" data-k="${k}" data-hk="${hk}" title="${t}（${hk}）" aria-keyshortcuts="${hk}" aria-pressed="false"><span class="ci">${i}</span>${t}</button>`;
         const nav = $('#chips');
         nav.innerHTML =
-            `<div class="crow">${defs.map((d) => chip(...d)).join('')}</div>` +
+            `<div class="crow">${defs.map((d, j) => chip(...d, CHIP_HK_REGION[j])).join('')}</div>` +
             '<span class="csep" aria-hidden="true"></span>' +
             `<div class="crow">${Object.entries(TOPICS)
-                .map(([k, t]) => chip(k, t.img ? `<img src="${t.img}" alt="">` : t.icon, t.label))
+                .map(([k, t], j) => chip(k, t.img ? `<img src="${t.img}" alt="">` : t.icon, t.label, CHIP_HK_TOPIC[j]))
                 .join('')}</div>`;
         nav.onclick = (e) => {
             const b = e.target.closest('.chip');
@@ -10122,6 +10125,19 @@
         new MutationObserver(syncRailOn).observe($('#sheet'), { attributes: true, attributeFilter: ['hidden', 'class'] });
         desktopMQ.addEventListener('change', syncRailOn);
         $('#btnSet').addEventListener('click', openSettings);
+        // 全球市場（電腦版）熱鍵：直接點篩選列上有 data-hk 的按鈕，行為與滑鼠點擊相同。用 e.code，不受輸入法 / 大小寫影響
+        document.addEventListener('keydown', (e) => {
+            if (state.layer !== 'stocks' || !desktopMQ.matches || e.defaultPrevented || e.isComposing || e.repeat) return;
+            if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+            if (e.target.closest('input,textarea,select,[contenteditable]')) return;
+            if (document.querySelector('.pk-dlg,.ikx-ov,#sheet:not([hidden])')) return; // 對話框 / 詳情卡 / 設定開著時不處理
+            const m = /^(?:Digit|Numpad|Key)([0-9A-Z])$/.exec(e.code);
+            if (!m) return;
+            const b = document.querySelector(`#chips [data-hk="${m[1]}"]`);
+            if (!b || !b.offsetParent) return; // offsetParent 為 null = 被 CSS 隱藏
+            e.preventDefault();
+            b.click();
+        });
         // Esc：關掉詳情卡
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {

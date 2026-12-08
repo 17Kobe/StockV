@@ -46,16 +46,23 @@ function cardHtml(it, dark) {
       </div></article>`;
 }
 
+// 電腦版熱鍵（同個股頁，左手一區）：Q = 新增資產、W = 新增負債、Z = 還原、X = 重做（主分頁 1 2、更新 R 在 ui.js）。
+// 寫在按鈕 HTML 上（data-hk + 提示文字），列表重畫 / patch 時才不會被洗掉；實際觸發在 ui.js 的 onHotkey
+const HK = { add: 'Q', addDebt: 'W', undo: 'Z', redo: 'X' };
+const hk = (k) => `data-hk="${HK[k]}" aria-keyshortcuts="${HK[k]}"`;
+const hkTitle = (label, k) => `${t(label)}（${HK[k]}）`;
+
 function sectionHtml(kind, tot, dark) {
     const debt = kind === 'debt';
     const list = debt ? tot.debts : tot.manual;
     const empty = debt ? !list.length : !list.length && !tot.auto.length;
+    const addK = debt ? 'addDebt' : 'add';
     return `<section class="as-sec" data-sec="${kind}"><div class="as-hd"><span class="tt">${t(debt ? '我的負債' : '我的資產')}</span><span class="tot">${money(debt ? tot.debt : tot.assets)}</span>
-        ${debt ? '' : `<span class="as-ur"><button data-aact="undo" ${A.canUndo() ? '' : 'disabled'} title="${t('還原')}" aria-label="${t('還原')}">${ICON.undo}</button><button data-aact="redo" ${A.canRedo() ? '' : 'disabled'} title="${t('重做')}" aria-label="${t('重做')}">${ICON.redo}</button></span>`}</div>
+        ${debt ? '' : `<span class="as-ur"><button data-aact="undo" ${hk('undo')} ${A.canUndo() ? '' : 'disabled'} title="${hkTitle('還原', 'undo')}" aria-label="${t('還原')}">${ICON.undo}</button><button data-aact="redo" ${hk('redo')} ${A.canRedo() ? '' : 'disabled'} title="${hkTitle('重做', 'redo')}" aria-label="${t('重做')}">${ICON.redo}</button></span>`}</div>
       ${!debt && tot.auto.length ? `<div class="as-auto">${tot.auto.map((x) => cardHtml(x, dark)).join('')}</div>` : ''}
       <div class="pk-grid as-grid">${list.map((x) => cardHtml(x, dark)).join('')}</div>
       ${empty ? `<div class="as-empty">${debt ? '💳' : '👛'} ${t(debt ? '尚未添加任何負債' : '尚未添加任何資產')}</div>` : ''}
-      <button class="as-add" data-aact="${debt ? 'addDebt' : 'add'}">＋ ${t(debt ? '新增負債' : '新增資產')}</button></section>`;
+      <button class="as-add" data-aact="${addK}" ${hk(addK)} title="${hkTitle(debt ? '新增負債' : '新增資產', addK)}">＋ ${t(debt ? '新增負債' : '新增資產')}</button></section>`;
 }
 
 /**
