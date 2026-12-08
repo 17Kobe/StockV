@@ -1624,15 +1624,9 @@
                 },
                 {
                     "price": 9.782,
-                    "shares": 1022.3,
+                    "shares": 825.1,
                     "type": "buy",
                     "date": "2026-02-26"
-                },
-                {
-                    "price": 9.2358,
-                    "shares": 885.5,
-                    "type": "buy",
-                    "date": "2025-07-14"
                 }
             ],
             "priceDiffHistory": [
@@ -1799,6 +1793,34 @@
                             "buyDate": "2025-07-14",
                             "buyPrice": 9.2358,
                             "totalBuyShares": 1082.7,
+                            "soldShares": 197.2,
+                            "exchangeRate": 1
+                        }
+                    ]
+                },
+                {
+                    "id": 1796695701335,
+                    "price": 9.4583,
+                    "shares": 1082.7,
+                    "cost": 10107.3113,
+                    "avgCostPrice": 9.335283365659924,
+                    "totalRevenue": 10240.50141,
+                    "profit": 133.19011000000137,
+                    "returnRate": 1.3177600456414296,
+                    "type": "sell",
+                    "date": "2026-12-08",
+                    "sources": [
+                        {
+                            "buyDate": "2025-07-14",
+                            "buyPrice": 9.2358,
+                            "totalBuyShares": 885.5,
+                            "soldShares": 885.5,
+                            "exchangeRate": 1
+                        },
+                        {
+                            "buyDate": "2026-02-26",
+                            "buyPrice": 9.782,
+                            "totalBuyShares": 1022.3,
                             "soldShares": 197.2,
                             "exchangeRate": 1
                         }
