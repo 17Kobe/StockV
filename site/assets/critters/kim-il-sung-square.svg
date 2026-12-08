@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80">
-  <!-- 平壤金日成廣場（2.5D，低多邊形）：大同江西岸的大廣場一角，花崗岩鋪面上畫著白色標線，前緣一排紅旗飄揚；後方是人民大學習堂——花崗岩台基上白牆直條窗的大樓，頂著層層疊疊、屋角上翹的青綠色韓式瓦頂；右後方隔著大同江是白色的主體思想塔，頂端紅色火炬跳動閃爍、發出光暈，鳥群飛過（動畫）。光源左上，不描邊 -->
+  <!-- 平壤金日成廣場（2.5D，低多邊形）：大同江西岸的大廣場一角，花崗岩鋪面上畫著白色標線，前緣一排紅旗飄揚；後方是人民大學習堂——花崗岩台基上白牆直條窗的大樓，頂著層層疊疊、屋角上翹的青綠色韓式瓦頂；右後方隔著大同江（藍色水道），鳥群飛過（動畫）；主體思想塔已移除。光源左上，不描邊 -->
   <g transform="translate(18.95 62.52) scale(0.88)">
     <path d="M55.43 -8L61.49 -4.5L25.11 16.5L19.05 13Z" fill="#52c3dc"/>
     <path d="M50.15 -4.9L54.4 -2.46L30.39 11.41L26.15 8.96Z" fill="#9be3ea" opacity="0.4"/>
@@ -7,27 +7,6 @@
     <path d="M30.41 7.29L31.61 6.94L32.81 7.29L31.61 7.64Z" fill="#ffffff" opacity=".8"><animate attributeName="opacity" values=".85;.15;.85" dur="2.7s" begin="0.6s" repeatCount="indefinite"/></path>
     <path d="M33.53 9.36L34.73 9.01L35.93 9.36L34.73 9.71Z" fill="#ffffff" opacity=".8"><animate attributeName="opacity" values=".85;.15;.85" dur="3.2s" begin="1.2s" repeatCount="indefinite"/></path>
     <path d="M42.43 1.20L43.63 0.85L44.83 1.20L43.63 1.55Z" fill="#ffffff" opacity=".8"><animate attributeName="opacity" values=".85;.15;.85" dur="3.7s" begin="1.8s" repeatCount="indefinite"/></path>
-    <path d="M66.16 5L60.62 8.2L60.62 6.6L66.16 3.4Z" fill="#b9b1a0"/>
-    <path d="M55.08 5L60.62 8.2L60.62 6.6L55.08 3.4Z" fill="#e2dccd"/>
-    <path d="M60.62 0.2L66.16 3.4L60.62 6.6L55.08 3.4Z" fill="#fbf7ee"/>
-    <path d="M64.78 3.4L60.62 5.8L60.62 -37.6L63.05 -39Z" fill="#b9b1a0"/>
-    <path d="M56.46 3.4L60.62 5.8L60.62 -37.6L58.2 -39Z" fill="#e2dccd"/>
-    <path d="M56.7 -2.59L60.61 -0.34L60.61 -0.59L56.7 -2.84Z" fill="#c9c1ae" opacity="0.7"/>
-    <path d="M56.95 -8.59L60.61 -6.48L60.61 -6.73L56.95 -8.84Z" fill="#c9c1ae" opacity="0.7"/>
-    <path d="M57.19 -14.6L60.61 -12.62L60.61 -12.87L57.19 -14.85Z" fill="#c9c1ae" opacity="0.7"/>
-    <path d="M57.44 -20.59L60.61 -18.76L60.61 -19.01L57.44 -20.84Z" fill="#c9c1ae" opacity="0.7"/>
-    <path d="M57.68 -26.59L60.61 -24.9L60.61 -25.15L57.68 -26.84Z" fill="#c9c1ae" opacity="0.7"/>
-    <path d="M57.93 -32.59L60.61 -31.04L60.61 -31.29L57.93 -32.84Z" fill="#c9c1ae" opacity="0.7"/>
-    <path d="M63.57 -39L60.62 -37.3L60.62 -38.1L63.57 -39.8Z" fill="#b9b1a0"/>
-    <path d="M57.68 -39L60.62 -37.3L60.62 -38.1L57.68 -39.8Z" fill="#e2dccd"/>
-    <path d="M60.62 -41.5L63.57 -39.8L60.62 -38.1L57.68 -39.8Z" fill="#fbf7ee"/>
-    <path d="M62.18 -39.8L60.62 -38.9L60.62 -40.1L63.22 -41.6Z" fill="#b08632"/>
-    <path d="M59.06 -39.8L60.62 -38.9L60.62 -40.1L58.02 -41.6Z" fill="#e6b84a"/>
-    <path d="M60.62 -43.1L63.22 -41.6L60.62 -40.1L58.02 -41.6Z" fill="#ffe08a"/>
-    <circle cx="60.62" cy="-44.20" r="4.2" fill="#ff4a2a" opacity=".25"><animate attributeName="opacity" values=".08;.4;.12;.35;.08" dur="1.3s" repeatCount="indefinite"/></circle>
-    <g transform="translate(60.62 -41.40)"><path d="M-1.20 0Q-1.20 -2.25 0 -3.75Q1.20 -2.25 1.20 0Z" fill="#e8282a"><animateTransform attributeName="transform" type="scale" values="1 1;1.1 1.25;.95 .9;1 1" dur="0.50s" begin="0s" repeatCount="indefinite"/></path></g>
-    <g transform="translate(60.62 -41.40)"><path d="M-0.79 0Q-0.79 -1.49 0 -2.48Q0.79 -1.49 0.79 0Z" fill="#ff7a2a"><animateTransform attributeName="transform" type="scale" values="1 1;1.1 1.25;.95 .9;1 1" dur="0.65s" begin="0s" repeatCount="indefinite"/></path></g>
-    <g transform="translate(60.62 -41.40)"><path d="M-0.42 0Q-0.42 -0.79 0 -1.31Q0.42 -0.79 0.42 0Z" fill="#ffd45a"><animateTransform attributeName="transform" type="scale" values="1 1;1.1 1.25;.95 .9;1 1" dur="0.80s" begin="0s" repeatCount="indefinite"/></path></g>
     <path d="M31.18 -2.5L18.53 4.8L18.53 2.4L31.18 -4.9Z" fill="#b9b1a0"/>
     <path d="M-15.24 -14.7L18.53 4.8L18.53 2.4L-15.24 -17.1Z" fill="#e2dccd"/>
     <path d="M-2.6 -24.4L31.18 -4.9L18.53 2.4L-15.24 -17.1Z" fill="#fbf7ee"/>
