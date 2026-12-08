@@ -24,17 +24,17 @@ const ARROW = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path
 async function fetchJson(file) {
     const url = new URL(file, import.meta.url);
     const r = await fetch(url);
-    if (!r.ok) throw new Error(`無法載入 ${file}（HTTP ${r.status}，${url.href}）`);
+    if (!r.ok) throw new Error(t('無法載入 {file}（HTTP {status}，{url}）', { file, status: r.status, url: url.href }));
     return r.json();
 }
 
 // 載入股票清單：成功後關閉對話框（iKDx 載入後會回首頁，讓使用者看到新清單）
-const loadStocks = (file, name, extra) => async () => {
+const loadStocks = (file, done) => async () => {
     const { count, withTrade } = await store.replaceAll(Object.values(await fetchJson(file)));
     dlg?.close();
-    return `已載入 ${count} 支${name}${extra(withTrade)}，正在更新資料...`;
+    return done(count, withTrade);
 };
-const loadAssets = (file, label) => async () => `已載入 ${await A.loadDefault(await fetchJson(file), label)} 筆預設資產`;
+const loadAssets = (file, label) => async () => t('已載入 {n} 筆預設資產', { n: await A.loadDefault(await fetchJson(file), label) });
 
 const ITEMS = [
     {
@@ -48,22 +48,22 @@ const ITEMS = [
             const { count, failed } = await store.rebuildAll();
             if (failed.length) {
                 console.error('[xd] 重建失敗的股票', failed);
-                throw new Error(`${count} 支中有 ${failed.length} 支重建失敗：${failed.map((f) => `${f.id}（${f.err}）`).join('、')}`);
+                throw new Error(t('{count} 支中有 {n} 支重建失敗：{list}', { count, n: failed.length, list: failed.map((f) => `${f.id}（${f.err}）`).join('、') }));
             }
-            return `已清除技術指標快取並重新計算 ${count} 支股票`;
+            return t('已清除技術指標快取並重新計算 {n} 支股票', { n: count });
         },
     },
     {
         icon: 'stock1',
         title: '載入預設股票清單1（含範例交易）',
         message: '這將會清除您目前的股票清單，並載入預設股票清單1及範例交易記錄。確定要繼續嗎？',
-        run: loadStocks('./default_stock_list_1.json', '預設股票', (n) => `（${n} 支含範例交易記錄）`),
+        run: loadStocks('./default_stock_list_1.json', (count, n) => t('已載入 {count} 支預設股票（{n} 支含範例交易記錄），正在更新資料...', { count, n })),
     },
     {
         icon: 'stock2',
         title: '載入預設股票清單2（含範例交易）',
         message: '這將會清除您目前的股票清單，並載入預設股票清單2及範例交易記錄。確定要繼續嗎？',
-        run: loadStocks('./default_stock_list_2.json', '範例股票', () => '（各含1筆交易記錄）'),
+        run: loadStocks('./default_stock_list_2.json', (count) => t('已載入 {count} 支範例股票（各含1筆交易記錄），正在更新資料...', { count })),
     },
     {
         icon: 'asset1',
@@ -90,7 +90,7 @@ async function onItem(it) {
     dlg?.el.classList.add('xd-busy');
     toast(t('處理中…'));
     try {
-        toast(t(await it.run()));
+        toast(await it.run());
     } catch (e) {
         console.error(`[xd] ${it.title} 失敗`, e);
         toast(`${t(it.failTitle || it.title)}${t('失敗')}：${e.message}`);

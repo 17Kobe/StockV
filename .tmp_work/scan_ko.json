@@ -1,0 +1,26 @@
+{
+ "lang": "ko",
+ "errors": [
+  "NOSEL .pk-cardbar [data-act=\"holding\"]",
+  "NOSEL .pk-cardbar [data-act=\"signal\"]",
+  "NOSEL .pk-cardbar [data-act=\"result\"]",
+  "CLICKFAIL .pk-fab locator.click: Timeout 3000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('."
+ ],
+ "text": {
+  "home": [],
+  "listview": [],
+  "tab_diff": [],
+  "tab_div": [],
+  "tab_stock": [],
+  "cardview": [],
+  "act_trade": [],
+  "act_policy": [],
+  "act_more": [],
+  "detail": [
+   "準買"
+  ],
+  "detail_signal": [
+   "準買"
+  ]
+ }
+}

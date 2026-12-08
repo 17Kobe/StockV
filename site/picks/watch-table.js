@@ -1,5 +1,5 @@
 // 觀察分頁的列表（表格）：欄位、寬度、數字格式、顏色全部照 iKDx 的 WatchList.vue。
-import { esc, t, fmtDay, signalBadgeHtml, logoHtml, nameWrapClass } from './util.js';
+import { esc, t, tn, fmtDay, signalBadgeHtml, logoHtml, nameWrapClass } from './util.js';
 import { isUS } from './data.js';
 import { NEAR_YEAR, MEDAL_KEY, DROP_COLOR } from './watch.js';
 
@@ -68,14 +68,14 @@ const tgtPrice = (v) => (typeof v === 'number' && !isNaN(v) ? v.toLocaleString('
 const upsideText = (v) => `${v >= 0 ? '+' : '-'}${Math.abs(v * 100).toFixed(1)}`;
 const upCls = (v) => (v > 0 ? 'pk-up' : v < 0 ? 'pk-dn' : '');
 const stat = (v, unit) => (typeof v === 'number' && !isNaN(v) ? `${dec(v.toFixed(2))}${unit}` : '');
-const count = (v) => (typeof v === 'number' && !isNaN(v) && v > 0 ? `${dec(v.toFixed(2))}<span class="wl-unit lbl">次/年</span>` : '');
+const count = (v) => (typeof v === 'number' && !isNaN(v) && v > 0 ? `${dec(v.toFixed(2))}<span class="wl-unit lbl">${t('次/年')}</span>` : '');
 
 function cell(k, r, medal, longYear) {
     const med = medal ? `<span class="wl-medal">${medal}</span>` : '';
     switch (k) {
         case 'name': {
             const sig = r.s.signalBadge ? signalBadgeHtml(r.s.signalBadge, 'wl-sig', 'data-act="signal"') : '';
-            return `<div class="wl-name">${logoHtml(r.s)}<span class="wl-nmw"><span class="wl-nm${nameWrapClass(r.name)}" style="color:${typeColor(r.type)}">${esc(r.name)}</span>${sig}</span></div>`;
+            return `<div class="wl-name">${logoHtml(r.s)}<span class="wl-nmw"><span class="wl-nm${nameWrapClass(tn(r.name))}" style="color:${typeColor(r.type)}">${esc(tn(r.name))}</span>${sig}</span></div>`;
         }
         case 'changePercent': {
             const p = r.changePercent;
@@ -106,9 +106,9 @@ function cell(k, r, medal, longYear) {
         case 'annualSellCount':
             return count(r[k]);
         case 'leftScore':
-            return typeof r.leftScore === 'number' ? `${med}<span class="wl-score">${r.leftScore}</span><span class="wl-unit lbl">分</span>` : '-';
+            return typeof r.leftScore === 'number' ? `${med}<span class="wl-score">${r.leftScore}</span><span class="wl-unit lbl">${t('分')}</span>` : '-';
         case 'leftDropType':
-            return r.leftDropType ? `<span style="color:${DROP_COLOR[r.leftDropType] || '#60a5fa'};font-weight:600">${r.leftDropType}</span>` : '-';
+            return r.leftDropType ? `<span style="color:${DROP_COLOR[r.leftDropType] || '#60a5fa'};font-weight:600">${t(r.leftDropType)}</span>` : '-';
         case 'leftK':
             return typeof r.leftK === 'number' ? `${dec(r.leftK.toFixed(1))}<span class="wl-unit lbl">/${r.leftKThreshold}</span>` : '-';
         case 'upside':
@@ -117,7 +117,7 @@ function cell(k, r, medal, longYear) {
             return typeof r[k] === 'number' ? `${med}<span class="${upCls(r[k])}" style="font-weight:600">${upsideText(r[k])}${pctUnit}</span>` : '-';
         case 'targetMid':
             return typeof r.targetMid === 'number'
-                ? `${r.targetYear && r.targetYear !== longYear ? `<span class="wl-unit lbl wl-yr" title="${r.targetYear} 年目標">'${String(r.targetYear).slice(-2)}</span>` : ''}<span class="wl-mid">${tgtPrice(r.targetMid)}</span>`
+                ? `${r.targetYear && r.targetYear !== longYear ? `<span class="wl-unit lbl wl-yr" title="${t('{y} 年目標', { y: r.targetYear })}">'${String(r.targetYear).slice(-2)}</span>` : ''}<span class="wl-mid">${tgtPrice(r.targetMid)}</span>`
                 : '-';
         case 'targetRange':
             return typeof r.targetMid === 'number' ? `<span class="wl-range">${tgtPrice(r.targetLow)}<span class="wl-sep">~</span>${tgtPrice(r.targetHigh)}</span>` : '-';
@@ -139,13 +139,13 @@ export function tableHtml(rows, mode, sort, medals) {
     const mk = MEDAL_KEY[mode];
     const keys = MODE_COLS[mode];
     const width = (k) => (k === 'name' ? (wide.matches ? 240 : 88) : C[k][1]) + (k === mk ? MEDAL_EXTRA : 0);
-    const title = (k) => (k === 'upside' ? `${longYear} 漲幅` : k === 'targetMid' ? `${longYear} 目標` : C[k][0]);
+    const title = (k) => (k === 'upside' ? t('{y} 漲幅', { y: longYear }) : k === 'nearUpside' ? t('{y} 漲幅', { y: NEAR_YEAR }) : k === 'targetMid' ? t('{y} 目標', { y: longYear }) : t(C[k][0]));
     const total = keys.reduce((n, k) => n + width(k), 0);
     return `<div class="pk-tablewrap"><table class="pk-table" style="width:${total}px"><colgroup>${keys.map((k) => `<col style="width:${width(k)}px">`).join('')}</colgroup><thead><tr>${keys
         .map((k) => {
             const sortable = C[k][2];
             const on = sort.key === k;
-            return `<th${sortable ? ` data-sort="${k}"` : ''} class="${k === 'name' ? 'nm ' : ''}${on ? 'sorted' : ''}${sortable ? '' : ' ns'}">${t(title(k))}${sortable ? `<i class="so">${on ? (sort.dir > 0 ? '▲' : '▼') : '⇅'}</i>` : ''}</th>`;
+            return `<th${sortable ? ` data-sort="${k}"` : ''} class="${k === 'name' ? 'nm ' : ''}${on ? 'sorted' : ''}${sortable ? '' : ' ns'}">${title(k)}${sortable ? `<i class="so">${on ? (sort.dir > 0 ? '▲' : '▼') : '⇅'}</i>` : ''}</th>`;
         })
         .join('')}</tr></thead><tbody>${rows
         .map((r) => `<tr data-id="${esc(r.id)}"${r.s._busy ? ' class="busy"' : ''}>${keys.map((k) => `<td class="${k === 'name' ? 'nm' : ''}"${k === 'name' ? '' : ` data-fk="${esc(r.id)}|${k}" data-fv="${typeof r[k] === 'number' ? r[k] : ''}"${k === 'lastPrice' || k === 'changePercent' ? ' data-fp' : ''}`}>${cell(k, r, k === mk ? medals.get(r.id) : '', longYear)}</td>`).join('')}</tr>`)

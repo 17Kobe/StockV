@@ -3,14 +3,14 @@
 import { openView, embedView, useCss, makeChart } from './shell.js';
 import * as store from '../store.js';
 import { dayjs, loadChart } from '../libs/chart-lib.js';
-import { esc, isDark } from '../util.js';
+import { esc, isDark, tn, t } from '../util.js';
 
 useCss('./dividend.css');
 
 export function open(stockId, opts = {}) {
     const s = store.get(stockId);
     return openView({
-        title: `${s?.name ?? ''} - 殖利率`,
+        title: `${tn(s?.name ?? '')} - ${t('殖利率')}`,
         variant: 'dialog',
         size: 'xl', // 電腦版：表格 / 統計放右欄（見 shell.css），一個畫面看完
         render: (body, api) => render(body, api, stockId, opts),
@@ -169,7 +169,7 @@ export function computeDividend(st, dividendYield, usdDaily, dark) {
                 bodyColor: dark ? '#ccc' : '#555',
                 titleFont: { size: 12 },
                 bodyFont: { size: 12 },
-                callbacks: { label: (context) => `殖利率: ${context.parsed.y.toFixed(2)} %` },
+                callbacks: { label: (context) => t('殖利率: {v} %', { v: context.parsed.y.toFixed(2) }) },
             },
             datalabels: {
                 anchor: 'end',
@@ -190,7 +190,7 @@ export function computeDividend(st, dividendYield, usdDaily, dark) {
                 max: maxValue * 1.3,
                 ticks: { color: dark ? '#888' : '#666', font: { size: 12 }, callback: (v) => `${v.toFixed(1)} %` },
                 grid: { color: dark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.08)' },
-                title: { display: true, text: '殖利率 (%)', color: dark ? '#888' : '#666', font: { size: 12 } },
+                title: { display: true, text: t('殖利率 (%)'), color: dark ? '#888' : '#666', font: { size: 12 } },
             },
         },
     };
@@ -245,17 +245,17 @@ const pct = (v) =>
 const pctText = (s) => `<span style="font-size: 14px">${esc(s.replace(/ %$/, ''))}</span>${s && s !== '-' ? '<span style="font-size: 12px"> %</span>' : ''}`;
 
 function dividendCell(row) {
-    const t = row.dividendText;
+    const text = row.dividendText;
     let inner;
-    if (t.includes('元')) {
-        const m = t.match(/\d+\.\d+/);
-        inner = `${esc(t.split('(')[0])} <span>( </span><span style="font-size: 14px">${esc(m ? m[0] : '')}</span><span style="font-size: 12px"> 元 </span><span>)</span>`;
-    } else inner = esc(t);
+    if (text.includes('元')) {
+        const m = text.match(/\d+\.\d+/);
+        inner = `${esc(t(text.split('(')[0].trim()))} <span>( </span><span style="font-size: 14px">${esc(m ? m[0] : '')}</span><span style="font-size: 12px">${t(' 元')} </span><span>)</span>`;
+    } else inner = esc(text);
     return `<span class="${row.isCash ? 'cash-tag' : 'stock-tag'}">${inner}</span>`;
 }
 
 function tableRows(rows) {
-    if (!rows.length) return '<tr><td colspan="4" class="no-data">暫無資料</td></tr>';
+    if (!rows.length) return `<tr><td colspan="4" class="no-data">${t('暫無資料')}</td></tr>`;
     return rows
         .map((row) =>
             row.isYearSeparator
@@ -272,7 +272,7 @@ function tableRows(rows) {
 
 async function render(body, api, stockId) {
     body.classList.add('ikx-dv');
-    body.innerHTML = `<div class="chart-section"><div class="loading">載入中...</div></div>`;
+    body.innerHTML = `<div class="chart-section"><div class="loading">${t('載入中...')}</div></div>`;
     let chart = null;
     let alive = true;
     let seq = 0;
@@ -283,7 +283,7 @@ async function render(body, api, stockId) {
         const st = await store.getIkdxStock(stockId);
         if (!alive || my !== seq) return;
         if (!st) {
-            body.innerHTML = '<div class="chart-section"><div class="no-data">暫無足夠資料繪製圖表</div></div>';
+            body.innerHTML = `<div class="chart-section"><div class="no-data">${t('暫無足夠資料繪製圖表')}</div></div>`;
             return;
         }
         const [metric] = await Promise.all([
@@ -303,35 +303,35 @@ async function render(body, api, stockId) {
         chart?.destroy();
         chart = null;
         body.innerHTML = `
-          <div class="chart-section">${v.chartData.datasets.length ? '<div class="dv-canvas"><canvas></canvas></div>' : '<div class="no-data">暫無足夠資料繪製圖表</div>'}</div>
+          <div class="chart-section">${v.chartData.datasets.length ? '<div class="dv-canvas"><canvas></canvas></div>' : `<div class="no-data">${t('暫無足夠資料繪製圖表')}</div>`}</div>
           <div class="scrollable-content">
             <div class="dv-head">
               <div class="info-section">
-                <div class="info-title info-title--highlight">DY：殖利率，該日的年化股息收益率。</div>
-                <div class="info-subtitle">數值越高代表投資該股票的股息回報率越高。</div>
+                <div class="info-title info-title--highlight">${t('DY：殖利率，該日的年化股息收益率。')}</div>
+                <div class="info-subtitle">${t('數值越高代表投資該股票的股息回報率越高。')}</div>
               </div>
               <div class="dv-stats">
                 <div class="stats-section">
                   <div class="stats-row">
-                    <span class="stats-label left">最新 年殖利率(最新價)：</span>
+                    <span class="stats-label left">${t('最新 年殖利率(最新價)：')}</span>
                     <span class="stats-value highlight right">${pctText(v.latestYield)}</span>
                     <span class="stats-label left"></span><span class="stats-value"></span>
                   </div>
                   <div class="stats-row">
-                    <span class="stats-label left">近 5 年 中位數：</span><span class="stats-value right">${pct(dy?.median)}</span>
-                    <span class="stats-label left">近 5 年 最大：</span><span class="stats-value right">${pct(dy?.max)}</span>
+                    <span class="stats-label left">${t('近 5 年 中位數：')}</span><span class="stats-value right">${pct(dy?.median)}</span>
+                    <span class="stats-label left">${t('近 5 年 最大：')}</span><span class="stats-value right">${pct(dy?.max)}</span>
                   </div>
                   <div class="stats-row">
-                    <span class="stats-label left">近 5 年 平均：</span><span class="stats-value right">${pct(dy?.mean)}</span>
-                    <span class="stats-label left">近 5 年 最小：</span><span class="stats-value right">${pct(dy?.min)}</span>
+                    <span class="stats-label left">${t('近 5 年 平均：')}</span><span class="stats-value right">${pct(dy?.mean)}</span>
+                    <span class="stats-label left">${t('近 5 年 最小：')}</span><span class="stats-value right">${pct(dy?.min)}</span>
                   </div>
                 </div>
-                <div class="date-section"><span class="stats-label">計算日期：</span><span class="date-value">${dayjs().format('YYYY-MM-DD')}</span></div>
+                <div class="date-section"><span class="stats-label">${t('計算日期：')}</span><span class="date-value">${dayjs().format('YYYY-MM-DD')}</span></div>
               </div>
             </div>
             <div class="table-section">
               <table class="table-base dividend-table">
-                <thead><tr><th class="col-date">除息日</th><th class="col-dividend">股利</th><th class="col-date">發放日/除權日</th><th class="col-yield">殖利率 (%)</th></tr></thead>
+                <thead><tr><th class="col-date">${t('除息日')}</th><th class="col-dividend">${t('股利')}</th><th class="col-date">${t('發放日/除權日')}</th><th class="col-yield">${t('殖利率 (%)')}</th></tr></thead>
                 <tbody>${tableRows(v.tableData)}</tbody>
               </table>
             </div>
@@ -350,15 +350,15 @@ async function render(body, api, stockId) {
 
     await draw();
     // 股票資料更新（即時價、重算）後重畫
-    let t = 0;
+    let timer = 0;
     const off = store.on((id) => {
         if (id !== stockId || store.get(stockId)?._busy) return;
-        clearTimeout(t);
-        t = setTimeout(() => alive && draw().catch((e) => console.warn('[dividend]', e)), 300);
+        clearTimeout(timer);
+        timer = setTimeout(() => alive && draw().catch((e) => console.warn('[dividend]', e)), 300);
     });
     return () => {
         alive = false;
-        clearTimeout(t);
+        clearTimeout(timer);
         off();
         chart?.destroy();
     };

@@ -2,7 +2,7 @@
 // 手機照 iKDx 的 ActionSheet；電腦（容器 ≥720px）持有策略在上、買賣策略並排、試算與最佳策略並排
 import { openView, embedView, useCss } from './shell.js';
 import * as store from '../store.js';
-import { esc, toast } from '../util.js';
+import { esc, toast, tn, t } from '../util.js';
 
 useCss('./policy.css');
 
@@ -71,8 +71,10 @@ const SELL_OPTIONS = [
 ];
 
 const optionsOf = (type) => (type === 'buy' ? BUY_OPTIONS : SELL_OPTIONS);
-const getOptionLabel = (options, value) => options.find((o) => o.value === value)?.label || '選擇策略';
-const getOptionDesc = (options, value, defaultDesc) => options.find((o) => o.value === value)?.default_limit_desc || defaultDesc;
+const getOptionLabel = (options, value) => t(options.find((o) => o.value === value)?.label || '選擇策略');
+const getOptionDesc = (options, value, defaultDesc) => descText(options.find((o) => o.value === value)?.default_limit_desc || defaultDesc);
+// 限制值後面的說明：英文譯文開頭是字母時補一個空格（中日韓不需要）
+const descText = (d) => { const s = t(d); return /^[A-Za-z]/.test(s) ? ' ' + s : s; };
 // 取得未使用的策略選項（monthly_fixed_date_buy 可重複使用）
 const getUnusedOption = (options, usedMethods) =>
     options.find((opt) => opt.value === 'monthly_fixed_date_buy' || !usedMethods.includes(opt.value));
@@ -97,7 +99,7 @@ function generateLimitOptions(limitType) {
                 return { text: m, value: m };
             }).reverse();
         case 'monthly_day':
-            return range(30, 1, (d) => `每月 ${d} 日`);
+            return range(30, 1, (d) => t('每月 {d} 日', { d }));
         default:
             return range(101);
     }
@@ -116,25 +118,25 @@ function returnClass(rate) {
 // 格式化期間（天數 → 年月天）
 function formatPeriod(days) {
     if (days === null || days === undefined) return '-';
-    if (days === 0) return '0 天';
+    if (days === 0) return t('{n} 天', { n: 0 });
     const years = Math.floor(days / 365);
     const remainAfterYear = days % 365;
     const months = Math.floor(remainAfterYear / 30);
     const restDays = remainAfterYear % 30;
     const parts = [];
-    if (years > 0) parts.push(`${years} 年`);
-    if (months > 0) parts.push(`${months} 月`);
-    if (restDays > 0 && years === 0) parts.push(`${restDays} 天`);
-    return parts.length > 0 ? parts.join(' ') : `${days} 天`;
+    if (years > 0) parts.push(t('{n} 年', { n: years }));
+    if (months > 0) parts.push(t('{n} 月', { n: months }));
+    if (restDays > 0 && years === 0) parts.push(t('{n} 天', { n: restDays }));
+    return parts.length > 0 ? parts.join(' ') : t('{n} 天', { n: days });
 }
 function formatAnnualCount(count) {
     if (count === null || count === undefined || count === 0) return '-';
-    return `${Number(count).toFixed(2)} 次/年`;
+    return t('{n} 次/年', { n: Number(count).toFixed(2) });
 }
 function formatYearSpan(buyYears, sellYears) {
-    const b = buyYears === null || buyYears === undefined ? '-' : `${buyYears} 年`;
-    const s = sellYears === null || sellYears === undefined ? '-' : `${sellYears} 年`;
-    return `買 ${b} / 賣 ${s}`;
+    const b = buyYears === null || buyYears === undefined ? '-' : t('{n} 年', { n: buyYears });
+    const s = sellYears === null || sellYears === undefined ? '-' : t('{n} 年', { n: sellYears });
+    return t('買 {b} / 賣 {s}', { b, s });
 }
 
 const CHECK_ICON = '<svg class="check-icon" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true"><path d="M4.5 12.5l4.8 4.8L19.5 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -153,10 +155,10 @@ function pickValue({ columns, value, title = '' }) {
         const v = openView({
             variant: 'sheet',
             size: 'sm',
-            title: title || '選擇',
+            title: title || t('選擇'),
             render(body, api) {
                 body.innerHTML = `<div class="ikx-pol-picker">
-                  <div class="pp-toolbar"><button type="button" class="pp-cancel">取消</button><div class="pp-title">${esc(title)}</div><button type="button" class="pp-confirm">確認</button></div>
+                  <div class="pp-toolbar"><button type="button" class="pp-cancel">${t('取消')}</button><div class="pp-title">${esc(title)}</div><button type="button" class="pp-confirm">${t('確認')}</button></div>
                   <div class="pp-columns" style="height:${ITEM_H * VISIBLE}px">
                     <div class="pp-list" tabindex="0" style="padding:${(ITEM_H * (VISIBLE - 1)) / 2}px 0">${columns
                         .map((c, i) => `<div class="pp-opt" data-i="${i}">${esc(c.text)}</div>`)
@@ -217,7 +219,7 @@ function pickValue({ columns, value, title = '' }) {
  */
 async function optimizeStockPolicy(stockId, options = {}) {
     const stock = store.get(stockId);
-    if (!stock) return { success: false, message: '找不到股票' };
+    if (!stock) return { success: false, message: t('找不到股票') };
 
     const baseSettings = {
         operationType: options.baseSettings?.operationType ?? '',
@@ -449,20 +451,20 @@ async function optimizeStockPolicy(stockId, options = {}) {
                 grandTotal += comboCount(valueSets) - REFINE_EST;
                 if (grandTotal < processedCombos + 1) grandTotal = processedCombos + 1;
             }
-            const phaseLabel = p === 0 ? '快速掃描' : `精算 (步距${step})`;
+            const phaseLabel = p === 0 ? t('快速掃描') : t('精算 (步距{step})', { step });
             const combos = await evaluate(valueSets, phaseLabel);
             totalEvaluated += combos.length;
 
             const passBest = pickBest(combos);
             if (!passBest) {
-                if (p === 0) return { success: false, message: '找不到任何有效交易組合，請確認資料是否足夠', evaluated: totalEvaluated };
+                if (p === 0) return { success: false, message: t('找不到任何有效交易組合，請確認資料是否足夠'), evaluated: totalEvaluated };
                 break;
             }
             center = passBest.vars;
             if (!overallBest || better(scoreOf(passBest), scoreOf(overallBest))) overallBest = passBest;
         }
 
-        if (!overallBest) return { success: false, message: '找不到任何有效交易組合', evaluated: totalEvaluated };
+        if (!overallBest) return { success: false, message: t('找不到任何有效交易組合'), evaluated: totalEvaluated };
         const v = overallBest.vars;
         return {
             success: true,
@@ -479,9 +481,9 @@ async function optimizeStockPolicy(stockId, options = {}) {
             },
         };
     } catch (error) {
-        if (cancelled()) return { success: false, cancelled: true, message: '已取消' };
+        if (cancelled()) return { success: false, cancelled: true, message: t('已取消') };
         console.error(`[optimizeStockPolicy] ${stockId} 計算失敗:`, error);
-        return { success: false, message: '計算失敗：' + error.message };
+        return { success: false, message: t('計算失敗：{msg}', { msg: error.message }) };
     }
 }
 
@@ -494,34 +496,34 @@ function policiesHtml(buy, sell, showEmpty) {
                     `<div class="result-policy-row"><span class="result-policy-name">${esc(getOptionLabel(options, item.method))}</span><span class="result-policy-limit">${esc(item.limit)}${esc(getOptionDesc(options, item.method, desc))}</span></div>`,
             )
             .join('');
-    const empty = (list) => (showEmpty && list.length === 0 ? '<div class="result-policy-empty">無</div>' : '');
+    const empty = (list) => (showEmpty && list.length === 0 ? `<div class="result-policy-empty">${t('無')}</div>` : '');
     return `<div class="result-policies">
-      <div class="result-policy-col"><div class="result-col-title buy">買進策略</div>${empty(buy)}${rows(buy, BUY_OPTIONS, '以下')}</div>
-      <div class="result-policy-col"><div class="result-col-title sell">賣出策略</div>${empty(sell)}${rows(sell, SELL_OPTIONS, '以上')}</div>
+      <div class="result-policy-col"><div class="result-col-title buy">${t('買進策略')}</div>${empty(buy)}${rows(buy, BUY_OPTIONS, '以下')}</div>
+      <div class="result-policy-col"><div class="result-col-title sell">${t('賣出策略')}</div>${empty(sell)}${rows(sell, SELL_OPTIONS, '以上')}</div>
     </div>`;
 }
 
 function statsHtml(st, note) {
     const row = (label, value, cls = '') => `<div class="result-stat-row"><span class="result-stat-label">${label}</span><span class="result-stat-value ${cls}">${esc(value)}</span></div>`;
     return `<div class="result-stats">
-      ${note ? '<div class="result-stats-note">套用後回測涵蓋<b>全歷史</b>資料（含股票上市以來全部週線）；「最佳策略」計算則固定使用<b>近 6 年</b>資料，因此兩處的年化次數、報酬率可能會有落差。</div>' : ''}
-      ${row('期間', formatPeriod(st.tradingPeriodDays))}
-      ${row('累積報酬率', formatRate(st.totalReturn), returnClass(st.totalReturn))}
-      ${row('年化報酬率', formatRate(st.cagr), returnClass(st.cagr))}
-      ${row('單位報酬率', formatRate(st.unitReturn), returnClass(st.unitReturn))}
-      ${row('最佳報酬率', formatRate(st.bestReturn), returnClass(st.bestReturn))}
-      ${row('最差報酬率', formatRate(st.worstReturn), returnClass(st.worstReturn))}
-      ${row('年化買進次數', formatAnnualCount(st.annualBuyCount))}
-      ${row('年化賣出次數', formatAnnualCount(st.annualSellCount))}
-      ${row('買賣涵蓋年數', formatYearSpan(st.distinctBuyYears, st.distinctSellYears))}
-      ${row('計入「現在」', st.includeNow ? '是' : '否')}
+      ${note ? `<div class="result-stats-note">${t('套用後回測涵蓋<b>全歷史</b>資料（含股票上市以來全部週線）；「最佳策略」計算則固定使用<b>近 6 年</b>資料，因此兩處的年化次數、報酬率可能會有落差。')}</div>` : ''}
+      ${row(t('期間'), formatPeriod(st.tradingPeriodDays))}
+      ${row(t('累積報酬率'), formatRate(st.totalReturn), returnClass(st.totalReturn))}
+      ${row(t('年化報酬率'), formatRate(st.cagr), returnClass(st.cagr))}
+      ${row(t('單位報酬率'), formatRate(st.unitReturn), returnClass(st.unitReturn))}
+      ${row(t('最佳報酬率'), formatRate(st.bestReturn), returnClass(st.bestReturn))}
+      ${row(t('最差報酬率'), formatRate(st.worstReturn), returnClass(st.worstReturn))}
+      ${row(t('年化買進次數'), formatAnnualCount(st.annualBuyCount))}
+      ${row(t('年化賣出次數'), formatAnnualCount(st.annualSellCount))}
+      ${row(t('買賣涵蓋年數'), formatYearSpan(st.distinctBuyYears, st.distinctSellYears))}
+      ${row(t('計入「現在」'), st.includeNow ? t('是') : t('否'))}
     </div>`;
 }
 
 function render(body, api, stockId) {
     const stock = store.get(stockId);
     if (!stock) {
-        body.innerHTML = '<div class="no-data" style="padding:24px">找不到股票資料</div>';
+        body.innerHTML = `<div class="no-data" style="padding:24px">${t('找不到股票資料')}</div>`;
         return;
     }
     const settings = stock.policy?.settings;
@@ -556,54 +558,54 @@ function render(body, api, stockId) {
     let previewTimer = null;
     let saveTimer = null;
     let optimizing = false;
-    let optimizeProgressText = '計算中...';
+    let optimizeProgressText = t('計算中...');
     let optimizeResult = null;
     let disposed = false;
 
     const root = document.createElement('div');
     root.className = `ikx-pol sheet-content${api.embedded ? ' is-embedded' : ''}`;
     const ratioSelect = (field) =>
-        `<select class="ratio-select" data-field="${field}">${RATIO_OPTIONS.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select>`;
+        `<select class="ratio-select" data-field="${field}">${RATIO_OPTIONS.map(([v, label]) => `<option value="${v}">${t(label)}</option>`).join('')}</select>`;
     const freqInputs = (min, max) =>
-        `<div class="freq-days-inputs"><input type="number" class="freq-days-input" data-field="${min}" placeholder="最少" min="0" step="0.1" inputmode="decimal"><span class="freq-days-sep">～</span><input type="number" class="freq-days-input" data-field="${max}" placeholder="最多" min="0" step="0.1" inputmode="decimal"></div>`;
+        `<div class="freq-days-inputs"><input type="number" class="freq-days-input" data-field="${min}" placeholder="${t('最少')}" min="0" step="0.1" inputmode="decimal"><span class="freq-days-sep">～</span><input type="number" class="freq-days-input" data-field="${max}" placeholder="${t('最多')}" min="0" step="0.1" inputmode="decimal"></div>`;
     root.innerHTML = `
-      ${api.embedded ? '' : `<div class="sheet-header"><div class="header-icon">📊</div><div class="header-info"><h3>${esc(stock.name)}(${esc(stock.id)}) 投資策略</h3></div></div>`}
+      ${api.embedded ? '' : `<div class="sheet-header"><div class="header-icon">📊</div><div class="header-info"><h3>${esc(tn(stock.name))}(${esc(stock.id)}) ${t('投資策略')}</h3></div></div>`}
       <div class="policy-section operation-section">
-        <div class="section-header"><span class="section-title">🎯 持有策略</span></div>
+        <div class="section-header"><span class="section-title">🎯 ${t('持有策略')}</span></div>
         <div class="operation-body">
           <div class="operation-options" data-ref="ops"></div>
           <div class="ratio-row">
-            <div class="ratio-item"><span class="ratio-label">首次賣訊賣出比例</span>${ratioSelect('sell1_ratio')}</div>
-            <div class="ratio-item"><span class="ratio-label">再次賣訊賣出比例</span>${ratioSelect('sell2_ratio')}</div>
+            <div class="ratio-item"><span class="ratio-label">${t('首次賣訊賣出比例')}</span>${ratioSelect('sell1_ratio')}</div>
+            <div class="ratio-item"><span class="ratio-label">${t('再次賣訊賣出比例')}</span>${ratioSelect('sell2_ratio')}</div>
           </div>
         </div>
       </div>
       <div class="policy-section buy-section">
-        <div class="section-header"><span class="section-title">📈 買進策略</span></div>
-        <button type="button" class="add-btn buy" data-act="add" data-type="buy"><span class="add-icon">+</span><span>新增買進策略</span></button>
+        <div class="section-header"><span class="section-title">📈 ${t('買進策略')}</span></div>
+        <button type="button" class="add-btn buy" data-act="add" data-type="buy"><span class="add-icon">+</span><span>${t('新增買進策略')}</span></button>
         <div class="policy-items" data-ref="buy"></div>
       </div>
       <div class="policy-section sell-section">
-        <div class="section-header"><span class="section-title">📉 賣出策略</span></div>
-        <button type="button" class="add-btn sell" data-act="add" data-type="sell"><span class="add-icon">+</span><span>新增賣出策略</span></button>
+        <div class="section-header"><span class="section-title">📉 ${t('賣出策略')}</span></div>
+        <button type="button" class="add-btn sell" data-act="add" data-type="sell"><span class="add-icon">+</span><span>${t('新增賣出策略')}</span></button>
         <div class="policy-items" data-ref="sell"></div>
       </div>
       <div class="policy-section current-section">
-        <div class="section-header"><span class="section-title">📋 目前策略</span><span class="current-loading" data-ref="curLoading" hidden>${SPIN}試算中...</span></div>
+        <div class="section-header"><span class="section-title">📋 ${t('目前策略')}</span><span class="current-loading" data-ref="curLoading" hidden>${SPIN}${t('試算中...')}</span></div>
         <div data-ref="cur"></div>
       </div>
       <div class="policy-section optimize-section">
-        <div class="section-header"><span class="section-title">🧮 最佳策略</span></div>
+        <div class="section-header"><span class="section-title">🧮 ${t('最佳策略')}</span></div>
         <div class="freq-section">
-          <div class="freq-label">交易頻率</div>
+          <div class="freq-label">${t('交易頻率')}</div>
           <div class="freq-options" data-ref="freq"></div>
           <div class="freq-days-row">
-            <div class="freq-days-item"><span class="freq-days-label">買進次數（次/年）</span>${freqInputs('freqBuyCountMin', 'freqBuyCountMax')}</div>
-            <div class="freq-days-item"><span class="freq-days-label">賣出次數（次/年）</span>${freqInputs('freqSellCountMin', 'freqSellCountMax')}</div>
+            <div class="freq-days-item"><span class="freq-days-label">${t('買進次數（次/年）')}</span>${freqInputs('freqBuyCountMin', 'freqBuyCountMax')}</div>
+            <div class="freq-days-item"><span class="freq-days-label">${t('賣出次數（次/年）')}</span>${freqInputs('freqSellCountMin', 'freqSellCountMax')}</div>
           </div>
         </div>
         <button type="button" class="optimize-btn" data-act="optimize"></button>
-        <p class="optimize-hint">以近 6 年週線資料、年化報酬率為目標，平行運算掃描 KD/RSI 各門檻值，先粗算再於最佳點附近細算。</p>
+        <p class="optimize-hint">${t('以近 6 年週線資料、年化報酬率為目標，平行運算掃描 KD/RSI 各門檻值，先粗算再於最佳點附近細算。')}</p>
         <div data-ref="opt"></div>
       </div>`;
     body.appendChild(root);
@@ -612,7 +614,7 @@ function render(body, api, stockId) {
     function renderOperation() {
         $('ops').innerHTML = OPERATION_OPTIONS.map(
             (o) =>
-                `<div class="operation-item ${o.colorClass}${form.operationType === o.value ? ' active' : ''}" data-op="${o.value}" role="button" tabindex="0"><span class="operation-label">${o.label}</span>${form.operationType === o.value ? CHECK_ICON : ''}</div>`,
+                `<div class="operation-item ${o.colorClass}${form.operationType === o.value ? ' active' : ''}" data-op="${o.value}" role="button" tabindex="0"><span class="operation-label">${t(o.label)}</span>${form.operationType === o.value ? CHECK_ICON : ''}</div>`,
         ).join('');
         root.querySelector('[data-field="sell1_ratio"]').value = form.sell1_ratio;
         root.querySelector('[data-field="sell2_ratio"]').value = form.sell2_ratio;
@@ -625,9 +627,9 @@ function render(body, api, stockId) {
                 (item, i) => `<div class="policy-row${item._new ? ' policy-row-new' : ''}">
                   <div class="policy-inputs">
                     <div class="input-group policy-select" data-act="method" data-type="${type}" data-i="${i}" role="button" tabindex="0"><span class="policy-name">${esc(getOptionLabel(options, item.method))}</span><span class="policy-arrow">›</span></div>
-                    <div class="input-group limit-group" data-act="limit" data-type="${type}" data-i="${i}" role="button" tabindex="0"><span class="input-label">限制</span><span class="limit-value">${esc(item.limit)}</span><span class="input-unit">${esc(getOptionDesc(options, item.method, desc))}</span></div>
+                    <div class="input-group limit-group" data-act="limit" data-type="${type}" data-i="${i}" role="button" tabindex="0"><span class="input-label">${t('限制')}</span><span class="limit-value">${esc(item.limit)}</span><span class="input-unit">${esc(getOptionDesc(options, item.method, desc))}</span></div>
                   </div>
-                  <button type="button" class="remove-btn" data-act="remove" data-type="${type}" data-i="${i}" aria-label="移除"><span>−</span></button>
+                  <button type="button" class="remove-btn" data-act="remove" data-type="${type}" data-i="${i}" aria-label="${t('移除')}"><span>−</span></button>
                 </div>`,
             )
             .join('');
@@ -641,27 +643,27 @@ function render(body, api, stockId) {
         // 目前顯示的統計：即時試算結果 > 已儲存的統計
         const activeStats = currentStats || store.get(stockId)?.policy?.stats || null;
         $('cur').innerHTML = `<div class="current-result">${policiesHtml(form.buy, form.sell, true)}${
-            activeStats ? statsHtml(activeStats, true) : '<div class="current-no-stats">尚無試算資料，請稍候...</div>'
+            activeStats ? statsHtml(activeStats, true) : `<div class="current-no-stats">${t('尚無試算資料，請稍候...')}</div>`
         }</div>`;
     }
     function renderFreq() {
         $('freq').innerHTML = FREQ_OPTIONS.map(
             (o) =>
-                `<div class="freq-item ${o.colorClass}${form.tradeFreq === o.value ? ' active' : ''}" data-freq="${o.value}" role="button" tabindex="0"><span class="freq-item-label">${o.label}</span>${form.tradeFreq === o.value ? CHECK_ICON : ''}</div>`,
+                `<div class="freq-item ${o.colorClass}${form.tradeFreq === o.value ? ' active' : ''}" data-freq="${o.value}" role="button" tabindex="0"><span class="freq-item-label">${t(o.label)}</span>${form.tradeFreq === o.value ? CHECK_ICON : ''}</div>`,
         ).join('');
         root.querySelectorAll('.freq-days-input').forEach((inp) => (inp.value = form[inp.dataset.field] ?? ''));
     }
     function renderOptimize() {
         const btn = root.querySelector('.optimize-btn');
         btn.disabled = optimizing;
-        btn.innerHTML = optimizing ? `<span class="optimize-loading">${SPIN}${esc(optimizeProgressText)}</span>` : '<span>🔍 計算最佳策略</span>';
+        btn.innerHTML = optimizing ? `<span class="optimize-loading">${SPIN}${esc(optimizeProgressText)}</span>` : `<span>🔍 ${t('計算最佳策略')}</span>`;
         const r = optimizeResult;
         $('opt').innerHTML = r
             ? `<div class="optimize-result">
-                <div class="result-title">最佳策略結果<span class="result-evaluated">已試算 ${r.evaluated} 組</span></div>
+                <div class="result-title">${t('最佳策略結果')}<span class="result-evaluated">${t('已試算 {n} 組', { n: r.evaluated })}</span></div>
                 ${policiesHtml(r.best.buy, r.best.sell, false)}
                 ${statsHtml(r.stats || {}, false)}
-                <button type="button" class="apply-btn" data-act="apply">✅ 套用計算出最佳策略</button>
+                <button type="button" class="apply-btn" data-act="apply">✅ ${t('套用計算出最佳策略')}</button>
               </div>`
             : '';
     }
@@ -694,7 +696,7 @@ function render(body, api, stockId) {
             await store.setPolicy(stockId, s);
         } catch (error) {
             console.error('儲存策略失敗:', error);
-            toast('儲存失敗，請稍後再試');
+            toast(t('儲存失敗，請稍後再試'));
         }
     }
 
@@ -739,7 +741,7 @@ function render(body, api, stockId) {
     async function calcBestPolicy() {
         if (optimizing) return;
         optimizing = true;
-        optimizeProgressText = '準備中...';
+        optimizeProgressText = t('準備中...');
         optimizeResult = null;
         renderOptimize();
         try {
@@ -760,10 +762,10 @@ function render(body, api, stockId) {
             });
             if (disposed) return;
             if (result?.success) optimizeResult = result;
-            else toast(result?.message || '計算失敗');
+            else toast(result?.message || t('計算失敗'));
         } catch (error) {
             console.error('計算最佳策略失敗:', error);
-            if (!disposed) toast('計算失敗，請稍後再試');
+            if (!disposed) toast(t('計算失敗，請稍後再試'));
         } finally {
             optimizing = false;
             if (!disposed) renderOptimize();
@@ -775,7 +777,7 @@ function render(body, api, stockId) {
         form.buy = optimizeResult.best.buy.map((item) => ({ ...item }));
         form.sell = optimizeResult.best.sell.map((item) => ({ ...item }));
         listChanged();
-        toast(api.embedded ? '已套用最佳策略' : '已套用最佳策略，關閉後自動儲存');
+        toast(api.embedded ? t('已套用最佳策略') : t('已套用最佳策略，關閉後自動儲存'));
     }
 
     // 選擇操作方式（並設定預設賣出比例）
@@ -811,7 +813,7 @@ function render(body, api, stockId) {
     async function showMethodPicker(type, index, el) {
         const options = optionsOf(type);
         revealRow(el);
-        const v = await pickValue({ columns: options.map((o) => ({ text: o.label, value: o.value })), value: form[type][index]?.method });
+        const v = await pickValue({ columns: options.map((o) => ({ text: t(o.label), value: o.value })), value: form[type][index]?.method });
         if (disposed || v === undefined) return;
         const option = options.find((o) => o.value === v);
         const item = form[type][index];
@@ -895,7 +897,7 @@ export function open(stockId, opts = {}) {
     return openView({
         variant: 'sheet',
         size: 'lg',
-        title: s ? `${s.name}(${s.id}) 投資策略` : '投資策略',
+        title: s ? `${tn(s.name)}(${s.id}) ${t('投資策略')}` : t('投資策略'),
         render: (body, api) => render(body, api, stockId, opts),
         onClose: opts.onClose,
     });

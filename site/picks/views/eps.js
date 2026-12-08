@@ -5,12 +5,12 @@
 import { openView, embedView, useCss, makeChart, confirmBox } from './shell.js';
 import { loadChart, dayjs } from '../libs/chart-lib.js';
 import * as store from '../store.js';
-import { esc, isDark, toast, LS } from '../util.js';
+import { esc, isDark, toast, LS, tn, t } from '../util.js';
 
 useCss('./eps.css');
 
 export function open(stockId, opts = {}) {
-    const name = store.get(stockId)?.name ?? '';
+    const name = tn(store.get(stockId)?.name ?? '');
     return openView({
         title: `${name} - EPS`,
         variant: 'dialog',
@@ -42,8 +42,8 @@ const quarterOf = (d) => Math.ceil((d.month() + 1) / 3);
 
 function formatRevenueInBillion(value, isUsd = false) {
     if (typeof value !== 'number' || Number.isNaN(value)) return '-';
-    const suffix = isUsd ? '億美元' : '億';
-    return `${(value / 100000000).toLocaleString('zh-TW', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}${suffix}`;
+    const n = (value / 100000000).toLocaleString('zh-TW', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return isUsd ? t('{n}億美元', { n }) : t('{n}億', { n });
 }
 
 function calculatePercentChange(cur, prev) {
@@ -72,12 +72,12 @@ function latestRevenueStats(revenue, isQuarterly) {
         const yoy = calculatePercentChange(latestRevenue, prevY);
         const d = dayjs(latestDate);
         return {
-            title: '最新季營收',
+            title: t('最新季營收'),
             label: `${d.year()} Q${quarterOf(d)}`,
             revenue: formatRevenueInBillion(latestRevenue, true),
             yoy: yoy != null ? `${yoy.toFixed(2)}%` : '-',
             mom: qoq != null ? `${qoq.toFixed(2)}%` : '-',
-            momLabel: '季比',
+            momLabel: t('季比'),
             yoyClass: getRevenueChangeClass(yoy),
             momClass: getRevenueChangeClass(qoq),
         };
@@ -87,12 +87,12 @@ function latestRevenueStats(revenue, isQuarterly) {
     const mom = calculatePercentChange(latestRevenue, map.get(m.subtract(1, 'month').format('YYYY-MM')));
     const yoy = calculatePercentChange(latestRevenue, map.get(m.subtract(1, 'year').format('YYYY-MM')));
     return {
-        title: '最新月營收',
+        title: t('最新月營收'),
         label: m.format('YYYY/MM'),
         revenue: formatRevenueInBillion(latestRevenue, false),
         yoy: yoy != null ? `${yoy.toFixed(2)}%` : '-',
         mom: mom != null ? `${mom.toFixed(2)}%` : '-',
-        momLabel: '環比',
+        momLabel: t('環比'),
         yoyClass: getRevenueChangeClass(yoy),
         momClass: getRevenueChangeClass(mom),
     };
@@ -114,7 +114,7 @@ function yearlyRevenue(revenue, isQuarterly) {
                 has = true;
             }
         }
-        if (has) out.push({ year, revenue: `${Math.round(sum / 100000000).toLocaleString()}${isQuarterly ? '億美元' : '億'}` });
+        if (has) out.push({ year, revenue: isQuarterly ? t('{n}億美元', { n: Math.round(sum / 100000000).toLocaleString() }) : t('{n}億', { n: Math.round(sum / 100000000).toLocaleString() }) });
     }
     return out;
 }
@@ -171,7 +171,7 @@ function buildEpsChartData(eps, weekly, dark) {
         labels,
         datasets: [
             {
-                label: '4季EPS',
+                label: t('4季EPS'),
                 data: yearlyData,
                 borderColor: 'rgba(66, 165, 245, 1)',
                 backgroundColor: 'rgba(66, 165, 245, 0.2)',
@@ -183,7 +183,7 @@ function buildEpsChartData(eps, weekly, dark) {
                 yAxisID: 'y',
             },
             {
-                label: '季EPS',
+                label: t('季EPS'),
                 data: quarterlyPoints.map((p) => p.eps),
                 borderColor: 'rgba(81, 207, 102, 1)',
                 backgroundColor: 'rgba(81, 207, 102, 0.2)',
@@ -194,7 +194,7 @@ function buildEpsChartData(eps, weekly, dark) {
                 yAxisID: 'y',
             },
             {
-                label: '股價',
+                label: t('股價'),
                 data: quarterlyPoints.map((p) => p.price),
                 borderColor: dark ? '#ffffff' : '#333333',
                 backgroundColor: 'transparent',
@@ -254,10 +254,10 @@ function epsChartOptions(dark, getLabels) {
                         const label = ctx.dataset.label;
                         const value = ctx.parsed.y;
                         if (value == null) return null;
-                        if (label === '季EPS') return `季EPS: ${value.toFixed(2)} 元`;
+                        if (label === t('季EPS')) return t('季EPS: {v} 元', { v: value.toFixed(2) });
                         // iKDx 這裡比對的是舊名稱「年度EPS」，4季EPS 會被當成股價；改成目前的 label
-                        if (label === '4季EPS') return `4季EPS: ${value.toFixed(2)} 元`;
-                        return `股價: ${value.toFixed(2)}`;
+                        if (label === t('4季EPS')) return t('4季EPS: {v} 元', { v: value.toFixed(2) });
+                        return t('股價: {v}', { v: value.toFixed(2) });
                     },
                 },
             },
@@ -267,14 +267,14 @@ function epsChartOptions(dark, getLabels) {
             y: {
                 type: 'linear',
                 position: 'left',
-                title: { display: true, text: 'EPS (元)', color: 'rgba(81, 207, 102, 0.8)', font: { size: 12 } },
+                title: { display: true, text: t('EPS (元)'), color: 'rgba(81, 207, 102, 0.8)', font: { size: 12 } },
                 ticks: { font: { size: 12 }, color: 'rgba(81, 207, 102, 0.8)', callback: (v) => v.toFixed(1) },
                 grid: { color: dark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.08)' },
             },
             y1: {
                 type: 'linear',
                 position: 'right',
-                title: { display: true, text: '股價', color: dark ? '#888' : '#666', font: { size: 12 } },
+                title: { display: true, text: t('股價'), color: dark ? '#888' : '#666', font: { size: 12 } },
                 ticks: { font: { size: 12 }, color: dark ? '#888' : '#666' },
                 grid: { display: false },
             },
@@ -315,7 +315,7 @@ function buildRevenueChartData(revenue, gross, net, isQuarterly) {
         datasets: [
             {
                 type: 'line',
-                label: '毛利率(%)',
+                label: t('毛利率(%)'),
                 data: grossByLabel,
                 borderColor: 'rgba(81, 207, 102, 1)',
                 backgroundColor: 'transparent',
@@ -328,7 +328,7 @@ function buildRevenueChartData(revenue, gross, net, isQuarterly) {
             },
             {
                 type: 'line',
-                label: '淨利率(%)',
+                label: t('淨利率(%)'),
                 data: netByLabel,
                 borderColor: 'rgba(255, 167, 38, 1)',
                 backgroundColor: 'transparent',
@@ -341,7 +341,7 @@ function buildRevenueChartData(revenue, gross, net, isQuarterly) {
             },
             {
                 type: 'bar',
-                label: isQuarterly ? '季營收(億美元)' : '月營收(億)',
+                label: isQuarterly ? t('季營收(億美元)') : t('月營收(億)'),
                 data: sortedRevenue.map(([, v]) => Number((v / 100000000).toFixed(2))),
                 backgroundColor: 'rgba(100, 181, 246, 0.6)',
                 borderColor: 'rgba(100, 181, 246, 1)',
@@ -354,8 +354,7 @@ function buildRevenueChartData(revenue, gross, net, isQuarterly) {
 }
 
 function revenueChartOptions(dark, isQuarterly, getLabels) {
-    const barLabel = isQuarterly ? '季營收(億美元)' : '月營收(億)';
-    const unit = isQuarterly ? '億美元' : '億';
+    const barLabel = isQuarterly ? t('季營收(億美元)') : t('月營收(億)');
     return {
         responsive: true,
         maintainAspectRatio: false,
@@ -383,7 +382,7 @@ function revenueChartOptions(dark, isQuarterly, getLabels) {
                     label: (ctx) => {
                         const value = ctx.parsed.y;
                         if (value === null) return null;
-                        if (ctx.dataset.label === barLabel) return `營收: ${value?.toFixed(2)} ${unit}`;
+                        if (ctx.dataset.label === barLabel) return isQuarterly ? t('營收: {v} 億美元', { v: value?.toFixed(2) }) : t('營收: {v} 億', { v: value?.toFixed(2) });
                         return `${ctx.dataset.label}: ${value?.toFixed(2)}%`;
                     },
                 },
@@ -416,14 +415,14 @@ function revenueChartOptions(dark, isQuarterly, getLabels) {
             y: {
                 type: 'linear',
                 position: 'left',
-                title: { display: true, text: isQuarterly ? '營收(億美元)' : '營收(億)', color: 'rgba(100, 181, 246, 0.8)', font: { size: 12 } },
+                title: { display: true, text: isQuarterly ? t('營收(億美元)') : t('營收(億)'), color: 'rgba(100, 181, 246, 0.8)', font: { size: 12 } },
                 ticks: { color: 'rgba(100, 181, 246, 0.8)', font: { size: 12 } },
                 grid: { color: dark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)' },
             },
             y1: {
                 type: 'linear',
                 position: 'right',
-                title: { display: true, text: '利率(%)', color: 'rgba(81, 207, 102, 0.8)', font: { size: 12 } },
+                title: { display: true, text: t('利率(%)'), color: 'rgba(81, 207, 102, 0.8)', font: { size: 12 } },
                 ticks: { color: 'rgba(81, 207, 102, 0.8)', font: { size: 12 }, callback: (v) => v + '%' },
                 grid: { display: false },
             },
@@ -482,27 +481,27 @@ function predictNextQuarterDate(eps) {
 
 /* ---------- 畫面 ---------- */
 const fx = (v) => (v != null && typeof v === 'number' ? v.toFixed(2) : null);
-function statPair(key, label, v, cls = '', unit = ' 元') {
+function statPair(key, label, v, cls = '', unit = t(' 元')) {
     const s = fx(v);
     return `<span class="stats-label left" data-k="${key}">${label}</span><span class="stats-value ${cls} right" data-k="${key}"><span style="font-size: 14px">${s ?? '-'}</span>${s != null ? `<span style="font-size: 12px">${unit}</span>` : ''}</span>`;
 }
 
 function statsHtml(m) {
     m = m || {};
-    return `<div class="stats-row">${statPair('last', '最新 EPS：', m.last, 'highlight-yellow')}<span class="stats-label left"></span><span class="stats-value"></span></div>
-      <div class="stats-row">${statPair('median', '近 5 年 中位數：', m.median)}${statPair('max', '近 5 年 最大：', m.max)}</div>
-      <div class="stats-row">${statPair('mean', '近 5 年 平均：', m.mean)}${statPair('min', '近 5 年 最小：', m.min)}</div>
-      <div class="stats-row">${statPair('value', '累積 EPS：', m.value, 'highlight')}${statPair('t4q', '近四季 EPS：', m.trailing4q, 'highlight-yellow')}</div>`;
+    return `<div class="stats-row">${statPair('last', t('最新 EPS：'), m.last, 'highlight-yellow')}<span class="stats-label left"></span><span class="stats-value"></span></div>
+      <div class="stats-row">${statPair('median', t('近 5 年 中位數：'), m.median)}${statPair('max', t('近 5 年 最大：'), m.max)}</div>
+      <div class="stats-row">${statPair('mean', t('近 5 年 平均：'), m.mean)}${statPair('min', t('近 5 年 最小：'), m.min)}</div>
+      <div class="stats-row">${statPair('value', t('累積 EPS：'), m.value, 'highlight')}${statPair('t4q', t('近四季 EPS：'), m.trailing4q, 'highlight-yellow')}</div>`;
 }
 
 async function render(body, api, stockId, opts) {
-    body.innerHTML = `<div class="ikx-eps"><div class="chart-section eps-chart"><div class="loading">載入中...</div></div></div>`;
+    body.innerHTML = `<div class="ikx-eps"><div class="chart-section eps-chart"><div class="loading">${t('載入中...')}</div></div></div>`;
     await loadChart();
     let stock = await store.getIkdxStock(stockId);
     if (!body.isConnected) return;
     const root = body.querySelector('.ikx-eps');
     if (!stock) {
-        root.innerHTML = '<div class="no-data" style="padding:24px">找不到這檔股票</div>';
+        root.innerHTML = `<div class="no-data" style="padding:24px">${t('找不到這檔股票')}</div>`;
         return;
     }
     const dark = api.dark ?? isDark();
@@ -561,11 +560,11 @@ async function render(body, api, stockId, opts) {
 
     root.classList.toggle('has-rev-chart', showRevChart);
     root.innerHTML = `
-      <div class="chart-section eps-chart">${epsCd.datasets.length ? '<canvas></canvas>' : '<div class="no-data">暫無足夠資料繪製圖表</div>'}</div>
+      <div class="chart-section eps-chart">${epsCd.datasets.length ? '<canvas></canvas>' : `<div class="no-data">${t('暫無足夠資料繪製圖表')}</div>`}</div>
       <div class="scrollable-content">
         ${
             showRevChart
-                ? `<div class="chart-section revenue-chart"><div class="chart-title">營收 &amp; 利率趨勢</div>${revCd.datasets.length ? '<canvas></canvas>' : '<div class="no-data">暫無營收或利率資料</div>'}</div>`
+                ? `<div class="chart-section revenue-chart"><div class="chart-title">${t('營收 & 利率趨勢')}</div>${revCd.datasets.length ? '<canvas></canvas>' : `<div class="no-data">${t('暫無營收或利率資料')}</div>`}</div>`
                 : ''
         }
         ${
@@ -580,27 +579,27 @@ async function render(body, api, stockId, opts) {
                     <span class="monthly-revenue-value">${esc(revStats.revenue)}</span>
                   </div>
                   <div class="monthly-revenue-metrics">
-                    <div class="monthly-revenue-metric"><span class="metric-label">同比</span><span class="metric-value ${revStats.yoyClass}">${revStats.yoy}</span></div>
+                    <div class="monthly-revenue-metric"><span class="metric-label">${t('同比')}</span><span class="metric-value ${revStats.yoyClass}">${revStats.yoy}</span></div>
                     <div class="monthly-revenue-metric"><span class="metric-label">${revStats.momLabel}</span><span class="metric-value ${revStats.momClass}">${revStats.mom}</span></div>
                   </div>
                 </div>`
                       : ''
               }
-              <div class="revenue-header"><span class="revenue-title">${isQuarterly ? '年度營收 (億美元)' : '年度營收 (億元)'}</span></div>
-              <div class="revenue-info">營收金額，數值越高代表公司營運越穩健。</div>
+              <div class="revenue-header"><span class="revenue-title">${isQuarterly ? t('年度營收 (億美元)') : t('年度營收 (億元)')}</span></div>
+              <div class="revenue-info">${t('營收金額，數值越高代表公司營運越穩健。')}</div>
               <div class="revenue-list">${yearly.map((it) => `<div class="revenue-item"><span class="revenue-year">${it.year}</span><span class="revenue-value">${it.revenue}</span></div>`).join('')}</div>
             </div>`
                 : ''
         }
         <div class="info-section">
-          <div class="info-title">EPS：每股盈餘，衡量公司每股普通股的獲利能力。</div>
-          <div class="info-subtitle">數值越高代表公司每股賺取的利潤越多。</div>
+          <div class="info-title">${t('EPS：每股盈餘，衡量公司每股普通股的獲利能力。')}</div>
+          <div class="info-subtitle">${t('數值越高代表公司每股賺取的利潤越多。')}</div>
         </div>
         <div class="stats-section"></div>
         <div class="table-section">
           <div class="table-actions"></div>
           <table class="table-base">
-            <thead><tr><th class="col-date">日期</th><th class="col-value">EPS</th><th class="col-value">累積EPS</th><th class="col-value">YOY(%)</th><th class="col-actions">操作</th></tr></thead>
+            <thead><tr><th class="col-date">${t('日期')}</th><th class="col-value">EPS</th><th class="col-value">${t('累積EPS')}</th><th class="col-value">YOY(%)</th><th class="col-actions">${t('操作')}</th></tr></thead>
             <tbody></tbody>
           </table>
         </div>
@@ -616,14 +615,14 @@ async function render(body, api, stockId, opts) {
 
     function renderActions() {
         if (!editingRow) {
-            actionsEl.innerHTML = `<button class="btn-add" type="button" data-act="add"><span style="font-size: 16px; margin-right: 4px">+</span> 新增最新一季 EPS</button>`;
+            actionsEl.innerHTML = `<button class="btn-add" type="button" data-act="add"><span style="font-size: 16px; margin-right: 4px">+</span> ${t('新增最新一季 EPS')}</button>`;
             return;
         }
         actionsEl.innerHTML = `<div class="edit-form">
-            <input type="date" class="input-date" placeholder="日期" value="${esc(editForm.date)}" />
+            <input type="date" class="input-date" placeholder="${t('日期')}" value="${esc(editForm.date)}" />
             <input type="number" step="0.01" class="input-value" placeholder="EPS" value="${esc(editForm.value)}" />
-            <button class="btn-save" type="button" data-act="save">儲存</button>
-            <button class="btn-cancel" type="button" data-act="cancel">取消</button>
+            <button class="btn-save" type="button" data-act="save">${t('儲存')}</button>
+            <button class="btn-cancel" type="button" data-act="cancel">${t('取消')}</button>
           </div>`;
     }
 
@@ -634,18 +633,18 @@ async function render(body, api, stockId, opts) {
                   .map(
                       (r) => `<tr class="${r.isYearStart ? 'year-separator' : ''}">
               <td class="col-date">${r.date}</td>
-              <td class="col-value ${r.epsClass}"><span style="font-size: 13px">${r.value}</span><span style="font-size: 12px"> 元</span></td>
-              <td class="col-value col-cumulative"><span style="font-size: 13px">${r.cumulative}</span><span style="font-size: 12px"> 元</span></td>
+              <td class="col-value ${r.epsClass}"><span style="font-size: 13px">${r.value}</span><span style="font-size: 12px">${t(' 元')}</span></td>
+              <td class="col-value col-cumulative"><span style="font-size: 13px">${r.cumulative}</span><span style="font-size: 12px">${t(' 元')}</span></td>
               <td class="col-value ${r.yoyClass}"><span style="font-size: 13px">${r.yoy}</span>${r.yoy !== '-' ? '<span style="font-size: 12px"> %</span>' : ''}</td>
               <td class="col-actions">${
                   editingRow
                       ? ''
-                      : `<button class="btn-edit" type="button" title="編輯" data-act="edit" data-date="${r.date}" data-value="${r.value}">✎</button><button class="btn-delete" type="button" title="刪除" data-act="del" data-date="${r.date}">✕</button>`
+                      : `<button class="btn-edit" type="button" title="${t('編輯')}" data-act="edit" data-date="${r.date}" data-value="${r.value}">✎</button><button class="btn-delete" type="button" title="${t('刪除')}" data-act="del" data-date="${r.date}">✕</button>`
               }</td>
             </tr>`,
                   )
                   .join('')
-            : '<tr><td colspan="5" class="no-data">暫無資料</td></tr>';
+            : `<tr><td colspan="5" class="no-data">${t('暫無資料')}</td></tr>`;
     }
 
     function renderDynamic() {
@@ -680,7 +679,7 @@ async function render(body, api, stockId, opts) {
                 charts.splice(charts.indexOf(epsChart), 1);
                 epsChart = null;
             }
-            host.innerHTML = '<div class="no-data">暫無足夠資料繪製圖表</div>';
+            host.innerHTML = `<div class="no-data">${t('暫無足夠資料繪製圖表')}</div>`;
             return;
         }
         if (epsChart) {
@@ -740,7 +739,7 @@ async function render(body, api, stockId, opts) {
         editForm.date = actionsEl.querySelector('.input-date')?.value || '';
         editForm.value = actionsEl.querySelector('.input-value')?.value;
         if (!editForm.date) {
-            toast('請輸入日期');
+            toast(t('請輸入日期'));
             return;
         }
         try {
@@ -761,25 +760,25 @@ async function render(body, api, stockId, opts) {
             isAdding = false;
             editForm = { date: '', value: 0 };
             await afterDataChange();
-            toast('EPS 資料已更新');
+            toast(t('EPS 資料已更新'));
         } catch (e) {
             console.error('儲存 EPS 失敗:', e);
-            toast('儲存失敗，請稍後再試');
+            toast(t('儲存失敗，請稍後再試'));
         }
     }
 
     async function deleteRow(date) {
-        const ok = await confirmBox(`確定要刪除 ${esc(date)} 的 EPS 資料嗎？`, { danger: true });
+        const ok = await confirmBox(t('確定要刪除 {date} 的 EPS 資料嗎？', { date: esc(date) }), { danger: true });
         if (!ok || destroyed) return;
         try {
             markDeleted(date);
             LS.set(editKey(stockId), edits);
             epsData = applyEdits(stock.data?.eps || [], edits);
             await afterDataChange();
-            toast('EPS 資料已更新');
+            toast(t('EPS 資料已更新'));
         } catch (e) {
             console.error('刪除 EPS 失敗:', e);
-            toast('刪除失敗，請稍後再試');
+            toast(t('刪除失敗，請稍後再試'));
         }
     }
 

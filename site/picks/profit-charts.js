@@ -4,7 +4,7 @@
 // 熱力圖原本用 chartjs-chart-treemap，這裡改成自己算 squarified treemap 再用 div 畫，不多載一個外掛。
 import { loadChart, dayjs } from './libs/chart-lib.js';
 import { getStockLogoSvg } from './libs/stock-logos.js';
-import { esc, t, LS, isDark, redUp } from './util.js';
+import { esc, t, tn, LS, isDark, redUp } from './util.js';
 import { openInfo } from './dialogs.js';
 import { mergedTrend } from './profit-data.js';
 
@@ -15,7 +15,7 @@ const CLASSIC = [
 const EXTENDED = ['#42a5f5', '#ffa726', '#66bb6a', '#ef5350', '#ab47bc', '#26c6da', '#ff7043', '#d4e157', '#8d6e63', '#ec407a', '#5c6bc0', '#ffb300', '#8bc34a', '#00bcd4', '#cddc39', '#607d8b', '#f44336', '#e91e63', '#9c27b0', '#3f51b5'];
 const CAT_COLOR = { 股票: 'rgba(54, 162, 235, 0.6)', 債券: 'rgba(255, 159, 64, 0.6)', 黃金: 'rgba(255, 205, 86, 0.6)' };
 const zh = (v) => Math.round(v).toLocaleString('zh-TW');
-const wan = (v, d = 1) => (Math.abs(v) >= 10000 ? `${(v / 10000).toFixed(d)}萬` : zh(v));
+const wan = (v, d = 1) => (Math.abs(v) >= 10000 ? t('{n}萬', { n: (v / 10000).toFixed(d) }) : zh(v));
 // 正值紅、負值綠（跟著「紅漲綠跌」設定）
 const upColor = () => (redUp() ? 'rgb(238, 51, 51)' : 'rgb(1, 170, 0)');
 const dnColor = () => (redUp() ? 'rgb(1, 170, 0)' : 'rgb(238, 51, 51)');
@@ -94,12 +94,12 @@ function stockLines(datasets, idx, extra) {
     const list = (datasets || [])
         .map((ds) => {
             const v = ds.data?.[idx];
-            return v == null ? null : { name: ds.stockName || ds.stockId, value: v, ds };
+            return v == null ? null : { name: tn(ds.stockName || ds.stockId), value: v, ds };
         })
         .filter((x) => x && (!extra?.skipZero || x.value !== 0))
         .sort((a, b) => b.value - a.value);
     if (!list.length) return '';
-    return `<div class="pf-tip-sep">${list.map((x) => `<div>${esc(x.name)}: <b style="color:${valColor(x.value)}">${signed(x.value)}</b> 元${extra?.tail ? extra.tail(x, idx) : ''}</div>`).join('')}</div>`;
+    return `<div class="pf-tip-sep">${list.map((x) => `<div>${esc(x.name)}: <b style="color:${valColor(x.value)}">${signed(x.value)}</b> ${t('元')}${extra?.tail ? extra.tail(x, idx) : ''}</div>`).join('')}</div>`;
 }
 
 /* ================= 圖表實例管理 ================= */
@@ -182,9 +182,9 @@ function trendChart(Chart, DL, canvas, d, dark, sec, hist) {
     const pre = hist ? '累計' : '總';
     const line = (label, data, color, bg) => ({ label, data: data || [], borderColor: color, backgroundColor: bg, borderWidth: 2.5, fill: true, tension: 0.4, pointRadius: 0, pointHoverRadius: 5, pointBackgroundColor: color, pointBorderColor: '#fff', pointBorderWidth: 2 });
     const ds = [];
-    if (show.pd) ds.push(line(`${pre}價差`, totalTrend, '#4fc3f7', 'rgba(79, 195, 247, 0.3)'));
-    if (show.mv) ds.push(line(`${pre}市值`, totalMarketValueTrend, '#ff9800', 'rgba(255, 152, 0, 0.15)'));
-    if (show.pr) ds.push(line(`${pre}本金`, totalPrincipalTrend, '#66bb6a', 'rgba(102, 187, 106, 0.15)'));
+    if (show.pd) ds.push(line(t(`${pre}價差`), totalTrend, '#4fc3f7', 'rgba(79, 195, 247, 0.3)'));
+    if (show.mv) ds.push(line(t(`${pre}市值`), totalMarketValueTrend, '#ff9800', 'rgba(255, 152, 0, 0.15)'));
+    if (show.pr) ds.push(line(t(`${pre}本金`), totalPrincipalTrend, '#66bb6a', 'rgba(102, 187, 106, 0.15)'));
     return new Chart(canvas, {
         type: 'line',
         data: { labels, datasets: ds },
@@ -205,9 +205,9 @@ function trendChart(Chart, DL, canvas, d, dark, sec, hist) {
                         const tot = totalTrend[idx] || 0;
                         const html =
                             `<div class="pf-tip-h">${fmtSlash(labels[idx])}</div>` +
-                            `<div>${t('累計價差')}: <b style="color:${valColor(tot)}">${signed(tot)}</b> 元</div>` +
-                            `<div>${t(`${pre}市值`)}: <b style="color:#ff9800">${zh(totalMarketValueTrend?.[idx] || 0)}</b> 元</div>` +
-                            `<div>${t(`${pre}本金`)}: <b style="color:#66bb6a">${zh(totalPrincipalTrend?.[idx] || 0)}</b> 元</div>` +
+                            `<div>${t('累計價差')}: <b style="color:${valColor(tot)}">${signed(tot)}</b> ${t('元')}</div>` +
+                            `<div>${t(`${pre}市值`)}: <b style="color:#ff9800">${zh(totalMarketValueTrend?.[idx] || 0)}</b> ${t('元')}</div>` +
+                            `<div>${t(`${pre}本金`)}: <b style="color:#66bb6a">${zh(totalPrincipalTrend?.[idx] || 0)}</b> ${t('元')}</div>` +
                             stockLines(datasets, idx);
                         placeTip(context, html);
                     },
@@ -225,7 +225,7 @@ function trendChart(Chart, DL, canvas, d, dark, sec, hist) {
                         color: tickColor(),
                         callback: (v, i) => {
                             const p = String(labels[i] || '').split('-');
-                            return p.length === 3 ? (+p[1] === 1 ? p[0] : `${+p[1]}月`) : labels[i];
+                            return p.length === 3 ? (+p[1] === 1 ? p[0] : t('{n}月', { n: +p[1] })) : labels[i];
                         },
                     },
                 },
@@ -245,8 +245,8 @@ function trendChart(Chart, DL, canvas, d, dark, sec, hist) {
 function monthlyChart(Chart, DL, canvas, d, dark, sec) {
     const { labels, monthlyData, realizedData, unrealizedData, datasets } = d;
     const avg = monthlyData.reduce((n, v) => n + (Number(v) || 0), 0) / (monthlyData.length || 1);
-    const avgText = Math.abs(avg) >= 10000 ? `${avg < 0 ? '-' : ''}${(Math.abs(avg) / 10000).toFixed(1)} 萬` : `${avg < 0 ? '-' : ''}${zh(Math.abs(avg))}`;
-    sec.querySelector('.pf-ttl').textContent = `${t('每月價差')}（${t('近12個月')}${monthlyData.length ? `，${t('平均')} ${avgText}/${t('月')}` : ''}）`;
+    const avgText = Math.abs(avg) >= 10000 ? `${avg < 0 ? '-' : ''}${t('{n}萬', { n: (Math.abs(avg) / 10000).toFixed(1) })}` : `${avg < 0 ? '-' : ''}${zh(Math.abs(avg))}`;
+    sec.querySelector('.pf-ttl').textContent = monthlyData.length ? t('每月價差（近12個月，平均 {avg}/月）', { avg: avgText }) : t('每月價差（近12個月）');
     const pos = 'rgba(79, 195, 247, 0.3)',
         neg = 'rgba(255, 99, 132, 0.2)';
     return new Chart(canvas, {
@@ -256,7 +256,7 @@ function monthlyChart(Chart, DL, canvas, d, dark, sec) {
             labels,
             datasets: [
                 {
-                    label: '每月價差',
+                    label: t('每月價差'),
                     data: monthlyData,
                     backgroundColor: monthlyData.map((v) => (v > 0 ? pos : v < 0 ? neg : 'rgba(201, 203, 207, 0.2)')),
                     borderColor: monthlyData.map((v) => (v > 0 ? '#4fc3f7' : v < 0 ? 'rgb(255, 99, 132)' : 'rgb(201, 203, 207)')),
@@ -283,16 +283,16 @@ function monthlyChart(Chart, DL, canvas, d, dark, sec) {
                         const v = monthlyData[idx] || 0;
                         const rv = realizedData?.[idx] || 0,
                             uv = unrealizedData?.[idx] || 0;
-                        let html = `<div class="pf-tip-h">${p.length >= 2 ? `${p[0]}年${+p[1]}月` : labels[idx]}</div><div>${t('每月價差')}: <b style="color:${valColor(v)}">${signed(v)}</b> 元</div>`;
-                        if (rv || uv) html += `<div class="pf-tip-s"><span style="color:${valColor(uv)}">未賣: ${signed(uv)} 元</span>${rv ? `&nbsp;│&nbsp;<span style="color:${valColor(rv)}">已賣: ${signed(rv)} 元</span>` : ''}</div>`;
+                        let html = `<div class="pf-tip-h">${p.length >= 2 ? t('{y}年{m}月', { y: p[0], m: +p[1] }) : labels[idx]}</div><div>${t('每月價差')}: <b style="color:${valColor(v)}">${signed(v)}</b> ${t('元')}</div>`;
+                        if (rv || uv) html += `<div class="pf-tip-s"><span style="color:${valColor(uv)}">${t('未賣')}: ${signed(uv)} ${t('元')}</span>${rv ? `&nbsp;│&nbsp;<span style="color:${valColor(rv)}">${t('已賣')}: ${signed(rv)} ${t('元')}</span>` : ''}</div>`;
                         html += stockLines(datasets, idx, {
                             skipZero: true,
                             tail: (x) => {
                                 const r = x.ds.realizedData?.[idx] || 0,
                                     u = x.ds.unrealizedData?.[idx] || 0;
-                                if (r && u) return `<br><small style="color:${valColor(u)}">未賣:${signed(u)}</small><small> │ </small><small style="color:${valColor(r)}">已賣:${signed(r)}</small>`;
-                                if (r) return ` <small style="color:${valColor(r)}">(已賣)</small>`;
-                                if (u) return ' <small style="color:#aaa">(持倉)</small>';
+                                if (r && u) return `<br><small style="color:${valColor(u)}">${t('未賣')}:${signed(u)}</small><small> │ </small><small style="color:${valColor(r)}">${t('已賣')}:${signed(r)}</small>`;
+                                if (r) return ` <small style="color:${valColor(r)}">(${t('已賣')})</small>`;
+                                if (u) return ` <small style="color:#aaa">(${t('持倉')})</small>`;
                                 return '';
                             },
                         });
@@ -305,7 +305,7 @@ function monthlyChart(Chart, DL, canvas, d, dark, sec) {
                     offset: 2,
                     font: { size: 11, weight: 550 },
                     color: dark ? '#ccc' : '#222',
-                    formatter: (v) => (v === 0 ? '' : Math.abs(v) >= 10000 ? `${(Math.abs(v) / 10000).toFixed(1)}萬` : zh(Math.abs(v))),
+                    formatter: (v) => (v === 0 ? '' : Math.abs(v) >= 10000 ? t('{n}萬', { n: (Math.abs(v) / 10000).toFixed(1) }) : zh(Math.abs(v))),
                 },
             },
             scales: {
@@ -321,14 +321,14 @@ function monthlyChart(Chart, DL, canvas, d, dark, sec) {
                         color: tickColor(),
                         callback: (v) => {
                             const d0 = new Date(v);
-                            return d0.getMonth() === 0 ? String(d0.getFullYear()) : `${d0.getMonth() + 1}月`;
+                            return d0.getMonth() === 0 ? String(d0.getFullYear()) : t('{n}月', { n: d0.getMonth() + 1 });
                         },
                     },
                 },
                 y: {
                     beginAtZero: true,
                     grid: { color: dark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.05)' },
-                    ticks: { font: { size: 11 }, color: tickColor(), callback: (v) => (Math.abs(v) >= 10000 ? `${(v / 10000).toFixed(0)}萬` : zh(v)) },
+                    ticks: { font: { size: 11 }, color: tickColor(), callback: (v) => (Math.abs(v) >= 10000 ? t('{n}萬', { n: (v / 10000).toFixed(0) }) : zh(v)) },
                 },
             },
         },
@@ -407,7 +407,8 @@ function pieChart(Chart, DL, canvas, items, dark, sec, cat) {
     const total = items.reduce((s, x) => s + x.value, 0);
     const pal = [...CLASSIC, ...EXTENDED];
     const fs = cat ? 16 : 14;
-    const lines = (it, pct) => (cat ? [it.name || '', `${pct.toFixed(1)}%`] : [...split7(it.name || ''), `${pct.toFixed(1)}%`]);
+    const nm = (it) => (cat ? t(it.name || '') : tn(it.name || ''));
+    const lines = (it, pct) => (cat ? [nm(it), `${pct.toFixed(1)}%`] : [...split7(nm(it)), `${pct.toFixed(1)}%`]);
     return new Chart(canvas, {
         type: 'doughnut',
         plugins: [
@@ -424,7 +425,7 @@ function pieChart(Chart, DL, canvas, items, dark, sec, cat) {
             }),
         ],
         data: {
-            labels: items.map((x) => x.name),
+            labels: items.map((x) => nm(x)),
             datasets: [{ data: items.map((x) => x.value), backgroundColor: cat ? items.map((x) => CAT_COLOR[x.name] || CLASSIC[0]) : items.map((_, i) => pal[i % pal.length]), borderWidth: 3, borderColor: dark ? '#1e1e1e' : '#fff' }],
         },
         options: {
@@ -434,7 +435,7 @@ function pieChart(Chart, DL, canvas, items, dark, sec, cat) {
             animation: cat ? { duration: 800 } : undefined,
             plugins: {
                 legend: { display: false },
-                tooltip: { callbacks: { label: (c) => `${c.label || ''}: $ ${zh(c.parsed || 0)} 元 (${(((c.parsed || 0) / total) * 100).toFixed(1)}%)` } },
+                tooltip: { callbacks: { label: (c) => `${c.label || ''}: $ ${zh(c.parsed || 0)} ${t('元')} (${(((c.parsed || 0) / total) * 100).toFixed(1)}%)` } },
                 datalabels: {
                     display: cat ? true : (c) => (c.dataset.data[c.dataIndex] / total) * 100 > 3,
                     color: '#222',
@@ -476,9 +477,9 @@ function yearlyChart(Chart, DL, canvas, d, dark) {
                     mode: 'index',
                     intersect: false,
                     callbacks: {
-                        title: (it) => (it[0]?.label ? `${it[0].label} 年` : ''),
-                        label: (c) => `${c.dataset.label}: ${signed(c.parsed.y || 0)} 元`,
-                        afterBody: (it) => (it?.length ? `\n${t('淨結算')}: ${signed(net(it[0].dataIndex))} 元` : ''),
+                        title: (it) => (it[0]?.label ? t('{n} 年', { n: it[0].label }) : ''),
+                        label: (c) => `${c.dataset.label}: ${signed(c.parsed.y || 0)} ${t('元')}`,
+                        afterBody: (it) => (it?.length ? `\n${t('淨結算')}: ${signed(net(it[0].dataIndex))} ${t('元')}` : ''),
                     },
                 },
                 datalabels: {
@@ -490,13 +491,13 @@ function yearlyChart(Chart, DL, canvas, d, dark) {
                     color: dark ? '#ccc' : '#222',
                     formatter: (v, c) => {
                         const tot = net(c.dataIndex);
-                        return Math.abs(tot) < 1 ? '' : Math.abs(tot) >= 10000 ? `${(tot / 10000).toFixed(1)}萬` : zh(tot);
+                        return Math.abs(tot) < 1 ? '' : Math.abs(tot) >= 10000 ? t('{n}萬', { n: (tot / 10000).toFixed(1) }) : zh(tot);
                     },
                 },
             },
             scales: {
                 x: { stacked: true, grid: { display: false }, ticks: { font: { size: 12 }, color: tickColor() } },
-                y: { stacked: true, grid: { color: dark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.05)' }, ticks: { font: { size: 11 }, color: tickColor(), callback: (v) => (Math.abs(v) >= 10000 ? `${(v / 10000).toFixed(0)}萬` : zh(v)) } },
+                y: { stacked: true, grid: { color: dark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.05)' }, ticks: { font: { size: 11 }, color: tickColor(), callback: (v) => (Math.abs(v) >= 10000 ? t('{n}萬', { n: (v / 10000).toFixed(0) }) : zh(v)) } },
             },
         },
     });
@@ -526,7 +527,7 @@ function dividendChart(Chart, DL, canvas, d, dark) {
             layout: { padding: { top: 0, right: 20 } },
             plugins: {
                 legend: { display: true, position: 'top', labels: { color: dark ? '#ccc' : '#666' } },
-                tooltip: { mode: 'index', intersect: false, callbacks: { label: (c) => `${c.dataset.label}: $ ${zh(c.parsed.y || 0)} 元` } },
+                tooltip: { mode: 'index', intersect: false, callbacks: { label: (c) => `${c.dataset.label}: $ ${zh(c.parsed.y || 0)} ${t('元')}` } },
                 datalabels: {
                     display: (c) => c.datasetIndex === 1,
                     anchor: 'end',
@@ -545,7 +546,7 @@ function dividendChart(Chart, DL, canvas, d, dark) {
                     max: maxDate,
                     offset: true,
                     title: { display: true, text: t('發放日期'), color: ttl },
-                    ticks: { color: tc, font: { weight: '600', size: 11 }, callback: (v) => (dayjs(v).month() === 0 ? String(dayjs(v).year()) : `${dayjs(v).month() + 1}月`) },
+                    ticks: { color: tc, font: { weight: '600', size: 11 }, callback: (v) => (dayjs(v).month() === 0 ? String(dayjs(v).year()) : t('{n}月', { n: dayjs(v).month() + 1 })) },
                 },
                 y: {
                     beginAtZero: true,
@@ -574,7 +575,7 @@ const BUILD = {
 function heatItems(rows) {
     return (rows || [])
         .filter((r) => (r.currentMarketValue ?? r.marketValue ?? 0) > 0 && r.hasHolding !== false)
-        .map((r) => ({ id: r.id, name: r.name, value: typeof (r.currentReturnRate ?? r.returnRate) === 'number' ? (r.currentReturnRate ?? r.returnRate) : 0, weight: r.currentMarketValue ?? r.marketValue ?? 0 }));
+        .map((r) => ({ id: r.id, name: tn(r.name), value: typeof (r.currentReturnRate ?? r.returnRate) === 'number' ? (r.currentReturnRate ?? r.returnRate) : 0, weight: r.currentMarketValue ?? r.marketValue ?? 0 }));
 }
 function heatColor(v) {
     const k = Math.min(Math.abs(v || 0) / 0.3, 1);

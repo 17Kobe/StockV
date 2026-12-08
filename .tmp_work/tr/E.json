@@ -1,0 +1,1922 @@
+{
+  "確定從自選清單移除「{name}」？交易記錄也會一起刪除。": {
+    "en": "Remove \"{name}\" from your watchlist? Its trade records will also be deleted.",
+    "ja": "「{name}」をウォッチリストから削除しますか？取引記録も一緒に削除されます。",
+    "ko": "\"{name}\"을(를) 관심 목록에서 제거할까요? 거래 기록도 함께 삭제됩니다."
+  },
+  "已移除": {
+    "en": "Removed",
+    "ja": "削除しました",
+    "ko": "제거되었습니다"
+  },
+  "更多": {
+    "en": "More",
+    "ja": "その他",
+    "ko": "더보기"
+  },
+  "備註": {
+    "en": "Notes",
+    "ja": "メモ",
+    "ko": "메모"
+  },
+  "寫點筆記（最多 200 字，離開欄位自動儲存）": {
+    "en": "Write a note (up to 200 characters, saved automatically when you leave the field)",
+    "ja": "メモを入力（最大200文字、フィールドを離れると自動保存）",
+    "ko": "메모를 입력하세요 (최대 200자, 입력란을 벗어나면 자동 저장)"
+  },
+  "排序": {
+    "en": "Order",
+    "ja": "並べ替え",
+    "ko": "정렬"
+  },
+  "移到最前": {
+    "en": "To top",
+    "ja": "先頭へ",
+    "ko": "맨 위로"
+  },
+  "上移": {
+    "en": "Up",
+    "ja": "上へ",
+    "ko": "위로"
+  },
+  "下移": {
+    "en": "Down",
+    "ja": "下へ",
+    "ko": "아래로"
+  },
+  "移到最後": {
+    "en": "To bottom",
+    "ja": "末尾へ",
+    "ko": "맨 아래로"
+  },
+  "重新抓取並計算": {
+    "en": "Refetch and recalculate",
+    "ja": "再取得して再計算",
+    "ko": "다시 가져와서 계산"
+  },
+  "匯出歷史資料 JSON": {
+    "en": "Export history data (JSON)",
+    "ja": "履歴データをJSONで書き出し",
+    "ko": "히스토리 데이터 JSON 내보내기"
+  },
+  "已調整順序": {
+    "en": "Order updated",
+    "ja": "順序を変更しました",
+    "ko": "순서가 변경되었습니다"
+  },
+  "重新計算 {name}…": {
+    "en": "Recalculating {name}…",
+    "ja": "{name} を再計算中…",
+    "ko": "{name} 다시 계산 중…"
+  },
+  "買賣訊號": {
+    "en": "Signals",
+    "ja": "売買シグナル",
+    "ko": "매매 신호"
+  },
+  "目前沒有訊號": {
+    "en": "No signal right now",
+    "ja": "現在シグナルはありません",
+    "ko": "현재 신호 없음"
+  },
+  "觸發條件": {
+    "en": "Triggers",
+    "ja": "発動条件",
+    "ko": "발동 조건"
+  },
+  "「準」表示本週尚未收盤、條件可能成立；收盤後才確定。「取消」表示條件已不成立。": {
+    "en": "\"Pre\" means this week has not closed yet and the condition may be met; it is confirmed only after the close. \"Cancel\" means the condition no longer holds.",
+    "ja": "「準」は今週がまだ引けておらず条件が成立する可能性がある状態で、引け後に確定します。「取消」は条件が成立しなくなったことを示します。",
+    "ko": "\"준\"은 이번 주가 아직 마감되지 않아 조건이 성립할 수 있다는 뜻이며, 마감 후 확정됩니다. \"취소\"는 조건이 더 이상 성립하지 않음을 뜻합니다."
+  },
+  "週 K 線（藍：MA20 / 布林，橘：MA60）": {
+    "en": "Weekly chart (blue: MA20 / Bollinger, orange: MA60)",
+    "ja": "週足（青：MA20 / ボリンジャー、橙：MA60）",
+    "ko": "주봉 (파랑: MA20 / 볼린저, 주황: MA60)"
+  },
+  "週 KD": {
+    "en": "Weekly KD",
+    "ja": "週足KD",
+    "ko": "주봉 KD"
+  },
+  "週 RSI(5)": {
+    "en": "Weekly RSI(5)",
+    "ja": "週足RSI(5)",
+    "ko": "주봉 RSI(5)"
+  },
+  "週": {
+    "en": "Week",
+    "ja": "週",
+    "ko": "주"
+  },
+  "近 3 年最高": {
+    "en": "3-yr high",
+    "ja": "直近3年高値",
+    "ko": "최근 3년 최고"
+  },
+  "開": {
+    "en": "Open",
+    "ja": "始値",
+    "ko": "시가"
+  },
+  "高": {
+    "en": "High",
+    "ja": "高値",
+    "ko": "고가"
+  },
+  "低": {
+    "en": "Low",
+    "ja": "安値",
+    "ko": "저가"
+  },
+  "收": {
+    "en": "Close",
+    "ja": "終値",
+    "ko": "종가"
+  },
+  "布林上軌": {
+    "en": "Upper band",
+    "ja": "上部バンド",
+    "ko": "볼린저 상단"
+  },
+  "布林下軌": {
+    "en": "Lower band",
+    "ja": "下部バンド",
+    "ko": "볼린저 하단"
+  },
+  "美股": {
+    "en": "US",
+    "ja": "米国株",
+    "ko": "미국주식"
+  },
+  "基金": {
+    "en": "Fund",
+    "ja": "ファンド",
+    "ko": "펀드"
+  },
+  "台股": {
+    "en": "TW",
+    "ja": "台湾株",
+    "ko": "대만주식"
+  },
+  "上櫃": {
+    "en": "OTC",
+    "ja": "店頭",
+    "ko": "장외"
+  },
+  "全部": {
+    "en": "All",
+    "ja": "すべて",
+    "ko": "전체"
+  },
+  "載入股票清單…": {
+    "en": "Loading stock list…",
+    "ja": "銘柄リストを読み込み中…",
+    "ko": "종목 목록 불러오는 중…"
+  },
+  "加入": {
+    "en": "Add",
+    "ja": "追加",
+    "ko": "추가"
+  },
+  "已新增": {
+    "en": "Added",
+    "ja": "追加済み",
+    "ko": "추가됨"
+  },
+  "還有 {n} 筆，點這裡顯示更多": {
+    "en": "{n} more — tap to show more",
+    "ja": "あと{n}件、タップしてさらに表示",
+    "ko": "{n}건 더 있음, 눌러서 더 보기"
+  },
+  "找不到符合的股票（只列出有資料的代碼）": {
+    "en": "No matching stocks (only symbols with data are listed)",
+    "ja": "該当する銘柄がありません（データのある銘柄のみ表示）",
+    "ko": "일치하는 종목이 없습니다 (데이터가 있는 종목만 표시)"
+  },
+  "股票清單載入失敗，請稍後再試": {
+    "en": "Failed to load the stock list. Please try again later.",
+    "ja": "銘柄リストの読み込みに失敗しました。しばらくしてからお試しください",
+    "ko": "종목 목록을 불러오지 못했습니다. 잠시 후 다시 시도하세요"
+  },
+  "新增股票": {
+    "en": "Add stock",
+    "ja": "銘柄を追加",
+    "ko": "종목 추가"
+  },
+  "輸入代碼或名稱，例如 2330、台積電、NVDA": {
+    "en": "Enter a symbol or name, e.g. 2330, TSMC, NVDA",
+    "ja": "コードまたは名称を入力（例：2330、TSMC、NVDA）",
+    "ko": "종목코드 또는 이름 입력 (예: 2330, TSMC, NVDA)"
+  },
+  "KD 黃金交叉": {
+    "en": "KD golden cross",
+    "ja": "KDゴールデンクロス",
+    "ko": "KD 골든크로스"
+  },
+  "KD 形成 W 底": {
+    "en": "KD W-bottom",
+    "ja": "KDのW底形成",
+    "ko": "KD W바닥 형성"
+  },
+  "前買價跌超過": {
+    "en": "Drop below previous buy price",
+    "ja": "前回買値からの下落",
+    "ko": "이전 매수가 대비 하락"
+  },
+  "KD 的 K 值": {
+    "en": "KD K value",
+    "ja": "KDのK値",
+    "ko": "KD K값"
+  },
+  "KD 往上轉折": {
+    "en": "KD turning up",
+    "ja": "KD上向き転換",
+    "ko": "KD 상향 전환"
+  },
+  "RSI 超賣": {
+    "en": "RSI oversold",
+    "ja": "RSI売られすぎ",
+    "ko": "RSI 과매도"
+  },
+  "RSI 形成 W 底": {
+    "en": "RSI W-bottom",
+    "ja": "RSIのW底形成",
+    "ko": "RSI W바닥 형성"
+  },
+  "RSI 往上轉折": {
+    "en": "RSI turning up",
+    "ja": "RSI上向き転換",
+    "ko": "RSI 상향 전환"
+  },
+  "成本價跌超過": {
+    "en": "Drop below cost",
+    "ja": "取得単価からの下落",
+    "ko": "매입가 대비 하락"
+  },
+  "每年固定日買": {
+    "en": "Annual fixed-date buy",
+    "ja": "毎年固定日に買い",
+    "ko": "매년 정해진 날 매수"
+  },
+  "每月定期定額買": {
+    "en": "Monthly fixed-amount buy",
+    "ja": "毎月定額積立買い",
+    "ko": "매월 정액 적립 매수"
+  },
+  "KD 死亡交叉": {
+    "en": "KD death cross",
+    "ja": "KDデッドクロス",
+    "ko": "KD 데드크로스"
+  },
+  "RSI 超買": {
+    "en": "RSI overbought",
+    "ja": "RSI買われすぎ",
+    "ko": "RSI 과매수"
+  },
+  "RSI 形成 M 頭": {
+    "en": "RSI M-top",
+    "ja": "RSIのM天井形成",
+    "ko": "RSI M천장 형성"
+  },
+  "絕對正報酬": {
+    "en": "Absolute positive return",
+    "ja": "絶対プラスリターン",
+    "ko": "절대 플러스 수익"
+  },
+  "前賣價漲超過": {
+    "en": "Rise above previous sell price",
+    "ja": "前回売値からの上昇",
+    "ko": "이전 매도가 대비 상승"
+  },
+  "RSI 的值": {
+    "en": "RSI value",
+    "ja": "RSIの値",
+    "ko": "RSI 값"
+  },
+  "KD 往下轉折": {
+    "en": "KD turning down",
+    "ja": "KD下向き転換",
+    "ko": "KD 하향 전환"
+  },
+  "KD 形成 M 頭": {
+    "en": "KD M-top",
+    "ja": "KDのM天井形成",
+    "ko": "KD M천장 형성"
+  },
+  "RSI 往下轉折": {
+    "en": "RSI turning down",
+    "ja": "RSI下向き転換",
+    "ko": "RSI 하향 전환"
+  },
+  "停利": {
+    "en": "Take profit",
+    "ja": "利確",
+    "ko": "이익 실현"
+  },
+  "停損": {
+    "en": "Stop loss",
+    "ja": "損切り",
+    "ko": "손절"
+  },
+  "每年固定日賣": {
+    "en": "Annual fixed-date sell",
+    "ja": "毎年固定日に売り",
+    "ko": "매년 정해진 날 매도"
+  },
+  "K線": {
+    "en": "Chart",
+    "ja": "ローソク足",
+    "ko": "차트"
+  },
+  "搜尋股票代碼或名稱，加入自選": {
+    "en": "Search by symbol or name to add to your watchlist",
+    "ja": "コードまたは名称で検索してウォッチリストに追加",
+    "ko": "종목코드나 이름으로 검색해 관심 목록에 추가"
+  },
+  "搜尋股票": {
+    "en": "Search stocks",
+    "ja": "銘柄を検索",
+    "ko": "종목 검색"
+  },
+  "清除": {
+    "en": "Clear",
+    "ja": "クリア",
+    "ko": "지우기"
+  },
+  "搜尋": {
+    "en": "Search",
+    "ja": "検索",
+    "ko": "검색"
+  },
+  "個股篩選": {
+    "en": "Stock filter",
+    "ja": "銘柄フィルター",
+    "ko": "종목 필터"
+  },
+  "價差": {
+    "en": "Gain",
+    "ja": "値幅",
+    "ko": "시세차익"
+  },
+  "股利": {
+    "en": "Dividend",
+    "ja": "配当",
+    "ko": "배당"
+  },
+  "資產": {
+    "en": "Assets",
+    "ja": "資産",
+    "ko": "자산"
+  },
+  "預算": {
+    "en": "Budget",
+    "ja": "予算",
+    "ko": "예산"
+  },
+  "卡片": {
+    "en": "Cards",
+    "ja": "カード",
+    "ko": "카드"
+  },
+  "列表": {
+    "en": "List",
+    "ja": "リスト",
+    "ko": "목록"
+  },
+  "更新": {
+    "en": "Update",
+    "ja": "更新",
+    "ko": "업데이트"
+  },
+  "子篩選": {
+    "en": "Sub-filter",
+    "ja": "サブフィルター",
+    "ko": "하위 필터"
+  },
+  "股票": {
+    "en": "Stocks",
+    "ja": "株式",
+    "ko": "주식"
+  },
+  "排序儲存失敗，請重新整理後再試": {
+    "en": "Failed to save the order. Please refresh and try again.",
+    "ja": "並び順の保存に失敗しました。再読み込みしてからお試しください",
+    "ko": "순서를 저장하지 못했습니다. 새로고침 후 다시 시도하세요"
+  },
+  "更新中…": {
+    "en": "Updating…",
+    "ja": "更新中…",
+    "ko": "업데이트 중…"
+  },
+  "已更新": {
+    "en": "Updated",
+    "ja": "更新しました",
+    "ko": "업데이트됨"
+  },
+  "更新中": {
+    "en": "Updating",
+    "ja": "更新中",
+    "ko": "업데이트 중"
+  },
+  "損益": {
+    "en": "P&L",
+    "ja": "損益",
+    "ko": "손익"
+  },
+  "交易": {
+    "en": "Trades",
+    "ja": "取引",
+    "ko": "거래"
+  },
+  "記錄": {
+    "en": "Records",
+    "ja": "記録",
+    "ko": "기록"
+  },
+  "策略": {
+    "en": "Strategy",
+    "ja": "戦略",
+    "ko": "전략"
+  },
+  "刪除": {
+    "en": "Delete",
+    "ja": "削除",
+    "ko": "삭제"
+  },
+  "交易記錄": {
+    "en": "Trade records",
+    "ja": "取引記録",
+    "ko": "거래 기록"
+  },
+  "資產資料載入失敗": {
+    "en": "Failed to load asset data",
+    "ja": "資産データの読み込みに失敗しました",
+    "ko": "자산 데이터를 불러오지 못했습니다"
+  },
+  "累計資產": {
+    "en": "Total assets",
+    "ja": "累計資産",
+    "ko": "누적 자산"
+  },
+  "今": {
+    "en": "Today",
+    "ja": "本日",
+    "ko": "오늘"
+  },
+  "今日資產增減明細": {
+    "en": "Today's asset changes",
+    "ja": "本日の資産増減明細",
+    "ko": "오늘의 자산 증감 내역"
+  },
+  "預算即將推出": {
+    "en": "Budget coming soon",
+    "ja": "予算機能は近日公開",
+    "ko": "예산 기능 곧 출시"
+  },
+  "今年": {
+    "en": "This year",
+    "ja": "今年",
+    "ko": "올해"
+  },
+  "今日價差明細": {
+    "en": "Today's gain details",
+    "ja": "本日の値幅明細",
+    "ko": "오늘의 시세차익 내역"
+  },
+  "無資料可顯示": {
+    "en": "No data to show",
+    "ja": "表示するデータがありません",
+    "ko": "표시할 데이터가 없습니다"
+  },
+  "今年股利明細": {
+    "en": "This year's dividends",
+    "ja": "今年の配当明細",
+    "ko": "올해 배당 내역"
+  },
+  "確定要還原 {name} 在 {date} 的賣出記錄嗎？": {
+    "en": "Restore the sell record of {name} on {date}?",
+    "ja": "{name} の {date} の売却記録を元に戻しますか？",
+    "ko": "{name}의 {date} 매도 기록을 복원할까요?"
+  },
+  "將刪除此筆歷史並還原為持有狀態。": {
+    "en": "This history entry will be deleted and the position restored to holding.",
+    "ja": "この履歴を削除し、保有状態に戻します。",
+    "ko": "이 기록을 삭제하고 보유 상태로 되돌립니다."
+  },
+  "確定要刪除 {name} 在 {date} 的賣出記錄嗎？": {
+    "en": "Delete the sell record of {name} on {date}?",
+    "ja": "{name} の {date} の売却記録を削除しますか？",
+    "ko": "{name}의 {date} 매도 기록을 삭제할까요?"
+  },
+  "儲存失敗，請稍後再試": {
+    "en": "Failed to save. Please try again later.",
+    "ja": "保存に失敗しました。しばらくしてからお試しください",
+    "ko": "저장하지 못했습니다. 잠시 후 다시 시도하세요"
+  },
+  "這支股票已不在自選清單": {
+    "en": "This stock is no longer in your watchlist",
+    "ja": "この銘柄はウォッチリストにありません",
+    "ko": "이 종목은 더 이상 관심 목록에 없습니다"
+  },
+  "自選清單是空的": {
+    "en": "Your watchlist is empty",
+    "ja": "ウォッチリストは空です",
+    "ko": "관심 목록이 비어 있습니다"
+  },
+  "用左上角的搜尋框加入股票": {
+    "en": "Use the search box at the top left to add stocks",
+    "ja": "左上の検索ボックスから銘柄を追加",
+    "ko": "왼쪽 위 검색창에서 종목을 추가하세요"
+  },
+  "點右下角的「股票」加入": {
+    "en": "Tap \"Stocks\" at the bottom right to add",
+    "ja": "右下の「株式」をタップして追加",
+    "ko": "오른쪽 아래 \"주식\"을 눌러 추가하세요"
+  },
+  "載入自選股…": {
+    "en": "Loading watchlist…",
+    "ja": "ウォッチリストを読み込み中…",
+    "ko": "관심 종목 불러오는 중…"
+  },
+  "IndexedDB 無法使用（無痕模式？）": {
+    "en": "IndexedDB is unavailable (private mode?)",
+    "ja": "IndexedDBを利用できません（プライベートモード？）",
+    "ko": "IndexedDB를 사용할 수 없습니다 (시크릿 모드?)"
+  },
+  "長期": {
+    "en": "Long-term",
+    "ja": "長期",
+    "ko": "장기"
+  },
+  "左側": {
+    "en": "Left-side",
+    "ja": "逆張り",
+    "ko": "좌측"
+  },
+  "目前": {
+    "en": "Current",
+    "ja": "現在",
+    "ko": "현재"
+  },
+  "歷史": {
+    "en": "History",
+    "ja": "履歴",
+    "ko": "내역"
+  },
+  "未來": {
+    "en": "Upcoming",
+    "ja": "今後",
+    "ko": "예정"
+  },
+  "長期推薦": {
+    "en": "Long-term pick",
+    "ja": "長期おすすめ",
+    "ko": "장기 추천"
+  },
+  "累計價差": {
+    "en": "Total gain",
+    "ja": "累計値幅",
+    "ko": "누적 시세차익"
+  },
+  "累積股利": {
+    "en": "Total dividends",
+    "ja": "累計配当",
+    "ko": "누적 배당"
+  },
+  "今日漲幅": {
+    "en": "Today's change",
+    "ja": "本日の上昇率",
+    "ko": "오늘 상승률"
+  },
+  "長期預期漲幅": {
+    "en": "Expected long-term upside",
+    "ja": "長期期待上昇率",
+    "ko": "장기 기대 상승률"
+  },
+  "左側分數": {
+    "en": "Left-side score",
+    "ja": "逆張りスコア",
+    "ko": "좌측 점수"
+  },
+  "全部價差": {
+    "en": "All gain",
+    "ja": "全体の値幅",
+    "ko": "전체 시세차익"
+  },
+  "目前價差": {
+    "en": "Current gain",
+    "ja": "現在の値幅",
+    "ko": "현재 시세차익"
+  },
+  "已實現損益": {
+    "en": "Realized P&L",
+    "ja": "実現損益",
+    "ko": "실현 손익"
+  },
+  "全部股利": {
+    "en": "All dividends",
+    "ja": "全体の配当",
+    "ko": "전체 배당"
+  },
+  "預期股利": {
+    "en": "Expected dividends",
+    "ja": "予想配当",
+    "ko": "예상 배당"
+  },
+  "已領股利": {
+    "en": "Dividends received",
+    "ja": "受取配当",
+    "ko": "수령 배당"
+  },
+  "今年累計股利": {
+    "en": "Year-to-date dividends",
+    "ja": "今年の累計配当",
+    "ko": "올해 누적 배당"
+  },
+  "各股今年股利": {
+    "en": "This year's dividends by stock",
+    "ja": "銘柄別の今年の配当",
+    "ko": "종목별 올해 배당"
+  },
+  "還原": {
+    "en": "Restore",
+    "ja": "元に戻す",
+    "ko": "복원"
+  },
+  "已還原": {
+    "en": "Restored",
+    "ja": "元に戻しました",
+    "ko": "복원됨"
+  },
+  "已刪除": {
+    "en": "Deleted",
+    "ja": "削除しました",
+    "ko": "삭제됨"
+  },
+  "確定": {
+    "en": "OK",
+    "ja": "OK",
+    "ko": "확인"
+  },
+  "確定重建": {
+    "en": "Rebuild",
+    "ja": "再構築する",
+    "ko": "재구축"
+  },
+  "確定載入": {
+    "en": "Load",
+    "ja": "読み込む",
+    "ko": "불러오기"
+  },
+  "確認": {
+    "en": "Confirm",
+    "ja": "確認",
+    "ko": "확인"
+  },
+  "取消": {
+    "en": "Cancel",
+    "ja": "キャンセル",
+    "ko": "취소"
+  },
+  "買": {
+    "en": "Buy",
+    "ja": "買い",
+    "ko": "매수"
+  },
+  "賣": {
+    "en": "Sell",
+    "ja": "売り",
+    "ko": "매도"
+  },
+  "小買": {
+    "en": "Small buy",
+    "ja": "小買い",
+    "ko": "소량 매수"
+  },
+  "小賣": {
+    "en": "Small sell",
+    "ja": "小売り",
+    "ko": "소량 매도"
+  },
+  "大買": {
+    "en": "Big buy",
+    "ja": "大買い",
+    "ko": "대량 매수"
+  },
+  "大賣": {
+    "en": "Big sell",
+    "ja": "大売り",
+    "ko": "대량 매도"
+  },
+  "準買": {
+    "en": "Pre-buy",
+    "ja": "準買い",
+    "ko": "준매수"
+  },
+  "準賣": {
+    "en": "Pre-sell",
+    "ja": "準売り",
+    "ko": "준매도"
+  },
+  "準小買": {
+    "en": "Pre-small buy",
+    "ja": "準小買い",
+    "ko": "준소량 매수"
+  },
+  "準小賣": {
+    "en": "Pre-small sell",
+    "ja": "準小売り",
+    "ko": "준소량 매도"
+  },
+  "準大賣": {
+    "en": "Pre-big sell",
+    "ja": "準大売り",
+    "ko": "준대량 매도"
+  },
+  "取消買": {
+    "en": "Cancel buy",
+    "ja": "買い取消",
+    "ko": "매수 취소"
+  },
+  "取消賣": {
+    "en": "Cancel sell",
+    "ja": "売り取消",
+    "ko": "매도 취소"
+  },
+  "取消小買": {
+    "en": "Cancel small buy",
+    "ja": "小買い取消",
+    "ko": "소량 매수 취소"
+  },
+  "取消小賣": {
+    "en": "Cancel small sell",
+    "ja": "小売り取消",
+    "ko": "소량 매도 취소"
+  },
+  "取消大賣": {
+    "en": "Cancel big sell",
+    "ja": "大売り取消",
+    "ko": "대량 매도 취소"
+  },
+  "存": {
+    "en": "L",
+    "ja": "L",
+    "ko": "L"
+  },
+  "半": {
+    "en": "H",
+    "ja": "H",
+    "ko": "H"
+  },
+  "差": {
+    "en": "G",
+    "ja": "G",
+    "ko": "G"
+  },
+  "無": {
+    "en": "-",
+    "ja": "-",
+    "ko": "-"
+  },
+  "長存": {
+    "en": "Long-term hold",
+    "ja": "長期保有",
+    "ko": "장기 보유"
+  },
+  "半存": {
+    "en": "Half hold",
+    "ja": "半分保有",
+    "ko": "절반 보유"
+  },
+  "賺差": {
+    "en": "Capital gain",
+    "ja": "値幅取り",
+    "ko": "시세차익"
+  },
+  "殖利率": {
+    "en": "Yield",
+    "ja": "利回り",
+    "ko": "수익률"
+  },
+  "本益比": {
+    "en": "P/E",
+    "ja": "PER",
+    "ko": "PER"
+  },
+  "、": {
+    "en": ", ",
+    "ja": "、",
+    "ko": ", "
+  },
+  "第二波大跌": {
+    "en": "2nd-wave big drop",
+    "ja": "第2波大幅下落",
+    "ko": "2차 대폭 하락"
+  },
+  "第二波中跌": {
+    "en": "2nd-wave mid drop",
+    "ja": "第2波中幅下落",
+    "ko": "2차 중간 하락"
+  },
+  "第二波小跌": {
+    "en": "2nd-wave small drop",
+    "ja": "第2波小幅下落",
+    "ko": "2차 소폭 하락"
+  },
+  "大跌": {
+    "en": "Big drop",
+    "ja": "大幅下落",
+    "ko": "대폭 하락"
+  },
+  "中跌": {
+    "en": "Mid drop",
+    "ja": "中幅下落",
+    "ko": "중간 하락"
+  },
+  "小跌": {
+    "en": "Small drop",
+    "ja": "小幅下落",
+    "ko": "소폭 하락"
+  },
+  "左側推薦": {
+    "en": "Left-side pick",
+    "ja": "逆張りおすすめ",
+    "ko": "좌측 추천"
+  },
+  "尚無長期推薦": {
+    "en": "No long-term picks yet",
+    "ja": "長期のおすすめはまだありません",
+    "ko": "장기 추천 없음"
+  },
+  "今日無推薦": {
+    "en": "No picks today",
+    "ja": "本日のおすすめなし",
+    "ko": "오늘 추천 없음"
+  },
+  "漲跌焦點": {
+    "en": "Top mover",
+    "ja": "注目の値動き",
+    "ko": "등락 포커스"
+  },
+  "漲幅": {
+    "en": "Gain",
+    "ja": "上昇",
+    "ko": "상승"
+  },
+  "跌幅": {
+    "en": "Drop",
+    "ja": "下落",
+    "ko": "하락"
+  },
+  "今日無異動": {
+    "en": "No movers today",
+    "ja": "本日の変動なし",
+    "ko": "오늘 변동 없음"
+  },
+  "名稱": {
+    "en": "Name",
+    "ja": "名称",
+    "ko": "이름"
+  },
+  "漲跌幅": {
+    "en": "Change %",
+    "ja": "騰落率",
+    "ko": "등락률"
+  },
+  "現價": {
+    "en": "Price",
+    "ja": "現在値",
+    "ko": "현재가"
+  },
+  "日期": {
+    "en": "Date",
+    "ja": "日付",
+    "ko": "날짜"
+  },
+  "時間": {
+    "en": "Time",
+    "ja": "時刻",
+    "ko": "시간"
+  },
+  "累積報酬率": {
+    "en": "Total return",
+    "ja": "累計リターン",
+    "ko": "누적 수익률"
+  },
+  "年化報酬率": {
+    "en": "Annualized return",
+    "ja": "年率リターン",
+    "ko": "연환산 수익률"
+  },
+  "單位報酬率": {
+    "en": "Return per unit",
+    "ja": "単位リターン",
+    "ko": "단위 수익률"
+  },
+  "最佳報酬率": {
+    "en": "Best return",
+    "ja": "最高リターン",
+    "ko": "최고 수익률"
+  },
+  "最差報酬率": {
+    "en": "Worst return",
+    "ja": "最低リターン",
+    "ko": "최저 수익률"
+  },
+  "年化買進次數": {
+    "en": "Buys / yr",
+    "ja": "年間買い回数",
+    "ko": "연간 매수 횟수"
+  },
+  "年化賣出次數": {
+    "en": "Sells / yr",
+    "ja": "年間売り回数",
+    "ko": "연간 매도 횟수"
+  },
+  "跌勢": {
+    "en": "Drop type",
+    "ja": "下落タイプ",
+    "ko": "하락 유형"
+  },
+  "週K值": {
+    "en": "Weekly K",
+    "ja": "週足K値",
+    "ko": "주봉 K값"
+  },
+  "平均年漲幅": {
+    "en": "Avg yearly upside",
+    "ja": "年平均上昇率",
+    "ko": "연평균 상승률"
+  },
+  "目標漲幅": {
+    "en": "Target upside",
+    "ja": "目標上昇率",
+    "ko": "목표 상승률"
+  },
+  "目標區間": {
+    "en": "Target range",
+    "ja": "目標レンジ",
+    "ko": "목표 구간"
+  },
+  "目標 P/E": {
+    "en": "Target P/E",
+    "ja": "目標PER",
+    "ko": "목표 PER"
+  },
+  "預估 EPS": {
+    "en": "Est. EPS",
+    "ja": "予想EPS",
+    "ko": "예상 EPS"
+  },
+  "{y} 年目標": {
+    "en": "{y} target",
+    "ja": "{y}年目標",
+    "ko": "{y}년 목표"
+  },
+  "{y} 漲幅": {
+    "en": "{y} upside",
+    "ja": "{y}年上昇率",
+    "ko": "{y}년 상승률"
+  },
+  "{y} 目標": {
+    "en": "{y} target",
+    "ja": "{y}年目標",
+    "ko": "{y}년 목표"
+  },
+  "次/年": {
+    "en": "/yr",
+    "ja": "回/年",
+    "ko": "회/년"
+  },
+  "分": {
+    "en": "pts",
+    "ja": "点",
+    "ko": "점"
+  },
+  "二波": {
+    "en": "2nd wave",
+    "ja": "第2波",
+    "ko": "2차"
+  },
+  "基礎": {
+    "en": "Base",
+    "ja": "基礎",
+    "ko": "기본"
+  },
+  "中位": {
+    "en": "Median",
+    "ja": "中央値",
+    "ko": "중앙값"
+  },
+  "區間": {
+    "en": "Range",
+    "ja": "レンジ",
+    "ko": "구간"
+  },
+  "預期漲幅": {
+    "en": "Expected upside",
+    "ja": "期待上昇率",
+    "ko": "기대 상승률"
+  },
+  "訊號": {
+    "en": "Signal",
+    "ja": "シグナル",
+    "ko": "신호"
+  },
+  "評分公式": {
+    "en": "Scoring formula",
+    "ja": "スコア計算式",
+    "ko": "점수 공식"
+  },
+  "排名方式": {
+    "en": "Ranking method",
+    "ja": "ランキング方法",
+    "ko": "순위 산정 방식"
+  },
+  "<b>小跌</b>：K<span class=\"formula-note\">*</span> ≤ 閾值（預設 30）<br><b>中跌</b>：K<span class=\"formula-note\">*</span> ≤ 閾值×⅔ 或跌幅 ≥ 20%<br><b>大跌</b>：K<span class=\"formula-note\">*</span> ≤ 閾值×⅓ 或跌幅 ≥ 35%<br><b>第二波</b>：前低 → 回升 → 再跌破閾值<br>基礎分 = 閾值 − K<span class=\"formula-note\">*</span>｜中跌 +20｜大跌 +10｜二波 +15<br><span class=\"formula-remark\">*K 代表週線 KD 指標的 K 值</span>": {
+    "en": "<b>Small drop</b>: K<span class=\"formula-note\">*</span> ≤ threshold (default 30)<br><b>Mid drop</b>: K<span class=\"formula-note\">*</span> ≤ threshold×⅔ or drop ≥ 20%<br><b>Big drop</b>: K<span class=\"formula-note\">*</span> ≤ threshold×⅓ or drop ≥ 35%<br><b>2nd wave</b>: prior low → rebound → falls below the threshold again<br>Base score = threshold − K<span class=\"formula-note\">*</span> | Mid drop +20 | Big drop +10 | 2nd wave +15<br><span class=\"formula-remark\">*K is the K value of the weekly KD indicator</span>",
+    "ja": "<b>小幅下落</b>：K<span class=\"formula-note\">*</span> ≤ 閾値（初期値30）<br><b>中幅下落</b>：K<span class=\"formula-note\">*</span> ≤ 閾値×⅔ または下落率 ≥ 20%<br><b>大幅下落</b>：K<span class=\"formula-note\">*</span> ≤ 閾値×⅓ または下落率 ≥ 35%<br><b>第2波</b>：前回安値 → 反発 → 再び閾値割れ<br>基礎点 = 閾値 − K<span class=\"formula-note\">*</span>｜中幅下落 +20｜大幅下落 +10｜第2波 +15<br><span class=\"formula-remark\">*Kは週足KD指標のK値</span>",
+    "ko": "<b>소폭 하락</b>: K<span class=\"formula-note\">*</span> ≤ 임계값 (기본 30)<br><b>중간 하락</b>: K<span class=\"formula-note\">*</span> ≤ 임계값×⅔ 또는 하락률 ≥ 20%<br><b>대폭 하락</b>: K<span class=\"formula-note\">*</span> ≤ 임계값×⅓ 또는 하락률 ≥ 35%<br><b>2차</b>: 이전 저점 → 반등 → 다시 임계값 하회<br>기본 점수 = 임계값 − K<span class=\"formula-note\">*</span>｜중간 하락 +20｜대폭 하락 +10｜2차 +15<br><span class=\"formula-remark\">*K는 주봉 KD 지표의 K값</span>"
+  },
+  "僅納入觀察清單中有「未來展望」的股票。<br>目標年度 = 今年 + {n} 年（該年無資料則往前取最近一年，不早於今年）。<br>預期漲幅 = 目標年度股價中位數 ÷ 現價 − 1，漲幅最大者排第一。<br>點選個股可查看完整未來展望。<br><span class=\"formula-remark\">*預估值為 AI 整理，非正式預測，不構成投資建議</span>": {
+    "en": "Only stocks in your watchlist that have an \"Outlook\" are included.<br>Target year = this year + {n} (if that year has no data, the nearest earlier year is used, but never earlier than this year).<br>Expected upside = median price of the target year ÷ current price − 1; the largest upside ranks first.<br>Tap a stock to see its full outlook.<br><span class=\"formula-remark\">*Estimates are compiled by AI, are not official forecasts, and are not investment advice</span>",
+    "ja": "ウォッチリストのうち「今後の見通し」がある銘柄のみ対象です。<br>目標年 = 今年 + {n} 年（該当年にデータがない場合は直近の年を使用、今年より前にはなりません）。<br>期待上昇率 = 目標年の株価中央値 ÷ 現在値 − 1。上昇率が最大のものが1位です。<br>銘柄をタップすると見通しの詳細を確認できます。<br><span class=\"formula-remark\">*予想値はAIが整理したもので、公式な予測ではなく、投資助言ではありません</span>",
+    "ko": "관심 목록 중 \"향후 전망\"이 있는 종목만 포함됩니다.<br>목표 연도 = 올해 + {n}년 (해당 연도 데이터가 없으면 가장 가까운 이전 연도를 사용하며 올해보다 이르지 않음).<br>기대 상승률 = 목표 연도 주가 중앙값 ÷ 현재가 − 1이며, 상승률이 가장 큰 종목이 1위입니다.<br>종목을 누르면 전체 전망을 볼 수 있습니다.<br><span class=\"formula-remark\">*추정치는 AI가 정리한 것으로 공식 예측이 아니며 투자 권유가 아닙니다</span>"
+  },
+  "依觀察清單「今日漲跌幅」的絕對值由大到小排名（不含加密貨幣、匯率與指數）。<br>點選個股可前往個股頁。": {
+    "en": "Ranked by the absolute value of today's change in your watchlist, largest first (excluding crypto, currencies and indices).<br>Tap a stock to open its page.",
+    "ja": "ウォッチリストの「本日の騰落率」の絶対値が大きい順にランキングします（暗号資産・為替・指数を除く）。<br>銘柄をタップすると個別ページへ移動します。",
+    "ko": "관심 목록의 \"오늘 등락률\" 절댓값이 큰 순서대로 순위를 매깁니다 (암호화폐·환율·지수 제외).<br>종목을 누르면 종목 페이지로 이동합니다."
+  },
+  "📊 今日漲跌幅排行": {
+    "en": "📊 Today's top movers",
+    "ja": "📊 本日の騰落率ランキング",
+    "ko": "📊 오늘의 등락률 순위"
+  },
+  "📈 左側交易推薦（低點買入）": {
+    "en": "📈 Left-side picks (buy the dip)",
+    "ja": "📈 逆張りおすすめ（安値買い）",
+    "ko": "📈 좌측 거래 추천 (저점 매수)"
+  },
+  "🔭 長期展望推薦（目標價漲幅）": {
+    "en": "🔭 Long-term outlook picks (target upside)",
+    "ja": "🔭 長期見通しおすすめ（目標株価の上昇率）",
+    "ko": "🔭 장기 전망 추천 (목표가 상승률)"
+  },
+  "今日觀察清單無漲跌異動": {
+    "en": "No price moves in your watchlist today",
+    "ja": "本日ウォッチリストに値動きはありません",
+    "ko": "오늘 관심 목록에 등락 변동이 없습니다"
+  },
+  "目前無符合低點條件的股票": {
+    "en": "No stocks meet the low-point criteria right now",
+    "ja": "現在、安値条件を満たす銘柄はありません",
+    "ko": "현재 저점 조건에 맞는 종목이 없습니다"
+  },
+  "觀察清單中暫無可評估的長期展望股票": {
+    "en": "No stocks in your watchlist have a long-term outlook to evaluate",
+    "ja": "評価できる長期見通しのある銘柄がウォッチリストにありません",
+    "ko": "관심 목록에 평가할 수 있는 장기 전망 종목이 없습니다"
+  },
+  "今日上漲": {
+    "en": "Up today",
+    "ja": "本日上昇",
+    "ko": "오늘 상승"
+  },
+  "今日下跌": {
+    "en": "Down today",
+    "ja": "本日下落",
+    "ko": "오늘 하락"
+  },
+  "載入中…": {
+    "en": "Loading…",
+    "ja": "読み込み中…",
+    "ko": "불러오는 중…"
+  },
+  "返回": {
+    "en": "Back",
+    "ja": "戻る",
+    "ko": "뒤로"
+  },
+  "切換股票": {
+    "en": "Switch stock",
+    "ja": "銘柄を切り替え",
+    "ko": "종목 전환"
+  },
+  "W底": {
+    "en": "W-bottom",
+    "ja": "W底",
+    "ko": "W바닥"
+  },
+  "M頭": {
+    "en": "M-top",
+    "ja": "M天井",
+    "ko": "M천장"
+  },
+  "開盤": {
+    "en": "Open",
+    "ja": "始値",
+    "ko": "시가"
+  },
+  "最高": {
+    "en": "High",
+    "ja": "高値",
+    "ko": "고가"
+  },
+  "最低": {
+    "en": "Low",
+    "ja": "安値",
+    "ko": "저가"
+  },
+  "成交量": {
+    "en": "Volume",
+    "ja": "出来高",
+    "ko": "거래량"
+  },
+  "週K線": {
+    "en": "Weekly chart",
+    "ja": "週足チャート",
+    "ko": "주봉 차트"
+  },
+  "滾輪縮放、拖曳平移": {
+    "en": "Scroll to zoom, drag to pan",
+    "ja": "ホイールで拡大縮小、ドラッグで移動",
+    "ko": "휠로 확대/축소, 드래그로 이동"
+  },
+  "雙指縮放、左右拖曳": {
+    "en": "Pinch to zoom, drag to pan",
+    "ja": "ピンチで拡大縮小、左右にドラッグ",
+    "ko": "핀치로 확대/축소, 좌우로 드래그"
+  },
+  "還沒有週線資料，請稍候計算完成": {
+    "en": "No weekly data yet. Please wait for the calculation to finish.",
+    "ja": "週足データがまだありません。計算が終わるまでお待ちください",
+    "ko": "아직 주봉 데이터가 없습니다. 계산이 끝날 때까지 기다려 주세요"
+  },
+  "W底（雙底）": {
+    "en": "W-bottom (double bottom)",
+    "ja": "W底（ダブルボトム）",
+    "ko": "W바닥 (이중 바닥)"
+  },
+  "M頭（雙頂）": {
+    "en": "M-top (double top)",
+    "ja": "M天井（ダブルトップ）",
+    "ko": "M천장 (이중 천장)"
+  },
+  "底": {
+    "en": "Low",
+    "ja": "底",
+    "ko": "저점"
+  },
+  "頂": {
+    "en": "High",
+    "ja": "天井",
+    "ko": "고점"
+  },
+  "頸線": {
+    "en": "Neckline",
+    "ja": "ネックライン",
+    "ko": "넥라인"
+  },
+  "近 16 週出現兩個相近的低點（差距 5% 內、間隔 3 週以上），中間反彈 3% 以上，收盤突破中間高點（頸線）才確認。": {
+    "en": "Two similar lows within the last 16 weeks (within 5% of each other, at least 3 weeks apart), with a rebound of 3%+ in between. Confirmed only when the close breaks above the middle high (neckline).",
+    "ja": "直近16週に近い安値が2つ（差5%以内、間隔3週以上）あり、間に3%以上の反発があり、終値が中間の高値（ネックライン）を上抜けて初めて確定します。",
+    "ko": "최근 16주 내 비슷한 저점 두 개(차이 5% 이내, 간격 3주 이상)가 나타나고 그 사이 3% 이상 반등하며, 종가가 중간 고점(넥라인)을 돌파해야 확정됩니다."
+  },
+  "近 16 週出現兩個相近的高點（差距 5% 內、間隔 3 週以上），中間回撤 3% 以上，收盤跌破中間低點（頸線）才確認。": {
+    "en": "Two similar highs within the last 16 weeks (within 5% of each other, at least 3 weeks apart), with a pullback of 3%+ in between. Confirmed only when the close breaks below the middle low (neckline).",
+    "ja": "直近16週に近い高値が2つ（差5%以内、間隔3週以上）あり、間に3%以上の下落があり、終値が中間の安値（ネックライン）を下抜けて初めて確定します。",
+    "ko": "최근 16주 내 비슷한 고점 두 개(차이 5% 이내, 간격 3주 이상)가 나타나고 그 사이 3% 이상 하락하며, 종가가 중간 저점(넥라인)을 하회해야 확정됩니다."
+  },
+  "{n}月": {
+    "en": "M{n}",
+    "ja": "{n}月",
+    "ko": "{n}월"
+  },
+  "黃金交叉": {
+    "en": "Golden cross",
+    "ja": "ゴールデンクロス",
+    "ko": "골든크로스"
+  },
+  "死亡交叉": {
+    "en": "Death cross",
+    "ja": "デッドクロス",
+    "ko": "데드크로스"
+  },
+  "量": {
+    "en": "Vol",
+    "ja": "出来高",
+    "ko": "거래량"
+  },
+  "載入失敗": {
+    "en": "Failed to load",
+    "ja": "読み込みに失敗しました",
+    "ko": "불러오기 실패"
+  },
+  "這支股票沒有展望資料": {
+    "en": "No outlook data for this stock",
+    "ja": "この銘柄には見通しデータがありません",
+    "ko": "이 종목에는 전망 데이터가 없습니다"
+  },
+  "分析師預估股價（低 / 中 / 高）與目前股價": {
+    "en": "Analyst price estimates (low / mid / high) vs. current price",
+    "ja": "アナリスト予想株価（低 / 中 / 高）と現在の株価",
+    "ko": "애널리스트 예상 주가 (저 / 중 / 고)와 현재 주가"
+  },
+  "目前股價": {
+    "en": "Current price",
+    "ja": "現在の株価",
+    "ko": "현재 주가"
+  },
+  "目標均價": {
+    "en": "Avg. target price",
+    "ja": "平均目標株価",
+    "ko": "평균 목표가"
+  },
+  "分析師": {
+    "en": "Analysts",
+    "ja": "アナリスト",
+    "ko": "애널리스트"
+  },
+  "{n} 位": {
+    "en": "{n} analysts",
+    "ja": "{n}名",
+    "ko": "{n}명"
+  },
+  "預估本益比": {
+    "en": "Est. P/E",
+    "ja": "予想PER",
+    "ko": "예상 PER"
+  },
+  "今年 / 明年 EPS": {
+    "en": "EPS this year / next year",
+    "ja": "今年 / 来年のEPS",
+    "ko": "올해 / 내년 EPS"
+  },
+  "年度": {
+    "en": "Year",
+    "ja": "年度",
+    "ko": "연도"
+  },
+  "營收": {
+    "en": "Revenue",
+    "ja": "売上高",
+    "ko": "매출"
+  },
+  "毛利率": {
+    "en": "Gross margin",
+    "ja": "売上総利益率",
+    "ko": "매출총이익률"
+  },
+  "股價 低/中/高": {
+    "en": "Price low/mid/high",
+    "ja": "株価 低/中/高",
+    "ko": "주가 저/중/고"
+  },
+  "預估": {
+    "en": "Est.",
+    "ja": "予想",
+    "ko": "예상"
+  },
+  "營收單位：十億；本益比 = 目標價中間值 ÷ EPS 中間值": {
+    "en": "Revenue in billions; P/E = mid target price ÷ mid EPS",
+    "ja": "売上高の単位は10億、PER = 目標株価の中間値 ÷ EPSの中間値",
+    "ko": "매출 단위: 10억, PER = 목표가 중간값 ÷ EPS 중간값"
+  },
+  "實際": {
+    "en": "Actual",
+    "ja": "実績",
+    "ko": "실적"
+  },
+  "資料不足，無法分析季節性": {
+    "en": "Not enough data to analyze seasonality",
+    "ja": "データ不足のため季節性を分析できません",
+    "ko": "데이터가 부족해 계절성을 분석할 수 없습니다"
+  },
+  "近 5 年呈現明顯季節性：{list}": {
+    "en": "Clear seasonality over the last 5 years: {list}",
+    "ja": "直近5年で明確な季節性があります：{list}",
+    "ko": "최근 5년간 뚜렷한 계절성: {list}"
+  },
+  "{m}月（{pct}，{total} 年中 {n} 年收紅）": {
+    "en": "Month {m} ({pct}, up in {n} of {total} yrs)",
+    "ja": "{m}月（{pct}、{total}年中{n}年が上昇）",
+    "ko": "{m}월 ({pct}, {total}년 중 {n}년 상승)"
+  },
+  "{m}月（{pct}，{total} 年中 {n} 年收黑）": {
+    "en": "Month {m} ({pct}, down in {n} of {total} yrs)",
+    "ja": "{m}月（{pct}、{total}年中{n}年が下落）",
+    "ko": "{m}월 ({pct}, {total}년 중 {n}년 하락)"
+  },
+  "近 5 年無明顯季節性規律（沒有單月命中率達 80%）。相對較強：{best}；相對較弱：{worst}": {
+    "en": "No clear seasonal pattern over the last 5 years (no single month reached an 80% hit rate). Relatively strong: {best}; relatively weak: {worst}",
+    "ja": "直近5年で明確な季節性は見られません（単月の的中率80%に達した月なし）。相対的に強い月：{best}；弱い月：{worst}",
+    "ko": "최근 5년간 뚜렷한 계절성이 없습니다 (적중률 80%에 이른 달 없음). 상대적으로 강한 달: {best}; 약한 달: {worst}"
+  },
+  "資料不足": {
+    "en": "Not enough data",
+    "ja": "データ不足",
+    "ko": "데이터 부족"
+  },
+  "（今年）": {
+    "en": " (this year)",
+    "ja": "（今年）",
+    "ko": " (올해)"
+  },
+  "年初至今累計報酬（近 5 年 + 今年）": {
+    "en": "Year-to-date cumulative return (last 5 years + this year)",
+    "ja": "年初来の累計リターン（直近5年 + 今年）",
+    "ko": "연초 이후 누적 수익률 (최근 5년 + 올해)"
+  },
+  "月份": {
+    "en": "Month",
+    "ja": "月",
+    "ko": "월"
+  },
+  "平均": {
+    "en": "Avg",
+    "ja": "平均",
+    "ko": "평균"
+  },
+  "勝率": {
+    "en": "Win rate",
+    "ja": "勝率",
+    "ko": "승률"
+  },
+  "⭐ = 5 年中至少 4 年同方向且平均漲跌超過 1.5%": {
+    "en": "⭐ = same direction in at least 4 of 5 years and average move above 1.5%",
+    "ja": "⭐ = 5年中4年以上が同方向で、平均騰落が1.5%超",
+    "ko": "⭐ = 5년 중 4년 이상 같은 방향이며 평균 등락이 1.5% 초과"
+  },
+  "持倉明細": {
+    "en": "Holdings",
+    "ja": "保有明細",
+    "ko": "보유 내역"
+  },
+  "策略回測": {
+    "en": "Backtest",
+    "ja": "戦略バックテスト",
+    "ko": "전략 백테스트"
+  },
+  "未來展望": {
+    "en": "Outlook",
+    "ja": "今後の見通し",
+    "ko": "향후 전망"
+  },
+  "季節性": {
+    "en": "Seasonality",
+    "ja": "季節性",
+    "ko": "계절성"
+  },
+  "強力買進": {
+    "en": "Strong buy",
+    "ja": "強い買い",
+    "ko": "적극 매수"
+  },
+  "買進": {
+    "en": "Buy",
+    "ja": "買い",
+    "ko": "매수"
+  },
+  "持有": {
+    "en": "Hold",
+    "ja": "保有",
+    "ko": "보유"
+  },
+  "賣出": {
+    "en": "Sell",
+    "ja": "売り",
+    "ko": "매도"
+  },
+  "強力賣出": {
+    "en": "Strong sell",
+    "ja": "強い売り",
+    "ko": "적극 매도"
+  },
+  "帶寬收縮": {
+    "en": "Band squeeze",
+    "ja": "バンド収縮",
+    "ko": "밴드 수축"
+  },
+  "上軌走廊": {
+    "en": "Upper-band walk",
+    "ja": "上部バンド沿い",
+    "ko": "상단 밴드 추세"
+  },
+  "觸碰下軌": {
+    "en": "Lower-band touch",
+    "ja": "下部バンド接触",
+    "ko": "하단 밴드 터치"
+  },
+  "站穩中軌": {
+    "en": "Above midline",
+    "ja": "中心線の上",
+    "ko": "중심선 위"
+  },
+  "跌破中軌": {
+    "en": "Below midline",
+    "ja": "中心線割れ",
+    "ko": "중심선 하회"
+  },
+  "帶寬收縮 — 等突破方向": {
+    "en": "Band squeeze — wait for the breakout direction",
+    "ja": "バンド収縮 — ブレイク方向を待つ",
+    "ko": "밴드 수축 — 돌파 방향 대기"
+  },
+  "上下軌越來越窄 = 盤整蓄勢。突破上軌收紅 K → 做多；突破下軌收黑 K → 做空或出場。週K出現此訊號，通常能走 6～12 週。": {
+    "en": "Narrowing bands = consolidation building energy. Break above the upper band with a bullish candle → go long; break below the lower band with a bearish candle → go short or exit. On the weekly chart this signal usually lasts 6–12 weeks.",
+    "ja": "上下のバンドが狭まる＝保ち合いでエネルギーを蓄えている状態。上部バンドを陽線で上抜け → 買い、下部バンドを陰線で下抜け → 売りまたは手仕舞い。週足でこのシグナルが出ると、通常6〜12週続きます。",
+    "ko": "상하단 밴드가 좁아짐 = 횡보하며 에너지를 모으는 중. 상단 밴드를 양봉으로 돌파 → 매수, 하단 밴드를 음봉으로 이탈 → 매도 또는 청산. 주봉에서 이 신호가 나오면 보통 6~12주 이어집니다."
+  },
+  "上軌走廊 — 強勢不追空": {
+    "en": "Upper-band walk — strong, don't short",
+    "ja": "上部バンド沿い — 強気、売りは禁物",
+    "ko": "상단 밴드 추세 — 강세, 공매도 금지"
+  },
+  "價格貼著上軌一週週上去，這叫「走廊行情」，不要在這裡放空。等跌回中軌（MA20）才是相對好的回補買點。": {
+    "en": "Price hugging the upper band week after week is a \"walking the band\" trend — don't short here. Wait for a pullback to the midline (MA20) for a better re-entry point.",
+    "ja": "価格が上部バンドに沿って週ごとに上昇する「バンドウォーク」相場では、ここで売りを仕掛けないでください。中心線（MA20）まで戻ったところが比較的良い買い直しポイントです。",
+    "ko": "가격이 상단 밴드를 따라 매주 오르는 \"밴드 워크\" 장세에서는 여기서 공매도하지 마세요. 중심선(MA20)까지 되돌릴 때가 비교적 좋은 재진입 시점입니다."
+  },
+  "觸碰下軌 — 超賣反彈": {
+    "en": "Lower-band touch — oversold rebound",
+    "ja": "下部バンド接触 — 売られすぎからの反発",
+    "ko": "하단 밴드 터치 — 과매도 반등"
+  },
+  "週K打到下軌又拉回，代表買盤強力承接，是中期低點的重要訊號，搭配成交量縮更可靠。": {
+    "en": "A weekly candle that hits the lower band and bounces back shows strong buying support and is an important sign of a medium-term low; it is more reliable when volume shrinks.",
+    "ja": "週足が下部バンドに触れて戻すのは、買いが強く支えている証拠で、中期的な安値の重要なシグナルです。出来高の減少を伴うとより信頼できます。",
+    "ko": "주봉이 하단 밴드를 찍고 되돌아오면 매수세가 강하게 받쳐준다는 뜻으로, 중기 저점의 중요한 신호입니다. 거래량이 줄면 더 신뢰할 수 있습니다."
+  },
+  "站穩中軌 — 偏多操作": {
+    "en": "Holding above midline — bullish bias",
+    "ja": "中心線を維持 — 買い優勢",
+    "ko": "중심선 유지 — 매수 우위"
+  },
+  "站上中軌（MA20）= 偏多操作，許多大型股在週K中軌的支撐非常明顯。": {
+    "en": "Price above the midline (MA20) = bullish bias; many large caps show very clear support at the weekly midline.",
+    "ja": "中心線（MA20）の上 ＝ 買い優勢。多くの大型株で週足の中心線のサポートがはっきり見られます。",
+    "ko": "중심선(MA20) 위 = 매수 우위. 많은 대형주가 주봉 중심선에서 뚜렷한 지지를 보입니다."
+  },
+  "跌破中軌 — 減碼觀望": {
+    "en": "Below midline — reduce and wait",
+    "ja": "中心線割れ — 縮小して様子見",
+    "ko": "중심선 하회 — 비중 축소 후 관망"
+  },
+  "跌破中軌（MA20）= 減碼或觀望，需等待收盤回站中軌確認再進場。": {
+    "en": "Price below the midline (MA20) = reduce exposure or wait; re-enter only after a close back above the midline confirms.",
+    "ja": "中心線（MA20）割れ ＝ 縮小または様子見。終値が中心線を回復するのを確認してから再エントリーしてください。",
+    "ko": "중심선(MA20) 하회 = 비중 축소 또는 관망. 종가가 중심선을 회복하는 것을 확인한 뒤 재진입하세요."
+  },
+  "尚未出現明確雙頂結構": {
+    "en": "No clear double-top structure yet",
+    "ja": "明確なダブルトップはまだ現れていません",
+    "ko": "뚜렷한 이중 천장 구조가 아직 없습니다"
+  },
+  "尚未出現明確雙底結構": {
+    "en": "No clear double-bottom structure yet",
+    "ja": "明確なダブルボトムはまだ現れていません",
+    "ko": "뚜렷한 이중 바닥 구조가 아직 없습니다"
+  },
+  "頂部間距不足": {
+    "en": "Tops too close together",
+    "ja": "2つの天井の間隔が不足しています",
+    "ko": "두 천장 사이 간격이 부족합니다"
+  },
+  "底部間距不足": {
+    "en": "Bottoms too close together",
+    "ja": "2つの底の間隔が不足しています",
+    "ko": "두 바닥 사이 간격이 부족합니다"
+  },
+  "兩頂落差過大": {
+    "en": "The two tops differ too much",
+    "ja": "2つの天井の差が大きすぎます",
+    "ko": "두 천장의 차이가 너무 큽니다"
+  },
+  "兩底落差過大": {
+    "en": "The two bottoms differ too much",
+    "ja": "2つの底の差が大きすぎます",
+    "ko": "두 바닥의 차이가 너무 큽니다"
+  },
+  "中間回撤幅度不足": {
+    "en": "Pullback in between is too small",
+    "ja": "間の下落幅が不足しています",
+    "ko": "중간 하락폭이 부족합니다"
+  },
+  "中間反彈幅度不足": {
+    "en": "Rebound in between is too small",
+    "ja": "間の反発幅が不足しています",
+    "ko": "중간 반등폭이 부족합니다"
+  },
+  "已跌破頸線，M頭確認": {
+    "en": "Neckline broken — M-top confirmed",
+    "ja": "ネックライン割れ、M天井確定",
+    "ko": "넥라인 이탈, M천장 확정"
+  },
+  "已突破頸線，W底確認": {
+    "en": "Neckline broken — W-bottom confirmed",
+    "ja": "ネックライン突破、W底確定",
+    "ko": "넥라인 돌파, W바닥 확정"
+  },
+  "形成雙頂雛形，尚未跌破頸線": {
+    "en": "Double top forming; neckline not broken yet",
+    "ja": "ダブルトップの形成中、ネックライン割れはまだです",
+    "ko": "이중 천장 형성 중, 아직 넥라인 이탈 전"
+  },
+  "形成雙底雛形，尚未突破頸線": {
+    "en": "Double bottom forming; neckline not broken yet",
+    "ja": "ダブルボトムの形成中、ネックライン突破はまだです",
+    "ko": "이중 바닥 형성 중, 아직 넥라인 돌파 전"
+  },
+  "已在自選清單中": {
+    "en": "is already in your watchlist",
+    "ja": "はすでにウォッチリストにあります",
+    "ko": "은(는) 이미 관심 목록에 있습니다"
+  },
+  "已加入自選清單": {
+    "en": "added to your watchlist",
+    "ja": "をウォッチリストに追加しました",
+    "ko": "이(가) 관심 목록에 추가되었습니다"
+  },
+  "無法載入 {file}（HTTP {status}，{url}）": {
+    "en": "Cannot load {file} (HTTP {status}, {url})",
+    "ja": "{file} を読み込めません（HTTP {status}、{url}）",
+    "ko": "{file}을(를) 불러올 수 없습니다 (HTTP {status}, {url})"
+  },
+  "已載入 {n} 筆預設資產": {
+    "en": "Loaded {n} default assets",
+    "ja": "既定の資産を{n}件読み込みました",
+    "ko": "기본 자산 {n}건을 불러왔습니다"
+  },
+  "{count} 支中有 {n} 支重建失敗：{list}": {
+    "en": "{n} of {count} failed to rebuild: {list}",
+    "ja": "{count}件中{n}件の再構築に失敗：{list}",
+    "ko": "{count}개 중 {n}개 재구축 실패: {list}"
+  },
+  "已清除技術指標快取並重新計算 {n} 支股票": {
+    "en": "Cleared the indicator cache and recalculated {n} stocks",
+    "ja": "指標キャッシュを消去し、{n}銘柄を再計算しました",
+    "ko": "지표 캐시를 지우고 {n}개 종목을 다시 계산했습니다"
+  },
+  "已載入 {count} 支預設股票（{n} 支含範例交易記錄），正在更新資料...": {
+    "en": "Loaded {count} default stocks ({n} with sample trades). Updating data...",
+    "ja": "既定の銘柄を{count}件読み込みました（うち{n}件はサンプル取引付き）。データを更新中...",
+    "ko": "기본 종목 {count}개를 불러왔습니다 (샘플 거래 포함 {n}개). 데이터 업데이트 중..."
+  },
+  "已載入 {count} 支範例股票（各含1筆交易記錄），正在更新資料...": {
+    "en": "Loaded {count} sample stocks (1 trade each). Updating data...",
+    "ja": "サンプル銘柄を{count}件読み込みました（各1件の取引記録付き）。データを更新中...",
+    "ko": "샘플 종목 {count}개를 불러왔습니다 (각 거래 기록 1건 포함). 데이터 업데이트 중..."
+  },
+  "處理中，請稍候…": {
+    "en": "Working… please wait",
+    "ja": "処理中です。しばらくお待ちください…",
+    "ko": "처리 중입니다. 잠시만 기다려 주세요…"
+  },
+  "處理中…": {
+    "en": "Working…",
+    "ja": "処理中…",
+    "ko": "처리 중…"
+  },
+  "失敗": {
+    "en": " failed",
+    "ja": "に失敗",
+    "ko": " 실패"
+  },
+  "開發者工具": {
+    "en": "Developer tools",
+    "ja": "開発者ツール",
+    "ko": "개발자 도구"
+  },
+  "返回首頁": {
+    "en": "Back to home",
+    "ja": "ホームに戻る",
+    "ko": "홈으로"
+  },
+  "重建所有技術指標（KDJ/RSI）": {
+    "en": "Rebuild all indicators (KDJ/RSI)",
+    "ja": "すべての指標を再構築（KDJ/RSI）",
+    "ko": "모든 지표 재구축 (KDJ/RSI)"
+  },
+  "重建技術指標": {
+    "en": "Rebuild indicators",
+    "ja": "指標の再構築",
+    "ko": "지표 재구축"
+  },
+  "這將清除所有股票的 KDJ/RSI 快取，並重新從完整歷史資料計算。\n\n適用情況：KDJ/RSI 數值看起來與其他裝置不一致時。\n\n過程需要數分鐘，確定要繼續嗎？": {
+    "en": "This clears the KDJ/RSI cache for all stocks and recalculates from the full history.\n\nUse it when KDJ/RSI values look inconsistent with other devices.\n\nIt takes a few minutes. Continue?",
+    "ja": "すべての銘柄のKDJ/RSIキャッシュを消去し、全履歴から再計算します。\n\n他の端末とKDJ/RSIの値が一致しないときに使用してください。\n\n数分かかります。続行しますか？",
+    "ko": "모든 종목의 KDJ/RSI 캐시를 지우고 전체 이력으로 다시 계산합니다.\n\n다른 기기와 KDJ/RSI 값이 다르게 보일 때 사용하세요.\n\n몇 분 걸립니다. 계속할까요?"
+  },
+  "載入預設股票清單1（含範例交易）": {
+    "en": "Load default stock list 1 (with sample trades)",
+    "ja": "既定の銘柄リスト1を読み込む（サンプル取引付き）",
+    "ko": "기본 종목 목록 1 불러오기 (샘플 거래 포함)"
+  },
+  "這將會清除您目前的股票清單，並載入預設股票清單1及範例交易記錄。確定要繼續嗎？": {
+    "en": "This clears your current stock list and loads default stock list 1 with sample trade records. Continue?",
+    "ja": "現在の銘柄リストを消去し、既定の銘柄リスト1とサンプル取引記録を読み込みます。続行しますか？",
+    "ko": "현재 종목 목록을 지우고 기본 종목 목록 1과 샘플 거래 기록을 불러옵니다. 계속할까요?"
+  },
+  "載入預設股票清單2（含範例交易）": {
+    "en": "Load default stock list 2 (with sample trades)",
+    "ja": "既定の銘柄リスト2を読み込む（サンプル取引付き）",
+    "ko": "기본 종목 목록 2 불러오기 (샘플 거래 포함)"
+  },
+  "這將會清除您目前的股票清單，並載入預設股票清單2及範例交易記錄。確定要繼續嗎？": {
+    "en": "This clears your current stock list and loads default stock list 2 with sample trade records. Continue?",
+    "ja": "現在の銘柄リストを消去し、既定の銘柄リスト2とサンプル取引記録を読み込みます。続行しますか？",
+    "ko": "현재 종목 목록을 지우고 기본 종목 목록 2와 샘플 거래 기록을 불러옵니다. 계속할까요?"
+  },
+  "載入預設資產清單1": {
+    "en": "Load default asset list 1",
+    "ja": "既定の資産リスト1を読み込む",
+    "ko": "기본 자산 목록 1 불러오기"
+  },
+  "這將會清除您目前的資產清單，並載入預設資產清單1。確定要繼續嗎？": {
+    "en": "This clears your current asset list and loads default asset list 1. Continue?",
+    "ja": "現在の資産リストを消去し、既定の資産リスト1を読み込みます。続行しますか？",
+    "ko": "현재 자산 목록을 지우고 기본 자산 목록 1을 불러옵니다. 계속할까요?"
+  },
+  "載入預設資產清單2": {
+    "en": "Load default asset list 2",
+    "ja": "既定の資産リスト2を読み込む",
+    "ko": "기본 자산 목록 2 불러오기"
+  },
+  "這將會清除您目前的資產清單，並載入預設資產清單2。確定要繼續嗎？": {
+    "en": "This clears your current asset list and loads default asset list 2. Continue?",
+    "ja": "現在の資産リストを消去し、既定の資産リスト2を読み込みます。続行しますか？",
+    "ko": "현재 자산 목록을 지우고 기본 자산 목록 2를 불러옵니다. 계속할까요?"
+  },
+  "資產負債走勢": {
+    "en": "Assets & liabilities trend",
+    "ja": "資産・負債の推移",
+    "ko": "자산·부채 추이"
+  },
+  "近6個月": {
+    "en": "Last 6 months",
+    "ja": "直近6か月",
+    "ko": "최근 6개월"
+  },
+  "資產配置": {
+    "en": "Asset allocation",
+    "ja": "資産配分",
+    "ko": "자산 배분"
+  },
+  "資產分類金額": {
+    "en": "Amount by asset class",
+    "ja": "資産クラス別金額",
+    "ko": "자산 분류별 금액"
+  },
+  "資產配置趨勢（近6個月）": {
+    "en": "Allocation trend (last 6 months)",
+    "ja": "資産配分の推移（直近6か月）",
+    "ko": "자산 배분 추이 (최근 6개월)"
+  },
+  "歷年資產負債結算": {
+    "en": "Yearly assets & liabilities",
+    "ja": "年別の資産・負債決算",
+    "ko": "연도별 자산·부채 결산"
+  },
+  "淨資產": {
+    "en": "Net worth",
+    "ja": "純資産",
+    "ko": "순자산"
+  },
+  "負債率": {
+    "en": "Debt ratio",
+    "ja": "負債比率",
+    "ko": "부채 비율"
+  },
+  "負債": {
+    "en": "Liabilities",
+    "ja": "負債",
+    "ko": "부채"
+  },
+  "$ {n} 元": {
+    "en": "$ {n}",
+    "ja": "$ {n}",
+    "ko": "$ {n}"
+  },
+  "總資產": {
+    "en": "Total assets",
+    "ja": "総資産",
+    "ko": "총자산"
+  },
+  "總負債": {
+    "en": "Total liabilities",
+    "ja": "総負債",
+    "ko": "총부채"
+  },
+  "已賣價差": {
+    "en": "Realized gain",
+    "ja": "実現値幅",
+    "ko": "실현 시세차익"
+  },
+  "已結算股利": {
+    "en": "Settled dividends",
+    "ja": "精算済み配当",
+    "ko": "정산된 배당"
+  },
+  "未賣價差": {
+    "en": "Unrealized gain",
+    "ja": "未実現値幅",
+    "ko": "미실현 시세차익"
+  },
+  "股票本金": {
+    "en": "Stock principal",
+    "ja": "株式元本",
+    "ko": "주식 원금"
+  },
+  "手動資產": {
+    "en": "Manual assets",
+    "ja": "手動資産",
+    "ko": "수동 자산"
+  },
+  "{n} 年": {
+    "en": "{n}",
+    "ja": "{n}年",
+    "ko": "{n}년"
+  },
+  "累計資產明細": {
+    "en": "Total assets breakdown",
+    "ja": "累計資産の明細",
+    "ko": "누적 자산 내역"
+  },
+  "持有股票": {
+    "en": "Stock holdings",
+    "ja": "保有株式",
+    "ko": "보유 주식"
+  },
+  "小計": {
+    "en": "Subtotal",
+    "ja": "小計",
+    "ko": "소계"
+  },
+  "未命名": {
+    "en": "Unnamed",
+    "ja": "名称未設定",
+    "ko": "이름 없음"
+  },
+  "尚未添加任何資產": {
+    "en": "No assets added yet",
+    "ja": "資産がまだ追加されていません",
+    "ko": "추가된 자산이 없습니다"
+  },
+  "尚未添加任何負債": {
+    "en": "No liabilities added yet",
+    "ja": "負債がまだ追加されていません",
+    "ko": "추가된 부채가 없습니다"
+  },
+  "明細": {
+    "en": "Details",
+    "ja": "明細",
+    "ko": "내역"
+  },
+  "變動歷史": {
+    "en": "Change history",
+    "ja": "変動履歴",
+    "ko": "변동 내역"
+  },
+  "尚無變動記錄": {
+    "en": "No change records yet",
+    "ja": "変動記録はまだありません",
+    "ko": "변동 기록이 없습니다"
+  },
+  "計算機": {
+    "en": "Calculator",
+    "ja": "電卓",
+    "ko": "계산기"
+  },
+  "負債金額": {
+    "en": "Liability amount",
+    "ja": "負債額",
+    "ko": "부채 금액"
+  },
+  "資產金額": {
+    "en": "Asset amount",
+    "ja": "資産額",
+    "ko": "자산 금액"
+  },
+  "金額或算式": {
+    "en": "Amount or expression",
+    "ja": "金額または計算式",
+    "ko": "금액 또는 수식"
+  },
+  "完成": {
+    "en": "Done",
+    "ja": "完了",
+    "ko": "완료"
+  },
+  "算式有誤": {
+    "en": "Invalid expression",
+    "ja": "計算式が正しくありません",
+    "ko": "수식이 올바르지 않습니다"
+  },
+  "資產屬性": {
+    "en": "Asset type",
+    "ja": "資産の属性",
+    "ko": "자산 속성"
+  },
+  "確定要刪除「{name}」嗎？": {
+    "en": "Delete \"{name}\"?",
+    "ja": "「{name}」を削除しますか？",
+    "ko": "\"{name}\"을(를) 삭제할까요?"
+  },
+  "屬性": {
+    "en": "Type",
+    "ja": "属性",
+    "ko": "속성"
+  },
+  "自動同步自持股": {
+    "en": "Auto-synced from your holdings",
+    "ja": "保有株式から自動同期",
+    "ko": "보유 종목에서 자동 동기화"
+  },
+  "重做": {
+    "en": "Redo",
+    "ja": "やり直し",
+    "ko": "다시 실행"
+  },
+  "現金": {
+    "en": "Cash",
+    "ja": "現金",
+    "ko": "현금"
+  },
+  "無（不計入圓餅圖）": {
+    "en": "None (excluded from pie chart)",
+    "ja": "なし（円グラフに含めない）",
+    "ko": "없음 (원형 차트에서 제외)"
+  },
+  "切換→損益金額": {
+    "en": "Switch → P&L amount",
+    "ja": "切替 → 損益額",
+    "ko": "전환 → 손익 금액"
+  },
+  "切換→報酬率": {
+    "en": "Switch → return",
+    "ja": "切替 → リターン",
+    "ko": "전환 → 수익률"
+  },
+  "手動修改": {
+    "en": "Manual edit",
+    "ja": "手動修正",
+    "ko": "수동 수정"
+  },
+  "收入": {
+    "en": "Income",
+    "ja": "収入",
+    "ko": "수입"
+  },
+  "支出": {
+    "en": "Expense",
+    "ja": "支出",
+    "ko": "지출"
+  },
+  "轉帳": {
+    "en": "Transfer",
+    "ja": "振替",
+    "ko": "이체"
+  },
+  "初始載入": {
+    "en": "Initial load",
+    "ja": "初回読み込み",
+    "ko": "초기 로드"
+  },
+  "刪除負債": {
+    "en": "Delete liability",
+    "ja": "負債を削除",
+    "ko": "부채 삭제"
+  },
+  "刪除資產": {
+    "en": "Delete asset",
+    "ja": "資産を削除",
+    "ko": "자산 삭제"
+  },
+  "我的負債": {
+    "en": "My liabilities",
+    "ja": "私の負債",
+    "ko": "내 부채"
+  },
+  "我的資產": {
+    "en": "My assets",
+    "ja": "私の資産",
+    "ko": "내 자산"
+  },
+  "新增負債": {
+    "en": "Add liability",
+    "ja": "負債を追加",
+    "ko": "부채 추가"
+  },
+  "新增資產": {
+    "en": "Add asset",
+    "ja": "資産を追加",
+    "ko": "자산 추가"
+  },
+  "手動修改金額": {
+    "en": "Amount edited manually",
+    "ja": "金額を手動で修正",
+    "ko": "금액 수동 수정"
+  }
+}

@@ -3,16 +3,16 @@
 // 手機版照 iKDx；容器 ≥720px 時波段卡片 2×2、兩張圖並排、表格加寬。
 import { useCss, openView, embedView } from './shell.js';
 import * as store from '../store.js';
-import { esc, isDark } from '../util.js';
+import { esc, isDark, tn, t } from '../util.js';
 import { dayjs, loadChart } from '../libs/chart-lib.js';
 import { createRateLookup } from '../workers/utils/exchange-rate.js';
 
 useCss('./holding.css');
 
 export function open(stockId, opts = {}) {
-    const name = String(opts.stockName ?? store.get(stockId)?.name ?? '').trim();
+    const name = tn(String(opts.stockName ?? store.get(stockId)?.name ?? '').trim());
     return openView({
-        title: name ? `${name} - 持倉明細` : '持倉明細',
+        title: name ? `${name} - ${t('持倉明細')}` : t('持倉明細'),
         variant: 'dialog',
         size: 'lg',
         render: (body, api) => render(body, api, stockId, opts),
@@ -45,14 +45,16 @@ const fmtShares = (v) => parseFloat(Number(v).toFixed(3)).toString();
 function formatMonthTick(value) {
     const date = dayjs(value);
     if (!date.isValid()) return '';
-    return date.month() === 0 ? `${date.year()}` : `${date.month() + 1}月`;
+    return date.month() === 0 ? `${date.year()}` : t('{n}月', { n: date.month() + 1 });
 }
 function formatYearTick(value) {
     const date = dayjs(value);
     if (!date.isValid()) return '';
     return `${date.year()}`;
 }
-const wanTick = (v) => (Math.abs(v) >= 10000 ? `${(v / 10000).toFixed(0)}萬` : v.toLocaleString());
+const wanTick = (v) => (Math.abs(v) >= 10000 ? t('{n}萬', { n: (v / 10000).toFixed(0) }) : v.toLocaleString());
+const yuan = (n) => t('$ {n} 元', { n });
+const shareText = (n) => t('{n} 股', { n });
 
 // DecimalText（shrink-unit）：尾端 % 單位縮小
 function decimalText(text) {
@@ -349,13 +351,13 @@ function compute(p) {
     m.stats = {
         returnRate: typeof rate === 'number' ? `${rate.toFixed(2)}%` : '-',
         returnRateClass: typeof rate === 'number' ? (rate >= 0 ? 'positive' : 'negative') : '',
-        profit: typeof profit === 'number' ? `$ ${profit >= 0 ? '+' : ''}${profit.toLocaleString()} 元` : '-',
+        profit: typeof profit === 'number' ? yuan(`${profit >= 0 ? '+' : ''}${profit.toLocaleString()}`) : '-',
         profitClass: typeof profit === 'number' ? (profit >= 0 ? 'positive' : 'negative') : '',
         avgCost: typeof hs.avgCostPrice === 'number' && isFinite(hs.avgCostPrice) ? formatPrice(hs.avgCostPrice) : '-',
         lastPrice: typeof hs.lastPrice === 'number' ? `${hs.lastPrice}` : '-',
-        totalCost: hs.totalCost ? `$ ${hs.totalCost.toLocaleString()} 元` : '-',
-        marketValue: typeof hs.marketValue === 'number' ? `$ ${hs.marketValue.toLocaleString()} 元` : '-',
-        totalShares: hs.totalShares ? `${fmtShares(hs.totalShares)} 股` : '-',
+        totalCost: hs.totalCost ? yuan(hs.totalCost.toLocaleString()) : '-',
+        marketValue: typeof hs.marketValue === 'number' ? yuan(hs.marketValue.toLocaleString()) : '-',
+        totalShares: hs.totalShares ? shareText(fmtShares(hs.totalShares)) : '-',
     };
 
     // 買進明細（日期新到舊，逐筆報酬率 = (現價 - 買價) / 買價）
@@ -384,13 +386,13 @@ function compute(p) {
         const pf = tRev - tCost;
         const rr = tCost > 0 ? (pf / tCost) * 100 : 0;
         m.historyStats = {
-            profit: `$ ${pf >= 0 ? '+' : ''}${Math.round(pf).toLocaleString()} 元`,
+            profit: yuan(`${pf >= 0 ? '+' : ''}${Math.round(pf).toLocaleString()}`),
             profitClass: pf >= 0 ? 'positive' : 'negative',
             returnRate: `${rr.toFixed(2)}%`,
             returnRateClass: rr >= 0 ? 'positive' : 'negative',
-            totalCost: `$ ${Math.round(tCost).toLocaleString()} 元`,
-            totalRevenue: `$ ${Math.round(tRev).toLocaleString()} 元`,
-            totalShares: `${fmtShares(tShares)} 股`,
+            totalCost: yuan(Math.round(tCost).toLocaleString()),
+            totalRevenue: yuan(Math.round(tRev).toLocaleString()),
+            totalShares: shareText(fmtShares(tShares)),
         };
         const sorted = history
             .filter((it) => it.date)
@@ -443,23 +445,23 @@ const SERIES = [
 const checkboxes = (group, show) =>
     `<div class="trend-radio-group">${SERIES.map(
         (s) =>
-            `<label class="hold-cb" style="--cb:${s.color}"><input type="checkbox" data-cb="${group}:${s.key}"${show[s.key] ? ' checked' : ''}><span class="hold-cb-icon"></span><span class="hold-cb-label"><span class="trend-label ${s.cls}">${s.label}</span></span></label>`
+            `<label class="hold-cb" style="--cb:${s.color}"><input type="checkbox" data-cb="${group}:${s.key}"${show[s.key] ? ' checked' : ''}><span class="hold-cb-icon"></span><span class="hold-cb-label"><span class="trend-label ${s.cls}">${t(s.label)}</span></span></label>`
     ).join('')}</div>`;
 
 function waveHtml(m) {
     const card = (label, value, cls, sub) =>
         `<div class="wave-card"><div class="wave-card-top"><span class="wave-card-label">${label}</span><span class="wave-card-value ${cls}">${value}</span></div><div class="wave-card-sub">${sub}</div></div>`;
     const seg = (w) => `${esc(w.startDate)}（${w.startPrice}） → ${esc(w.extremeDate)}（${w.extremePrice}）`;
-    const tag = (w) => (w.ongoing ? '<span class="wave-ongoing-tag">（進行中）</span>' : '');
+    const tag = (w) => (w.ongoing ? `<span class="wave-ongoing-tag">${t('（進行中）')}</span>` : '');
     const cards = [];
-    if (m.maxDD) cards.push(card('歷史最大跌幅', `-${m.maxDD.pct}%`, 'negative', `${esc(m.maxDD.peakDate)}（${m.maxDD.peakPrice}） → ${esc(m.maxDD.troughDate)}（${m.maxDD.troughPrice}）`));
-    if (m.lastDown) cards.push(card(`此波跌幅${tag(m.lastDown)}`, `-${m.lastDown.pct}%`, 'negative', seg(m.lastDown)));
-    if (m.lastUp) cards.push(card(`此波漲幅${tag(m.lastUp)}`, `+${m.lastUp.pct}%`, 'positive', seg(m.lastUp)));
+    if (m.maxDD) cards.push(card(t('歷史最大跌幅'), `-${m.maxDD.pct}%`, 'negative', `${esc(m.maxDD.peakDate)}（${m.maxDD.peakPrice}） → ${esc(m.maxDD.troughDate)}（${m.maxDD.troughPrice}）`));
+    if (m.lastDown) cards.push(card(`${t('此波跌幅')}${tag(m.lastDown)}`, `-${m.lastDown.pct}%`, 'negative', seg(m.lastDown)));
+    if (m.lastUp) cards.push(card(`${t('此波漲幅')}${tag(m.lastUp)}`, `+${m.lastUp.pct}%`, 'positive', seg(m.lastUp)));
     if (m.lastBuy)
         cards.push(
-            card('加碼位置提示', m.lastBuy.label, `tier-badge ${m.lastBuy.class}`, `最近一次買進 ${esc(m.lastBuy.buyDate)}（${m.lastBuy.buyPrice}） ── 位於歷史最大跌幅區間第 ${m.lastBuy.percentile} 百分位`)
+            card(t('加碼位置提示'), t(m.lastBuy.label), `tier-badge ${m.lastBuy.class}`, t('最近一次買進 {date}（{price}） ── 位於歷史最大跌幅區間第 {pct} 百分位', { date: esc(m.lastBuy.buyDate), price: m.lastBuy.buyPrice, pct: m.lastBuy.percentile }))
         );
-    return `<div class="wave-analysis-section"><div class="wave-section-title">波段分析</div><div class="wave-cards">${cards.join('')}</div></div>`;
+    return `<div class="wave-analysis-section"><div class="wave-section-title">${t('波段分析')}</div><div class="wave-cards">${cards.join('')}</div></div>`;
 }
 
 const statCell = (label, value) => `<div class="stats-cell"><span class="sc-label">${label}</span><span class="sc-value">${value}</span></div>`;
@@ -471,9 +473,9 @@ function currentHtml(m, ui) {
         .map(
             (r, i) => `<div class="table-row${i % 2 === 0 ? ' row-even' : ''}">
               <span class="td-date">${r.date}</span>
-              <span class="td-action"><span class="action-badge action-buy">買</span></span>
-              <span class="td-val">${r.price}${r.price !== '-' ? '<span class="unit-text"> 元</span>' : ''}</span>
-              <span class="td-val">${r.shares}${r.shares !== '-' ? '<span class="unit-text"> 股</span>' : ''}</span>
+              <span class="td-action"><span class="action-badge action-buy">${t('買')}</span></span>
+              <span class="td-val">${r.price}${r.price !== '-' ? `<span class="unit-text"> ${t('元')}</span>` : ''}</span>
+              <span class="td-val">${r.shares}${r.shares !== '-' ? `<span class="unit-text"> ${t('股')}</span>` : ''}</span>
               <span class="td-val td-rate ${r.rateClass}">${decimalText(r.rate)}</span>
             </div>`
         )
@@ -484,7 +486,7 @@ function currentHtml(m, ui) {
             m.trendData
                 ? `<div class="trend-chart-section">
             <div class="trend-chart-header">
-              <span class="trend-chart-title">市值、本金、價差走勢<span class="trend-date-range"></span></span>
+              <span class="trend-chart-title">${t('市值、本金、價差走勢')}<span class="trend-date-range"></span></span>
               ${checkboxes('trend', ui.trend)}
             </div>
             <div class="trend-chart-canvas-wrap" data-trend-wrap><canvas data-chart="trend"></canvas></div>
@@ -494,14 +496,14 @@ function currentHtml(m, ui) {
         <div class="chart-section chart-sticky"><div class="cost-canvas-wrap"><canvas data-chart="cost"></canvas></div></div>
       </div>
       <div class="stats-section">
-        <div class="stats-highlight-row">${highlight('報酬率', s.returnRate, s.returnRateClass)}${highlight('損益', s.profit, s.profitClass)}</div>
+        <div class="stats-highlight-row">${highlight(t('報酬率'), s.returnRate, s.returnRateClass)}${highlight(t('損益'), s.profit, s.profitClass)}</div>
         <div class="stats-grid">
-          ${statCell('成本價', s.avgCost)}${statCell('現價', s.lastPrice)}${statCell('本金', s.totalCost)}${statCell('市值', s.marketValue)}${statCell('累積股數', s.totalShares)}
+          ${statCell(t('成本價'), s.avgCost)}${statCell(t('現價'), s.lastPrice)}${statCell(t('本金'), s.totalCost)}${statCell(t('市值'), s.marketValue)}${statCell(t('累積股數'), s.totalShares)}
         </div>
       </div>
       <div class="table-section holding-table">
-        <div class="table-header-row"><span class="th-date">日期</span><span class="th-action">買/賣</span><span class="th-val">價格</span><span class="th-val">股數</span><span class="th-val th-rate">報酬率</span></div>
-        <div class="table-body">${rows || '<div class="no-data">暫無資料</div>'}</div>
+        <div class="table-header-row"><span class="th-date">${t('日期')}</span><span class="th-action">${t('買/賣')}</span><span class="th-val">${t('價格')}</span><span class="th-val">${t('股數')}</span><span class="th-val th-rate">${t('報酬率')}</span></div>
+        <div class="table-body">${rows || `<div class="no-data">${t('暫無資料')}</div>`}</div>
       </div>`;
 }
 
@@ -511,28 +513,28 @@ function historyHtml(m, ui) {
         .map(
             (r, i) => `<div class="table-row${i % 2 === 0 ? ' row-even' : ''}">
               <span class="td-date">${r.date}</span>
-              <span class="td-val">${r.price}<span class="unit-text"> 元</span></span>
-              <span class="td-val">${r.shares}<span class="unit-text"> 股</span></span>
+              <span class="td-val">${r.price}<span class="unit-text"> ${t('元')}</span></span>
+              <span class="td-val">${r.shares}<span class="unit-text"> ${t('股')}</span></span>
               <span class="td-val ${r.profitClass}">${r.profit}</span>
             </div>`
         )
         .join('');
     return `<div class="history-view">
       <div class="stats-section">
-        <div class="stats-highlight-row">${highlight('已實現損益', h.profit, h.profitClass)}${highlight('報酬率', h.returnRate, h.returnRateClass)}</div>
-        <div class="stats-grid">${statCell('總成本', h.totalCost)}${statCell('總收入', h.totalRevenue)}${statCell('已賣股數', h.totalShares)}</div>
+        <div class="stats-highlight-row">${highlight(t('已實現損益'), h.profit, h.profitClass)}${highlight(t('報酬率'), h.returnRate, h.returnRateClass)}</div>
+        <div class="stats-grid">${statCell(t('總成本'), h.totalCost)}${statCell(t('總收入'), h.totalRevenue)}${statCell(t('已賣股數'), h.totalShares)}</div>
       </div>
       ${
           m.historyTrend
               ? `<div class="trend-chart-section">
-          <div class="trend-chart-header"><span class="trend-chart-title">累計市值、本金、價差趨勢</span>${checkboxes('hist', ui.hist)}</div>
+          <div class="trend-chart-header"><span class="trend-chart-title">${t('累計市值、本金、價差趨勢')}</span>${checkboxes('hist', ui.hist)}</div>
           <div class="trend-chart-canvas-wrap"><canvas data-chart="hist"></canvas></div>
         </div>`
               : ''
       }
       <div class="table-section">
-        <div class="table-header-row hist-header-row"><span class="th-date">日期</span><span class="th-val">賣價</span><span class="th-val">股數</span><span class="th-val">損益</span></div>
-        <div class="table-body">${rows || '<div class="no-data">暫無賣出記錄</div>'}</div>
+        <div class="table-header-row hist-header-row"><span class="th-date">${t('日期')}</span><span class="th-val">${t('賣價')}</span><span class="th-val">${t('股數')}</span><span class="th-val">${t('損益')}</span></div>
+        <div class="table-body">${rows || `<div class="no-data">${t('暫無賣出記錄')}</div>`}</div>
       </div>
     </div>`;
 }
@@ -542,8 +544,8 @@ function pageHtml(m, ui) {
     return `${
         m.hasHist
             ? `<div class="holding-view-toggle">
-          <button type="button" class="hvt-btn${mode === 'current' ? ' active' : ''}" data-mode="current"${m.hasPos ? '' : ' disabled'}>目前持倉</button>
-          <button type="button" class="hvt-btn${mode === 'history' ? ' active' : ''}" data-mode="history">賣出記錄</button>
+          <button type="button" class="hvt-btn${mode === 'current' ? ' active' : ''}" data-mode="current"${m.hasPos ? '' : ' disabled'}>${t('目前持倉')}</button>
+          <button type="button" class="hvt-btn${mode === 'history' ? ' active' : ''}" data-mode="history">${t('賣出記錄')}</button>
         </div>`
             : ''
     }
@@ -553,7 +555,7 @@ function pageHtml(m, ui) {
           mode === 'current'
               ? m.hasPos
                   ? currentHtml(m, ui)
-                  : '<div class="empty-holding-state"><div class="empty-holding-title">目前無持倉</div><div class="empty-holding-desc">尚未建立可顯示的持倉成本、市值與買進明細。</div></div>'
+                  : `<div class="empty-holding-state"><div class="empty-holding-title">${t('目前無持倉')}</div><div class="empty-holding-desc">${t('尚未建立可顯示的持倉成本、市值與買進明細。')}</div></div>`
               : ''
       }
       ${mode === 'history' ? historyHtml(m, ui) : ''}
@@ -573,13 +575,13 @@ function trendTooltip(dark) {
                 const d = dayjs(items[0]?.parsed?.x);
                 return d.isValid() ? d.format('YYYY/M/D') : '';
             },
-            label: (c) => `${c.dataset.label}: ${c.parsed.y.toLocaleString('zh-TW')} 元`,
+            label: (c) => `${c.dataset.label}: ${t('{n} 元', { n: c.parsed.y.toLocaleString('zh-TW') })}`,
         },
     };
 }
 function trendDatasets(data, show, pointRadius, pointHoverRadius) {
     return SERIES.filter((s) => show[s.key]).map((s) => ({
-        label: s.label,
+        label: t(s.label),
         data: data.labels.map((x, i) => ({ x, y: data[s.field][i] })),
         borderColor: s.color,
         backgroundColor: s.bg,
@@ -610,7 +612,7 @@ const TREND_MAX_VISIBLE = 520;
 async function render(body, api, stockId, opts) {
     const root = document.createElement('div');
     root.className = `ikx-hold${api.embedded ? ' is-embedded' : ''}`;
-    root.innerHTML = '<div class="no-data hold-loading">載入中…</div>';
+    root.innerHTML = `<div class="no-data hold-loading">${t('載入中…')}</div>`;
     body.appendChild(root);
 
     const ui = {
@@ -840,7 +842,7 @@ async function render(body, api, stockId, opts) {
             data: {
                 datasets: [
                     {
-                        label: '股價',
+                        label: t('股價'),
                         data: priceData,
                         borderColor: dark ? 'rgba(255,255,255,0.75)' : 'rgba(100,100,100,0.65)',
                         backgroundColor: dark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)',
@@ -852,7 +854,7 @@ async function render(body, api, stockId, opts) {
                     },
                     costPoints.length > 0
                         ? {
-                              label: '平均成本',
+                              label: t('平均成本'),
                               data: costSeries,
                               borderColor: '#409eff',
                               backgroundColor: 'rgba(64,158,255,0.25)',
@@ -887,7 +889,7 @@ async function render(body, api, stockId, opts) {
                         padding: 8,
                         callbacks: {
                             title: (c) => dayjs(c[0]?.parsed?.x).format('YYYY-MM-DD'),
-                            label: (c) => `${c.dataset.label}: ${c.parsed.y?.toFixed(2)} 元`,
+                            label: (c) => `${c.dataset.label}: ${t('{n} 元', { n: c.parsed.y?.toFixed(2) })}`,
                         },
                     },
                 },
@@ -949,7 +951,7 @@ async function render(body, api, stockId, opts) {
         if (!alive) return;
         if (!p) {
             destroyCharts();
-            root.innerHTML = '<div class="no-data hold-loading">找不到這檔股票</div>';
+            root.innerHTML = `<div class="no-data hold-loading">${t('找不到這檔股票')}</div>`;
             return;
         }
         const last = p.daily[p.daily.length - 1];

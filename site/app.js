@@ -4551,18 +4551,19 @@
                 pct = q ? q.pct : 0;
             const mood =
                 pct >= 0.15
-                    ? `📈 大盤 +${pct.toFixed(2)}%：居民高舉雙手歡呼、蹦蹦跳跳！`
+                    ? $t('📈 大盤 +{pct}%：居民高舉雙手歡呼、蹦蹦跳跳！', { pct: pct.toFixed(2) })
                     : pct <= -0.15
                       ? d.look && d.look.iso
-                          ? `📉 大盤 ${pct.toFixed(2)}%：居民垂頭喪氣、唉聲嘆氣。`
-                          : `📉 大盤 ${pct.toFixed(2)}%：居民垂頭喪氣，邊哭邊擦眼淚。`
-                      : '➖ 大盤平盤：居民悠閒散步，偶爾揮揮手。';
+                          ? $t('📉 大盤 {pct}%：居民垂頭喪氣、唉聲嘆氣。', { pct: pct.toFixed(2) })
+                          : $t('📉 大盤 {pct}%：居民垂頭喪氣，邊哭邊擦眼淚。', { pct: pct.toFixed(2) })
+                      : $t('➖ 大盤平盤：居民悠閒散步，偶爾揮揮手。');
             const outfit = (window.FOLK_OUTFITS || {})[d.market];
             return {
                 iconHtml: m ? flagHtml(m.flag) : '🧑',
-                title: `${m ? m.short || m.zh : ''}居民`,
+                title: $t('{name}居民', { name: m ? m.short || m.zh : '' }),
                 kind: '人物文化',
-                desc: outfit ? `穿著${outfit}。他們會隨該國主要指數的漲跌有不同反應。` : '會隨該國主要指數的漲跌有不同反應。',
+                desc: outfit ? $t('穿著{outfit}。他們會隨該國主要指數的漲跌有不同反應。', { outfit: $t(outfit) }) : $t('會隨該國主要指數的漲跌有不同反應。'),
+                tr: true,
                 mood,
             };
         }
@@ -4588,9 +4589,9 @@
         ctipOwner = c;
         ctipEl.classList.remove('wide');
         ctipEl.innerHTML =
-            `<div class="th"><div class="ti">${info.iconHtml || esc(info.icon)}</div><div class="tt"><div class="tn">${esc($t(info.title))}</div>` +
+            `<div class="th"><div class="ti">${info.iconHtml || esc(info.icon)}</div><div class="tt"><div class="tn">${esc(info.tr ? info.title : $t(info.title))}</div>` +
             `<span class="tk" data-k="${esc(info.kind)}">${esc($t(info.kind))}</span></div></div>` +
-            `<div class="td">${esc($t(info.desc))}</div>${info.mood ? `<div class="tm">${esc(info.mood)}</div>` : ''}`;
+            `<div class="td">${esc(info.tr ? info.desc : $t(info.desc))}</div>${info.mood ? `<div class="tm">${esc(info.mood)}</div>` : ''}`;
         ctipEl.classList.add('show');
         moveCtip(ev);
     }
@@ -8042,14 +8043,14 @@
         // 從 CRITTER_TIPS 找動物對應說明（以 emoji 比對），只在沒有上面的 override 時才用這個備援
         const tips = window.CRITTER_TIPS || {};
         const tipKey = override ? null : Object.keys(tips).find((k) => tips[k][0] === icon && tips[k][2] === '動物');
-        const animalName = override ? override[0] : tipKey ? tips[tipKey][1] : '';
-        const desc = override ? override[1] : tipKey ? tips[tipKey][3] : `${name}的代表動物。`;
+        const animalName = override ? $t(override[0]) : tipKey ? $t(tips[tipKey][1]) : '';
+        const desc = override ? $t(override[1]) : tipKey ? $t(tips[tipKey][3]) : $t('{name}的代表動物。', { name });
         ctipOwner = null;
         ctipEl.classList.remove('wide');
         ctipEl.innerHTML =
             `<div class="th"><div class="ti">${esc(icon)}</div><div class="tt">` +
-            `<div class="tn">${esc(animalName || name + '的代表動物')}</div>` +
-            `<span class="tk" data-k="動物">動物</span></div></div>` +
+            `<div class="tn">${esc(animalName || $t('{name}的代表動物', { name }))}</div>` +
+            `<span class="tk" data-k="動物">${esc($t('動物'))}</span></div></div>` +
             `<div class="td">${esc(desc)}</div>`;
         ctipEl.classList.add('show');
         moveCtip(ev);
@@ -9900,7 +9901,7 @@
       <div><div class="nm">${$t(c.name)}</div><div class="sym">${c.s} · ${$t('台股市值第 {n} 名', { n: c.rk })}</div></div></div>
     <div class="px">${$t('{n} 兆', { n: c.cap.toFixed(2) })}</div>
     ${twii}
-    <div class="meta">${c.p != null ? `<div><b>${$t('收盤')}</b>　${fmtN(c.p)}${pctTag(c.pct)}</div>` : ''}<div><b>${$t('主要產業')}</b>　${$t(c.ind)}</div><div><b>${$t('總部')}</b>　${c.addr}</div>${mood ? `<div>${mood}</div>` : ''}</div>
+    <div class="meta">${c.p != null ? `<div><b>${$t('收盤')}</b>　${fmtN(c.p)}${pctTag(c.pct)}</div>` : ''}<div><b>${$t('主要產業')}</b>　${$t(c.ind)}</div><div><b>${$t('總部')}</b>　${$t(c.addr)}</div>${mood ? `<div>${mood}</div>` : ''}</div>
     ${note}`);
     }
     function clearHighlight() {

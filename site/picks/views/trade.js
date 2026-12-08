@@ -2,7 +2,7 @@
 // 手機（pointer: coarse）照 iKDx 用自製數字鍵盤輸入；電腦（pointer: fine）直接在欄位打字。
 // 容器 ≥720px 時買進、賣出兩欄並排。存檔走 store.setTrade（會用 calc-trade-worker 重算 holdingStats）。
 import { useCss, openView, embedView, confirmBox, actionSheet } from './shell.js';
-import { toast, esc, isDark } from '../util.js';
+import { toast, esc, isDark, tn, t } from '../util.js';
 import * as store from '../store.js';
 import { createRateLookup } from '../workers/utils/exchange-rate.js';
 
@@ -10,7 +10,6 @@ useCss('./trade.css');
 
 const MAX_HISTORY = 10;
 const KB_MAXLENGTH = 10;
-const WEEK = ['日', '一', '二', '三', '四', '五', '六'];
 const coarseMq = matchMedia('(pointer: coarse)');
 const isTouch = () => coarseMq.matches;
 const pad = (n) => String(n).padStart(2, '0');
@@ -32,7 +31,7 @@ function parseDate(s) {
 function formatTradeDate(s) {
     const d = parseDate(s);
     if (!d) return '';
-    return `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())}(${WEEK[d.getDay()]})`;
+    return `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())}(${I18n.weekday(d.getDay())})`;
 }
 const loc = (v) => Number(v || 0).toLocaleString();
 
@@ -52,7 +51,7 @@ export function open(stockId, opts = {}) {
     return openView({
         variant: 'sheet',
         size: 'lg',
-        title: s ? `${s.name}(${s.id}) 設定成本` : '設定成本',
+        title: s ? `${tn(s.name)}(${s.id}) ${t('設定成本')}` : t('設定成本'),
         render: (body, api) => render(body, api, stockId, opts),
         onClose: opts.onClose,
     });
@@ -65,7 +64,7 @@ export function mount(container, stockId, opts = {}) {
 function render(body, api, stockId) {
     const stock = store.get(stockId);
     if (!stock) {
-        body.innerHTML = '<div class="no-data" style="padding:24px">找不到這支股票</div>';
+        body.innerHTML = `<div class="no-data" style="padding:24px">${esc(t('找不到這支股票'))}</div>`;
         return;
     }
     const currency = stock.currency || 'TWD';
@@ -176,7 +175,7 @@ function render(body, api, stockId) {
 
     function undoLastChange() {
         if (!historyStack.length) {
-            toast('無可還原的操作');
+            toast(t('無可還原的操作'));
             return;
         }
         const last = historyStack.pop();
@@ -186,7 +185,7 @@ function render(body, api, stockId) {
         selectFifoSourceAndShares();
         saveTradeRecords();
         renderAll();
-        toast('已還原');
+        toast(t('已還原'));
     }
 
     // ===== 載入 / 儲存 =====
@@ -243,18 +242,18 @@ function render(body, api, stockId) {
         if (!trade) return;
         const it = await actionSheet(
             [
-                { name: '修改買進日期', value: 'editDate' },
-                { name: '成交價（計算機）', value: 'calcPrice' },
-                { name: '股數（計算機）', value: 'calcShares' },
-                { name: '刪除', value: 'delete', danger: true },
+                { name: t('修改買進日期'), value: 'editDate' },
+                { name: t('成交價（計算機）'), value: 'calcPrice' },
+                { name: t('股數（計算機）'), value: 'calcShares' },
+                { name: t('刪除'), value: 'delete', danger: true },
             ],
-            { cancel: '取消' },
+            { cancel: t('取消') },
         );
         if (!it || disposed) return;
         if (it.value === 'editDate') openDatePicker(trade);
         else if (it.value === 'calcPrice' || it.value === 'calcShares') openCalc(index, it.value === 'calcPrice' ? 'price' : 'shares');
         else if (it.value === 'delete') {
-            const ok = await confirmBox('確定要刪除此筆買進記錄嗎？', { title: '確認刪除', ok: '刪除', cancel: '取消' });
+            const ok = await confirmBox(t('確定要刪除此筆買進記錄嗎？'), { title: t('確認刪除'), ok: t('刪除'), cancel: t('取消') });
             if (ok && !disposed) {
                 const i = buy.indexOf(trade);
                 if (i >= 0) removeBuyTrade(i);
@@ -265,13 +264,13 @@ function render(body, api, stockId) {
     // ===== 賣出 =====
     async function submitSell() {
         if (!canSell()) {
-            toast('請填寫賣出資訊並選擇來源');
+            toast(t('請填寫賣出資訊並選擇來源'));
             return;
         }
-        const ok = await confirmBox(`確定要賣出 ${esc(sellForm.shares)} 股，賣價 ${esc(sellForm.price)} 元嗎？`, {
-            title: '賣出確認',
-            ok: '確定',
-            cancel: '取消',
+        const ok = await confirmBox(t('確定要賣出 {shares} 股，賣價 {price} 元嗎？', { shares: esc(sellForm.shares), price: esc(sellForm.price) }), {
+            title: t('賣出確認'),
+            ok: t('確定'),
+            cancel: t('取消'),
         });
         if (!ok || disposed) return;
         saveToHistory();
@@ -333,7 +332,7 @@ function render(body, api, stockId) {
         selectFifoSourceAndShares();
         saveTradeRecords();
         renderAll();
-        toast('賣出記錄已新增');
+        toast(t('賣出記錄已新增'));
     }
 
     /** 複製最新一筆賣出記錄，格式為 `"priceDiffHistory": [ {...} ]` */
@@ -344,10 +343,10 @@ function render(body, api, stockId) {
         try {
             if (!navigator.clipboard?.writeText) throw new Error('clipboard unavailable');
             await navigator.clipboard.writeText(text);
-            toast('已複製賣出記錄 JSON');
+            toast(t('已複製賣出記錄 JSON'));
         } catch (e) {
             console.warn('複製賣出記錄失敗:', e);
-            toast('複製失敗');
+            toast(t('複製失敗'));
         }
     }
 
@@ -481,7 +480,7 @@ function render(body, api, stockId) {
         kbEl.className = `ikx-trade-kb${isDark() ? ' dark' : ''}`;
         const key = (k, cls = '', html = k) => `<div class="kb-wrap${cls.includes('wider') ? ' wider' : ''}"><div class="kb-key ${cls}" data-k="${k}" role="button">${html}</div></div>`;
         kbEl.innerHTML = `<div class="kb-body"><div class="kb-keys">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => key(String(n))).join('')}${key('0', 'wider')}${key('.')}</div>
-          <div class="kb-sidebar">${key('del', 'large del', ICON_DEL)}${key('close', 'large blue', '完成')}</div></div>`;
+          <div class="kb-sidebar">${key('del', 'large del', ICON_DEL)}${key('close', 'large blue', t('完成'))}</div></div>`;
         const up = () => kbEl.querySelectorAll('.kb-key.active').forEach((k) => k.classList.remove('active'));
         kbEl.addEventListener('pointerdown', (e) => {
             e.preventDefault();
@@ -564,7 +563,7 @@ function render(body, api, stockId) {
         calcEl.className = 'ikx-trade-calc calc-overlay';
         const k = (cls, act, label) => `<button type="button" class="calc-key ${cls}" data-c="${esc(act)}">${label}</button>`;
         calcEl.innerHTML = `<div class="calc-panel${isDark() ? ' dark' : ''}" role="dialog" aria-modal="true">
-          <div class="calc-header"><span class="calc-title">${field === 'price' ? '成交價計算機' : '股數計算機'}</span><span class="calc-close" role="button" data-c="close">✕</span></div>
+          <div class="calc-header"><span class="calc-title">${field === 'price' ? t('成交價計算機') : t('股數計算機')}</span><span class="calc-close" role="button" data-c="close">✕</span></div>
           <div class="calc-display"><div class="calc-expr"></div><div class="calc-preview"></div></div>
           <div class="calc-keys">
             ${k('func', 'C', 'C')}${k('func', '(', '(')}${k('func', ')', ')')}${k('op', '/', '÷')}
@@ -614,7 +613,7 @@ function render(body, api, stockId) {
         dateEl = document.createElement('div');
         dateEl.className = `ikx-trade-date${isDark() ? ' dark' : ''}`;
         dateEl.innerHTML = `<div class="dp-mask"></div><div class="dp-popup" role="dialog" aria-modal="true">
-          <div class="dp-toolbar"><button type="button" class="dp-cancel">取消</button><div class="dp-title">選擇買進日期</div><button type="button" class="dp-confirm">確認</button></div>
+          <div class="dp-toolbar"><button type="button" class="dp-cancel">${t('取消')}</button><div class="dp-title">${t('選擇買進日期')}</div><button type="button" class="dp-confirm">${t('確認')}</button></div>
           <div class="dp-columns"><div class="dp-col" data-col="y"></div><div class="dp-col" data-col="m"></div><div class="dp-col" data-col="d"></div>
             <div class="dp-shade"></div><div class="dp-frame"></div></div></div>`;
         document.body.appendChild(dateEl);
@@ -678,7 +677,7 @@ function render(body, api, stockId) {
                 trade.date = `${y}-${m}-${d}`;
                 saveTradeRecords();
                 renderAll();
-                toast(`日期已更新為 ${y}-${m}-${d}`);
+                toast(t('日期已更新為 {date}', { date: `${y}-${m}-${d}` }));
             }
             closeDate();
         };
@@ -698,17 +697,26 @@ function render(body, api, stockId) {
     }
 
     const buySummaryHtml = () => `
-        <div class="summary-row"><span>買進平均成本價：</span><span class="summary-value">${buyAvgCost().toFixed(2)} 元</span></div>
-        <div class="summary-row"><span>買進股數：</span><span class="summary-value">${totalBuyShares()} 股 / ${(totalBuyShares() / 1000).toFixed(0)} 張</span></div>
-        <div class="summary-row"><span>買進金額：</span><span class="summary-value">${loc(totalBuyCost())} 元</span></div>`;
+        <div class="summary-row"><span>${t('買進平均成本價：')}</span><span class="summary-value">${t('{n} 元', { n: buyAvgCost().toFixed(2) })}</span></div>
+        <div class="summary-row"><span>${t('買進股數：')}</span><span class="summary-value">${t('{n} 股 / {m} 張', { n: totalBuyShares(), m: (totalBuyShares() / 1000).toFixed(0) })}</span></div>
+        <div class="summary-row"><span>${t('買進金額：')}</span><span class="summary-value">${t('{n} 元', { n: loc(totalBuyCost()) })}</span></div>`;
 
+    // 這幾個樣板在 .map((t) => …) 裡會被 t 參數蓋掉，所以先在外面包成函式
+    const srcLabel = (price, held, sold) =>
+        t('{price} 元 ( 持有 {held} 股, 賣出 {sold} 股 )', {
+            price: `<span class="src-price">${esc(price)}</span>`,
+            held: `<span class="src-held">${esc(held)}</span>`,
+            sold: `<span class="src-sold">${sold}</span>`,
+        });
+    const recAmount = (amount, rate) => t('{n} 元（{r} %）', { n: amount, r: rate });
+    const recSub = (shares, price, cost) => t('賣 {shares} 股 @ {price} 元・成本 {cost} 元', { shares: esc(shares), price: esc(price), cost });
     const sourcesHtml = () =>
         sortedBuyForSource()
             .map((t) => {
                 const on = !!sellSources[t._originIndex];
                 return `<div class="tr-checkbox${on ? ' checked' : ''}" role="checkbox" tabindex="0" aria-checked="${on}" data-src="${t._originIndex}">
                   <span class="tr-cb-icon">${ICON_CHECK}</span>
-                  <span class="tr-cb-label"><span class="src-price">${esc(t.price)}</span> 元 ( 持有 <span class="src-held">${esc(t.shares)}</span> 股, 賣出 <span class="src-sold">${getSellAmount(t._originIndex)}</span> 股 )</span></div>`;
+                  <span class="tr-cb-label">${srcLabel(t.price, t.shares, getSellAmount(t._originIndex))}</span></div>`;
             })
             .join('');
 
@@ -717,55 +725,61 @@ function render(body, api, stockId) {
         !sell.length
             ? ''
             : `<div class="section-summary">
-        <div class="summary-row"><span>賣出平均成本價：</span><span class="summary-value">${sellAvgCost().toFixed(2)} 元</span></div>
-        <div class="summary-row"><span>賣出成交價：</span><span class="summary-value">${sellAvgPrice().toFixed(1)} 元</span></div>
-        <div class="summary-row"><span>賣出股數：</span><span class="summary-value">${totalSellShares()} 股 / ${(totalSellShares() / 1000).toFixed(0)} 張</span></div>
-        <div class="summary-row"><span>賣出本金：</span><span class="summary-value">${loc(totalSellCost())} 元</span></div>
-        <div class="summary-row"><span>賣出金額：</span><span class="summary-value">${loc(totalSellRevenue())} 元</span></div>
-        <div class="summary-row highlight"><span>賣出報酬率：</span><span class="summary-value${pl(sellReturnRate())}">${sellReturnRate().toFixed(1)} %</span></div>
-        <div class="summary-row highlight"><span>賣出價差：</span><span class="summary-value${pl(sellProfit())}">${loc(sellProfit())} 元</span></div>
+        <div class="summary-row"><span>${t('賣出平均成本價：')}</span><span class="summary-value">${t('{n} 元', { n: sellAvgCost().toFixed(2) })}</span></div>
+        <div class="summary-row"><span>${t('賣出成交價：')}</span><span class="summary-value">${t('{n} 元', { n: sellAvgPrice().toFixed(1) })}</span></div>
+        <div class="summary-row"><span>${t('賣出股數：')}</span><span class="summary-value">${t('{n} 股 / {m} 張', { n: totalSellShares(), m: (totalSellShares() / 1000).toFixed(0) })}</span></div>
+        <div class="summary-row"><span>${t('賣出本金：')}</span><span class="summary-value">${t('{n} 元', { n: loc(totalSellCost()) })}</span></div>
+        <div class="summary-row"><span>${t('賣出金額：')}</span><span class="summary-value">${t('{n} 元', { n: loc(totalSellRevenue()) })}</span></div>
+        <div class="summary-row highlight"><span>${t('賣出報酬率：')}</span><span class="summary-value${pl(sellReturnRate())}">${sellReturnRate().toFixed(1)} %</span></div>
+        <div class="summary-row highlight"><span>${t('賣出價差：')}</span><span class="summary-value${pl(sellProfit())}">${t('{n} 元', { n: loc(sellProfit()) })}</span></div>
       </div>
-      <details class="sell-records"><summary>賣出明細（${sell.length} 筆）</summary>
+      <details class="sell-records"><summary>${t('賣出明細（{n} 筆）', { n: sell.length })}</summary>
         ${[...sell]
             .sort((a, b) => normDate(b.date).localeCompare(normDate(a.date)) || (b.id || 0) - (a.id || 0))
             .map(
                 (t) => `<div class="sell-record">
-            <div class="sr-top"><span class="sr-date">${esc(formatTradeDate(t.date) || t.date || '')}</span><span class="summary-value${pl(t.profit)}">${loc(Math.round((t.profit || 0) * 100) / 100)} 元（${(t.returnRate || 0).toFixed(1)} %）</span></div>
-            <div class="sr-sub">賣 ${esc(t.shares)} 股 @ ${esc(t.price)} 元・成本 ${(t.avgCostPrice || 0).toFixed(2)} 元</div></div>`,
+            <div class="sr-top"><span class="sr-date">${esc(formatTradeDate(t.date) || t.date || '')}</span><span class="summary-value${pl(t.profit)}">${recAmount(loc(Math.round((t.profit || 0) * 100) / 100), (t.returnRate || 0).toFixed(1))}</span></div>
+            <div class="sr-sub">${recSub(t.shares, t.price, (t.avgCostPrice || 0).toFixed(2))}</div></div>`,
             )
             .join('')}
       </details>
-      <button type="button" class="copy-sell-btn" data-act="copy">${ICON_DOC}<span>複製最新賣出記錄 JSON</span></button>`;
+      <button type="button" class="copy-sell-btn" data-act="copy">${ICON_DOC}<span>${t('複製最新賣出記錄 JSON')}</span></button>`;
 
     function renderAll() {
         if (disposed) return;
+        // .map((t, i) => …) 裡的 t 會蓋掉翻譯函式，標籤先在外面翻好
+        const lblPrice = t('成交價');
+        const lblShares = t('股數');
+        const lblYuan = t('元');
+        const lblShare = t('股');
+        const lblEdit = esc(t('編輯'));
         const buyHtml = buy
             .map(
                 (t, i) => `<div class="trade-group${t.id === lastAddedBuyId ? ' trade-group-new' : ''}">
               ${t.date ? `<div class="trade-date-badge" data-act="row" data-i="${i}">${ICON_CAL}<span>${formatTradeDate(t.date)}</span></div>` : ''}
               <div class="trade-row${t.date ? '' : ' no-date'}"><div class="trade-inputs">
-                ${fieldHtml('buy', i, 'price', t.price, '0', '成交價', '元')}
-                ${fieldHtml('buy', i, 'shares', t.shares, '0', '股數', '股')}
-              </div><button type="button" class="more-btn" data-act="row" data-i="${i}" aria-label="編輯">${ICON_EDIT}</button></div></div>`,
+                ${fieldHtml('buy', i, 'price', t.price, '0', lblPrice, lblYuan)}
+                ${fieldHtml('buy', i, 'shares', t.shares, '0', lblShares, lblShare)}
+              </div><button type="button" class="more-btn" data-act="row" data-i="${i}" aria-label="${lblEdit}">${ICON_EDIT}</button></div></div>`,
             )
             .join('');
         const sellBody = buy.length
-            ? `<button type="button" class="add-btn sell" data-act="sell" data-part="sell-btn"><span class="add-icon">+</span><span>新增賣出股票</span></button>
+            ? `<button type="button" class="add-btn sell" data-act="sell" data-part="sell-btn"><span class="add-icon">+</span><span>${t('新增賣出股票')}</span></button>
               <div class="trade-items"><div class="trade-row sell-row no-date"><div class="trade-inputs">
-                ${fieldHtml('sell', -1, 'price', sellForm.price, '0', '成交價', '元')}
-                ${fieldHtml('sell', -1, 'shares', sellForm.shares, `最多 ${maxSellShares()} 股`, '股數', '股')}
+                ${fieldHtml('sell', -1, 'price', sellForm.price, '0', lblPrice, lblYuan)}
+                ${fieldHtml('sell', -1, 'shares', sellForm.shares, t('最多 {n} 股', { n: maxSellShares() }), lblShares, lblShare)}
               </div></div>
-              <div class="source-selection"><span class="source-label">來源</span><div class="source-options" data-part="sources"></div></div></div>
+              <div class="source-selection"><span class="source-label">${t('來源')}</span><div class="source-options" data-part="sources"></div></div></div>
               <div data-part="sell-summary"></div>`
-            : '<div class="no-holding-tip">尚無可賣出持股，請先新增買進記錄。</div>';
-        root.innerHTML = `<div class="sheet-header"><div class="header-icon">💰</div><div class="header-info"><h3>${esc(stock.name)}(${esc(stock.id)}) 設定成本</h3></div>
-            <button type="button" class="undo-btn" data-act="undo"><span class="undo-icon">↶</span><span class="undo-text">還原</span></button></div>
+            : `<div class="no-holding-tip">${t('尚無可賣出持股，請先新增買進記錄。')}</div>`;
+        root.innerHTML = `<div class="sheet-header"><div class="header-icon">💰</div><div class="header-info"><h3>${esc(tn(stock.name))}(${esc(stock.id)}) ${t('設定成本')}</h3></div>
+            <button type="button" class="undo-btn" data-act="undo"><span class="undo-icon">↶</span><span class="undo-text">${t('還原')}</span></button></div>
           <div class="trade-grid">
-            <div class="trade-section buy-section"><div class="section-header"><span class="section-title">📈 買進股票</span></div>
-              <button type="button" class="add-btn buy" data-act="add"><span class="add-icon">+</span><span>新增買進股票</span></button>
+            <div class="trade-section buy-section"><div class="section-header"><span class="section-title">📈 ${t('買進股票')}</span></div>
+              <button type="button" class="add-btn buy" data-act="add"><span class="add-icon">+</span><span>${t('新增買進股票')}</span></button>
               <div class="trade-items">${buyHtml}</div>
               <div class="section-summary" data-part="buy-summary"></div></div>
-            <div class="trade-section sell-section"><div class="section-header"><span class="section-title">📉 賣出股票</span></div>${sellBody}</div>
+            <div class="trade-section sell-section"><div class="section-header"><span class="section-title">📉 ${t('賣出股票')}</span></div>${sellBody}</div>
           </div>`;
         root.classList.toggle('kb-open', kb.show);
         updateDerived();
@@ -796,7 +810,7 @@ function render(body, api, stockId) {
             if (open) ss.querySelector('details').open = true;
         }
         const sharesIn = fieldInput('sell', -1, 'shares');
-        if (sharesIn) sharesIn.placeholder = `最多 ${maxSellShares()} 股`;
+        if (sharesIn) sharesIn.placeholder = t('最多 {n} 股', { n: maxSellShares() });
         // 非輸入中的欄位跟著資料更新（例如勾選來源改了賣出股數）
         root.querySelectorAll('.tr-field input').forEach((input) => {
             if (input === document.activeElement) return;

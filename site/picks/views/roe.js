@@ -3,12 +3,12 @@
 import { openView, embedView, useCss, makeChart } from './shell.js';
 import { loadChart, dayjs } from '../libs/chart-lib.js';
 import * as store from '../store.js';
-import { isDark } from '../util.js';
+import { isDark, tn, t } from '../util.js';
 
 useCss('./roe.css');
 
 export function open(stockId, opts = {}) {
-    const name = store.get(stockId)?.name ?? '';
+    const name = tn(store.get(stockId)?.name ?? '');
     return openView({
         title: `${name} - ROE`,
         variant: 'dialog',
@@ -116,7 +116,7 @@ function buildChartData(roe, fcf, weekly, dark) {
     const labels = points.map((p) => p.date);
     const datasets = [
         {
-            label: '4季ROE (%)',
+            label: t('4季ROE (%)'),
             data: labels.map((l) => yearly.find((p) => p.date === l)?.roe ?? null),
             borderColor: 'rgba(66, 165, 245, 1)',
             backgroundColor: 'rgba(66, 165, 245, 0.2)',
@@ -129,7 +129,7 @@ function buildChartData(roe, fcf, weekly, dark) {
             type: 'line',
         },
         {
-            label: '季ROE (%)',
+            label: t('季ROE (%)'),
             data: points.map((p) => p.roe),
             borderColor: 'rgba(237, 172, 15, 1)',
             backgroundColor: 'rgba(237, 172, 15, 0.2)',
@@ -141,7 +141,7 @@ function buildChartData(roe, fcf, weekly, dark) {
             type: 'line',
         },
         {
-            label: '股價',
+            label: t('股價'),
             data: points.map((p) => p.price),
             borderColor: dark ? '#ffffff' : '#333333',
             backgroundColor: 'transparent',
@@ -216,14 +216,14 @@ function chartOptions(dark, hasFcf, isUS, fcfUnit, getLabels) {
                         const label = ctx.dataset.label;
                         const value = ctx.parsed.y;
                         if (value === null || value === undefined) return null;
-                        if (label === '季ROE (%)') return `季ROE: ${value.toFixed(2)} %`;
-                        if (label === '4季ROE (%)') return `4季ROE: ${value.toFixed(2)} %`;
+                        if (label === t('季ROE (%)')) return t('季ROE: {v} %', { v: value.toFixed(2) });
+                        if (label === t('4季ROE (%)')) return t('4季ROE: {v} %', { v: value.toFixed(2) });
                         if (label === 'FCF') {
                             // 台股單位千元 → 億元；美股百萬美元
                             if (isUS) return `FCF: ${value.toLocaleString()} ${fcfUnit}`;
-                            return `FCF: ${(value / 100000).toFixed(2)} 億元`;
+                            return t('FCF: {v} 億元', { v: (value / 100000).toFixed(2) });
                         }
-                        return `股價: ${value.toFixed(2)}`;
+                        return t('股價: {v}', { v: value.toFixed(2) });
                     },
                 },
             },
@@ -244,7 +244,7 @@ function chartOptions(dark, hasFcf, isUS, fcfUnit, getLabels) {
             y1: {
                 type: 'linear',
                 position: 'right',
-                title: { display: true, text: '股價', color: dark ? '#888' : '#666', font: { size: 12 } },
+                title: { display: true, text: t('股價'), color: dark ? '#888' : '#666', font: { size: 12 } },
                 ticks: { font: { size: 12 }, color: dark ? '#888' : '#666' },
                 grid: { display: false },
             },
@@ -276,14 +276,14 @@ function statPair(key, label, v, cls = '') {
 
 function statsHtml(m) {
     m = m || {};
-    return `<div class="stats-row">${statPair('last', '最新 ROE：', m.last, 'highlight-yellow')}<span class="stats-label left"></span><span class="stats-value"></span></div>
-      <div class="stats-row">${statPair('median', '近 5 年 中位數 ROE：', m.median)}${statPair('max', '近 5 年 最大 ROE：', m.max)}</div>
-      <div class="stats-row">${statPair('mean', '近 5 年 平均 ROE：', m.mean)}${statPair('min', '近 5 年 最小 ROE：', m.min)}</div>
-      <div class="stats-row">${statPair('value', '累積 ROE：', m.value, 'highlight')}${statPair('t4q', '近四季 ROE：', m.trailing4q, 'highlight-yellow')}</div>`;
+    return `<div class="stats-row">${statPair('last', t('最新 ROE：'), m.last, 'highlight-yellow')}<span class="stats-label left"></span><span class="stats-value"></span></div>
+      <div class="stats-row">${statPair('median', t('近 5 年 中位數 ROE：'), m.median)}${statPair('max', t('近 5 年 最大 ROE：'), m.max)}</div>
+      <div class="stats-row">${statPair('mean', t('近 5 年 平均 ROE：'), m.mean)}${statPair('min', t('近 5 年 最小 ROE：'), m.min)}</div>
+      <div class="stats-row">${statPair('value', t('累積 ROE：'), m.value, 'highlight')}${statPair('t4q', t('近四季 ROE：'), m.trailing4q, 'highlight-yellow')}</div>`;
 }
 
 function tableHtml(rows) {
-    if (!rows.length) return '<tr><td colspan="4" class="no-data">暫無資料</td></tr>';
+    if (!rows.length) return `<tr><td colspan="4" class="no-data">${t('暫無資料')}</td></tr>`;
     const cell = (v, cls) => `<td class="col-value ${cls}"><span style="font-size: 14px">${v}</span>${v && v !== '-' ? '<span style="font-size: 12px"> %</span>' : ''}</td>`;
     return rows
         .map(
@@ -293,18 +293,18 @@ function tableHtml(rows) {
 }
 
 async function render(body, api, stockId, opts) {
-    body.innerHTML = `<div class="ikx-roe"><div class="chart-section roe-chart"><div class="loading">載入中...</div></div></div>`;
+    body.innerHTML = `<div class="ikx-roe"><div class="chart-section roe-chart"><div class="loading">${t('載入中...')}</div></div></div>`;
     await loadChart();
     let stock = await store.getIkdxStock(stockId);
     if (!body.isConnected) return;
     const root = body.querySelector('.ikx-roe');
     if (!stock) {
-        root.innerHTML = '<div class="no-data" style="padding:24px">找不到這檔股票</div>';
+        root.innerHTML = `<div class="no-data" style="padding:24px">${t('找不到這檔股票')}</div>`;
         return;
     }
     const dark = api.dark ?? isDark();
     const isUS = isUSStockId(stockId);
-    const fcfUnit = isUS ? '百萬美元' : '億元';
+    const fcfUnit = isUS ? t('百萬美元') : t('億元');
     let chart = null;
     let labels = [];
     let destroyed = false;
@@ -321,7 +321,7 @@ async function render(body, api, stockId, opts) {
         let badge = { label: '-', cls: '' };
         if (fcf.length) {
             const latest = [...fcf].sort((a, b) => dayjs(b[0]).valueOf() - dayjs(a[0]).valueOf())[0][1];
-            badge = latest >= 0 ? { label: '正向', cls: 'positive' } : { label: '負向', cls: 'negative' };
+            badge = latest >= 0 ? { label: t('正向'), cls: 'positive' } : { label: t('負向'), cls: 'negative' };
         }
 
         const scroller = root.querySelector('.scrollable-content');
@@ -331,25 +331,25 @@ async function render(body, api, stockId, opts) {
             chart = null;
         }
         root.innerHTML = `
-          <div class="chart-section roe-chart">${cd.datasets.length ? '<canvas></canvas>' : '<div class="no-data">暫無足夠資料繪製圖表</div>'}</div>
+          <div class="chart-section roe-chart">${cd.datasets.length ? '<canvas></canvas>' : `<div class="no-data">${t('暫無足夠資料繪製圖表')}</div>`}</div>
           <div class="scrollable-content">
             ${
                 fcfRows.length
                     ? `<div class="fcf-stats-section">
-                <div class="fcf-header"><span class="fcf-title">FCF 自由現金流 (${fcfUnit})</span><span class="fcf-badge ${badge.cls}">${badge.label}</span></div>
-                <div class="fcf-info">營運現金流 - 資本支出，正值代表公司有能力自由運用資金。</div>
+                <div class="fcf-header"><span class="fcf-title">${t('FCF 自由現金流 ({unit})', { unit: fcfUnit })}</span><span class="fcf-badge ${badge.cls}">${badge.label}</span></div>
+                <div class="fcf-info">${t('營運現金流 - 資本支出，正值代表公司有能力自由運用資金。')}</div>
                 <div class="fcf-list">${fcfRows.map((it) => `<div class="fcf-item"><span class="fcf-date">${it.date}</span><span class="fcf-value ${it.valueClass}">${it.value}</span></div>`).join('')}</div>
               </div>`
                     : ''
             }
             <div class="info-section">
-              <div class="info-title">ROE：股東權益報酬率，衡量公司運用股東資金的獲利能力。</div>
-              <div class="info-subtitle">數值越高代表公司為股東創造利潤的效率越高。</div>
+              <div class="info-title">${t('ROE：股東權益報酬率，衡量公司運用股東資金的獲利能力。')}</div>
+              <div class="info-subtitle">${t('數值越高代表公司為股東創造利潤的效率越高。')}</div>
             </div>
             <div class="stats-section">${statsHtml(metricRoe)}</div>
             <div class="table-section">
               <table class="table-base roe-table">
-                <thead><tr><th class="col-date">日期</th><th class="col-value">ROE (%)</th><th class="col-value">累積ROE</th><th class="col-value">YOY (%)</th></tr></thead>
+                <thead><tr><th class="col-date">${t('日期')}</th><th class="col-value">ROE (%)</th><th class="col-value">${t('累積ROE')}</th><th class="col-value">YOY (%)</th></tr></thead>
                 <tbody>${tableHtml(buildTable(roe))}</tbody>
               </table>
             </div>

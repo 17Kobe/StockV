@@ -7,7 +7,7 @@ import * as A from './asset-store.js';
 import * as AD from './asset-data.js';
 import * as AC from './asset-charts.js';
 import * as ADlg from './asset-dialogs.js';
-import { esc, t, logoSvg, isDark } from './util.js';
+import { esc, t, tn, logoSvg, isDark } from './util.js';
 import { useCss, actionSheet } from './views/shell.js';
 
 useCss('../assets.css?v=20261204r');
@@ -34,7 +34,7 @@ function cardHtml(it, dark) {
     const actList = auto ? [] : [!it.isDebt && ['type', '屬性'], ['calc', '計算機'], ['hist', '明細'], ['del', '刪除']].filter(Boolean);
     const acts = actList.map(([k, l]) => `<button class="a-${k}" data-aact="${k}">${t(l)}</button>`).join('');
     const name = auto
-        ? `<button class="as-nm ro" data-aact="stock" style="color:${color}">${esc(it.name)}</button>`
+        ? `<button class="as-nm ro" data-aact="stock" style="color:${color}">${esc(tn(it.name))}</button>`
         : `<input class="as-nm" value="${esc(it.name || '')}" placeholder="${t('名稱')}" maxlength="20" style="color:${color}" aria-label="${t('名稱')}">`;
     return `<article class="pk-card as-card${auto ? ' auto' : ''}${it.isDebt ? ' debt' : ''}" data-id="${esc(it.id)}" style="--as-c:${color}">
       ${auto ? '' : `<div class="pk-acts as-acts${it.isDebt ? ' n3' : ''}">${acts}</div>`}
@@ -182,7 +182,7 @@ export function onClick(e, h) {
     if (act === 'more') {
         // 電腦版視窗較窄時，列尾按鈕收成一顆「⋯」選單
         const list = [!it.isDebt && ['type', '屬性'], ['calc', '計算機'], ['hist', '明細'], ['del', '刪除']].filter(Boolean);
-        actionSheet(list.map(([k, l]) => ({ k, name: t(l), danger: k === 'del' })), { title: it.name || t('未命名'), cancel: t('取消') }).then((p) => p && run(p.k, it));
+        actionSheet(list.map(([k, l]) => ({ k, name: t(l), danger: k === 'del' })), { title: it.stockId ? tn(it.name) : it.name || t('未命名'), cancel: t('取消') }).then((p) => p && run(p.k, it));
         return true;
     }
     run(act, it);

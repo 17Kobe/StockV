@@ -185,6 +185,9 @@
 #picks .pk-name{font-family:var(--font-cjk);font-size:16px;font-weight:700}
 /* 名稱一律 16px；兩行名稱 / 超過 4 個字的名稱只收緊字距與上下內距，不再縮小字 */
 #picks .pk-name.ml,#picks .pk-name.long{letter-spacing:0}
+/* 非中日韓文字的長名稱（英文譯名）：視覺寬度超過約 8 個中文字就縮小字級，超出才用 … 截斷 */
+#picks .pk-name.wide{font-size:11px;line-height:1.1;white-space:normal}
+#picks .pk-name.wide .nt{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 #picks .pk-name.ml{line-height:1.22;padding-top:2px;padding-bottom:2px}
 #picks .pk-op{font-family:var(--font-cjk);font-size:12px;font-weight:700;line-height:1}
 #picks .pk-op.op-long{color:#6dd600}#picks .pk-op.op-half{color:#26c1ff}#picks .pk-op.op-trade{color:#ffa443}#picks .pk-op.op-none{color:#bbb}

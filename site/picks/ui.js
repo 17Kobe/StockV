@@ -38,8 +38,10 @@ import {
     dirClass,
     signalBadgeHtml,
     opOf,
+    opBadgeText,
     nameClass,
     nameHtml,
+    tn,
     logoHtml,
     metricsHtml,
     metricVal,
@@ -404,13 +406,14 @@ function updSum(rows, list) {
     // 右上角小標籤（像價差分頁的「今 +$350」）：全 = 漲幅 / 跌幅 +2.7%、長期 = 2030 +374.6%、左側 = 跌勢 K 值
     sr.innerHTML =
         mode === 'left'
-            ? `<span class="rc"><span style="color:${p.subColor || '#60a5fa'}">${esc(p.sub)}</span> <i>K</i> <b class="bl">${p.k}</b></span>`
-            : `<span class="rc"><span class="bl">${esc(mode === 'long' ? String(p.row.targetYear) : p.sub)}</span> <b class="${p.dir >= 0 ? 'pk-up' : 'pk-dn'}">${esc(p.val)}</b></span>`;
+            ? `<span class="rc"><span style="color:${p.subColor || '#60a5fa'}">${esc(t(p.sub))}</span> <i>K</i> <b class="bl">${p.k}</b></span>`
+            : `<span class="rc"><span class="bl">${esc(mode === 'long' ? String(p.row.targetYear) : t(p.sub))}</span> <b class="${p.dir >= 0 ? 'pk-up' : 'pk-dn'}">${esc(p.val)}</b></span>`;
     // 名稱整行都給它：名稱越長字越小（不再被截成 3 個字）
     // 依「視覺寬度」決定字級，不是字數：英數字寬度約中文字的 0.6 倍，用字數算的話 9 個字母的 Anthropic 會縮成 12px，比 2 個字的輝達（17px）小很多
-    const n = [...p.row.name].reduce((w, ch) => w + (ch.charCodeAt(0) < 0x2e80 ? 0.6 : 1), 0);
+    const dn = tn(p.row.name);
+    const n = [...dn].reduce((w, ch) => w + (ch.charCodeAt(0) < 0x2e80 ? 0.6 : 1), 0);
     const fs = n <= 4 ? 22 : n <= 6 ? 20 : n <= 8 ? 17 : 14;
-    sv.innerHTML = `<span class="rn ${nameClass(p.row.type)}" style="font-size:${fs}px">${esc(p.row.name)}</span>`;
+    sv.innerHTML = `<span class="rn ${nameClass(p.row.type)}" style="font-size:${fs}px">${esc(dn)}</span>`;
 }
 function clearSumClick(sv) {
     delete sv.dataset.sum;
@@ -488,7 +491,7 @@ function cardHtml(s) {
         ${medalHtml(s)}
         <div class="pk-ncol"><div class="pk-nrow">
           <div class="pk-nl"><div class="pk-nmrow">${logoHtml(s)}<button class="pk-name ${nameClass(s.type)} ${nm.cls}" data-act="detail">${nm.html}${sig}</button></div>
-            <div class="pk-idrow"><span class="pk-id${s.id.length > 6 ? ' long' : ''}">${esc(s.id)}</span><button class="pk-op ${op.cls}" data-act="result" title="${t(op.label)}">${op.text}</button></div></div>
+            <div class="pk-idrow"><span class="pk-id${s.id.length > 6 ? ' long' : ''}">${esc(s.id)}</span><button class="pk-op ${op.cls}" data-act="result" title="${t(op.label)}">${opBadgeText(op)}</button></div></div>
           <div class="pk-nr"><div class="pk-price ${dirClass(pct)}" data-fk="${esc(s.id)}|price" data-fv="${s.lastPrice ?? ''}" data-fp>${priceHtml(s.lastPrice)}</div>
             <div class="pk-chg ${dirClass(pct)}${big}" data-fk="${esc(s.id)}|chg" data-fv="${pct ?? ''}" data-fp>${arrow}${num(pct) ? `${Math.abs(pct).toFixed(2)}%` : '-'}</div>
             <div class="pk-date" data-fk="${esc(s.id)}|date">${esc(fmtPriceDate(s) || (s._busy ? t('載入中') : ''))}</div></div></div>
@@ -754,8 +757,9 @@ async function onProfitClick(e) {
     if (act === 'restore' || act === 'delete') {
         if (!row) return;
         const restore = act === 'restore';
-        const what = `${esc(row.name)} ${t('在')} ${esc(row.sellDate)} ${t('的賣出記錄嗎？')}`;
-        const msg = restore ? `${t('確定要還原')} ${what}<br>${t('將刪除此筆歷史並還原為持有狀態。')}` : `${t('確定要刪除')} ${what}`;
+        const nm = esc(tn(row.name)),
+            dt = esc(row.sellDate);
+        const msg = restore ? `${t('確定要還原 {name} 在 {date} 的賣出記錄嗎？', { name: nm, date: dt })}<br>${t('將刪除此筆歷史並還原為持有狀態。')}` : t('確定要刪除 {name} 在 {date} 的賣出記錄嗎？', { name: nm, date: dt });
         if (!(await confirmDialog(msg, { ok: restore ? '還原' : '刪除', danger: !restore }))) return;
         try {
             await P.removeHistory(row, restore);

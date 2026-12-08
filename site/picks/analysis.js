@@ -53,12 +53,12 @@ function doublePattern(weekly, top) {
     for (let i = 1; i < sl.length - 1; i++) {
         if (top ? sl[i] >= sl[i - 1] && sl[i] >= sl[i + 1] : sl[i] <= sl[i - 1] && sl[i] <= sl[i + 1]) ext.push({ idx: i, val: sl[i] });
     }
-    const nm = top ? '頂' : '底';
-    if (ext.length < 2) return { match: false, desc: `尚未出現明確雙${nm}結構` };
+    // 顯示文字頂 / 底各用一組完整字串（方便翻譯，不拼接）
+    if (ext.length < 2) return { match: false, desc: top ? '尚未出現明確雙頂結構' : '尚未出現明確雙底結構' };
     const [m1, m2] = ext.slice(-2);
-    if (m2.idx - m1.idx < 3) return { match: false, desc: `${nm}部間距不足` };
+    if (m2.idx - m1.idx < 3) return { match: false, desc: top ? '頂部間距不足' : '底部間距不足' };
     const diff = Math.abs(m1.val - m2.val) / (top ? Math.max(m1.val, m2.val) : Math.min(m1.val, m2.val));
-    if (diff > 0.05) return { match: false, desc: `兩${nm}落差過大` };
+    if (diff > 0.05) return { match: false, desc: top ? '兩頂落差過大' : '兩底落差過大' };
     const mid = cs.slice(m1.idx, m2.idx + 1);
     const neck = top ? Math.min(...mid) : Math.max(...mid);
     const avg = (m1.val + m2.val) / 2;

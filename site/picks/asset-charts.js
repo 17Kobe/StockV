@@ -50,7 +50,7 @@ export async function updateCharts(root, d) {
     if (!root.isConnected) return;
     const dark = isDark();
     const bt = root.querySelector('.as-bt');
-    if (bt) bt.innerHTML = `${t('淨資產')}: $${wan1(d.totals.net)}<small>萬</small>・${t('負債率')}: ${d.totals.leverage.toFixed(1)}<small>%</small>`;
+    if (bt) bt.innerHTML = `${t('淨資產')}: $${wan1(d.totals.net)}<small>${t('{n}萬', { n: '' })}</small>・${t('負債率')}: ${d.totals.leverage.toFixed(1)}<small>%</small>`;
     const specs = {
         bar: { has: d.totals.assets > 0 || d.totals.debt > 0, data: [d.totals.assets, d.totals.debt] },
         trend: { has: d.trend.labels.length > 0, data: d.trend },
@@ -106,12 +106,12 @@ function barChart(Chart, DL, canvas, data, dark) {
             layout: { padding: { top: 22 } },
             plugins: {
                 legend: { display: false },
-                tooltip: { callbacks: { label: (ctx) => ` $ ${zh(c._raw?.[ctx.dataIndex] ?? ctx.parsed.y * 10000)} 元` } },
-                datalabels: { anchor: 'end', align: 'top', offset: 1, color: dark ? '#ccc' : '#444', font: { weight: 'bold', size: 11 }, formatter: (v) => `$ ${v}萬` },
+                tooltip: { callbacks: { label: (ctx) => ` ${t('$ {n} 元', { n: zh(c._raw?.[ctx.dataIndex] ?? ctx.parsed.y * 10000) })}` } },
+                datalabels: { anchor: 'end', align: 'top', offset: 1, color: dark ? '#ccc' : '#444', font: { weight: 'bold', size: 11 }, formatter: (v) => `$ ${t('{n}萬', { n: v })}` },
             },
             scales: {
                 x: { grid: { display: false }, ticks: { color: dark ? '#d0d0d0' : '#444', font: { size: 12, weight: '600' } } },
-                y: { beginAtZero: true, grid: { color: th.grid }, ticks: { color: th.tick, font: { size: 10 }, callback: (v) => `$ ${v} 萬` } },
+                y: { beginAtZero: true, grid: { color: th.grid }, ticks: { color: th.tick, font: { size: 10 }, callback: (v) => `$ ${t('{n}萬', { n: v })}` } },
             },
         },
     });
@@ -124,7 +124,7 @@ const monthTick = function (_v, i) {
     const l = this.chart.data.labels[i];
     const dt = dayjs(l);
     if (!l || !dt.isValid()) return l || '';
-    return dt.month() === 0 ? `${dt.year()}` : `${dt.month() + 1}月`;
+    return dt.month() === 0 ? `${dt.year()}` : t('{n}月', { n: dt.month() + 1 });
 };
 function trendChart(Chart, DL, canvas, d, dark) {
     const th = theme(dark);
@@ -136,14 +136,14 @@ function trendChart(Chart, DL, canvas, d, dark) {
             responsive: true,
             maintainAspectRatio: false,
             interaction: { mode: 'index', intersect: false },
-            plugins: { legend: { display: false }, datalabels: { display: false }, tooltip: { callbacks: { label: (c) => ` ${c.dataset.label}: $ ${wan1(c.parsed.y)} 萬` } } },
+            plugins: { legend: { display: false }, datalabels: { display: false }, tooltip: { callbacks: { label: (c) => ` ${c.dataset.label}: $ ${t('{n}萬', { n: wan1(c.parsed.y) })}` } } },
             scales: {
                 x: { grid: { color: th.grid }, ticks: { autoSkip: true, maxTicksLimit: 4, color: th.tick, font: { size: 10 }, callback: monthTick } },
                 y: {
                     position: 'right',
                     beginAtZero: true,
                     grid: { color: th.grid },
-                    ticks: { color: th.tick, font: { size: 10 }, maxTicksLimit: 4, mirror: true, align: 'inner', crossAlign: 'near', padding: -2, callback: (v) => `$ ${(v / 10000).toFixed(0)} 萬` },
+                    ticks: { color: th.tick, font: { size: 10 }, maxTicksLimit: 4, mirror: true, align: 'inner', crossAlign: 'near', padding: -2, callback: (v) => `$ ${t('{n}萬', { n: (v / 10000).toFixed(0) })}` },
                 },
             },
         },
@@ -164,7 +164,7 @@ function allocChart(Chart, DL, canvas, data, dark) {
             layout: { padding: { left: 5, right: 5 } },
             plugins: {
                 legend: { display: false },
-                tooltip: { callbacks: { label: (c) => `${c.label}: ${pct(c.parsed, c.dataset.data)}% ($ ${c.parsed.toLocaleString()} 元)` } },
+                tooltip: { callbacks: { label: (c) => `${c.label}: ${pct(c.parsed, c.dataset.data)}% (${t('$ {n} 元', { n: c.parsed.toLocaleString() })})` } },
                 datalabels: {
                     color: dark ? '#fff' : '#222',
                     backgroundColor: dark ? 'rgba(0, 0, 0, 0.5)' : 'rgba(255, 255, 255, 0.6)',
@@ -206,11 +206,11 @@ function catChart(Chart, DL, canvas, data, dark) {
             layout: { padding: { right: 56 } },
             plugins: {
                 legend: { display: false },
-                tooltip: { callbacks: { label: (c) => ` $ ${zh(c.parsed.x)} 元` } },
-                datalabels: { anchor: 'end', align: 'end', color: th.label, font: { weight: 'bold', size: 12 }, formatter: (v) => `$ ${wan1(v)}萬` },
+                tooltip: { callbacks: { label: (c) => ` ${t('$ {n} 元', { n: zh(c.parsed.x) })}` } },
+                datalabels: { anchor: 'end', align: 'end', color: th.label, font: { weight: 'bold', size: 12 }, formatter: (v) => `$ ${t('{n}萬', { n: wan1(v) })}` },
             },
             scales: {
-                x: { grid: { color: th.grid }, ticks: { color: th.tick, callback: (v) => `${wan1(v).replace(/\.0$/, '')}萬` } },
+                x: { grid: { color: th.grid }, ticks: { color: th.tick, callback: (v) => t('{n}萬', { n: wan1(v).replace(/\.0$/, '') }) } },
                 y: { ticks: { color: dark ? '#d0d0d0' : '#555' } },
             },
         },
@@ -245,7 +245,7 @@ function atrendChart(Chart, DL, canvas, d, dark) {
                         // 只在每月第一週標月份
                         callback(_v, i) {
                             const dt = dayjs(this.chart.data.labels[i]);
-                            return dt.isValid() && dt.date() <= 7 ? `${dt.month() + 1}月` : '';
+                            return dt.isValid() && dt.date() <= 7 ? t('{n}月', { n: dt.month() + 1 }) : '';
                         },
                     },
                 },
@@ -263,7 +263,7 @@ function yearlyChart(Chart, DL, canvas, y, dark) {
     const ghost = (label) => ({ label: t(label), data: y.labels.map(() => 0), backgroundColor: 'rgba(0,0,0,0)', borderColor: 'rgba(0,0,0,0)', borderWidth: 0, stack: 'asset', ...bp });
     const ds = (label, data, rgb, stack = 'asset') => ({ label: t(label), data, backgroundColor: `rgba(${rgb}, 0.2)`, borderColor: `rgb(${rgb})`, borderWidth: 2, stack, ...bp });
     const totalAsset = (i) => (y.assetUnrealizedPriceDiff[i] || 0) + (y.assetStockPrincipal[i] || 0) + (y.assetManual[i] || 0);
-    const fmtV = (v) => (Math.abs(v) >= 10000 ? `${(Math.abs(v) / 10000).toFixed(1)}萬` : Math.abs(v).toLocaleString('zh-TW'));
+    const fmtV = (v) => (Math.abs(v) >= 10000 ? t('{n}萬', { n: (Math.abs(v) / 10000).toFixed(1) }) : Math.abs(v).toLocaleString('zh-TW'));
     const hide = new Set([t('已賣價差'), t('已結算股利')]);
     return new Chart(canvas, {
         type: 'bar',
@@ -289,11 +289,11 @@ function yearlyChart(Chart, DL, canvas, y, dark) {
                     mode: 'index',
                     intersect: false,
                     callbacks: {
-                        title: (it) => (it[0]?.label ? `${it[0].label} 年` : ''),
+                        title: (it) => (it[0]?.label ? t('{n} 年', { n: it[0].label }) : ''),
                         label: (c) => {
                             const i = c.dataIndex;
                             const v = c.datasetIndex === 0 ? y.assetRealizedPriceDiff[i] || 0 : c.datasetIndex === 1 ? y.assetDividend[i] || 0 : c.parsed.y || 0;
-                            const line = `${c.dataset.label}: $ ${v.toLocaleString('zh-TW')} 元`;
+                            const line = `${c.dataset.label}: ${t('$ {n} 元', { n: v.toLocaleString('zh-TW') })}`;
                             return c.datasetIndex === 1 ? [line, '──────────────────'] : line;
                         },
                         afterBody: (it) => {
@@ -301,7 +301,7 @@ function yearlyChart(Chart, DL, canvas, y, dark) {
                             const i = it[0].dataIndex;
                             const ta = totalAsset(i);
                             const li = y.liabilityManual[i] || 0;
-                            return `\n${t('總資產')}: $ ${zh(ta)} 元\n${t('總負債')}: $ ${zh(li)} 元\n${t('淨資產')}: $ ${zh(ta - li)} 元`;
+                            return `\n${t('總資產')}: ${t('$ {n} 元', { n: zh(ta) })}\n${t('總負債')}: ${t('$ {n} 元', { n: zh(li) })}\n${t('淨資產')}: ${t('$ {n} 元', { n: zh(ta - li) })}`;
                         },
                     },
                 },
@@ -321,7 +321,7 @@ function yearlyChart(Chart, DL, canvas, y, dark) {
             },
             scales: {
                 x: { stacked: true, grid: { display: false }, ticks: { font: { size: 12 }, color: dark ? '#bbb' : '#888' } },
-                y: { stacked: true, grace: '8%', grid: { color: dark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.05)' }, ticks: { font: { size: 11 }, color: th.tick, callback: (v) => (Math.abs(v) >= 10000 ? `${(v / 10000).toFixed(0)}萬` : v.toLocaleString('zh-TW')) } },
+                y: { stacked: true, grace: '8%', grid: { color: dark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.05)' }, ticks: { font: { size: 11 }, color: th.tick, callback: (v) => (Math.abs(v) >= 10000 ? t('{n}萬', { n: (v / 10000).toFixed(0) }) : v.toLocaleString('zh-TW')) } },
             },
         },
     });

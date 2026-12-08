@@ -4,7 +4,7 @@ import * as store from './store.js';
 import { kdSvg, rsiSvg, kSvg } from './charts.js';
 import { showChartTip, hideChartTip } from './chart-tip.js';
 import { fetchAllStocks, isUS } from './data.js';
-import { t, esc, fmtNum, fmtYmd, signalClass, logoSvg, isDark, toast, openDialog, confirmDialog } from './util.js';
+import { t, tn, esc, fmtNum, fmtYmd, signalClass, signalText, logoSvg, isDark, toast, openDialog, confirmDialog } from './util.js';
 
 /* ================= 策略選項（同 iKDx SheetStockPolicy） ================= */
 export const BUY_OPTS = [
@@ -37,17 +37,17 @@ export const SELL_OPTS = [
 const REASON = Object.fromEntries([...BUY_OPTS, ...SELL_OPTS].map((o) => [o.value, o.label.replace(/^週 |^搭配 /, '')]));
 const reasonTags = (arr, cls = '') =>
     (Array.isArray(arr) ? arr : [])
-        .map((r) => `<span class="pk-tag ${cls}">${esc(REASON[r] || (typeof r === 'string' ? r : JSON.stringify(r)))}</span>`)
+        .map((r) => `<span class="pk-tag ${cls}">${esc(REASON[r] ? t(REASON[r]) : typeof r === 'string' ? r : JSON.stringify(r))}</span>`)
         .join('');
 
 const head = (s) =>
-    `${logoSvg(s.id, s.type) ? `<span class="pk-logo">${logoSvg(s.id, s.type)}</span>` : ''}${esc(s.name || s.id)} <small>${esc(s.id)}</small>`;
+    `${logoSvg(s.id, s.type) ? `<span class="pk-logo">${logoSvg(s.id, s.type)}</span>` : ''}${esc(tn(s.name || s.id))} <small>${esc(s.id)}</small>`;
 const kv = (pairs) =>
     `<div class="pk-kv">${pairs.map(([k, v, cls = '']) => `<div><span>${k}</span><b class="${cls}">${v}</b></div>`).join('')}</div>`;
 
 /* ================= 刪除 / 更多 ================= */
 export async function deleteDialog(s) {
-    if (await confirmDialog(t('確定從自選清單移除「{name}」？交易記錄也會一起刪除。', { name: esc(s.name || s.id) }), { ok: '刪除', danger: true })) {
+    if (await confirmDialog(t('確定從自選清單移除「{name}」？交易記錄也會一起刪除。', { name: esc(tn(s.name || s.id)) }), { ok: '刪除', danger: true })) {
         await store.remove(s.id);
         toast(t('已移除'));
     }
@@ -71,7 +71,7 @@ export function moreDialog(s) {
         const a = e.target.closest('[data-a]')?.dataset.a;
         if (a === 'reload') {
             d.close();
-            toast(t('重新計算 {name}…', { name: s.name || s.id }));
+            toast(t('重新計算 {name}…', { name: tn(s.name || s.id) }));
             await store.refreshOne(s.id, { force: true });
         } else if (a === 'export') {
             const data = await store.getStockData(s.id);
@@ -92,7 +92,7 @@ export function signalDialog(s) {
     const b = s.signalBadge;
     openDialog({
         title: `🚦 ${t('買賣訊號')}　${head(s)}`,
-        html: `<div class="pk-sec"><span class="pk-tag ${signalClass(b)}" style="font-size:16px;padding:3px 10px">${esc(b || t('目前沒有訊號'))}</span></div>
+        html: `<div class="pk-sec"><span class="pk-tag ${signalClass(b)}" style="font-size:16px;padding:3px 10px">${esc(b ? signalText(b) : t('目前沒有訊號'))}</span></div>
         <div class="pk-sec"><h4>${t('觸發條件')}</h4>${reasonTags(s.signalBadgeReason) || `<p class="pk-note">-</p>`}</div>
         <p class="pk-note">${t('「準」表示本週尚未收盤、條件可能成立；收盤後才確定。「取消」表示條件已不成立。')}</p>`,
     });
@@ -160,12 +160,12 @@ const TABS = [
 ];
 const typeTag = (x) =>
     isUS(x.type)
-        ? `<span class="tp us">${x.type === 'us_etf' ? 'US ETF' : '美股'}</span>`
+        ? `<span class="tp us">${x.type === 'us_etf' ? 'US ETF' : t('美股')}</span>`
         : x.type === 'fund'
-          ? '<span class="tp fund">基金</span>'
+          ? `<span class="tp fund">${t('基金')}</span>`
           : x.id.startsWith('00')
             ? '<span class="tp etf">ETF</span>'
-            : `<span class="tp">${x.type === 'tpex' ? '上櫃' : '台股'}</span>`;
+            : `<span class="tp">${t(x.type === 'tpex' ? '上櫃' : '台股')}</span>`;
 
 /** 把搜尋結果畫進 container；回傳 setQuery(q) */
 export function mountSearch(container, { onAdded } = {}) {
@@ -180,9 +180,9 @@ export function mountSearch(container, { onAdded } = {}) {
         if (tab === 'us' && !isUS(x.type)) return false;
         if (tab === 'fund' && x.type !== 'fund') return false;
         if (!q) return true;
-        return x.id.toLowerCase().includes(q) || x.name.toLowerCase().includes(q);
+        return x.id.toLowerCase().includes(q) || x.name.toLowerCase().includes(q) || tn(x.name).toLowerCase().includes(q);
     };
-    const score = (x) => (!q ? 0 : x.id.toLowerCase() === q ? 0 : x.id.toLowerCase().startsWith(q) ? 1 : x.name.toLowerCase().startsWith(q) ? 2 : 3);
+    const score = (x) => (!q ? 0 : x.id.toLowerCase() === q ? 0 : x.id.toLowerCase().startsWith(q) ? 1 : x.name.toLowerCase().startsWith(q) || tn(x.name).toLowerCase().startsWith(q) ? 2 : 3);
     function draw() {
         if (!all) {
             ul.innerHTML = `<li class="pk-sempty">${t('載入股票清單…')}</li>`;
@@ -194,8 +194,8 @@ export function mountSearch(container, { onAdded } = {}) {
                   .slice(0, limit)
                   .map((x) => {
                       const added = store.has(x.id);
-                      const lg = logoSvg(x.id, x.type, x.name);
-                      return `<li data-id="${esc(x.id)}" class="${added ? 'added' : ''}"><span class="lg">${lg}</span>${typeTag(x)}<span class="pk-snm">${esc(x.name)}</span><span class="id">${esc(x.id)}</span><button class="add" aria-label="${t('加入')}">${added ? t('已新增') : '＋'}</button></li>`;
+                      const lg = logoSvg(x.id, x.type, tn(x.name));
+                      return `<li data-id="${esc(x.id)}" class="${added ? 'added' : ''}"><span class="lg">${lg}</span>${typeTag(x)}<span class="pk-snm">${esc(tn(x.name))}</span><span class="id">${esc(x.id)}</span><button class="add" aria-label="${t('加入')}">${added ? t('已新增') : '＋'}</button></li>`;
                   })
                   .join('') + (res.length > limit ? `<li class="pk-sempty" data-more="1">${t('還有 {n} 筆，點這裡顯示更多', { n: res.length - limit })}</li>` : '')
             : `<li class="pk-sempty">${t('找不到符合的股票（只列出有資料的代碼）')}</li>`;
@@ -216,7 +216,7 @@ export function mountSearch(container, { onAdded } = {}) {
         if (!li || li.classList.contains('added')) return;
         const x = all.find((y) => y.id === li.dataset.id);
         const r = await store.add(x);
-        toast(`${r.ok ? '✅' : 'ℹ️'} ${x.name} ${t(r.msg)}`);
+        toast(`${r.ok ? '✅' : 'ℹ️'} ${tn(x.name)} ${t(r.msg)}`);
         draw();
         r.ok && onAdded && onAdded(x);
     });

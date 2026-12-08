@@ -1,0 +1,433 @@
+<html><body style="margin:0;background:#6a9a50"><canvas id=o width=1000 height=560></canvas><script>
+const IS_WORKER=false;function newCanvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+/* ================= 手繪精靈 ================= */
+// 每種精靈有幾個變化款，每款各畫一張小圖（遠看用）和一張 HI 倍的大圖（拉近、樹畫得大時用，才不會糊）。
+// 繪製函式都以畫布寬高的比例作畫，大小圖共用同一支函式；亂數用固定種子，所以大小圖的造型一模一樣。
+const SPR = {};
+const HI = 3;
+const PI2 = Math.PI * 2;
+function mk(w, h, fn, s) {
+  const c = newCanvas(Math.round(w * s), Math.round(h * s));
+  const g = c.getContext('2d');
+  g.lineJoin = 'round'; g.lineCap = 'round';
+  fn(g, c.width, c.height);
+  return c;
+}
+// [變化款陣列（每款 [小圖, 大圖]）, 錨點高度比例]（錨點 = 精靈貼在地圖上的位置）
+function sprite(w, h, anchor, fns) { return [fns.map((fn) => [mk(w, h, fn, 1), mk(w, h, fn, HI)]), anchor]; }
+function prng(seed) {
+  let s = seed >>> 0;
+  return () => {
+    s = (s + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(s ^ (s >>> 15), s | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+// 顏色 [r, g, b]：shadeC 往暖白提亮（k > 0）或往深藍綠壓暗（k < 0）——亮面偏暖、暗面偏冷，跟地表光影一致
+const LITE = [255, 247, 196], DEEP = [16, 36, 34];
+function mixc(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
+function shadeC(c, k) { return k >= 0 ? mixc(c, LITE, k) : mixc(c, DEEP, -k); }
+function rgba(c, a) { return 'rgba(' + (c[0] | 0) + ',' + (c[1] | 0) + ',' + (c[2] | 0) + ',' + (a == null ? 1 : a) + ')'; }
+// 依權重抽一個：list = [[值, 權重], ...]
+function pickW(rand, list) {
+  let r = rand() * list.reduce((s, x) => s + x[1], 0);
+  for (const x of list) if ((r -= x[1]) <= 0) return x[0];
+  return list[list.length - 1][0];
+}
+function poly(g, pts) {
+  g.beginPath(); g.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]);
+  g.closePath();
+}
+// 樹葉色票：每棵樹的葉團各自從色票裡抽色，秋天才會紅、橘、黃夾雜，不是一整片同一個紅
+const PAL = {
+  green: [[[60, 138, 56], 5], [[80, 156, 58], 3], [[46, 116, 60], 2]],
+  olive: [[[124, 146, 50], 5], [[148, 160, 60], 3], [[104, 126, 48], 2]],
+  birch: [[[116, 172, 70], 5], [[142, 188, 80], 3], [[94, 152, 64], 2]],
+  birchY: [[[236, 190, 58], 5], [[246, 214, 98], 3], [[208, 158, 46], 2], [[156, 166, 64], 1]],
+  poplar: [[[70, 140, 58], 5], [[92, 158, 62], 3], [[56, 120, 58], 2]],
+  poplarY: [[[228, 186, 58], 5], [[240, 208, 92], 3], [[196, 148, 44], 2]],
+  maple: [[[200, 54, 30], 5], [[226, 98, 38], 3], [[160, 30, 36], 1.5], [[238, 150, 50], 1], [[132, 136, 52], 0.6]],
+  orange: [[[226, 116, 34], 5], [[238, 162, 52], 3], [[190, 72, 30], 2], [[166, 158, 60], 1]],
+  gold: [[[224, 178, 44], 5], [[242, 208, 84], 3], [[198, 138, 40], 2], [[154, 164, 60], 1]],
+  blossom: [[[246, 174, 198], 5], [[252, 208, 222], 3], [[226, 136, 170], 2], [[118, 166, 78], 0.8]],
+  jungle: [[[36, 118, 60], 3], [[54, 144, 62], 3], [[88, 160, 56], 2], [[28, 100, 70], 2]],
+  acacia: [[[100, 136, 56], 5], [[124, 150, 62], 3], [[84, 118, 52], 2]]
+};
+const BARK = [120, 84, 52], BIRCH_BARK = [236, 232, 220];
+
+function shadow(g, cx, cy, rx, ry) {
+  g.fillStyle = 'rgba(28,40,18,.28)';
+  g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, PI2); g.fill();
+}
+// 樹幹：上窄下寬、根部外擴；左半邊受光
+function trunk(g, x, y0, y1, tw, col) {
+  const fl = tw * 1.9, ym = y1 - fl * 0.6;
+  g.fillStyle = rgba(shadeC(col, -0.38));
+  g.beginPath(); g.moveTo(x - tw, y0); g.lineTo(x - tw * 1.15, ym); g.quadraticCurveTo(x - tw * 1.2, y1, x - fl, y1);
+  g.lineTo(x + fl, y1); g.quadraticCurveTo(x + tw * 1.2, y1, x + tw * 1.15, ym); g.lineTo(x + tw, y0); g.closePath(); g.fill();
+  g.fillStyle = rgba(col);
+  g.beginPath(); g.moveTo(x - tw, y0); g.lineTo(x - tw * 1.15, ym); g.quadraticCurveTo(x - tw * 1.2, y1, x - fl, y1);
+  g.lineTo(x - tw * 0.05, y1); g.lineTo(x + tw * 0.1, y0); g.closePath(); g.fill();
+}
+// 闊葉樹冠：一群互相重疊的葉團 [x, y, r, 顏色]，由後（上）往前（下）畫，每團各有西北方打光的球面漸層；
+// 再撒上葉叢小點、整叢壓一層右下方的陰影——看起來是蓬鬆、立體的一叢，而不是一顆圓球。asp：葉團的垂直壓扁比例
+function canopy(g, w, h, lobes, seed, asp) {
+  asp = asp || 1;
+  const c = newCanvas(w, h), q = c.getContext('2d'), rand = prng(seed * 31 + 7);
+  let cx = 0, cy = 0, R = 0;
+  for (const L of lobes) { cx += L[0]; cy += L[1]; }
+  cx /= lobes.length; cy /= lobes.length;
+  for (const L of lobes) R = Math.max(R, Math.hypot(L[0] - cx, (L[1] - cy) / asp) + L[2]);
+  lobes.sort((a, b) => a[1] - b[1]);
+  // 外圈最深的陰影色、稍大一圈 = 輪廓（不用描邊）
+  for (const [x, y, r, col] of lobes) {
+    q.fillStyle = rgba(shadeC(col, -0.62));
+    q.beginPath(); q.ellipse(x, y + r * 0.05, r * 1.08, r * asp * 1.08, 0, 0, PI2); q.fill();
+  }
+  for (const [x, y, r, col] of lobes) {
+    const lit = clamp(0.5 - (((x - cx) * 0.55 + ((y - cy) / asp) * 0.85) / R) * 0.6, 0, 1);
+    const gr = q.createRadialGradient(x - r * 0.38, y - r * asp * 0.42, r * 0.08, x - r * 0.12, y - r * asp * 0.12, r * 1.12);
+    gr.addColorStop(0, rgba(shadeC(col, 0.16 + lit * 0.32)));
+    gr.addColorStop(0.42, rgba(shadeC(col, -0.06 + lit * 0.12)));
+    gr.addColorStop(1, rgba(shadeC(col, -0.44 + lit * 0.12)));
+    q.fillStyle = gr;
+    q.beginPath(); q.ellipse(x, y, r, r * asp, 0, 0, PI2); q.fill();
+  }
+  q.globalCompositeOperation = 'source-atop';
+  // 葉叢小點：朝光那側點亮色、背光那側點暗色
+  for (const [x, y, r, col] of lobes) {
+    for (let k = 0; k < 7; k++) {
+      const a = rand() * PI2, d = (0.3 + rand() * 0.6) * r, s = r * (0.1 + rand() * 0.1);
+      const lit = Math.cos(a) * -0.6 + Math.sin(a) * -0.8 > 0;
+      q.fillStyle = lit ? rgba(shadeC(col, 0.45), 0.55) : rgba(shadeC(col, -0.5), 0.35);
+      q.beginPath(); q.ellipse(x + Math.cos(a) * d, y + Math.sin(a) * d * asp, s, s * asp, 0, 0, PI2); q.fill();
+    }
+  }
+  const ao = q.createLinearGradient(cx - R * 0.6, cy - R * asp * 0.8, cx + R * 0.7, cy + R * asp);
+  ao.addColorStop(0, 'rgba(255,248,210,0.14)');
+  ao.addColorStop(0.5, 'rgba(0,0,0,0)');
+  ao.addColorStop(1, rgba(DEEP, 0.4));
+  q.fillStyle = ao; q.fillRect(0, 0, w, h);
+  g.drawImage(c, 0, 0);
+}
+// 圓形樹冠的葉團：外圈一圈凸起 + 中間幾團把空隙補滿（中間的大團只用色票前兩個主色，才不會正中間冒出一顆異色的球）；f：垂直壓扁比例
+function lobesRound(rand, cx, cy, R, n, pal, f) {
+  const L = [], main = pal.slice(0, 2);
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * PI2 + (rand() - 0.5) * 0.6, d = R * (0.5 + rand() * 0.14);
+    L.push([cx + Math.cos(a) * d, cy + Math.sin(a) * d * f, R * (0.36 + rand() * 0.14), pickW(rand, pal)]);
+  }
+  for (let i = 0; i < 4; i++) {
+    const a = rand() * PI2, d = R * rand() * 0.28;
+    L.push([cx + Math.cos(a) * d, cy + Math.sin(a) * d * f - R * 0.08, R * (0.4 + rand() * 0.12), pickW(rand, main)]);
+  }
+  return L;
+}
+// 一般闊葉樹（橡樹 / 楓樹那類圓而蓬的樹冠）
+function broadleaf(g, w, h, pal, seed) {
+  const rand = prng(seed);
+  shadow(g, w * 0.56, h * 0.92, w * 0.36, h * 0.06);
+  const cx = w * 0.5;
+  trunk(g, cx, h * 0.55, h * 0.92, w * 0.05, BARK);
+  g.strokeStyle = rgba(shadeC(BARK, -0.3)); g.lineWidth = w * 0.035;
+  g.beginPath(); g.moveTo(cx, h * 0.68); g.lineTo(cx - w * 0.15, h * 0.5); g.moveTo(cx, h * 0.64); g.lineTo(cx + w * 0.14, h * 0.48); g.stroke();
+  canopy(g, w, h, lobesRound(rand, cx, h * 0.42, w * 0.38, 7 + ((rand() * 3) | 0), pal, 0.88), seed);
+}
+// 白樺：細長的白樹幹加黑色橫紋，樹冠較高、較鬆散，葉團之間看得到空隙
+function birch(g, w, h, pal, seed) {
+  const rand = prng(seed);
+  shadow(g, w * 0.56, h * 0.93, w * 0.3, h * 0.05);
+  const cx = w * 0.5;
+  trunk(g, cx, h * 0.3, h * 0.93, w * 0.04, BIRCH_BARK);
+  g.fillStyle = 'rgb(56,50,46)';
+  for (let k = 0; k < 6; k++) g.fillRect(cx - w * 0.045 + rand() * w * 0.03, h * (0.6 + k * 0.055 + rand() * 0.02), w * 0.035, h * 0.012);
+  const L = [];
+  for (let i = 0; i < 12; i++) {
+    const a = rand() * PI2, d = Math.sqrt(rand());
+    L.push([cx + Math.cos(a) * d * w * 0.26, h * 0.4 + Math.sin(a) * d * h * 0.22, w * (0.13 + rand() * 0.07), pickW(rand, pal)]);
+  }
+  canopy(g, w, h, L, seed);
+}
+// 白楊 / 柏樹類的柱狀樹
+function poplar(g, w, h, pal, seed) {
+  const rand = prng(seed);
+  shadow(g, w * 0.6, h * 0.94, w * 0.36, h * 0.04);
+  const cx = w * 0.5;
+  trunk(g, cx, h * 0.6, h * 0.94, w * 0.06, BARK);
+  const L = [];
+  for (let i = 0; i < 11; i++) {
+    const t = i / 10, prof = Math.pow(Math.sin(Math.PI * (0.12 + t * 0.8)), 0.7);
+    L.push([cx + (rand() - 0.5) * w * 0.22 * prof, h * (0.1 + t * 0.66), w * (0.14 + prof * 0.16) * (0.85 + rand() * 0.3), pickW(rand, pal)]);
+  }
+  canopy(g, w, h, L, seed);
+}
+// 金合歡（莽原）：分叉的樹幹撐著扁平的傘狀樹冠
+function acacia(g, w, h, pal, seed) {
+  const rand = prng(seed);
+  shadow(g, w * 0.55, h * 0.93, w * 0.3, h * 0.05);
+  const cx = w * 0.5, fy = h * 0.64;
+  g.strokeStyle = rgba(shadeC(BARK, -0.25)); g.lineWidth = w * 0.045;
+  g.beginPath(); g.moveTo(cx, h * 0.93); g.lineTo(cx + w * 0.01, fy);
+  g.quadraticCurveTo(cx - w * 0.06, h * 0.5, cx - w * 0.17, h * 0.34);
+  g.moveTo(cx + w * 0.01, fy); g.quadraticCurveTo(cx + w * 0.08, h * 0.5, cx + w * 0.19, h * 0.32); g.stroke();
+  g.lineWidth = w * 0.025;
+  g.beginPath(); g.moveTo(cx, h * 0.56); g.lineTo(cx + w * 0.02, h * 0.3); g.stroke();
+  g.strokeStyle = rgba(shadeC(BARK, 0.15)); g.lineWidth = w * 0.015;
+  g.beginPath(); g.moveTo(cx - w * 0.012, h * 0.92); g.lineTo(cx - w * 0.004, fy); g.stroke();
+  const L = [];
+  for (let i = 0; i < 9; i++) {
+    const t = i / 8;
+    L.push([w * (0.14 + t * 0.72 + (rand() - 0.5) * 0.04), h * (0.31 - Math.sin(t * Math.PI) * 0.05 + (rand() - 0.5) * 0.05), w * (0.09 + rand() * 0.05), pickW(rand, pal)]);
+  }
+  for (let i = 0; i < 4; i++) L.push([w * (0.3 + i * 0.13 + (rand() - 0.5) * 0.04), h * 0.21, w * (0.08 + rand() * 0.04), pickW(rand, pal)]);
+  canopy(g, w, h, L, seed, 0.5);
+}
+// 熱帶雨林：三棵深淺不同的樹冠擠成一叢
+function jungle(g, w, h, seed) {
+  const rand = prng(seed);
+  shadow(g, w * 0.55, h * 0.9, w * 0.42, h * 0.07);
+  trunk(g, w * 0.3, h * 0.62, h * 0.88, w * 0.03, BARK);
+  trunk(g, w * 0.7, h * 0.62, h * 0.88, w * 0.03, BARK);
+  trunk(g, w * 0.5, h * 0.5, h * 0.9, w * 0.035, BARK);
+  let L = [];
+  for (const [x, y, R] of [[0.27, 0.6, 0.2], [0.73, 0.6, 0.2], [0.5, 0.4, 0.25]]) {
+    L = L.concat(lobesRound(rand, w * x, h * y, w * R, 6, [[pickW(rand, PAL.jungle), 1]], 0.85));
+  }
+  canopy(g, w, h, L, seed);
+}
+// 針葉樹：整棵是一個略歪的錐形剪影，左右兩側的枝梢各自在亂數高度伸出、長短不一、末端下垂（不是一層層對齊的枝層）；
+// 左半受光、右半背光（中線明暗分得乾脆，縮到地圖上十幾 px 才不會糊成一團），只有部分枝條下方壓一塊深淺不一的陰影，暗色不再一條條排得很整齊。
+// o.snow：雪一團團堆在枝條上面，每棵積雪量不同（多的幾乎整棵白；少的只沾在枝梢和樹頂）
+// o.full：整棵被雪埋住，只從幾處枝縫露出深綠
+function conifer(g, w, h, o) {
+  const rand = prng(o.seed);
+  const c = newCanvas(w, h), q = c.getContext('2d');
+  shadow(g, w * 0.58, h * 0.93, w * 0.34, h * 0.05);
+  trunk(g, w * 0.5, h * 0.76, h * 0.93, w * 0.05, BARK);
+  const col = shadeC(o.col, (rand() - 0.5) * 0.16);
+  const top = h * o.top, bot = h * 0.85, H = bot - top, ax = w * (0.5 + (rand() - 0.5) * 0.05);
+  const cxAt = (t) => ax + (w * 0.5 - ax) * t, hwAt = (t) => w * o.hw * Math.pow(t, 0.85), yAt = (t) => top + t * H;
+  const lerp = (a, b, f) => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
+  const apex = [ax, top], br = [];
+  // 一側的枝條：分層抽樣的亂數高度（兩側各抽各的，所以左右不對齊），每根 = 靠樹幹的枝根 → 往外往下的枝梢
+  const side = (s) => {
+    const m = o.n * 2 - 2 + ((rand() * 3) | 0), out = [];
+    let prev = apex;
+    for (let i = 0; i < m; i++) {
+      const t = 0.1 + ((i + 0.2 + rand() * 0.7) / m) * 0.9;
+      const L = hwAt(t) * (0.74 + rand() * 0.4);
+      const tip = [cxAt(t) + s * L, yAt(t) + L * (0.08 + rand() * 0.12)];
+      const root = i ? [cxAt(t) + s * hwAt(t) * (0.42 + rand() * 0.3), Math.min(prev[1] + H * 0.02, tip[1] - H * 0.035)] : apex;
+      const mid = lerp(root, tip, 0.45 + rand() * 0.2);
+      mid[0] += s * L * (rand() * 0.14 - 0.03); mid[1] -= H * 0.01 * rand();
+      out.push({ s, t, L, root, mid, tip });
+      prev = tip;
+    }
+    return out;
+  };
+  const Lb = side(-1), Rb = side(1);
+  br.push(...Lb, ...Rb);
+  // 剪影：樹梢 → 左側枝條 → 參差的底緣 → 右側枝條倒著回到樹梢
+  const pts = [apex];
+  for (const b of Lb) pts.push(b.root, b.mid, b.tip);
+  const bx = cxAt(1), bw = hwAt(1);
+  for (let k = 0; k <= 4; k++) {
+    const u = -0.55 + k * 0.275;
+    pts.push([bx + u * bw, bot + (k % 2 ? -H * 0.01 : H * (0.02 + rand() * 0.02))]);
+  }
+  for (let i = Rb.length - 1; i >= 0; i--) pts.push(Rb[i].tip, Rb[i].mid, Rb[i].root);
+  const gr = q.createLinearGradient(ax - w * o.hw, 0, ax + w * o.hw, 0);
+  gr.addColorStop(0, rgba(shadeC(col, 0.36))); gr.addColorStop(0.49, rgba(shadeC(col, 0.1)));
+  gr.addColorStop(0.51, rgba(shadeC(col, -0.3))); gr.addColorStop(1, rgba(shadeC(col, -0.5)));
+  poly(q, pts); q.fillStyle = gr; q.fill();
+  const vg = q.createLinearGradient(0, top, 0, bot);
+  vg.addColorStop(0, rgba(LITE, 0.16)); vg.addColorStop(0.5, rgba(LITE, 0)); vg.addColorStop(1, rgba(DEEP, 0.26));
+  q.fillStyle = vg; q.fill();
+  q.globalCompositeOperation = 'source-atop';
+  // 枝條下方的陰影：不是每根都有，深淺、厚度各不相同
+  for (const b of br) {
+    if (b.root === apex || rand() < 0.3) continue;
+    const d = H * (0.04 + rand() * 0.05), a = (b.s < 0 ? 0.3 : 0.42) + rand() * 0.22;
+    const p1 = lerp(b.root, b.tip, 0.8), p2 = lerp(b.root, b.tip, 0.45);
+    poly(q, [[b.root[0], b.root[1] + H * 0.005], [b.tip[0], b.tip[1] + H * 0.004], [p1[0], p1[1] + d * 0.45],
+      [p2[0], b.root[1] + d], [cxAt(b.t) + b.s * w * 0.02, b.root[1] + d * (0.8 + rand() * 0.6)]]);
+    q.fillStyle = rgba(DEEP, a); q.fill();
+  }
+  // 枝條上緣的受光面：受光那側明顯、背光那側淡淡一抹
+  for (const b of br) {
+    if (rand() < 0.2) continue;
+    const e = H * (0.012 + rand() * 0.012), f = 0.6 + rand() * 0.4, end = lerp(b.root, b.tip, f);
+    poly(q, [b.root, b.mid, end, [end[0] - b.s * e * 0.6, end[1] + e * 0.6], [b.mid[0], b.mid[1] + e], [b.root[0], b.root[1] + e * 1.4]]);
+    q.fillStyle = rgba(shadeC(col, 0.5), b.s < 0 ? 0.65 : 0.18); q.fill();
+  }
+  // 樹冠裡零星幾簇針葉：小三角往外下方垂，亮暗依所在那側（少而大，太多太細縮小後會糊）
+  for (let k = 0; k < 7; k++) {
+    const t = 0.15 + rand() * 0.8, u = rand() * 1.6 - 0.8, x = cxAt(t) + u * hwAt(t), y = yAt(t), s = u < 0 ? -1 : 1;
+    const a = w * (0.06 + rand() * 0.05), b = H * (0.04 + rand() * 0.03);
+    poly(q, [[x, y], [x + s * a, y + b], [x - s * a * 0.4, y + b * 0.85]]);
+    q.fillStyle = u < -0.1 ? rgba(shadeC(col, 0.45), 0.5) : rgba(DEEP, 0.35); q.fill();
+  }
+  if (o.full) {
+    // 整棵埋雪：先把剪影整個塗白，再挖出幾處露出深綠的枝縫，最後在枝梢堆上鼓起的雪團讓輪廓變得圓鈍
+    const rs = prng(o.seed * 7 + 5);
+    const sg = q.createLinearGradient(ax - w * o.hw, 0, ax + w * o.hw, 0);
+    sg.addColorStop(0, '#fbfdff'); sg.addColorStop(0.48, '#eef5fc'); sg.addColorStop(0.53, '#c8d8ea'); sg.addColorStop(1, '#a2b8d2');
+    q.fillStyle = sg; q.fillRect(0, 0, w, h);
+    for (const b of br) {
+      if (b.root === apex || rs() < 0.25) continue;
+      const d = H * (0.04 + rs() * 0.04), f = 0.5 + rs() * 0.4, p = lerp(b.root, b.tip, f);
+      poly(q, [[b.root[0], b.root[1] + d * 0.3], [p[0], p[1] + d * 0.2], [lerp(b.root, p, 0.6)[0], b.root[1] + d * (0.8 + rs() * 0.5)], [b.root[0] - b.s * w * 0.02, b.root[1] + d]]);
+      q.fillStyle = rgba(shadeC(col, b.s < 0 ? -0.25 : -0.5)); q.fill();
+    }
+    q.globalCompositeOperation = 'source-over';
+    for (const b of br) {
+      if (rs() < 0.35) continue;
+      const r = H * (0.025 + rs() * 0.025), x = b.tip[0] - b.s * r * 0.8, y = b.tip[1] - r * 0.3;
+      poly(q, [[x - r, y + r * 0.3], [x - r * 0.5, y - r * 0.6], [x + r * 0.4, y - r * 0.7], [x + r, y + r * 0.1], [x + r * 0.3, y + r * 0.7], [x - r * 0.5, y + r * 0.6]]);
+      q.fillStyle = b.s < 0 ? '#f6faff' : '#b4c8de'; q.fill();
+    }
+  } else if (o.snow) {
+    // 積雪：另一條亂數，積雪版的樹形才會和沒雪的那棵一模一樣
+    const rs = prng(o.seed * 7 + 3), amt = 0.4 + rs() * 0.55;
+    const sg = q.createLinearGradient(ax - w * o.hw, 0, ax + w * o.hw, 0);
+    sg.addColorStop(0, '#fbfdff'); sg.addColorStop(0.46, '#eef5fc'); sg.addColorStop(0.58, '#c8d8ea'); sg.addColorStop(1, '#a2b8d2');
+    q.fillStyle = sg;
+    // 樹冠裡一團團的雪（貼在剪影內），受光那側、上半段多一些
+    const nc = Math.round(4 + amt * 16);
+    for (let k = 0; k < nc; k++) {
+      const t = 0.1 + Math.pow(rs(), 1.3) * 0.88, u = rs() * 1.7 - 0.95, x = cxAt(t) + u * hwAt(t), y = yAt(t);
+      const cw = hwAt(t) * (0.14 + rs() * 0.26) + w * 0.03, ch = H * (0.035 + rs() * 0.04) * (0.7 + amt * 0.6), sl = (u < 0 ? 1 : -1) * cw * 0.35;
+      // 雪團順著枝條往外下斜、上緣圓鈍、下緣參差（不是一條條水平的白帶）
+      poly(q, [[x - cw, y + ch * 0.2 + sl], [x - cw * 0.55, y - ch * 0.45 + sl * 0.5], [x + cw * (0.05 + rs() * 0.3), y - ch * 0.6], [x + cw, y + ch * 0.1 - sl],
+        [x + cw * 0.6, y + ch * (0.6 + rs() * 0.5) - sl * 0.5], [x + cw * 0.1, y + ch * (0.35 + rs() * 0.4)], [x - cw * 0.45, y + ch * (0.75 + rs() * 0.5) + sl * 0.5]]);
+      q.fill();
+    }
+    q.globalCompositeOperation = 'source-over';
+    // 枝條上緣的雪：起點、終點、厚度每根不同，有的根本沒積到
+    for (const b of br) {
+      if (rs() > 0.45 + amt * 0.5) continue;
+      const f0 = b.root === apex ? 0 : rs() * 0.35, f1 = 0.75 + rs() * 0.27, A = lerp(b.root, b.mid, f0), B = lerp(b.root, b.tip, f1);
+      const d = H * (0.03 + amt * 0.06 * (0.5 + rs())), lift = H * 0.01;
+      const m1 = lerp(A, B, 0.35), m2 = lerp(A, B, 0.7);
+      poly(q, [[A[0], A[1] - lift], [b.mid[0], b.mid[1] - lift], [B[0] + b.s * H * 0.006, B[1] - lift * 0.5], [B[0] - b.s * H * 0.01, B[1] + d * 0.35],
+        [m2[0], m2[1] + d * (0.5 + rs() * 0.4)], [m1[0], m1[1] + d * (0.7 + rs() * 0.6)], [A[0] - b.s * w * 0.01, A[1] + d]]);
+      q.fill();
+    }
+    // 樹頂的雪帽，下緣參差
+    const ct = 0.1 + amt * 0.14, cy = yAt(ct), cw = hwAt(ct);
+    poly(q, [[ax, top - H * 0.012], [cxAt(ct) + cw * 1.05, cy + H * 0.01], [cxAt(ct) + cw * 0.4, cy + H * (0.02 + rs() * 0.03)],
+      [cxAt(ct) - cw * 0.1, cy - H * 0.005], [cxAt(ct) - cw * 0.6, cy + H * (0.02 + rs() * 0.03)], [cxAt(ct) - cw * 1.08, cy + H * 0.005]]);
+    q.fill();
+  }
+  g.drawImage(c, 0, 0);
+}
+// 落葉後的枝幹（遞迴分枝）；snow：枝條上緣與樹下積雪
+function bareTree(g, w, h, snow, seed) {
+  const rand = prng(seed);
+  shadow(g, w * 0.56, h * 0.92, w * 0.32, h * 0.05);
+  const segs = [];
+  const grow = (x, y, a, len, lw, d) => {
+    a = clamp(a, -Math.PI + 0.45, -0.45);
+    const x2 = x + Math.cos(a) * len, y2 = y + Math.sin(a) * len;
+    segs.push([x, y, x2, y2, lw, d]);
+    if (!d) return;
+    const n = d >= 3 ? 2 : 2 + (rand() < 0.5 ? 1 : 0);
+    for (let k = 0; k < n; k++) {
+      grow(x2, y2, a + (k - (n - 1) / 2) * (0.5 + rand() * 0.35) + (rand() - 0.5) * 0.25, len * (0.66 + rand() * 0.14), lw * 0.64, d - 1);
+    }
+  };
+  grow(w * 0.5, h * 0.92, -Math.PI / 2 + (rand() - 0.5) * 0.1, h * 0.27, w * 0.1, 4);
+  const col = [100, 76, 58];
+  for (let pass = 0; pass < 2; pass++) {
+    g.strokeStyle = rgba(pass ? shadeC(col, 0.28) : shadeC(col, -0.22));
+    for (const [x0, y0, x1, y1, lw] of segs) {
+      const o = pass ? -lw * 0.2 : 0;
+      g.lineWidth = pass ? lw * 0.45 : lw;
+      g.beginPath(); g.moveTo(x0 + o, y0); g.lineTo(x1 + o, y1); g.stroke();
+    }
+  }
+  if (!snow) return;
+  g.strokeStyle = '#f5f9ff';
+  for (const [x0, y0, x1, y1, lw, d] of segs) {
+    if (d === 4 || Math.abs(x1 - x0) < Math.abs(y1 - y0) * 0.35) continue;
+    g.lineWidth = lw * 0.6;
+    g.beginPath(); g.moveTo(x0, y0 - lw * 0.45); g.lineTo(x1, y1 - lw * 0.45); g.stroke();
+  }
+  g.fillStyle = '#f5f9ff'; g.beginPath(); g.ellipse(w * 0.5, h * 0.9, w * 0.3, h * 0.05, 0, 0, PI2); g.fill();
+}
+// 椰子樹：微彎的樹幹 + 一叢往外下垂的寬葉片 + 椰子。地圖上只有十幾 px，葉子要畫得粗，縮小後才看得出是椰子樹
+function palm(g, w, h) {
+  shadow(g, w * 0.6, h * 0.93, w * 0.3, h * 0.05);
+  const cx = w * 0.44, cy = h * 0.34;
+  g.strokeStyle = '#7a5530'; g.lineWidth = w * 0.11;
+  g.beginPath(); g.moveTo(w * 0.56, h * 0.93); g.quadraticCurveTo(w * 0.62, h * 0.58, cx, cy); g.stroke();
+  g.strokeStyle = '#a77a45'; g.lineWidth = w * 0.045;
+  g.beginPath(); g.moveTo(w * 0.53, h * 0.9); g.quadraticCurveTo(w * 0.58, h * 0.58, cx - w * 0.02, cy + h * 0.02); g.stroke();
+  // 葉子：[角度, 長度, 下垂量]，先畫深色底再畫亮色中段
+  const fronds = [[-178, 0.44, 0.22], [-140, 0.4, 0.1], [-100, 0.3, 0.03], [-60, 0.4, 0.1], [-4, 0.44, 0.22], [155, 0.34, 0.2], [25, 0.34, 0.2]];
+  for (let pass = 0; pass < 2; pass++) {
+    for (const [deg, len, dr] of fronds) {
+      const a = (deg * Math.PI) / 180, L = w * len;
+      const tx = cx + Math.cos(a) * L, ty = cy + Math.sin(a) * L * 0.6 + h * dr;
+      const mx = cx + Math.cos(a) * L * 0.55, my = cy + Math.sin(a) * L * 0.45 - h * 0.06;
+      const k = w * (pass ? 0.055 : 0.12), nx = -Math.sin(a) * k, ny = Math.cos(a) * k;
+      g.fillStyle = pass ? '#6fcf5c' : '#23803a';
+      g.beginPath(); g.moveTo(cx, cy);
+      g.quadraticCurveTo(mx + nx, my + ny, tx, ty);
+      g.quadraticCurveTo(mx - nx, my - ny, cx, cy); g.fill();
+    }
+  }
+  g.fillStyle = '#5a3a14';
+  for (const [dx, dy] of [[-0.06, 0.05], [0.05, 0.06], [0, 0.1]]) { g.beginPath(); g.arc(cx + w * dx, cy + h * dy, w * 0.055, 0, Math.PI * 2); g.fill(); }
+}
+function dune(g, w, h) {
+  g.fillStyle = 'rgba(190,140,70,.55)';
+  g.beginPath(); g.moveTo(w * 0.05, h * 0.8); g.quadraticCurveTo(w * 0.5, h * 0.05, w * 0.95, h * 0.8);
+  g.quadraticCurveTo(w * 0.55, h * 0.45, w * 0.05, h * 0.8); g.fill();
+  g.strokeStyle = 'rgba(255,240,200,.9)'; g.lineWidth = h * 0.08;
+  g.beginPath(); g.moveTo(w * 0.08, h * 0.78); g.quadraticCurveTo(w * 0.5, h * 0.08, w * 0.92, h * 0.78); g.stroke();
+}
+function buildSprites() {
+  const seeds = (n, s0) => Array.from({ length: n }, (_, i) => s0 * 101 + i * 17);
+  const kinds = (n, s0, fn) => seeds(n, s0).map((s) => (g, w, h) => fn(g, w, h, s));
+  // 闊葉樹：綠葉、秋色（楓紅 / 橘 / 金黃）、春天的花樹
+  SPR.tree = sprite(48, 56, 0.9, kinds(3, 1, (g, w, h, s) => broadleaf(g, w, h, PAL.green, s)));
+  SPR.treeY = sprite(48, 56, 0.9, kinds(3, 2, (g, w, h, s) => broadleaf(g, w, h, PAL.olive, s)));
+  SPR.maple = sprite(48, 56, 0.9, kinds(3, 3, (g, w, h, s) => broadleaf(g, w, h, PAL.maple, s)));
+  SPR.treeO = sprite(48, 56, 0.9, kinds(3, 4, (g, w, h, s) => broadleaf(g, w, h, PAL.orange, s)));
+  SPR.treeG = sprite(48, 56, 0.9, kinds(3, 5, (g, w, h, s) => broadleaf(g, w, h, PAL.gold, s)));
+  SPR.blossom = sprite(48, 56, 0.9, kinds(3, 6, (g, w, h, s) => broadleaf(g, w, h, PAL.blossom, s)));
+  SPR.birch = sprite(44, 60, 0.92, kinds(2, 7, (g, w, h, s) => birch(g, w, h, PAL.birch, s)));
+  SPR.birchY = sprite(44, 60, 0.92, kinds(2, 7, (g, w, h, s) => birch(g, w, h, PAL.birchY, s)));
+  SPR.poplar = sprite(30, 64, 0.93, kinds(2, 8, (g, w, h, s) => poplar(g, w, h, PAL.poplar, s)));
+  SPR.poplarY = sprite(30, 64, 0.93, kinds(2, 8, (g, w, h, s) => poplar(g, w, h, PAL.poplarY, s)));
+  SPR.acacia = sprite(64, 48, 0.92, kinds(2, 9, (g, w, h, s) => acacia(g, w, h, PAL.acacia, s)));
+  SPR.jungle = sprite(60, 56, 0.88, kinds(3, 10, jungle));
+  // 針葉樹：雲杉（寬、枝層少）、冷杉（窄、偏藍綠），各有積雪版
+  const SPRUCE = { col: [52, 126, 68], n: 5, hw: 0.46, top: 0.03, th: 0.36 };
+  const FIR = { col: [42, 112, 84], n: 6, hw: 0.38, top: 0.02, th: 0.3 };
+  const con = (o, snow, s0) => kinds(2, s0, (g, w, h, s) => conifer(g, w, h, Object.assign({ seed: s, snow }, o)));
+  SPR.pine = sprite(44, 64, 0.9, con(SPRUCE, false, 11));
+  // 積雪版多一款整棵埋雪的
+  const full = (o, s0) => kinds(1, s0, (g, w, h, s) => conifer(g, w, h, Object.assign({ seed: s, snow: true, full: true }, o)));
+  SPR.pineSnow = sprite(44, 64, 0.9, con(SPRUCE, true, 11).concat(full(SPRUCE, 14)));
+  SPR.fir = sprite(40, 66, 0.9, con(FIR, false, 12));
+  SPR.firSnow = sprite(40, 66, 0.9, con(FIR, true, 12).concat(full(FIR, 15)));
+  // 落葉枝幹、積雪枝幹；海島 / 熱帶海岸的椰子樹；沙丘
+  SPR.bare = sprite(48, 56, 0.92, kinds(2, 13, (g, w, h, s) => bareTree(g, w, h, false, s)));
+  SPR.bareSnow = sprite(48, 56, 0.92, kinds(2, 13, (g, w, h, s) => bareTree(g, w, h, true, s)));
+  SPR.palm = sprite(48, 60, 0.92, [palm]);
+  SPR.dune = sprite(84, 34, 0.6, [dune]);
+}
+
+buildSprites();const o=document.getElementById('o').getContext('2d');
+const g2=o.createLinearGradient(0,0,1000,0);g2.addColorStop(0,'#7aa858');g2.addColorStop(1,'#cfd8d0');o.fillStyle=g2;o.fillRect(0,0,1000,560);
+let x=10;for(const k of ['pine','fir','pineSnow','firSnow']){for(const v of SPR[k][0]){o.drawImage(v[1],x,10,v[1].width*.72,v[1].height*.72);x+=v[1].width*.72+4}}
+// 小圖：模擬地圖上一片森林
+const r=((s)=>()=>{s=(s*16807)%2147483647;return s/2147483647})(7);
+for(let row=0;row<2;row++){const items=[];for(let i=0;i<110;i++)items.push([r()*460+(row?500:10),220+r()*320]);items.sort((p,q)=>p[1]-q[1]);
+for(const [px,py] of items){const k=(row?['pineSnow','firSnow']:['pine','fir'])[r()<.55?0:1];const vs=SPR[k][0];const im=vs[(r()*vs.length)|0][0];const sc=0.34;o.drawImage(im,px,py,im.width*sc,im.height*sc)}}
+</script></body></html>

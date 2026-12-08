@@ -1,0 +1,20 @@
+const ed = require('D:/Code/Other/StockV/.tmp_work/E_tmp/edlib.cjs');
+ed('D:/Code/Other/StockV/site/picks/asset-charts.js', [
+    ["$${wan1(d.totals.net)}<small>萬</small>・", "$${wan1(d.totals.net)}<small>${t('{n}萬', { n: '' })}</small>・"],
+    ["formatter: (v) => `$ ${v}萬` },", "formatter: (v) => `$ ${t('{n}萬', { n: v })}` },"],
+    ["tooltip: { callbacks: { label: (ctx) => ` $ ${zh(c._raw?.[ctx.dataIndex] ?? ctx.parsed.y * 10000)} 元` } },", "tooltip: { callbacks: { label: (ctx) => ` ${t('$ {n} 元', { n: zh(c._raw?.[ctx.dataIndex] ?? ctx.parsed.y * 10000) })}` } },"],
+    ["ticks: { color: th.tick, font: { size: 10 }, callback: (v) => `$ ${v} 萬` } },", "ticks: { color: th.tick, font: { size: 10 }, callback: (v) => `$ ${t('{n}萬', { n: v })}` } },"],
+    ["return dt.month() === 0 ? `${dt.year()}` : `${dt.month() + 1}月`;", "return dt.month() === 0 ? `${dt.year()}` : t('{n}月', { n: dt.month() + 1 });"],
+    ["label: (c) => ` ${c.dataset.label}: $ ${wan1(c.parsed.y)} 萬` } } },", "label: (c) => ` ${c.dataset.label}: $ ${t('{n}萬', { n: wan1(c.parsed.y) })}` } } },"],
+    ["callback: (v) => `$ ${(v / 10000).toFixed(0)} 萬` },", "callback: (v) => `$ ${t('{n}萬', { n: (v / 10000).toFixed(0) })}` },"],
+    ["label: (c) => `${c.label}: ${pct(c.parsed, c.dataset.data)}% ($ ${c.parsed.toLocaleString()} 元)` } },", "label: (c) => `${c.label}: ${pct(c.parsed, c.dataset.data)}% (${t('$ {n} 元', { n: c.parsed.toLocaleString() })})` } },"],
+    ["tooltip: { callbacks: { label: (c) => ` $ ${zh(c.parsed.x)} 元` } },", "tooltip: { callbacks: { label: (c) => ` ${t('$ {n} 元', { n: zh(c.parsed.x) })}` } },"],
+    ["formatter: (v) => `$ ${wan1(v)}萬` },", "formatter: (v) => `$ ${t('{n}萬', { n: wan1(v) })}` },"],
+    ["callback: (v) => `${wan1(v).replace(/\\.0$/, '')}萬` } },", "callback: (v) => t('{n}萬', { n: wan1(v).replace(/\\.0$/, '') }) } },"],
+    ["return dt.isValid() && dt.date() <= 7 ? `${dt.month() + 1}月` : '';", "return dt.isValid() && dt.date() <= 7 ? t('{n}月', { n: dt.month() + 1 }) : '';"],
+    ["(Math.abs(v) >= 10000 ? `${(Math.abs(v) / 10000).toFixed(1)}萬` : Math.abs(v).toLocaleString('zh-TW'));", "(Math.abs(v) >= 10000 ? t('{n}萬', { n: (Math.abs(v) / 10000).toFixed(1) }) : Math.abs(v).toLocaleString('zh-TW'));"],
+    ["title: (it) => (it[0]?.label ? `${it[0].label} 年` : ''),", "title: (it) => (it[0]?.label ? t('{n} 年', { n: it[0].label }) : ''),"],
+    ["const line = `${c.dataset.label}: $ ${v.toLocaleString('zh-TW')} 元`;", "const line = `${c.dataset.label}: ${t('$ {n} 元', { n: v.toLocaleString('zh-TW') })}`;"],
+    ["return `\\n${t('總資產')}: $ ${zh(ta)} 元\\n${t('總負債')}: $ ${zh(li)} 元\\n${t('淨資產')}: $ ${zh(ta - li)} 元`;", "return `\\n${t('總資產')}: ${t('$ {n} 元', { n: zh(ta) })}\\n${t('總負債')}: ${t('$ {n} 元', { n: zh(li) })}\\n${t('淨資產')}: ${t('$ {n} 元', { n: zh(ta - li) })}`;"],
+    ["(Math.abs(v) >= 10000 ? `${(v / 10000).toFixed(0)}萬` : v.toLocaleString('zh-TW')) } },", "(Math.abs(v) >= 10000 ? t('{n}萬', { n: (v / 10000).toFixed(0) }) : v.toLocaleString('zh-TW')) } },"],
+]);

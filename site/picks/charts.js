@@ -1,4 +1,5 @@
 // 週線小圖（SVG 字串）：KD、RSI、K 線。配色沿用 iKDx（ChartKdj / ChartRsi / ChartK）
+import { t } from './util.js';
 const KD = { k: '#4286f5', d: '#e75c9a' };
 const RSI_C = '#1abc9c';
 const ZONE = {
@@ -117,7 +118,7 @@ export function rowsOf(s, kind, n = 26) {
     if (kind === 'k') return (s.data?.weekly || []).filter((r) => r && r.length >= 5).slice(-n);
     throw new Error(`rowsOf: unknown chart kind ${kind} (expected kd/rsi/k)`);
 }
-const empty = (w, h) => `${svgOpen(w, h, 'empty')}<text x="${w / 2}" y="${h / 2 + 4}" text-anchor="middle" font-size="12" fill="#888">無資料</text></svg>`;
+const empty = (w, h) => `${svgOpen(w, h, 'empty')}<text x="${w / 2}" y="${h / 2 + 4}" text-anchor="middle" font-size="12" fill="#888">${t('無資料')}</text></svg>`;
 
 export function kdSvg(s, w, h, dark, n = 26) {
     const rows = rowsOf(s, 'kd', n);
@@ -218,6 +219,6 @@ export function kSvg(s, w, h, dark, n = 26) {
     out += `<text x="${w - 2}" y="12" text-anchor="end" font-size="10" fill="${Z.axis}">${fmt(max - pad)}</text>`;
     out += `<text x="${w - 2}" y="${h - 16}" text-anchor="end" font-size="10" fill="${Z.axis}">${fmt(min + pad)}</text>`;
     const m60 = ma60.at(-1)?.[1];
-    out += `<text class="pk-lbl" x="${F.pw - 4}" y="${h - 2}" text-anchor="end" font-size="10.5" font-weight="700">${m60 != null ? `<tspan fill="#e67e22">MA60 ${fmt(m60)}</tspan> ` : ''}<tspan fill="${Z.axis}">收 ${fmt(lastC)}</tspan></text>`;
+    out += `<text class="pk-lbl" x="${F.pw - 4}" y="${h - 2}" text-anchor="end" font-size="10.5" font-weight="700">${m60 != null ? `<tspan fill="#e67e22">MA60 ${fmt(m60)}</tspan> ` : ''}<tspan fill="${Z.axis}">${t('收')} ${fmt(lastC)}</tspan></text>`;
     return out + '</svg>';
 }

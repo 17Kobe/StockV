@@ -59,11 +59,11 @@
             <canvas id="wfx" aria-hidden="true"></canvas>
             <!-- 上帝視角的災難效果（disasters.js），疊在地圖上面、不擋滑鼠 -->
             <canvas id="fx" aria-hidden="true"></canvas>
-            <div id="attrib">地形資料 © Mapzen/AWS Terrain Tiles · Esri, Maxar, Earthstar Geographics</div>
+            <div id="attrib"><span data-i18n="地形資料">地形資料</span> © Mapzen/AWS Terrain Tiles · Esri, Maxar, Earthstar Geographics</div>
 
             <!-- 骰子（原「上帝之手」的位置）：圓角立方體由 app.js 用 canvas 自己做 3D 投影畫出來，點擊會翻滾並轉到對應點數那一面朝上。
                  不用 CSS 3D 拼：上百片互相穿插的 preserve-3d 平面會讓 Chrome 合成出錯，畫面出現大片白幕/白色直條殘影 -->
-            <button id="diceBtn" aria-label="擲骰子" title="擲骰子">
+            <button id="diceBtn" aria-label="擲骰子" title="擲骰子" data-i18n-aria="擲骰子" data-i18n-title="擲骰子">
                 <div id="diceScene"><canvas id="diceCanvas" aria-hidden="true"></canvas></div>
             </button>
 

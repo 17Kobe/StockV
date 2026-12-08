@@ -10,6 +10,7 @@ import { openPick } from './views/open.js';
 import {
     t,
     esc,
+    tn,
     num,
     fmtNum,
     fmtPct,
@@ -17,6 +18,7 @@ import {
     priceHtml,
     dirClass,
     signalClass,
+    signalText,
     logoHtml,
     themeStyle,
     cssVar,
@@ -26,7 +28,6 @@ import {
 } from './util.js';
 
 const desktop = matchMedia('(min-width:900px)');
-const WD = ['日', '一', '二', '三', '四', '五', '六'];
 const ymdOf = (s) => String(s).replace(/\D/g, '').slice(0, 8);
 const dashDate = (s) => {
     const d = ymdOf(s);
@@ -34,7 +35,7 @@ const dashDate = (s) => {
 };
 const wdOf = (s) => {
     const d = ymdOf(s);
-    return WD[new Date(+d.slice(0, 4), +d.slice(4, 6) - 1, +d.slice(6, 8)).getDay()];
+    return I18n.weekday(new Date(+d.slice(0, 4), +d.slice(4, 6) - 1, +d.slice(6, 8)).getDay());
 };
 const fmtP = (v) => (!num(v) ? '-' : Math.abs(v) >= 1000 ? Math.round(v).toLocaleString('en-US') : (Math.round(v * 100) / 100).toLocaleString('en-US'));
 // 成交量可能是字串（即時報價）或缺值
@@ -137,14 +138,14 @@ function header(st) {
     return `<header class="pd-hd">
       <button class="pd-back" data-a="close" aria-label="${t('返回')}">‹</button>
       <div class="pd-ttl">
-        <div class="pd-name">${logoHtml(s)}<b>${esc(s.name || s.id)}</b>${s.signalBadge ? `<button class="pd-sig ${signalClass(s.signalBadge)}" data-a="signal">${esc(s.signalBadge)}</button>` : ''}
-          <label class="pd-switch" title="${t('切換股票')}">▾<select data-a="switch">${list.map((x) => `<option value="${esc(x.id)}"${x.id === s.id ? ' selected' : ''}>${esc(x.name || x.id)}（${esc(x.id)}）</option>`).join('')}</select></label>
+        <div class="pd-name">${logoHtml(s)}<b>${esc(tn(s.name || s.id))}</b>${s.signalBadge ? `<button class="pd-sig ${signalClass(s.signalBadge)}" data-a="signal">${esc(signalText(s.signalBadge))}</button>` : ''}
+          <label class="pd-switch" title="${t('切換股票')}">▾<select data-a="switch">${list.map((x) => `<option value="${esc(x.id)}"${x.id === s.id ? ' selected' : ''}>${esc(tn(x.name || x.id))}（${esc(x.id)}）</option>`).join('')}</select></label>
           <span class="pd-id">${esc(s.id)}</span></div>
         <div class="pd-px"><span class="pd-price ${dirClass(pct)}">${priceHtml(s.lastPrice)}</span>
           <span class="pd-chg ${dirClass(pct)}${big ? ' big' : ''}">${num(pct) ? `${pct > 0 ? '▲' : pct < 0 ? '▼' : ''}${Math.abs(pct).toFixed(2)}%` : '-'}</span></div>
         <div class="pd-sub"><span>${esc(fmtPriceDate(s))}</span>
           ${bbs ? `<button class="pd-badge bb-${bbs.type}" data-a="bb" data-t="${bbs.type}">${t(bbs.label)}</button>` : ''}
-          ${w.length >= 8 ? `<button class="pd-badge${wb.match ? ' on-w' : ''}" data-a="pat" data-t="W">W${t('底')}</button><button class="pd-badge${mt.match ? ' on-m' : ''}" data-a="pat" data-t="M">M${t('頭')}</button>` : ''}</div>
+          ${w.length >= 8 ? `<button class="pd-badge${wb.match ? ' on-w' : ''}" data-a="pat" data-t="W">${t('W底')}</button><button class="pd-badge${mt.match ? ' on-m' : ''}" data-a="pat" data-t="M">${t('M頭')}</button>` : ''}</div>
       </div>
       <div class="pd-ohlc">
         <span>${t('開盤')}</span><b>${fmtP(last[1])}</b><span>${t('收盤')}</span><b>${fmtP(last[4])}</b>
@@ -224,7 +225,7 @@ function onClick(st, e) {
     else if (a === 'signal') D.signalDialog(s);
     else if (a === 'bb') {
         const info = A.BB_INFO[e.target.closest('[data-t]').dataset.t];
-        info && infoDialog(info.title, info.msg);
+        info && infoDialog(t(info.title), t(info.msg));
     } else if (a === 'pat') {
         const W = e.target.closest('[data-t]').dataset.t === 'W';
         const p = W ? A.wBottom(st.rows) : A.mTop(st.rows);
@@ -426,7 +427,7 @@ function drawChart(st) {
         const x = X(i);
         if (first || x - lastX < 30) return;
         lastX = x;
-        o += `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="0" y2="${avail}" stroke="${C.grid}"/><text x="${x.toFixed(1)}" y="${H - 3}" text-anchor="middle" font-size="10.5" fill="${C.text}">${m === '01' ? d.slice(0, 4) : `${+m}${t('月')}`}</text>`;
+        o += `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="0" y2="${avail}" stroke="${C.grid}"/><text x="${x.toFixed(1)}" y="${H - 3}" text-anchor="middle" font-size="10.5" fill="${C.text}">${m === '01' ? d.slice(0, 4) : t('{n}月', { n: +m })}</text>`;
     });
     // 十字線（選取的週）
     const si = st.sel - st.start;
@@ -626,7 +627,7 @@ function tabOutlook(st) {
                     [t('目前股價'), fmtP(price)],
                     [t('目標均價'), `${fmtP(lv.targetMeanPrice)}（${fmtPct(up(lv.targetMeanPrice), 1)}）`, dirClass(up(lv.targetMeanPrice))],
                     [t('目標區間'), `${fmtP(lv.targetLowPrice)} ~ ${fmtP(lv.targetHighPrice)}`],
-                    [t('分析師'), `${esc(rec || '-')}（${lv.numberOfAnalystOpinions || '-'} ${t('位')}）`],
+                    [t('分析師'), `${esc(rec ? t(rec) : '-')}（${t('{n} 位', { n: lv.numberOfAnalystOpinions || '-' })}）`],
                     [t('預估本益比'), num(lv.forwardPE) ? lv.forwardPE.toFixed(1) : '-'],
                     [t('今年 / 明年 EPS'), `${fmtNum(lv.currentYearEpsAvg, 1)} / ${fmtNum(lv.nextYearEpsAvg, 1)}`],
                 ])
@@ -680,11 +681,11 @@ function tabSeason(st) {
     const best = S.months.filter((m) => m.total).reduce((a, b) => (b.avg > a.avg ? b : a), { avg: -Infinity });
     const worst = S.months.filter((m) => m.total).reduce((a, b) => (b.avg < a.avg ? b : a), { avg: Infinity });
     const strong = S.months.filter((m) => m.strong);
-    const mtxt = (m) => `${m.m}${t('月')}（${fmtPct(m.avg, 1)}，${m.total} ${t('年中')} ${m.avg >= 0 ? m.pos : m.total - m.pos} ${t('年')}${m.avg >= 0 ? t('收紅') : t('收黑')}）`;
+    const mtxt = (m) => t(m.avg >= 0 ? '{m}月（{pct}，{total} 年中 {n} 年收紅）' : '{m}月（{pct}，{total} 年中 {n} 年收黑）', { m: m.m, pct: fmtPct(m.avg, 1), total: m.total, n: m.avg >= 0 ? m.pos : m.total - m.pos });
     const summary = strong.length
-        ? `${t('近 5 年呈現明顯季節性：')}${strong.map(mtxt).join('、')}`
+        ? t('近 5 年呈現明顯季節性：{list}', { list: strong.map(mtxt).join(t('、')) })
         : best.total
-          ? `${t('近 5 年無明顯季節性規律（沒有單月命中率達 80%）。相對較強：')}${mtxt(best)}；${t('相對較弱：')}${mtxt(worst)}`
+          ? t('近 5 年無明顯季節性規律（沒有單月命中率達 80%）。相對較強：{best}；相對較弱：{worst}', { best: mtxt(best), worst: mtxt(worst) })
           : t('資料不足');
     const cell = (v) => (v == null ? '<td>-</td>' : `<td class="${dirClass(v)}" style="background:${v > 0 ? `rgba(238,51,51,${Math.min(0.35, Math.abs(v) / 25)})` : `rgba(1,170,0,${Math.min(0.35, Math.abs(v) / 25)})`}">${v.toFixed(1)}</td>`);
     return `<div class="pk-sec"><div class="pd-years">${S.series
@@ -695,7 +696,7 @@ function tabSeason(st) {
     <div class="pk-sec" style="overflow:auto"><table class="pk-tbl pd-heat"><thead><tr><th>${t('月份')}</th>${S.years.map((y) => `<th>${y}</th>`).join('')}<th>${t('平均')}</th><th>${t('勝率')}</th></tr></thead><tbody>${S.months
         .map(
             (m) =>
-                `<tr${m.strong ? ' class="strong"' : ''}><td>${m.m}${t('月')}${m.strong ? ' ⭐' : ''}</td>${S.years.map((y) => cell(m.byYear[y])).join('')}${cell(m.total ? m.avg : null)}<td>${m.total ? `${m.pos}/${m.total}` : '-'}</td></tr>`,
+                `<tr${m.strong ? ' class="strong"' : ''}><td>${t('{n}月', { n: m.m })}${m.strong ? ' ⭐' : ''}</td>${S.years.map((y) => cell(m.byYear[y])).join('')}${cell(m.total ? m.avg : null)}<td>${m.total ? `${m.pos}/${m.total}` : '-'}</td></tr>`,
         )
         .join('')}</tbody></table><p class="pk-note">${S.range}　${t('⭐ = 5 年中至少 4 年同方向且平均漲跌超過 1.5%')}</p></div>`;
 }
@@ -713,7 +714,7 @@ function seasonSvg(S, w, h) {
     let o = `<svg width="${w}" height="${h}"><line x1="${L}" x2="${w - R}" y1="${Y(0)}" y2="${Y(0)}" stroke="${C.text}" opacity=".5"/>`;
     for (let m = 1; m <= 12; m++) {
         const x = X(new Date(Date.UTC(2021, m - 1, 1)).getTime() / 864e5 - new Date(Date.UTC(2021, 0, 1)).getTime() / 864e5 + 1);
-        if (m % 2 === 1) o += `<text x="${x.toFixed(1)}" y="${h - 4}" font-size="10" fill="${C.text}">${m}${t('月')}</text>`;
+        if (m % 2 === 1) o += `<text x="${x.toFixed(1)}" y="${h - 4}" font-size="10" fill="${C.text}">${t('{n}月', { n: m })}</text>`;
         o += `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${T}" y2="${h - B}" stroke="${C.grid}"/>`;
     }
     for (const x of S.series) {

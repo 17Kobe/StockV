@@ -1,10 +1,10 @@
 // 價差 / 股利分頁的列表（表格）：欄位、寬度、格式照 iKDx 的 PriceDiff.vue / Dividend.vue。
 // 排序：點表頭第一次降冪（股利為升冪，同 iKDx）、再點一次反向；沒選排序時價差依自選清單順序、歷史依賣出日期、股利依發放日。
-import { esc, t, signalBadgeHtml, logoHtml, nameWrapClass } from './util.js';
+import { esc, t, tn, signalBadgeHtml, logoHtml, nameWrapClass } from './util.js';
 import { isUS } from './data.js';
 
 const wide = matchMedia('(min-width:768px)');
-const WD = ['日', '一', '二', '三', '四', '五', '六'];
+const wdOf = (y, m, d) => I18n.weekday(new Date(y, m, d).getDay());
 // 「2026-12-10(四)」這種日期＋星期欄的寬度：Inter 14px 下文字實測約 113px（使用者截圖），加左右內距 6px 要 119px；iKDx 的 105 / 110 在這裡會溢出到隔壁欄（table-layout:fixed 不會自動撐寬）。留一點字型差異的餘裕取 128
 const DATE_W = 128;
 
@@ -29,12 +29,12 @@ const ratio = (v) => (isNum(v) ? `${(v * 100).toFixed(1)}<span class="wl-unit">%
 function md(v) {
     const p = String(v || '').split('-');
     if (p.length !== 3) return v || '-';
-    return `${+p[1]}/${+p[2]}(${WD[new Date(+p[0], +p[1] - 1, +p[2]).getDay()]})`;
+    return `${+p[1]}/${+p[2]}(${wdOf(+p[0], +p[1] - 1, +p[2])})`;
 }
 export function ymdW(v, sep = '-') {
     const p = String(v || '').split('-');
     if (p.length !== 3) return '-';
-    return `${p.join(sep)}(${WD[new Date(+p[0], +p[1] - 1, +p[2]).getDay()]})`;
+    return `${p.join(sep)}(${wdOf(+p[0], +p[1] - 1, +p[2])})`;
 }
 export const typeColor = (type) => {
     if (type === 'crypto') return '#f3c60d';
@@ -131,7 +131,8 @@ export function sortRows(tab, rows, sort) {
 }
 
 /* ---------- 儲存格 ---------- */
-function nameCell(r, name, withSig) {
+function nameCell(r, rawName, withSig) {
+    const name = tn(rawName);
     const s = { id: r.stockId || r.id, type: r.type };
     const sig = withSig && r.signalBadge ? signalBadgeHtml(r.signalBadge, 'wl-sig', 'data-pf="signal"') : '';
     return `<div class="wl-name">${logoHtml(s)}<span class="wl-nmw"><span class="wl-nm pf-link${nameWrapClass(name)}" data-pf="detail" style="color:${typeColor(r.type)}">${esc(name)}</span>${sig}</span></div>`;
@@ -161,9 +162,9 @@ function diffCell(k, r) {
         case 'lastPriceTime':
             return r.lastPriceTime ? r.lastPriceTime.slice(0, 5) : '-';
         case 'totalShares':
-            return `${shares(r.totalShares)}<span class="wl-unit lbl">股</span>`;
+            return `${shares(r.totalShares)}<span class="wl-unit lbl">${t('股')}</span>`;
         case 'soldShares':
-            return r.soldShares > 0 ? `${shares(r.soldShares)}<span class="wl-unit lbl">股</span>` : '-';
+            return r.soldShares > 0 ? `${shares(r.soldShares)}<span class="wl-unit lbl">${t('股')}</span>` : '-';
         case 'sellDate':
             return r.sellDate ? ymdW(r.sellDate, '/') : '-';
         case 'holdingRatio':
@@ -191,7 +192,7 @@ function divCell(k, r) {
         case 'cashDividend':
             return isNum(r.cashDividend) ? `$ ${r.cashDividend.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '-';
         case 'totalShares':
-            return `${shares(r.totalShares)}<span class="wl-unit lbl">股</span>`;
+            return `${shares(r.totalShares)}<span class="wl-unit lbl">${t('股')}</span>`;
         case 'receivedIncome':
         case 'expectedIncome':
             return r[k] > 0 ? `<span class="pf-divb">$ ${Math.round(r[k]).toLocaleString('en-US')}</span>` : '-';

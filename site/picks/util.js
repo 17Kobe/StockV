@@ -4,6 +4,8 @@ import { stockNameLineBreaks } from './libs/stock-name-line-breaks.js';
 import { isUS, isSettlementTime } from './data.js';
 
 export const t = (s, p) => (window.I18n ? I18n.t(s, p) : s);
+// 股票 / ETF / 基金名稱 → 目前語言（字典見 i18n/names-*.js；繁體中文原樣、簡體逐字轉換）
+export const tn = (s) => (window.I18n ? I18n.tn(s) : s);
 export const esc = (s) =>
     String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
@@ -45,14 +47,13 @@ export function priceHtml(v) {
 export const fmtPct = (v, d = 2) => (num(v) ? `${v > 0 ? '+' : ''}${v.toFixed(d)}%` : '-');
 export const dirClass = (v) => (num(v) && v > 0 ? 'pk-up' : num(v) && v < 0 ? 'pk-dn' : '');
 
-const WD = ['日', '一', '二', '三', '四', '五', '六'];
 export function ymd(s) {
     const d = String(s || '').replace(/\D/g, '');
     return d.length >= 8 ? new Date(+d.slice(0, 4), +d.slice(4, 6) - 1, +d.slice(6, 8)) : null;
 }
 export function fmtDay(s) {
     const d = ymd(s);
-    return d ? `${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}(${WD[d.getDay()]})` : '';
+    return d ? `${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}(${I18n.weekday(d.getDay())})` : '';
 }
 export const fmtYmd = (s) => {
     const d = String(s || '').replace(/\D/g, '');
@@ -70,7 +71,7 @@ export function fmtMoney(v) {
     if (!num(v)) return '-';
     const sign = v >= 0 ? '+' : '-';
     const a = Math.abs(v);
-    return a >= 10000 ? `${sign}$${(a / 10000).toFixed(1)}萬` : `${sign}$${Math.round(a).toLocaleString('en-US')}`;
+    return a >= 10000 ? `${sign}$${t('{n}萬', { n: (a / 10000).toFixed(1) })}` : `${sign}$${Math.round(a).toLocaleString('en-US')}`;
 }
 
 // 買賣訊號徽章樣式（iKDx useSignalBadge.getSignalBadgeClass）
@@ -89,10 +90,17 @@ export function signalAnim(b) {
     if (b.includes('賣')) return { cls: 'shake-sell', icon: b.includes('大賣') ? '🌾' : '' };
     return { cls: '', icon: '' };
 }
+// 訊號徽章顯示文字：前半（取消 / 準 / 大 / 小 + 買 / 賣）整段翻譯，後面的 ½ ⅕ x2 之類的單位符號原樣接上；邏輯判斷仍用原中文字串
+export function signalText(b) {
+    const m = /^(.*?[買賣])(.*)$/.exec(b || '');
+    if (!m) return b;
+    const base = t(m[1]);
+    return base + (base !== m[1] && /^x/.test(m[2]) ? ' ' : '') + m[2];
+}
 // 卡片 / 列表共用的訊號徽章 <span>：base 為版面 class（pk-sig / wl-sig），attrs 為 data 屬性
 export function signalBadgeHtml(b, base, attrs) {
     const a = signalAnim(b);
-    return `<span class="${base} ${signalClass(b)}${a.cls ? ` ${a.cls}` : ''}" ${attrs}>${a.icon ? `<i class="sig-ico">${a.icon}</i>` : ''}${esc(b)}</span>`;
+    return `<span class="${base} ${signalClass(b)}${a.cls ? ` ${a.cls}` : ''}" ${attrs}>${a.icon ? `<i class="sig-ico">${a.icon}</i>` : ''}${esc(signalText(b))}</span>`;
 }
 export const OP = {
     long: { text: '存', cls: 'op-long', label: '長存' },
@@ -101,6 +109,8 @@ export const OP = {
     none: { text: '無', cls: 'op-none', label: '無' },
 };
 export const opOf = (s) => OP[s.policy?.settings?.operationType || 'none'] || OP.none;
+// 卡片上 18px 圓形標籤：只放譯文的第一個字（Long→L、장기→장）
+export const opBadgeText = (op) => [...t(op.text)][0].toUpperCase();
 
 export function nameClass(type) {
     if (isUS(type)) return 'us';
@@ -111,11 +121,24 @@ export function nameClass(type) {
 }
 // 純英文／數字的名稱不換行（超出以 … 截斷）；含中日韓字的名稱維持可換行
 export const nameWrapClass = (name) => (/[\u2e80-\u9fff\uf900-\ufaff\uff00-\uffef]/.test(String(name)) ? '' : ' en');
+// 名稱換行：繁體用 stock-name-line-breaks 的規則；簡體把規則逐字轉簡體（譯名和逐字轉換不同時改用譯名，不分行）；
+// 其他語言用譯名（不分行）。回傳每一行的字串陣列（沒有換行規則就只有一行）
+export function nameLines(id, name) {
+    const br = stockNameLineBreaks[id];
+    const lang = window.I18n ? I18n.lang : 'zh-TW';
+    if (lang === 'zh-TW') return (br || name).split('\n');
+    const tr = tn(name);
+    if (br && lang === 'zh-CN' && tr === I18n.cn(name)) return I18n.cn(br).split('\n');
+    return [tr];
+}
 export function nameHtml(s) {
-    const br = stockNameLineBreaks[s.id];
-    const name = isUS(s.type) && s.type === 'us_etf' ? s.id : s.name || s.id;
-    if (br) return { html: br.split('\n').map((x) => `<span class="nt">${esc(x)}</span>`).join(''), cls: 'ml' };
-    return { html: `<span class="nt">${esc(name)}</span>`, cls: [...name].length > 4 ? 'long' : '' };
+    const raw = isUS(s.type) && s.type === 'us_etf' ? s.id : s.name || s.id;
+    const lines = nameLines(s.id, raw);
+    if (lines.length > 1) return { html: lines.map((x) => `<span class="nt">${esc(x)}</span>`).join(''), cls: 'ml' };
+    const name = lines[0];
+    // 英數字的視覺寬度約中文字的 0.6 倍；超過約 8 個中文字寬就縮小字級（見 picks.css .pk-name.wide）
+    const w = [...name].reduce((a, ch) => a + (ch.charCodeAt(0) < 0x2e80 ? 0.6 : 1), 0);
+    return { html: `<span class="nt" title="${esc(name)}">${esc(name)}</span>`, cls: [...name].length > 4 ? (w > 8 ? 'long wide' : 'long') : '' };
 }
 export function logoHtml(s) {
     const svg = getStockLogoSvg(s.id, s.type, '', isDark());
@@ -143,7 +166,7 @@ export function metricsHtml(s) {
         .map((m) => {
             const v = metricVal(s, m.key);
             const txt = num(v) ? `${v.toFixed(1)}${m.pct ? '<small>%</small>' : ''}` : '-';
-            return `<button class="pk-mt ${m.key}${etf ? ' slot3' : ''}" data-act="metric" data-m="${m.key}"><span class="l">${m.label}</span><span class="v" data-fk="${esc(s.id)}|${m.key}" data-fv="${num(v) ? v : ''}">${txt}</span></button>`;
+            return `<button class="pk-mt ${m.key}${etf ? ' slot3' : ''}" data-act="metric" data-m="${m.key}"><span class="l">${t(m.label)}</span><span class="v" data-fk="${esc(s.id)}|${m.key}" data-fv="${num(v) ? v : ''}">${txt}</span></button>`;
         })
         .join('')}</div>`;
 }
@@ -223,7 +246,7 @@ export function themeStyle() {
 }
 export const cssVar = (name) => (pickRoot() ? getComputedStyle(pickRoot()).getPropertyValue(name).trim() : '');
 // 成交量：一萬以上用「萬」
-export const fmtVol = (v) => (!num(v) || !v ? '-' : v >= 1e8 ? `${(v / 1e8).toFixed(1)}億` : v >= 1e4 ? `${(v / 1e4).toFixed(1)}萬` : String(Math.round(v)));
+export const fmtVol = (v) => (!num(v) || !v ? '-' : v >= 1e8 ? t('{n}億', { n: (v / 1e8).toFixed(1) }) : v >= 1e4 ? t('{n}萬', { n: (v / 1e4).toFixed(1) }) : String(Math.round(v)));
 document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && stack.length) {
         e.stopPropagation();

@@ -1,0 +1,1267 @@
+app.js:17	[FX_OFF] 解析 ?no= 失敗
+app.js:19	[FX_OFF] 已關閉：
+app.js:3491	top10.json 格式不對
+app.js:3521	fng.json 格式不對
+app.js:3647	GPU：地形畫布 contextlost
+app.js:3653	GPU：地形畫布 contextrestored
+app.js:3661	GPU：重建地形圖磚與特效貼圖
+app.js:3694	idle（地形重畫完）
+app.js:4044	idle（等快照 decode）
+app.js:4059	idle（快照換好）
+app.js:4061	idle（等快照 toBlob）
+app.js:4244	idle（assignLive 完）
+app.js:4251	換成靜態
+app.js:4251	換回動畫
+app.js:4251	：開始（
+app.js:4251	 張）
+app.js:4255	applyStill：結束
+app.js:4281	切回分頁：恢復動畫
+app.js:4457	idle（主迴圈這一幀跑完）
+app.js:4554	📈 大盤 +
+app.js:4554	%：居民高舉雙手歡呼、蹦蹦跳跳！
+app.js:4557	📉 大盤 
+app.js:4557	%：居民垂頭喪氣、唉聲嘆氣。
+app.js:4558	📉 大盤 
+app.js:4558	%：居民垂頭喪氣，邊哭邊擦眼淚。
+app.js:4559	➖ 大盤平盤：居民悠閒散步，偶爾揮揮手。
+app.js:4563	居民
+app.js:4564	人物文化
+app.js:4565	穿著
+app.js:4565	。他們會隨該國主要指數的漲跌有不同反應。
+app.js:4565	會隨該國主要指數的漲跌有不同反應。
+app.js:7073	idle（排版完）
+app.js:8026	鹿
+app.js:8026	鹿科動物，四肢修長、擅長奔跑跳躍，是許多國家森林與草原邊緣常見的代表性野生動物。
+app.js:8027	猴子
+app.js:8027	靈活好動、群居生活的靈長類動物，森林與城市邊緣都能見到牠們的蹤跡。
+app.js:8028	河狸
+app.js:8028	擅長用樹枝與泥土築水壩、勤奮築巢的大型鼠科動物，是加拿大的國家象徵動物。
+app.js:8029	巨嘴鳥
+app.js:8029	擁有碩大中空鳥喙的亞馬遜雨林代表鳥類，色彩鮑豐富、外型搶眼，是巴西雨林生態最具代表性的圖騰之一。
+app.js:8031	六角恐龍
+app.js:8032	學名美西螈，只生長在墨西哥市近郊湖泊的獨特兩棲類，頭側有羽狀外鰭，具強大的肢體再生能力，是墨西哥最具代表性的特有物種。
+app.js:8044	動物
+app.js:8046	的代表動物。
+app.js:8051	的代表動物
+app.js:8052	<span class="tk" data-k="動物">動物</span></div></div>
+app.js:8071	狀態
+app.js:8072	當地時間
+app.js:8076	下次開盤
+app.js:8080	最後成交
+app.js:8116	<span class="tk" data-k="國家">
+app.js:9323	人物文化
+app.js:9324	歷史
+app.js:9325	歷史人物
+app.js:9326	歷史人物／科學家
+app.js:9327	體育／籃球
+app.js:9328	體育／棒球
+app.js:9329	體育／拳擊
+app.js:9330	體育／賽車
+app.js:9331	船艦
+app.js:9332	科技
+app.js:9333	神話傳說
+app.js:9334	傳說生物
+app.js:9781	極度恐慌
+app.js:9782	恐慌
+app.js:9783	中立
+app.js:9784	貪婪
+app.js:9785	極度貪婪
+app.js:10041	reveal 全部顯示
+app.js:10170	報價：下載
+app.js:10172	報價：套用
+app.js:10175	報價：完成
+app.js:10181	每分鐘
+app.js:10183	每 30 秒 tick：開始
+app.js:10185	每 30 秒 tick：完成
+app.js:10199	切回分頁
+app.js:10210	地圖載入失敗，請檢查網路後重新整理
+corps.js:17	台積電
+corps.js:17	晶圓代工
+corps.js:17	新竹科學園區力行六路 8 號
+corps.js:18	聯發科
+corps.js:18	IC 設計
+corps.js:18	新竹科學園區篤行一路 1 號
+corps.js:19	台達電
+corps.js:19	電源、散熱、資料中心
+corps.js:19	台北市內湖區瑞光路 186 號
+corps.js:20	鴻海
+corps.js:20	電子代工、AI 伺服器
+corps.js:20	新北市土城區自由街 2 號
+corps.js:21	日月光
+corps.js:21	封裝、測試
+corps.js:21	高雄市楠梓區經三路 26 號
+corps.js:22	南亞
+corps.js:22	塑膠、化工
+corps.js:22	台北市內湖區南京東路六段 380 號
+corps.js:23	富邦金
+corps.js:23	金融、保險
+corps.js:23	台北市中山區遼寧街 179 號
+corps.js:24	台光電
+corps.js:24	高階銅箔基板
+corps.js:24	桃園市觀音區大同一路 18 號
+corps.js:25	欣興
+corps.js:25	ABF 載板、PCB
+corps.js:25	桃園市龜山區山鶯路 179 號
+corps.js:26	國泰金
+corps.js:26	金融、保險
+corps.js:26	台北市大安區仁愛路四段 296 號
+corps.js:337	台股權值股小城市：台積電、聯發科、台達電
+corps.js:346	{name}（市值第 {n} 名）
+corps.js:538	{name}（市值第 {n} 名）
+disasters.js:10	下雨
+disasters.js:11	冰雹
+disasters.js:12	颱風
+disasters.js:13	地震
+disasters.js:14	海嘯
+disasters.js:15	龍捲風
+disasters.js:16	火山爆發
+disasters.js:17	瘋狗浪
+disasters.js:18	森林大火
+disasters.js:629	目前災難：{label}，按一下更換
+disasters.js:635	已選「{label}」，點地圖降下災難
+disasters.js:663	選擇災難（也可以在地圖上按右鍵）
+disasters.js:674	選擇災難
+disasters.js:676	上帝之手
+disasters.js:676	選好後，點地圖降下災難
+i18n.js:22	繁體中文
+i18n.js:24	日本語
+i18n.js:26	简体中文
+i18n.js:94	日一二三四五六
+picks\analysis.js:13	帶寬收縮 — 等突破方向
+picks\analysis.js:13	上下軌越來越窄 = 盤整蓄勢。突破上軌收紅 K → 做多；突破下軌收黑 K → 做空或出場。週K出現此訊號，通常能走 6～12 週。
+picks\analysis.js:14	上軌走廊 — 強勢不追空
+picks\analysis.js:14	價格貼著上軌一週週上去，這叫「走廊行情」，不要在這裡放空。等跌回中軌（MA20）才是相對好的回補買點。
+picks\analysis.js:15	觸碰下軌 — 超賣反彈
+picks\analysis.js:15	週K打到下軌又拉回，代表買盤強力承接，是中期低點的重要訊號，搭配成交量縮更可靠。
+picks\analysis.js:16	站穩中軌 — 偏多操作
+picks\analysis.js:16	站上中軌（MA20）= 偏多操作，許多大型股在週K中軌的支撐非常明顯。
+picks\analysis.js:17	跌破中軌 — 減碼觀望
+picks\analysis.js:17	跌破中軌（MA20）= 減碼或觀望，需等待收盤回站中軌確認再進場。
+picks\analysis.js:26	帶寬收縮
+picks\analysis.js:33	上軌走廊
+picks\analysis.js:38	觸碰下軌
+picks\analysis.js:39	站穩中軌
+picks\analysis.js:39	跌破中軌
+picks\analysis.js:44	資料不足
+picks\analysis.js:56	頂
+picks\analysis.js:56	底
+picks\analysis.js:57	尚未出現明確雙
+picks\analysis.js:57	結構
+picks\analysis.js:59	部間距不足
+picks\analysis.js:61	兩
+picks\analysis.js:61	落差過大
+picks\analysis.js:65	中間回撤幅度不足
+picks\analysis.js:65	中間反彈幅度不足
+picks\analysis.js:70	已跌破頸線，M頭確認
+picks\analysis.js:70	已突破頸線，W底確認
+picks\analysis.js:71	形成雙頂雛形，尚未跌破頸線
+picks\analysis.js:71	形成雙底雛形，尚未突破頸線
+picks\asset-charts.js:25	股票
+picks\asset-charts.js:26	債券
+picks\asset-charts.js:27	黃金
+picks\asset-charts.js:28	現金
+picks\asset-charts.js:53	<small>萬</small>・
+picks\asset-charts.js:109	 元
+picks\asset-charts.js:110	萬
+picks\asset-charts.js:114	 萬
+picks\asset-charts.js:127	月
+picks\asset-charts.js:139	 萬
+picks\asset-charts.js:146	 萬
+picks\asset-charts.js:167	 元)
+picks\asset-charts.js:209	 元
+picks\asset-charts.js:210	萬
+picks\asset-charts.js:213	萬
+picks\asset-charts.js:222	股票
+picks\asset-charts.js:223	債券
+picks\asset-charts.js:224	黃金
+picks\asset-charts.js:225	現金
+picks\asset-charts.js:248	月
+picks\asset-charts.js:266	萬
+picks\asset-charts.js:274	已賣價差
+picks\asset-charts.js:275	已結算股利
+picks\asset-charts.js:276	未賣價差
+picks\asset-charts.js:277	股票本金
+picks\asset-charts.js:278	手動資產
+picks\asset-charts.js:279	負債
+picks\asset-charts.js:292	 年
+picks\asset-charts.js:296	 元
+picks\asset-charts.js:304	 元 
+picks\asset-charts.js:304	 元 
+picks\asset-charts.js:304	 元
+picks\asset-charts.js:324	萬
+picks\asset-data.js:8	無
+picks\asset-data.js:8	無（不計入圓餅圖）
+picks\asset-data.js:9	現金
+picks\asset-data.js:9	現金
+picks\asset-data.js:10	股票
+picks\asset-data.js:10	股票
+picks\asset-data.js:11	黃金
+picks\asset-data.js:11	黃金
+picks\asset-data.js:12	債券
+picks\asset-data.js:12	債券
+picks\asset-data.js:27	無
+picks\asset-data.js:28	現金
+picks\asset-data.js:29	股票
+picks\asset-data.js:29	基金
+picks\asset-data.js:30	黃金
+picks\asset-data.js:31	債券
+picks\asset-data.js:39	股票
+picks\asset-data.js:66	無
+picks\asset-data.js:67	現金
+picks\asset-data.js:68	股票
+picks\asset-data.js:68	基金
+picks\asset-data.js:68	股票
+picks\asset-data.js:69	債券
+picks\asset-data.js:69	黃金
+picks\asset-data.js:70	現金
+picks\asset-data.js:72	現金
+picks\asset-data.js:73	現金
+picks\asset-data.js:73	現金
+picks\asset-data.js:74	現金
+picks\asset-data.js:75	債券
+picks\asset-data.js:75	黃金
+picks\asset-data.js:75	股票
+picks\asset-data.js:145	無
+picks\asset-data.js:154	債券
+picks\asset-data.js:154	黃金
+picks\asset-data.js:161	債券
+picks\asset-data.js:162	黃金
+picks\asset-dialogs.js:37	切換→損益金額
+picks\asset-dialogs.js:37	切換→報酬率
+picks\asset-dialogs.js:62	手動修改
+picks\asset-dialogs.js:62	收入
+picks\asset-dialogs.js:62	支出
+picks\asset-dialogs.js:62	轉帳
+picks\asset-dialogs.js:62	初始載入
+picks\asset-dialogs.js:150	刪除負債
+picks\asset-dialogs.js:150	刪除資產
+picks\asset-store.js:67	未命名
+picks\asset-store.js:96	[assets] 快照存檔失敗
+picks\asset-store.js:101	[assets] 存檔失敗
+picks\asset-store.js:106	[assets] 變動記錄存檔失敗
+picks\asset-store.js:122	手動修改金額
+picks\asset-store.js:135	現金
+picks\asset-store.js:174	loadDefault: 資產清單必須是陣列（收到 
+picks\asset-ui.js:34	屬性
+picks\asset-ui.js:34	計算機
+picks\asset-ui.js:34	明細
+picks\asset-ui.js:34	刪除
+picks\asset-ui.js:43	現金
+picks\asset-ui.js:53	我的負債
+picks\asset-ui.js:53	我的資產
+picks\asset-ui.js:57	尚未添加任何負債
+picks\asset-ui.js:57	尚未添加任何資產
+picks\asset-ui.js:58	新增負債
+picks\asset-ui.js:58	新增資產
+picks\asset-ui.js:184	屬性
+picks\asset-ui.js:184	計算機
+picks\asset-ui.js:184	明細
+picks\asset-ui.js:184	刪除
+picks\chart-tip.js:7	日
+picks\chart-tip.js:7	一
+picks\chart-tip.js:7	二
+picks\chart-tip.js:7	三
+picks\chart-tip.js:7	四
+picks\chart-tip.js:7	五
+picks\chart-tip.js:7	六
+picks\chart-tip.js:14	KD黃金
+picks\chart-tip.js:15	KD死亡
+picks\chart-tip.js:16	KD W底
+picks\chart-tip.js:17	KD M頭
+picks\chart-tip.js:18	KD上折
+picks\chart-tip.js:19	KD下折
+picks\chart-tip.js:20	RSI超賣
+picks\chart-tip.js:21	RSI超買
+picks\chart-tip.js:22	RSI上折
+picks\chart-tip.js:23	RSI下折
+picks\chart-tip.js:24	成本未跌過
+picks\chart-tip.js:25	前買未跌過
+picks\chart-tip.js:26	前賣未漲過
+picks\chart-tip.js:27	無持倉
+picks\chart-tip.js:28	絕對正報酬
+picks\chart-tip.js:29	每年固定日買
+picks\chart-tip.js:30	每月定期買
+picks\chart-tip.js:31	每年固定日賣
+picks\chart-tip.js:32	賣出比例0
+picks\chart-tip.js:33	K值低於
+picks\chart-tip.js:34	RSI值高於
+picks\chart-tip.js:35	RSI M頭
+picks\chart-tip.js:36	RSI W底
+picks\chart-tip.js:37	未達加碼間距
+picks\chart-tip.js:73	<div class="nt">小買採階梯加碼，K 需低於 
+picks\chart-tip.js:73	 才會再次觸發</div>
+picks\chart-tip.js:73	<div class="rs">策略: 
+picks\chart-tip.js:84	<div>股價: <b style="color:#834beb">
+picks\chart-tip.js:90	超買
+picks\chart-tip.js:90	超賣
+picks\chart-tip.js:90	正常
+picks\chart-tip.js:91	</b></div><div>狀態: <b style="color:
+picks\chart-tip.js:104	<div class="bb"><div class="ln">布林通道上軌: <b style="color:
+picks\chart-tip.js:104	</b></div><div class="ln">布林通道中軌(MA20): <b style="color:
+picks\chart-tip.js:104	</b></div><div class="ln">布林通道下軌: <b style="color:
+picks\chart-tip.js:101	<div class="ln">開: <b>
+picks\chart-tip.js:101	</b></div><div class="ln">高: <b style="color:#e74c3c">
+picks\chart-tip.js:101	</b></div><div class="ln">低: <b style="color:#27ae60">
+picks\chart-tip.js:101	</b></div> <div class="ln">收: <b style="color:
+picks\charts.js:120	" text-anchor="middle" font-size="12" fill="#888">無資料</text></svg>
+picks\charts.js:221	">收 
+picks\detail.js:29	日
+picks\detail.js:29	一
+picks\detail.js:29	二
+picks\detail.js:29	三
+picks\detail.js:29	四
+picks\detail.js:29	五
+picks\detail.js:29	六
+picks\detail.js:159	持倉明細
+picks\detail.js:160	策略回測
+picks\detail.js:161	未來展望
+picks\detail.js:163	本益比
+picks\detail.js:165	殖利率
+picks\detail.js:166	季節性
+picks\detail.js:593	[picks] 分頁載入失敗
+picks\detail.js:618	強力買進
+picks\detail.js:618	買進
+picks\detail.js:618	持有
+picks\detail.js:618	賣出
+picks\detail.js:618	強力賣出
+picks\dialogs.js:11	週 KD 黃金交叉
+picks\dialogs.js:11	以下
+picks\dialogs.js:12	週 KD 形成 W 底
+picks\dialogs.js:12	個以上
+picks\dialogs.js:13	搭配 前買價跌超過
+picks\dialogs.js:13	% 以上
+picks\dialogs.js:14	週 KD 的 K 值
+picks\dialogs.js:14	以下
+picks\dialogs.js:15	週 KD 往上轉折
+picks\dialogs.js:15	以下
+picks\dialogs.js:16	週 RSI 超賣
+picks\dialogs.js:16	以下
+picks\dialogs.js:17	週 RSI 形成 W 底
+picks\dialogs.js:17	個以上
+picks\dialogs.js:18	週 RSI 往上轉折
+picks\dialogs.js:18	以下
+picks\dialogs.js:19	搭配 成本價跌超過
+picks\dialogs.js:19	% 以上
+picks\dialogs.js:20	每年固定日買
+picks\dialogs.js:20	買
+picks\dialogs.js:21	每月定期定額買
+picks\dialogs.js:21	日買入1單位
+picks\dialogs.js:24	週 KD 死亡交叉
+picks\dialogs.js:24	以上
+picks\dialogs.js:25	週 RSI 超買
+picks\dialogs.js:25	以上
+picks\dialogs.js:26	週 RSI 形成 M 頭
+picks\dialogs.js:26	個以上
+picks\dialogs.js:27	搭配 絕對正報酬
+picks\dialogs.js:27	% 以上
+picks\dialogs.js:28	搭配 前賣價漲超過
+picks\dialogs.js:28	% 以上
+picks\dialogs.js:29	週 RSI 的值
+picks\dialogs.js:29	以上
+picks\dialogs.js:30	週 KD 往下轉折
+picks\dialogs.js:30	以上
+picks\dialogs.js:31	週 KD 形成 M 頭
+picks\dialogs.js:31	個以上
+picks\dialogs.js:32	週 RSI 往下轉折
+picks\dialogs.js:32	以上
+picks\dialogs.js:33	停利
+picks\dialogs.js:34	停損
+picks\dialogs.js:35	每年固定日賣
+picks\dialogs.js:35	賣
+picks\dialogs.js:50	刪除
+picks\dialogs.js:156	全部
+picks\dialogs.js:157	台股
+picks\dialogs.js:158	美股
+picks\dialogs.js:159	基金
+picks\dialogs.js:163	美股
+picks\dialogs.js:165	<span class="tp fund">基金</span>
+picks\dialogs.js:168	上櫃
+picks\dialogs.js:168	台股
+picks\profit-charts.js:18	萬
+picks\profit-charts.js:29	市值
+picks\profit-charts.js:29	本金
+picks\profit-charts.js:29	價差
+picks\profit-charts.js:38	全部累計市值、本金、價差走勢（含已實現，近6個月）
+picks\profit-charts.js:38	累計市值、本金、價差走勢（近6個月）
+picks\profit-charts.js:102	</b> 元
+picks\profit-charts.js:182	累計
+picks\profit-charts.js:182	總
+picks\profit-charts.js:185	價差
+picks\profit-charts.js:186	市值
+picks\profit-charts.js:187	本金
+picks\profit-charts.js:208	</b> 元</div>
+picks\profit-charts.js:209	</b> 元</div>
+picks\profit-charts.js:210	</b> 元</div>
+picks\profit-charts.js:228	月
+picks\profit-charts.js:248	 萬
+picks\profit-charts.js:259	每月價差
+picks\profit-charts.js:286	年
+picks\profit-charts.js:286	月
+picks\profit-charts.js:286	</b> 元</div>
+picks\profit-charts.js:287	">已賣: 
+picks\profit-charts.js:287	 元</span>
+picks\profit-charts.js:287	">未賣: 
+picks\profit-charts.js:287	 元</span>
+picks\profit-charts.js:293	">未賣:
+picks\profit-charts.js:293	">已賣:
+picks\profit-charts.js:294	">(已賣)</small>
+picks\profit-charts.js:295	 <small style="color:#aaa">(持倉)</small>
+picks\profit-charts.js:308	萬
+picks\profit-charts.js:324	月
+picks\profit-charts.js:331	萬
+picks\profit-charts.js:437	 元 (
+picks\profit-charts.js:479	 年
+picks\profit-charts.js:480	 元
+picks\profit-charts.js:481	 元
+picks\profit-charts.js:493	萬
+picks\profit-charts.js:499	萬
+picks\profit-charts.js:529	 元
+picks\profit-charts.js:548	月
+picks\profit-data.js:204	股票
+picks\profit-data.js:204	債券
+picks\profit-data.js:204	黃金
+picks\profit-data.js:219	債券
+picks\profit-data.js:219	黃金
+picks\profit-data.js:219	股票
+picks\profit-data.js:429	[picks] 價差圖表計算失敗
+picks\profit-data.js:465	calcAllTradeData 失敗
+picks\profit-dialogs.js:77	今日總增減
+picks\profit-dialogs.js:80	各股今日增減
+picks\profit-dialogs.js:161	萬
+picks\profit-dialogs.js:181	全部累計股利
+picks\profit-dialogs.js:181	🧮 全部累計股利明細
+picks\profit-dialogs.js:181	全部總股利
+picks\profit-dialogs.js:181	最近股利記錄
+picks\profit-dialogs.js:182	預期累計股利
+picks\profit-dialogs.js:182	📅 預期累計股利明細
+picks\profit-dialogs.js:182	預期總股利
+picks\profit-dialogs.js:182	最近預期項目
+picks\profit-dialogs.js:183	已領累計股利
+picks\profit-dialogs.js:183	💰 已領股利明細
+picks\profit-dialogs.js:183	已領總股利
+picks\profit-dialogs.js:183	最近領息記錄
+picks\profit-dialogs.js:220	報酬率
+picks\profit-dialogs.js:221	價差
+picks\profit-dialogs.js:222	PE 估值
+picks\profit-dialogs.js:225	全部
+picks\profit-dialogs.js:226	便宜
+picks\profit-dialogs.js:227	合理
+picks\profit-dialogs.js:228	偏貴
+picks\profit-dialogs.js:230	便宜
+picks\profit-dialogs.js:230	合理
+picks\profit-dialogs.js:230	偏貴
+picks\profit-dialogs.js:231	目標價位置
+picks\profit-dialogs.js:231	歷史PE
+picks\profit-dialogs.js:233	各股報酬率對比
+picks\profit-dialogs.js:233	各股價差對比
+picks\profit-dialogs.js:233	各股估值分數（越高越便宜）
+picks\profit-dialogs.js:237	萬
+picks\profit-dialogs.js:251	債
+picks\profit-dialogs.js:285	報酬率
+picks\profit-dialogs.js:285	價差
+picks\profit-dialogs.js:285	分數
+picks\profit-dialogs.js:285	高→低
+picks\profit-dialogs.js:285	低→高
+picks\profit-dialogs.js:290	萬
+picks\profit-dialogs.js:295	總報酬率
+picks\profit-dialogs.js:295	 元
+picks\profit-dialogs.js:296	目前市值
+picks\profit-dialogs.js:296	 元
+picks\profit-dialogs.js:297	累計本金
+picks\profit-dialogs.js:297	 元
+picks\profit-dialogs.js:298	累計獲利
+picks\profit-dialogs.js:317	（已逾 
+picks\profit-dialogs.js:317	 天）
+picks\profit-dialogs.js:325	目前沒有明顯便宜的標的
+picks\profit-dialogs.js:328	目前沒有明顯偏貴的持股
+picks\profit-dialogs.js:332	<div class="pf-formula"><p class="tt">📖 分數怎麼算</p> <p><b>預估PE</b> = 現價 ÷ 未來 12 個月 EPS。未來 1
+picks\profit-dialogs.js:339	 便宜、
+picks\profit-dialogs.js:339	 合理、&lt; 
+picks\profit-dialogs.js:339	 偏貴。</p> <p><b>🛒 有錢先買</b>：分數 ≥ 55，依「分數 70% + 持股佔比低 30%」排序。<br><b>💸 缺錢先賣</b>：分數 &lt; 50，依
+picks\profit-dialogs.js:403	本金
+picks\profit-dialogs.js:403	獲利
+picks\profit-dialogs.js:468	 分
+picks\profit-dialogs.js:468	無預估資料
+picks\profit-table.js:7	日
+picks\profit-table.js:7	一
+picks\profit-table.js:7	二
+picks\profit-table.js:7	三
+picks\profit-table.js:7	四
+picks\profit-table.js:7	五
+picks\profit-table.js:7	六
+picks\profit-table.js:55	名稱
+picks\profit-table.js:58	價差
+picks\profit-table.js:60	報酬率
+picks\profit-table.js:61	市值
+picks\profit-table.js:62	漲跌幅
+picks\profit-table.js:63	本金
+picks\profit-table.js:64	現價
+picks\profit-table.js:65	成本價
+picks\profit-table.js:66	日期
+picks\profit-table.js:67	時間
+picks\profit-table.js:68	累積股數
+picks\profit-table.js:69	持股比
+picks\profit-table.js:70	股債金比
+picks\profit-table.js:71	最近增減
+picks\profit-table.js:72	今日增減
+picks\profit-table.js:75	賣價
+picks\profit-table.js:76	賣出日期
+picks\profit-table.js:77	賣出股數
+picks\profit-table.js:87	賣出股數
+picks\profit-table.js:88	持有股數
+picks\profit-table.js:88	平均賣價
+picks\profit-table.js:88	最近賣出
+picks\profit-table.js:92	股利所得
+picks\profit-table.js:93	已領
+picks\profit-table.js:94	預期
+picks\profit-table.js:95	現金股利
+picks\profit-table.js:96	累積股數
+picks\profit-table.js:97	除息日
+picks\profit-table.js:98	發放日
+picks\profit-table.js:106	股利所得
+picks\profit-table.js:107	累計現金股利
+picks\profit-table.js:107	最近除息日
+picks\profit-table.js:107	最近發放日
+picks\profit-table.js:164	<span class="wl-unit lbl">股</span>
+picks\profit-table.js:166	<span class="wl-unit lbl">股</span>
+picks\profit-table.js:194	<span class="wl-unit lbl">股</span>
+picks\profit-table.js:220	還沒有賣出記錄
+picks\profit-table.js:220	還沒有持股，可在卡片的「交易記錄」設定
+picks\profit-table.js:220	目前沒有股利資料
+picks\rail-hide.js:12	rail-hide: 找不到 #rail，index.html 的導覽列 id 被改掉了？
+picks\rail-hide.js:64	rail-hide: initRailHide 被呼叫了兩次
+picks\store.js:56	[picks] 儲存失敗
+picks\store.js:85	[picks] 載入預設清單失敗
+picks\store.js:92	已在自選清單中
+picks\store.js:110	已加入自選清單
+picks\store.js:136	[picks] reorder 含不存在的股票 id：
+picks\store.js:184	replaceAll: 清單必須是非空陣列（收到 
+picks\store.js:186	replaceAll: 有股票缺少 id：
+picks\store.js:256	[picks] 持股計算失敗
+picks\store.js:275	[picks] 指標計算失敗
+picks\store.js:348	沒有股價資料
+picks\store.js:354	計算失敗
+picks\store.js:384	[picks] 更新失敗
+picks\store.js:432	沒有 
+picks\ui.js:78	全部
+picks\ui.js:78	長期
+picks\ui.js:78	左側
+picks\ui.js:79	全部
+picks\ui.js:79	目前
+picks\ui.js:79	歷史
+picks\ui.js:80	全部
+picks\ui.js:80	未來
+picks\ui.js:80	歷史
+picks\ui.js:82	長期推薦
+picks\ui.js:82	累計價差
+picks\ui.js:82	累積股利
+picks\ui.js:179	[picks] 儲存排序失敗
+picks\ui.js:437	資產負債
+picks\ui.js:437	個股
+picks\ui.js:469	今日漲幅
+picks\ui.js:469	長期預期漲幅
+picks\ui.js:469	左側分數
+picks\ui.js:567	[picks] 股利結算失敗
+picks\ui.js:583	[picks] 載入資產失敗
+picks\ui.js:643	全部
+picks\ui.js:643	價差
+picks\ui.js:643	目前
+picks\ui.js:643	價差
+picks\ui.js:643	已實現損益
+picks\ui.js:644	全部
+picks\ui.js:644	股利
+picks\ui.js:644	預期
+picks\ui.js:644	股利
+picks\ui.js:644	已領
+picks\ui.js:644	股利
+picks\ui.js:737	今年累計股利
+picks\ui.js:737	各股今年股利
+picks\ui.js:759	還原
+picks\ui.js:759	刪除
+picks\ui.js:762	已還原
+picks\ui.js:762	已刪除
+picks\ui.js:764	[picks] 修改賣出記錄失敗
+picks\util.js:48	日
+picks\util.js:48	一
+picks\util.js:48	二
+picks\util.js:48	三
+picks\util.js:48	四
+picks\util.js:48	五
+picks\util.js:48	六
+picks\util.js:73	萬
+picks\util.js:79	取消
+picks\util.js:79	買
+picks\util.js:79	賣
+picks\util.js:80	買
+picks\util.js:80	準
+picks\util.js:80	準小買
+picks\util.js:81	賣
+picks\util.js:81	準
+picks\util.js:81	準小賣
+picks\util.js:87	取消
+picks\util.js:87	準
+picks\util.js:88	買
+picks\util.js:88	大
+picks\util.js:88	小買
+picks\util.js:89	賣
+picks\util.js:89	大賣
+picks\util.js:98	存
+picks\util.js:98	長存
+picks\util.js:99	半
+picks\util.js:99	半存
+picks\util.js:100	差
+picks\util.js:100	賺差
+picks\util.js:101	無
+picks\util.js:101	無
+picks\util.js:129	本益比
+picks\util.js:131	殖利率
+picks\util.js:226	億
+picks\util.js:226	萬
+picks\util.js:235	確定
+picks\views\dividend.js:13	 - 殖利率
+picks\views\dividend.js:39	[dividend] 指標計算失敗
+picks\views\dividend.js:172	殖利率: 
+picks\views\dividend.js:193	殖利率 (%)
+picks\views\dividend.js:218	現金 ( $
+picks\views\dividend.js:218	 元 )
+picks\views\dividend.js:220	現金 ( 
+picks\views\dividend.js:220	 元 )
+picks\views\dividend.js:231	股票 ( 
+picks\views\dividend.js:231	 元 )
+picks\views\dividend.js:233	股票 ( 
+picks\views\dividend.js:233	 元 )
+picks\views\dividend.js:250	元
+picks\views\dividend.js:252	</span><span style="font-size: 12px"> 元 </span><span>)</span>
+picks\views\dividend.js:258	<tr><td colspan="4" class="no-data">暫無資料</td></tr>
+picks\views\dividend.js:275	<div class="chart-section"><div class="loading">載入中...</div></div>
+picks\views\dividend.js:286	<div class="chart-section"><div class="no-data">暫無足夠資料繪製圖表</div></div>
+picks\views\dividend.js:295	取得 USD 匯率資料失敗:
+picks\views\dividend.js:306	<div class="no-data">暫無足夠資料繪製圖表</div>
+picks\views\dividend.js:306	</div> <div class="scrollable-content"> <div class="dv-head"> <div class="info-section"> <
+picks\views\dividend.js:317	</span> <span class="stats-label left"></span><span class="stats-value"></span> </div> <di
+picks\views\dividend.js:321	</span> <span class="stats-label left">近 5 年 最大：</span><span class="stats-value right">
+picks\views\dividend.js:322	</span> </div> <div class="stats-row"> <span class="stats-label left">近 5 年 平均：</span><spa
+picks\views\dividend.js:325	</span> <span class="stats-label left">近 5 年 最小：</span><span class="stats-value right">
+picks\views\dividend.js:326	</span> </div> </div> <div class="date-section"><span class="stats-label">計算日期：</span><spa
+picks\views\dividend.js:329	</span></div> </div> </div> <div class="table-section"> <table class="table-base dividend-
+picks\views\eps.js:45	億美元
+picks\views\eps.js:45	億
+picks\views\eps.js:75	最新季營收
+picks\views\eps.js:80	季比
+picks\views\eps.js:90	最新月營收
+picks\views\eps.js:95	環比
+picks\views\eps.js:117	億美元
+picks\views\eps.js:117	億
+picks\views\eps.js:174	4季EPS
+picks\views\eps.js:186	季EPS
+picks\views\eps.js:197	股價
+picks\views\eps.js:257	季EPS
+picks\views\eps.js:257	季EPS: 
+picks\views\eps.js:257	 元
+picks\views\eps.js:259	4季EPS
+picks\views\eps.js:259	4季EPS: 
+picks\views\eps.js:259	 元
+picks\views\eps.js:260	股價: 
+picks\views\eps.js:270	EPS (元)
+picks\views\eps.js:277	股價
+picks\views\eps.js:318	毛利率(%)
+picks\views\eps.js:331	淨利率(%)
+picks\views\eps.js:344	季營收(億美元)
+picks\views\eps.js:344	月營收(億)
+picks\views\eps.js:357	季營收(億美元)
+picks\views\eps.js:357	月營收(億)
+picks\views\eps.js:358	億美元
+picks\views\eps.js:358	億
+picks\views\eps.js:386	營收: 
+picks\views\eps.js:419	營收(億美元)
+picks\views\eps.js:419	營收(億)
+picks\views\eps.js:426	利率(%)
+picks\views\eps.js:485	 元
+picks\views\eps.js:492	最新 EPS：
+picks\views\eps.js:493	近 5 年 中位數：
+picks\views\eps.js:493	近 5 年 最大：
+picks\views\eps.js:494	近 5 年 平均：
+picks\views\eps.js:494	近 5 年 最小：
+picks\views\eps.js:495	累積 EPS：
+picks\views\eps.js:495	近四季 EPS：
+picks\views\eps.js:499	<div class="ikx-eps"><div class="chart-section eps-chart"><div class="loading">載入中...</div
+picks\views\eps.js:505	<div class="no-data" style="padding:24px">找不到這檔股票</div>
+picks\views\eps.js:535	[eps] 重算指標失敗
+picks\views\eps.js:564	<div class="no-data">暫無足夠資料繪製圖表</div>
+picks\views\eps.js:568	<div class="no-data">暫無營收或利率資料</div>
+picks\views\eps.js:568	<div class="chart-section revenue-chart"><div class="chart-title">營收 &amp; 利率趨勢</div>
+picks\views\eps.js:580	</span> </div> <div class="monthly-revenue-metrics"> <div class="monthly-revenue-metric"><
+picks\views\eps.js:589	年度營收 (億美元)
+picks\views\eps.js:589	年度營收 (億元)
+picks\views\eps.js:589	</span></div> <div class="revenue-info">營收金額，數值越高代表公司營運越穩健。</div> <div class="revenue-list
+picks\views\eps.js:594	 <div class="info-section"> <div class="info-title">EPS：每股盈餘，衡量公司每股普通股的獲利能力。</div> <div cl
+picks\views\eps.js:619	<button class="btn-add" type="button" data-act="add"><span style="font-size: 16px; margin-
+picks\views\eps.js:622	<div class="edit-form"> <input type="date" class="input-date" placeholder="日期" value="
+picks\views\eps.js:624	" /> <button class="btn-save" type="button" data-act="save">儲存</button> <button class="btn
+picks\views\eps.js:643	<button class="btn-edit" type="button" title="編輯" data-act="edit" data-date="
+picks\views\eps.js:643	">✎</button><button class="btn-delete" type="button" title="刪除" data-act="del" data-date="
+picks\views\eps.js:637	</span><span style="font-size: 12px"> 元</span></td> <td class="col-value col-cumulative"><
+picks\views\eps.js:638	</span><span style="font-size: 12px"> 元</span></td> <td class="col-value 
+picks\views\eps.js:648	<tr><td colspan="5" class="no-data">暫無資料</td></tr>
+picks\views\eps.js:683	<div class="no-data">暫無足夠資料繪製圖表</div>
+picks\views\eps.js:743	請輸入日期
+picks\views\eps.js:764	EPS 資料已更新
+picks\views\eps.js:766	儲存 EPS 失敗:
+picks\views\eps.js:767	儲存失敗，請稍後再試
+picks\views\eps.js:772	確定要刪除 
+picks\views\eps.js:772	 的 EPS 資料嗎？
+picks\views\eps.js:779	EPS 資料已更新
+picks\views\eps.js:781	刪除 EPS 失敗:
+picks\views\eps.js:782	刪除失敗，請稍後再試
+picks\views\eps.js:815	[eps] 更新失敗
+picks\views\holding.js:15	 - 持倉明細
+picks\views\holding.js:15	持倉明細
+picks\views\holding.js:48	月
+picks\views\holding.js:55	萬
+picks\views\holding.js:73	相對高位加碼
+picks\views\holding.js:74	回檔中加碼
+picks\views\holding.js:75	接近深跌加碼
+picks\views\holding.js:352	 元
+picks\views\holding.js:356	 元
+picks\views\holding.js:357	 元
+picks\views\holding.js:358	 股
+picks\views\holding.js:387	 元
+picks\views\holding.js:391	 元
+picks\views\holding.js:392	 元
+picks\views\holding.js:393	 股
+picks\views\holding.js:438	市值
+picks\views\holding.js:439	本金
+picks\views\holding.js:440	價差
+picks\views\holding.js:453	<span class="wave-ongoing-tag">（進行中）</span>
+picks\views\holding.js:455	歷史最大跌幅
+picks\views\holding.js:456	此波跌幅
+picks\views\holding.js:457	此波漲幅
+picks\views\holding.js:460	加碼位置提示
+picks\views\holding.js:460	最近一次買進 
+picks\views\holding.js:460	） ── 位於歷史最大跌幅區間第 
+picks\views\holding.js:460	 百分位
+picks\views\holding.js:462	<div class="wave-analysis-section"><div class="wave-section-title">波段分析</div><div class="w
+picks\views\holding.js:475	<span class="unit-text"> 元</span>
+picks\views\holding.js:476	<span class="unit-text"> 股</span>
+picks\views\holding.js:473	</span> <span class="td-action"><span class="action-badge action-buy">買</span></span> <spa
+picks\views\holding.js:485	<div class="trend-chart-section"> <div class="trend-chart-header"> <span class="trend-char
+picks\views\holding.js:497	報酬率
+picks\views\holding.js:497	損益
+picks\views\holding.js:499	成本價
+picks\views\holding.js:499	現價
+picks\views\holding.js:499	本金
+picks\views\holding.js:499	市值
+picks\views\holding.js:499	累積股數
+picks\views\holding.js:504	<div class="no-data">暫無資料</div>
+picks\views\holding.js:499	 </div> </div> <div class="table-section holding-table"> <div class="table-header-row"><sp
+picks\views\holding.js:514	<span class="unit-text"> 元</span></span> <span class="td-val">
+picks\views\holding.js:515	<span class="unit-text"> 股</span></span> <span class="td-val 
+picks\views\holding.js:522	已實現損益
+picks\views\holding.js:522	報酬率
+picks\views\holding.js:523	總成本
+picks\views\holding.js:523	總收入
+picks\views\holding.js:523	已賣股數
+picks\views\holding.js:527	<div class="trend-chart-section"> <div class="trend-chart-header"><span class="trend-chart
+picks\views\holding.js:535	<div class="no-data">暫無賣出記錄</div>
+picks\views\holding.js:532	 <div class="table-section"> <div class="table-header-row hist-header-row"><span class="th
+picks\views\holding.js:545	>目前持倉</button> <button type="button" class="hvt-btn
+picks\views\holding.js:546	" data-mode="history">賣出記錄</button> </div>
+picks\views\holding.js:556	<div class="empty-holding-state"><div class="empty-holding-title">目前無持倉</div><div class="e
+picks\views\holding.js:576	 元
+picks\views\holding.js:613	<div class="no-data hold-loading">載入中…</div>
+picks\views\holding.js:823	[holding] 無 weekly 資料，無法繪製圖表
+picks\views\holding.js:843	股價
+picks\views\holding.js:855	平均成本
+picks\views\holding.js:890	 元
+picks\views\holding.js:952	<div class="no-data hold-loading">找不到這檔股票</div>
+picks\views\holding.js:994	[holding] 更新失敗
+picks\views\open.js:14	未知的畫面：
+picks\views\pe.js:15	 - 本益比
+picks\views\pe.js:41	[pe] 指標計算失敗
+picks\views\pe.js:102	便宜
+picks\views\pe.js:102	合理偏低
+picks\views\pe.js:102	合理
+picks\views\pe.js:102	合理偏高
+picks\views\pe.js:102	昂貴
+picks\views\pe.js:246	倍
+picks\views\pe.js:263	股價（含明年預估）
+picks\views\pe.js:263	股價
+picks\views\pe.js:319	股價
+picks\views\pe.js:342	股價
+picks\views\pe.js:351	<span style="font-size: 12px"> 倍</span>
+picks\views\pe.js:355	<div class="chart-section"><div class="loading">載入中...</div></div>
+picks\views\pe.js:365	<div class="chart-section"><div class="no-data">無資料</div></div>
+picks\views\pe.js:378	<div class="no-data">無資料</div>
+picks\views\pe.js:383	<div class="info-subtitle info-subtitle-forecast">淡色河流段與虛線為 
+picks\views\pe.js:383	 年 EPS 預估延伸，非實際歷史資料。</div>
+picks\views\pe.js:412	 倍</span><span class="eps-text">本益比</span></div> <div class="eps-price" style="color:
+picks\views\pe.js:413	</span><span style="font-size: 12px"> 元</span></div> </div>
+picks\views\pe.js:378	</div> <div class="scrollable-content"> <div class="info-section"> <div class="info-title"
+picks\views\pe.js:383	 </div> <div class="pe-grid"> <div class="stats-section"> <div class="stats-row"> <span cl
+picks\views\pe.js:394	 </div> <div class="stats-row"> <span class="stats-label left">近 5 年 中位數：</span><span clas
+picks\views\pe.js:397	</span> <span class="stats-label left">近 5 年 最大：</span><span class="stats-value right">
+picks\views\pe.js:398	</span> </div> <div class="stats-row"> <span class="stats-label left">近 5 年 平均：</span><spa
+picks\views\pe.js:401	</span> <span class="stats-label left">近 5 年 最小：</span><span class="stats-value right">
+picks\views\pe.js:402	</span> </div> </div> <div class="eps-section"> <div class="eps-section-title">基於近 4 季 EPS
+picks\views\pe.js:416	 </div> </div> <div class="date-section"><span class="stats-label">計算日期:</span><span class
+picks\views\policy-result.js:43	KD 黃金交叉
+picks\views\policy-result.js:44	KD 往上轉折
+picks\views\policy-result.js:45	KD W底
+picks\views\policy-result.js:46	RSI 超賣
+picks\views\policy-result.js:47	RSI 往上轉折
+picks\views\policy-result.js:48	RSI W底
+picks\views\policy-result.js:49	每年固定日買
+picks\views\policy-result.js:50	每月定期買
+picks\views\policy-result.js:51	成本價未跌過
+picks\views\policy-result.js:52	前買價未跌過
+picks\views\policy-result.js:53	前賣價未漲過
+picks\views\policy-result.js:54	KD 死亡交叉
+picks\views\policy-result.js:55	KD 往下轉折
+picks\views\policy-result.js:56	KD M頭
+picks\views\policy-result.js:57	RSI 超買
+picks\views\policy-result.js:58	RSI 往下轉折
+picks\views\policy-result.js:59	RSI M頭
+picks\views\policy-result.js:60	每年固定日賣
+picks\views\policy-result.js:61	KD K值低於
+picks\views\policy-result.js:62	未達加碼間距
+picks\views\policy-result.js:63	RSI 值高於
+picks\views\policy-result.js:64	現在
+picks\views\policy-result.js:72	週 KD 黃金交叉
+picks\views\policy-result.js:72	以下
+picks\views\policy-result.js:73	週 KD 形成 W 底
+picks\views\policy-result.js:73	個以上
+picks\views\policy-result.js:74	搭配 前買價跌超過
+picks\views\policy-result.js:74	% 以上
+picks\views\policy-result.js:75	週 KD 往上轉折
+picks\views\policy-result.js:75	以下
+picks\views\policy-result.js:76	週 RSI 超賣
+picks\views\policy-result.js:76	以下
+picks\views\policy-result.js:77	週 RSI 形成 W 底
+picks\views\policy-result.js:77	個以上
+picks\views\policy-result.js:78	週 RSI 往上轉折
+picks\views\policy-result.js:78	以下
+picks\views\policy-result.js:79	搭配 成本價跌超過
+picks\views\policy-result.js:79	% 以上
+picks\views\policy-result.js:80	週 KD 的 K 值
+picks\views\policy-result.js:80	以下
+picks\views\policy-result.js:81	每年固定日買
+picks\views\policy-result.js:81	買
+picks\views\policy-result.js:82	每月定期買
+picks\views\policy-result.js:82	日
+picks\views\policy-result.js:87	週 KD 死亡交叉
+picks\views\policy-result.js:87	以上
+picks\views\policy-result.js:88	週 RSI 超買
+picks\views\policy-result.js:88	以上
+picks\views\policy-result.js:89	搭配 絕對正報酬
+picks\views\policy-result.js:89	% 以上
+picks\views\policy-result.js:90	搭配 前賣價漲超過
+picks\views\policy-result.js:90	% 以上
+picks\views\policy-result.js:91	週 KD 往下轉折
+picks\views\policy-result.js:91	以上
+picks\views\policy-result.js:92	週 KD 形成 M 頭
+picks\views\policy-result.js:92	個以上
+picks\views\policy-result.js:93	週 RSI 往下轉折
+picks\views\policy-result.js:93	以上
+picks\views\policy-result.js:94	停利
+picks\views\policy-result.js:95	停損
+picks\views\policy-result.js:96	週 RSI 的值
+picks\views\policy-result.js:96	以上
+picks\views\policy-result.js:97	週 RSI 形成 M 頭
+picks\views\policy-result.js:97	個以上
+picks\views\policy-result.js:98	每年固定日賣
+picks\views\policy-result.js:98	賣
+picks\views\policy-result.js:103	全部 (100%)
+picks\views\policy-result.js:114	存
+picks\views\policy-result.js:115	半
+picks\views\policy-result.js:116	差
+picks\views\policy-result.js:119	長期持有，適合 ROE 穩定成長股
+picks\views\policy-result.js:120	半長期持有，逢高部分獲利，適合成長不確定股
+picks\views\policy-result.js:121	短線波段，追求快速獲利，適合高波動股
+picks\views\policy-result.js:151	大買
+picks\views\policy-result.js:152	小買
+picks\views\policy-result.js:153	買
+picks\views\policy-result.js:156	小賣
+picks\views\policy-result.js:157	大賣
+picks\views\policy-result.js:158	賣
+picks\views\policy-result.js:184	買
+picks\views\policy-result.js:184	小買
+picks\views\policy-result.js:185	賣
+picks\views\policy-result.js:185	小賣
+picks\views\policy-result.js:185	大賣
+picks\views\policy-result.js:204	現在
+picks\views\policy-result.js:204	今
+picks\views\policy-result.js:212	現在
+picks\views\policy-result.js:250	年
+picks\views\policy-result.js:251	月
+picks\views\policy-result.js:252	天
+picks\views\policy-result.js:257	 次/年
+picks\views\policy-result.js:302	期間
+picks\views\policy-result.js:303	累積報酬率
+picks\views\policy-result.js:304	年化報酬率
+picks\views\policy-result.js:305	單位報酬率
+picks\views\policy-result.js:306	最佳報酬率
+picks\views\policy-result.js:307	最差報酬率
+picks\views\policy-result.js:308	年化買進次數
+picks\views\policy-result.js:309	年化賣出次數
+picks\views\policy-result.js:310	計入「現在」
+picks\views\policy-result.js:310	是
+picks\views\policy-result.js:310	否
+picks\views\policy-result.js:327	買入策略
+picks\views\policy-result.js:327	賣出策略
+picks\views\policy-result.js:328	<div class="condition-empty">無</div>
+picks\views\policy-result.js:333	<div class="history-row history-head"> <span class="history-col">日期</span><span class="his
+picks\views\policy-result.js:338	<div class="no-history">暫無策略回測紀錄</div>
+picks\views\policy-result.js:349	<span>區間 <b>
+picks\views\policy-result.js:349	</b> 起 <b>
+picks\views\policy-result.js:350	<span>平均成本 <b>
+picks\views\policy-result.js:351	現在
+picks\views\policy-result.js:351	持有
+picks\views\policy-result.js:351	賣出
+picks\views\policy-result.js:351	單位 <b>
+picks\views\policy-result.js:389	 - 策略
+picks\views\policy-result.js:394	無
+picks\views\policy-result.js:395	尚未設定操作策略
+picks\views\policy-result.js:397	 </div> <div class="policy-summary-right"> <div class="sell-ratio-block"> <div class="sell
+picks\views\policy-result.js:402	</span></div> <div class="sell-ratio-row"><span class="sell-ratio-label">再次訊號</span><span 
+picks\views\policy-result.js:407	 </div> </div> </div> <div class="policy-history-section"> <div class="history-header"> <s
+picks\views\policy-result.js:414	 筆</span> </div> <div class="history-list">
+picks\views\policy-result.js:450	 - 策略
+picks\views\policy.js:11	無
+picks\views\policy.js:12	長存
+picks\views\policy.js:13	半存
+picks\views\policy.js:14	賺差
+picks\views\policy.js:19	低頻
+picks\views\policy.js:20	中頻
+picks\views\policy.js:21	高頻
+picks\views\policy.js:32	全部 (100%)
+picks\views\policy.js:44	週 KD 黃金交叉
+picks\views\policy.js:44	以下
+picks\views\policy.js:45	週 KD 形成 W 底
+picks\views\policy.js:45	個以上
+picks\views\policy.js:46	搭配 前買價跌超過
+picks\views\policy.js:46	% 以上
+picks\views\policy.js:47	週 KD 的 K 值
+picks\views\policy.js:47	以下
+picks\views\policy.js:48	週 KD 往上轉折
+picks\views\policy.js:48	以下
+picks\views\policy.js:49	週 RSI 超賣
+picks\views\policy.js:49	以下
+picks\views\policy.js:50	週 RSI 形成 W 底
+picks\views\policy.js:50	個以上
+picks\views\policy.js:51	週 RSI 往上轉折
+picks\views\policy.js:51	以下
+picks\views\policy.js:52	搭配 成本價跌超過
+picks\views\policy.js:52	% 以上
+picks\views\policy.js:53	每年固定日買
+picks\views\policy.js:53	買
+picks\views\policy.js:54	每月定期定額買
+picks\views\policy.js:54	日買入1單位
+picks\views\policy.js:59	週 KD 死亡交叉
+picks\views\policy.js:59	以上
+picks\views\policy.js:60	週 RSI 超買
+picks\views\policy.js:60	以上
+picks\views\policy.js:61	週 RSI 形成 M 頭
+picks\views\policy.js:61	個以上
+picks\views\policy.js:62	搭配 絕對正報酬
+picks\views\policy.js:62	% 以上
+picks\views\policy.js:63	搭配 前賣價漲超過
+picks\views\policy.js:63	% 以上
+picks\views\policy.js:64	週 RSI 的值
+picks\views\policy.js:64	以上
+picks\views\policy.js:65	週 KD 往下轉折
+picks\views\policy.js:65	以上
+picks\views\policy.js:66	週 KD 形成 M 頭
+picks\views\policy.js:66	個以上
+picks\views\policy.js:67	週 RSI 往下轉折
+picks\views\policy.js:67	以上
+picks\views\policy.js:68	停利
+picks\views\policy.js:69	停損
+picks\views\policy.js:70	每年固定日賣
+picks\views\policy.js:70	賣
+picks\views\policy.js:74	選擇策略
+picks\views\policy.js:100	每月 
+picks\views\policy.js:100	 日
+picks\views\policy.js:119	0 天
+picks\views\policy.js:125	 年
+picks\views\policy.js:126	 月
+picks\views\policy.js:127	 天
+picks\views\policy.js:128	 天
+picks\views\policy.js:132	 次/年
+picks\views\policy.js:135	 年
+picks\views\policy.js:136	 年
+picks\views\policy.js:137	買 
+picks\views\policy.js:137	 / 賣 
+picks\views\policy.js:156	選擇
+picks\views\policy.js:158	<div class="ikx-pol-picker"> <div class="pp-toolbar"><button type="button" class="pp-cance
+picks\views\policy.js:159	</div><button type="button" class="pp-confirm">確認</button></div> <div class="pp-columns" s
+picks\views\policy.js:220	找不到股票
+picks\views\policy.js:290	已取消
+picks\views\policy.js:452	快速掃描
+picks\views\policy.js:452	精算 (步距
+picks\views\policy.js:458	找不到任何有效交易組合，請確認資料是否足夠
+picks\views\policy.js:465	找不到任何有效交易組合
+picks\views\policy.js:482	已取消
+picks\views\policy.js:483	 計算失敗:
+picks\views\policy.js:484	計算失敗：
+picks\views\policy.js:497	<div class="result-policy-empty">無</div>
+picks\views\policy.js:499	以下
+picks\views\policy.js:500	以上
+picks\views\policy.js:498	<div class="result-policies"> <div class="result-policy-col"><div class="result-col-title 
+picks\views\policy.js:499	</div> <div class="result-policy-col"><div class="result-col-title sell">賣出策略</div>
+picks\views\policy.js:507	<div class="result-stats-note">套用後回測涵蓋<b>全歷史</b>資料（含股票上市以來全部週線）；「最佳策略」計算則固定使用<b>近 6 年</b>資
+picks\views\policy.js:508	期間
+picks\views\policy.js:509	累積報酬率
+picks\views\policy.js:510	年化報酬率
+picks\views\policy.js:511	單位報酬率
+picks\views\policy.js:512	最佳報酬率
+picks\views\policy.js:513	最差報酬率
+picks\views\policy.js:514	年化買進次數
+picks\views\policy.js:515	年化賣出次數
+picks\views\policy.js:516	買賣涵蓋年數
+picks\views\policy.js:517	計入「現在」
+picks\views\policy.js:517	是
+picks\views\policy.js:517	否
+picks\views\policy.js:524	<div class="no-data" style="padding:24px">找不到股票資料</div>
+picks\views\policy.js:559	計算中...
+picks\views\policy.js:568	" placeholder="最少" min="0" step="0.1" inputmode="decimal"><span class="freq-days-sep">～</s
+picks\views\policy.js:568	" placeholder="最多" min="0" step="0.1" inputmode="decimal"></div>
+picks\views\policy.js:570	) 投資策略</h3></div></div>
+picks\views\policy.js:570	 <div class="policy-section operation-section"> <div class="section-header"><span class="s
+picks\views\policy.js:576	</div> <div class="ratio-item"><span class="ratio-label">再次賣訊賣出比例</span>
+picks\views\policy.js:577	</div> </div> </div> </div> <div class="policy-section buy-section"> <div class="section-h
+picks\views\policy.js:592	試算中...</span></div> <div data-ref="cur"></div> </div> <div class="policy-section optimize-
+picks\views\policy.js:601	</div> <div class="freq-days-item"><span class="freq-days-label">賣出次數（次/年）</span>
+picks\views\policy.js:602	</div> </div> </div> <button type="button" class="optimize-btn" data-act="optimize"></butt
+picks\views\policy.js:622	以下
+picks\views\policy.js:622	以上
+picks\views\policy.js:628	" role="button" tabindex="0"><span class="input-label">限制</span><span class="limit-value">
+picks\views\policy.js:630	" aria-label="移除"><span>−</span></button> </div>
+picks\views\policy.js:644	<div class="current-no-stats">尚無試算資料，請稍候...</div>
+picks\views\policy.js:657	<span>🔍 計算最佳策略</span>
+picks\views\policy.js:660	<div class="optimize-result"> <div class="result-title">最佳策略結果<span class="result-evaluate
+picks\views\policy.js:661	 組</span></div> 
+picks\views\policy.js:663	 <button type="button" class="apply-btn" data-act="apply">✅ 套用計算出最佳策略</button> </div>
+picks\views\policy.js:696	儲存策略失敗:
+picks\views\policy.js:697	儲存失敗，請稍後再試
+picks\views\policy.js:726	即時試算失敗:
+picks\views\policy.js:742	準備中...
+picks\views\policy.js:763	計算失敗
+picks\views\policy.js:765	計算最佳策略失敗:
+picks\views\policy.js:766	計算失敗，請稍後再試
+picks\views\policy.js:778	已套用最佳策略
+picks\views\policy.js:778	已套用最佳策略，關閉後自動儲存
+picks\views\policy.js:898	) 投資策略
+picks\views\policy.js:898	投資策略
+picks\views\roe.js:119	4季ROE (%)
+picks\views\roe.js:132	季ROE (%)
+picks\views\roe.js:144	股價
+picks\views\roe.js:219	季ROE (%)
+picks\views\roe.js:219	季ROE: 
+picks\views\roe.js:220	4季ROE (%)
+picks\views\roe.js:220	4季ROE: 
+picks\views\roe.js:224	 億元
+picks\views\roe.js:226	股價: 
+picks\views\roe.js:247	股價
+picks\views\roe.js:279	最新 ROE：
+picks\views\roe.js:280	近 5 年 中位數 ROE：
+picks\views\roe.js:280	近 5 年 最大 ROE：
+picks\views\roe.js:281	近 5 年 平均 ROE：
+picks\views\roe.js:281	近 5 年 最小 ROE：
+picks\views\roe.js:282	累積 ROE：
+picks\views\roe.js:282	近四季 ROE：
+picks\views\roe.js:286	<tr><td colspan="4" class="no-data">暫無資料</td></tr>
+picks\views\roe.js:296	<div class="ikx-roe"><div class="chart-section roe-chart"><div class="loading">載入中...</div
+picks\views\roe.js:302	<div class="no-data" style="padding:24px">找不到這檔股票</div>
+picks\views\roe.js:307	百萬美元
+picks\views\roe.js:307	億元
+picks\views\roe.js:324	正向
+picks\views\roe.js:324	負向
+picks\views\roe.js:334	<div class="no-data">暫無足夠資料繪製圖表</div>
+picks\views\roe.js:338	<div class="fcf-stats-section"> <div class="fcf-header"><span class="fcf-title">FCF 自由現金流 
+picks\views\roe.js:339	</span></div> <div class="fcf-info">營運現金流 - 資本支出，正值代表公司有能力自由運用資金。</div> <div class="fcf-li
+picks\views\roe.js:344	 <div class="info-section"> <div class="info-title">ROE：股東權益報酬率，衡量公司運用股東資金的獲利能力。</div> <di
+picks\views\roe.js:349	</div> <div class="table-section"> <table class="table-base roe-table"> <thead><tr><th cla
+picks\views\roe.js:384	[roe] 更新失敗
+picks\views\shell.js:45	</span><span class="dialog-close" role="button" tabindex="0" aria-label="關閉">✕</span></div
+picks\views\shell.js:47	<button class="ikx-cancel" type="button">關閉</button><span class="dialog-close ikx-xfloat" 
+picks\views\shell.js:112	<div class="no-data" style="padding:24px">載入失敗：
+picks\views\shell.js:124	確認
+picks\views\shell.js:124	確定
+picks\views\shell.js:124	取消
+picks\views\shell.js:147	取消
+picks\views\trade.js:13	日
+picks\views\trade.js:13	一
+picks\views\trade.js:13	二
+picks\views\trade.js:13	三
+picks\views\trade.js:13	四
+picks\views\trade.js:13	五
+picks\views\trade.js:13	六
+picks\views\trade.js:55	) 設定成本
+picks\views\trade.js:55	設定成本
+picks\views\trade.js:68	<div class="no-data" style="padding:24px">找不到這支股票</div>
+picks\views\trade.js:179	無可還原的操作
+picks\views\trade.js:189	已還原
+picks\views\trade.js:211	儲存交易記錄失敗:
+picks\views\trade.js:246	修改買進日期
+picks\views\trade.js:247	成交價（計算機）
+picks\views\trade.js:248	股數（計算機）
+picks\views\trade.js:249	刪除
+picks\views\trade.js:251	取消
+picks\views\trade.js:257	確定要刪除此筆買進記錄嗎？
+picks\views\trade.js:257	確認刪除
+picks\views\trade.js:257	刪除
+picks\views\trade.js:257	取消
+picks\views\trade.js:268	請填寫賣出資訊並選擇來源
+picks\views\trade.js:271	確定要賣出 
+picks\views\trade.js:271	 股，賣價 
+picks\views\trade.js:271	 元嗎？
+picks\views\trade.js:272	賣出確認
+picks\views\trade.js:273	確定
+picks\views\trade.js:274	取消
+picks\views\trade.js:289	取得 USD 匯率資料失敗:
+picks\views\trade.js:336	賣出記錄已新增
+picks\views\trade.js:347	已複製賣出記錄 JSON
+picks\views\trade.js:349	複製賣出記錄失敗:
+picks\views\trade.js:350	複製失敗
+picks\views\trade.js:484	完成
+picks\views\trade.js:567	成交價計算機
+picks\views\trade.js:567	股數計算機
+picks\views\trade.js:616	<div class="dp-mask"></div><div class="dp-popup" role="dialog" aria-modal="true"> <div cla
+picks\views\trade.js:681	日期已更新為 
+picks\views\trade.js:700	 <div class="summary-row"><span>買進平均成本價：</span><span class="summary-value">
+picks\views\trade.js:701	 元</span></div> <div class="summary-row"><span>買進股數：</span><span class="summary-value">
+picks\views\trade.js:702	 股 / 
+picks\views\trade.js:702	 張</span></div> <div class="summary-row"><span>買進金額：</span><span class="summary-value">
+picks\views\trade.js:703	 元</span></div>
+picks\views\trade.js:711	</span> 元 ( 持有 <span class="src-held">
+picks\views\trade.js:711	</span> 股, 賣出 <span class="src-sold">
+picks\views\trade.js:711	</span> 股 )</span></div>
+picks\views\trade.js:733	 元（
+picks\views\trade.js:733	 %）</span></div> <div class="sr-sub">賣 
+picks\views\trade.js:734	 股 @ 
+picks\views\trade.js:734	 元・成本 
+picks\views\trade.js:734	 元</div></div>
+picks\views\trade.js:719	<div class="section-summary"> <div class="summary-row"><span>賣出平均成本價：</span><span class="s
+picks\views\trade.js:720	 元</span></div> <div class="summary-row"><span>賣出成交價：</span><span class="summary-value">
+picks\views\trade.js:721	 元</span></div> <div class="summary-row"><span>賣出股數：</span><span class="summary-value">
+picks\views\trade.js:722	 股 / 
+picks\views\trade.js:722	 張</span></div> <div class="summary-row"><span>賣出本金：</span><span class="summary-value">
+picks\views\trade.js:723	 元</span></div> <div class="summary-row"><span>賣出金額：</span><span class="summary-value">
+picks\views\trade.js:724	 元</span></div> <div class="summary-row highlight"><span>賣出報酬率：</span><span class="summary
+picks\views\trade.js:725	 %</span></div> <div class="summary-row highlight"><span>賣出價差：</span><span class="summary-
+picks\views\trade.js:726	 元</span></div> </div> <details class="sell-records"><summary>賣出明細（
+picks\views\trade.js:728	 筆）</summary> 
+picks\views\trade.js:738	<span>複製最新賣出記錄 JSON</span></button>
+picks\views\trade.js:747	成交價
+picks\views\trade.js:747	元
+picks\views\trade.js:748	股數
+picks\views\trade.js:748	股
+picks\views\trade.js:749	" aria-label="編輯">
+picks\views\trade.js:755	成交價
+picks\views\trade.js:755	元
+picks\views\trade.js:756	最多 
+picks\views\trade.js:756	 股
+picks\views\trade.js:756	股數
+picks\views\trade.js:756	股
+picks\views\trade.js:753	<button type="button" class="add-btn sell" data-act="sell" data-part="sell-btn"><span clas
+picks\views\trade.js:756	 </div></div> <div class="source-selection"><span class="source-label">來源</span><div class
+picks\views\trade.js:760	<div class="no-holding-tip">尚無可賣出持股，請先新增買進記錄。</div>
+picks\views\trade.js:761	) 設定成本</h3></div> <button type="button" class="undo-btn" data-act="undo"><span class="undo
+picks\views\trade.js:766	</div> <div class="section-summary" data-part="buy-summary"></div></div> <div class="trade
+picks\views\trade.js:799	最多 
+picks\views\trade.js:799	 股
+picks\watch-dialog.js:14	📊 今日漲跌幅排行
+picks\watch-dialog.js:14	📈 左側交易推薦（低點買入）
+picks\watch-dialog.js:14	🔭 長期展望推薦（目標價漲幅）
+picks\watch-dialog.js:15	今日觀察清單無漲跌異動
+picks\watch-dialog.js:15	目前無符合低點條件的股票
+picks\watch-dialog.js:15	觀察清單中暫無可評估的長期展望股票
+picks\watch-dialog.js:44	｜中跌 +
+picks\watch-dialog.js:45	｜大跌 +
+picks\watch-dialog.js:46	｜二波 +
+picks\watch-dialog.js:47	｜跌幅 
+picks\watch-dialog.js:50	</span></div></div> <div class="rec-formula-detail">基礎 
+picks\watch-dialog.js:62	今日上漲
+picks\watch-dialog.js:62	今日下跌
+picks\watch-dialog.js:68	<div class="rec-kd-formula-title">📐 評分公式</div><div class="rec-kd-formula-body"> <b>小跌</b>
+picks\watch-dialog.js:72	<div class="rec-kd-formula-title">📐 排名方式</div><div class="rec-kd-formula-body"> 僅納入觀察清單中有
+picks\watch-dialog.js:73	 年（該年無資料則往前取最近一年，不早於今年）。<br> 預期漲幅 = 目標年度股價中位數 ÷ 現價 − 1，漲幅最大者排第一。<br>點選個股可查看完整未來展望。<br> <sp
+picks\watch-dialog.js:76	<div class="rec-kd-formula-title">📐 排名方式</div><div class="rec-kd-formula-body"> 依觀察清單「今日漲
+picks\watch-table.js:10	名稱
+picks\watch-table.js:11	漲跌幅
+picks\watch-table.js:12	現價
+picks\watch-table.js:13	日期
+picks\watch-table.js:14	時間
+picks\watch-table.js:15	本益比
+picks\watch-table.js:18	殖利率
+picks\watch-table.js:19	累積報酬率
+picks\watch-table.js:20	年化報酬率
+picks\watch-table.js:21	單位報酬率
+picks\watch-table.js:22	最佳報酬率
+picks\watch-table.js:23	最差報酬率
+picks\watch-table.js:24	年化買進次數
+picks\watch-table.js:25	年化賣出次數
+picks\watch-table.js:26	左側分數
+picks\watch-table.js:27	跌勢
+picks\watch-table.js:28	週K值
+picks\watch-table.js:29	平均年漲幅
+picks\watch-table.js:30	 漲幅
+picks\watch-table.js:31	目標漲幅
+picks\watch-table.js:32	目標
+picks\watch-table.js:33	目標區間
+picks\watch-table.js:34	目標 P/E
+picks\watch-table.js:35	預估 EPS
+picks\watch-table.js:71	<span class="wl-unit lbl">次/年</span>
+picks\watch-table.js:109	</span><span class="wl-unit lbl">分</span>
+picks\watch-table.js:120	 年目標">'
+picks\watch-table.js:142	 漲幅
+picks\watch-table.js:142	 目標
+picks\watch.js:101	第二波大跌
+picks\watch.js:101	第二波中跌
+picks\watch.js:101	第二波小跌
+picks\watch.js:101	大跌
+picks\watch.js:101	中跌
+picks\watch.js:101	小跌
+picks\watch.js:198	長期推薦
+picks\watch.js:198	 目標
+picks\watch.js:199	長期推薦
+picks\watch.js:199	尚無長期推薦
+picks\watch.js:204	左側推薦
+picks\watch.js:205	左側推薦
+picks\watch.js:205	今日無推薦
+picks\watch.js:211	漲跌焦點
+picks\watch.js:211	漲幅
+picks\watch.js:211	跌幅
+picks\watch.js:212	漲跌焦點
+picks\watch.js:212	今日無異動
+picks\xd.js:27	無法載入 
+picks\xd.js:35	已載入 
+picks\xd.js:35	 支
+picks\xd.js:35	，正在更新資料...
+picks\xd.js:37	已載入 
+picks\xd.js:37	 筆預設資產
+picks\xd.js:42	重建所有技術指標（KDJ/RSI）
+picks\xd.js:43	重建技術指標
+picks\xd.js:44	這將清除所有股票的 KDJ/RSI 快取，並重新從完整歷史資料計算。 適用情況：KDJ/RSI 數值看起來與其他裝置不一致時。 過程需要數分鐘，確定要繼續嗎？
+picks\xd.js:45	確定重建
+picks\xd.js:50	[xd] 重建失敗的股票
+picks\xd.js:51	 支中有 
+picks\xd.js:51	 支重建失敗：
+picks\xd.js:53	已清除技術指標快取並重新計算 
+picks\xd.js:53	 支股票
+picks\xd.js:58	載入預設股票清單1（含範例交易）
+picks\xd.js:59	這將會清除您目前的股票清單，並載入預設股票清單1及範例交易記錄。確定要繼續嗎？
+picks\xd.js:60	預設股票
+picks\xd.js:60	 支含範例交易記錄）
+picks\xd.js:64	載入預設股票清單2（含範例交易）
+picks\xd.js:65	這將會清除您目前的股票清單，並載入預設股票清單2及範例交易記錄。確定要繼續嗎？
+picks\xd.js:66	範例股票
+picks\xd.js:66	（各含1筆交易記錄）
+picks\xd.js:70	載入預設資產清單1
+picks\xd.js:71	這將會清除您目前的資產清單，並載入預設資產清單1。確定要繼續嗎？
+picks\xd.js:72	載入預設資產清單1
+picks\xd.js:76	載入預設資產清單2
+picks\xd.js:77	這將會清除您目前的資產清單，並載入預設資產清單2。確定要繼續嗎？
+picks\xd.js:78	載入預設資產清單2
+picks\xd.js:87	確定載入
+picks\xd.js:95	 失敗

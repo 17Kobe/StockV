@@ -3,7 +3,7 @@
 // 電腦（容器 ≥720px）上方改三欄、歷史表加欄位標題與「平均成本 / 持有期間」欄。
 import { openView, embedView, useCss } from './shell.js';
 import * as store from '../store.js';
-import { esc } from '../util.js';
+import { esc, tn, t } from '../util.js';
 
 useCss('./policy-result.css');
 
@@ -130,7 +130,7 @@ function getSellRatioParts(ratio) {
     const m = text.match(/^(1\/\d{1,2}) \((\d+%)\)$/) || text.match(/^(全部) \((\d+%)\)$/) || text.match(/^(0) \((\d+%)\)$/);
     if (m) {
         return [
-            { type: 'fraction', value: m[1] },
+            { type: 'fraction', value: m[1] === '全部' ? t('全部') : m[1] },
             { type: 'paren', value: ' (' },
             { type: 'percent', value: m[2] },
             { type: 'paren', value: ')' },
@@ -142,20 +142,20 @@ const PART_CLASS = { fraction: 'sell-ratio-main', paren: 'sell-ratio-paren', per
 const sellRatioHtml = (ratio) => (getSellRatioParts(ratio) || []).map((p) => `<span class="${PART_CLASS[p.type]}">${esc(p.value)}</span>`).join('');
 
 const findOpt = (opts, method) => (method ? opts.find((o) => o.value === method) : null);
-const getBuyMethodLabel = (m) => (m ? findOpt(buyOptions, m)?.label || m : '-');
-const getBuyLimitDesc = (m) => findOpt(buyOptions, m)?.limit_desc || '';
-const getSellMethodLabel = (m) => (m ? findOpt(sellOptions, m)?.label || m : '-');
-const getSellLimitDesc = (m) => findOpt(sellOptions, m)?.limit_desc || '';
+const getBuyMethodLabel = (m) => (m ? t(findOpt(buyOptions, m)?.label || m) : '-');
+const getBuyLimitDesc = (m) => t(findOpt(buyOptions, m)?.limit_desc || '');
+const getSellMethodLabel = (m) => (m ? t(findOpt(sellOptions, m)?.label || m) : '-');
+const getSellLimitDesc = (m) => t(findOpt(sellOptions, m)?.limit_desc || '');
 
 function getBuyBadgeLabel(method) {
-    if (method === 'kd_w' || method === 'rsi_w') return '大買';
-    if (method === 'kd_k_value') return '小買';
-    return '買';
+    if (method === 'kd_w' || method === 'rsi_w') return t('大買');
+    if (method === 'kd_k_value') return t('小買');
+    return t('買');
 }
 function getSellLabel(method) {
-    if (method === 'rsi_value') return '小賣';
-    if (method === 'rsi_m') return '大賣';
-    return '賣';
+    if (method === 'rsi_value') return t('小賣');
+    if (method === 'rsi_m') return t('大賣');
+    return t('賣');
 }
 
 function sortBy(list, order) {
@@ -201,7 +201,7 @@ function getUnitSymbol(unit) {
 }
 function getActionLabel(item) {
     const b = item.buy_or_sell;
-    const action = b === '現在' ? '今' : b;
+    const action = t(b === '現在' ? '今' : b);
     const unitSymbol = isBuy(b) || isSell(b) ? getUnitSymbol(item.unit) : '';
     return `${action}${unitSymbol}`;
 }
@@ -235,9 +235,9 @@ function formatReasonTags(reason) {
     if (Array.isArray(reason)) {
         if (!reason.length) return '-';
         const sorted = reason.includes('rsi_m') ? ['rsi_m', ...reason.filter((r) => r !== 'rsi_m')] : reason;
-        return sorted.map((r) => REASON_MAP[r] || r).join('\n');
+        return sorted.map((r) => t(REASON_MAP[r] || r)).join('\n');
     }
-    return REASON_MAP[reason] || reason;
+    return t(REASON_MAP[reason] || reason);
 }
 /** 天數 → 年 + 月 + 天 */
 function formatPeriod(days) {
@@ -247,14 +247,14 @@ function formatPeriod(days) {
     const months = Math.floor(remaining / 30);
     const restDays = remaining % 30;
     let r = '';
-    if (years > 0) r += `${years}年`;
-    if (months > 0) r += `${months}月`;
-    if (restDays > 0 || (years === 0 && months === 0)) r += `${restDays}天`;
+    if (years > 0) r += t('{n}年', { n: years });
+    if (months > 0) r += t('{n}月', { n: months });
+    if (restDays > 0 || (years === 0 && months === 0)) r += t('{n}天', { n: restDays });
     return r;
 }
 function formatAnnualCount(c) {
     if (c === null || c === undefined || c === 0) return '-';
-    return `${Number(c).toFixed(2)} 次/年`;
+    return t('{n} 次/年', { n: Number(c).toFixed(2) });
 }
 
 // iKDx DecimalText（shrink-decimal=false、shrink-unit）：把尾端的 % / 萬 縮小
@@ -299,15 +299,15 @@ function statsHtml(st) {
         `<div class="stats-row"><span class="stats-label">${label}</span><span class="stats-value ${getReturnClass(v)}">${decimalText(formatStatsRate(v))}</span></div>`;
     const plain = (label, v) => `<div class="stats-row"><span class="stats-label">${label}</span><span class="stats-value">${esc(v)}</span></div>`;
     return `<div class="policy-stats-info">
-        ${plain('期間', formatPeriod(st.tradingPeriodDays))}
-        ${rate('累積報酬率', st.totalReturn)}
-        ${rate('年化報酬率', st.cagr)}
-        ${rate('單位報酬率', st.unitReturn)}
-        ${rate('最佳報酬率', st.bestReturn)}
-        ${rate('最差報酬率', st.worstReturn)}
-        ${plain('年化買進次數', formatAnnualCount(st.annualBuyCount))}
-        ${plain('年化賣出次數', formatAnnualCount(st.annualSellCount))}
-        ${plain('計入「現在」', st.includeNow ? '是' : '否')}
+        ${plain(t('期間'), formatPeriod(st.tradingPeriodDays))}
+        ${rate(t('累積報酬率'), st.totalReturn)}
+        ${rate(t('年化報酬率'), st.cagr)}
+        ${rate(t('單位報酬率'), st.unitReturn)}
+        ${rate(t('最佳報酬率'), st.bestReturn)}
+        ${rate(t('最差報酬率'), st.worstReturn)}
+        ${plain(t('年化買進次數'), formatAnnualCount(st.annualBuyCount))}
+        ${plain(t('年化賣出次數'), formatAnnualCount(st.annualSellCount))}
+        ${plain(t('計入「現在」'), st.includeNow ? t('是') : t('否'))}
     </div>`;
 }
 
@@ -324,18 +324,18 @@ function conditionGroupHtml(kind, list) {
         )
         .join('');
     return `<div class="condition-group ${kind}">
-        <div class="condition-title ${kind}">${isB ? '買入策略' : '賣出策略'}</div>
-        ${list.length ? `<div>${rows}</div>` : '<div class="condition-empty">無</div>'}
+        <div class="condition-title ${kind}">${isB ? t('買入策略') : t('賣出策略')}</div>
+        ${list.length ? `<div>${rows}</div>` : `<div class="condition-empty">${t('無')}</div>`}
     </div>`;
 }
 
 function historyHtml(history, openSet) {
     const head = `<div class="history-row history-head">
-        <span class="history-col">日期</span><span class="history-col">動作</span><span class="history-col">價格</span>
-        <span class="history-col">報酬率</span><span class="history-col history-col-extra">平均成本</span>
-        <span class="history-col history-col-extra">區間</span><span class="history-col">理由</span>
+        <span class="history-col">${t('日期')}</span><span class="history-col">${t('動作')}</span><span class="history-col">${t('價格')}</span>
+        <span class="history-col">${t('報酬率')}</span><span class="history-col history-col-extra">${t('平均成本')}</span>
+        <span class="history-col history-col-extra">${t('區間')}</span><span class="history-col">${t('理由')}</span>
     </div>`;
-    if (!history.length) return `${head}<div class="no-history">暫無策略回測紀錄</div>`;
+    if (!history.length) return `${head}<div class="no-history">${t('暫無策略回測紀錄')}</div>`;
     const rows = history
         .map((item, i) => {
             const tag = getActionTagClass(item.buy_or_sell);
@@ -346,9 +346,9 @@ function historyHtml(history, openSet) {
             const open = hasDetail && openSet.has(key);
             const detail = hasDetail
                 ? `<div class="history-detail${open ? ' open' : ''}">
-                    ${days !== null ? `<span>區間 <b>${esc(formatDisplayDate(item.date_of_first_buy))}</b> 起 <b>${esc(formatPeriod(days))}</b></span>` : ''}
-                    ${cost !== null ? `<span>平均成本 <b>${esc(formatPrice(cost))}</b></span>` : ''}
-                    ${item.number_of_sell ? `<span>${item.buy_or_sell === '現在' ? '持有' : '賣出'}單位 <b>${esc(Math.round(item.number_of_sell * 100) / 100)}</b></span>` : ''}
+                    ${days !== null ? `<span>${t('區間 <b>{from}</b> 起 <b>{period}</b>', { from: esc(formatDisplayDate(item.date_of_first_buy)), period: esc(formatPeriod(days)) })}</span>` : ''}
+                    ${cost !== null ? `<span>${t('平均成本 <b>{v}</b>', { v: esc(formatPrice(cost)) })}</span>` : ''}
+                    ${item.number_of_sell ? `<span>${t(item.buy_or_sell === '現在' ? '持有單位 <b>{v}</b>' : '賣出單位 <b>{v}</b>', { v: esc(Math.round(item.number_of_sell * 100) / 100) })}</span>` : ''}
                   </div>`
                 : '';
             return `<div class="history-row${i % 2 === 0 ? ' row-even' : ''}${hasDetail ? ' has-detail' : ''}${open ? ' open' : ''}" data-key="${esc(key)}">
@@ -386,21 +386,21 @@ function render(body, api, stockId, opts = {}) {
         if (!force && next === sig) return;
         sig = next;
 
-        api.setTitle(`${esc(s.name || stockId)} - 策略`);
+        api.setTitle(`${esc(tn(s.name || stockId))} - ${t('策略')}`);
         const op = !operationType || operationType === 'none' ? null : OP_LABELS[operationType] || null;
         root.innerHTML = `<div class="policy-summary-section policy-summary-split">
             <div class="policy-summary-left">
                 <div class="policy-op">
-                    <div class="operation-badge-display ${op?.class || ''}">${op?.text || '無'}</div>
-                    <div class="operation-description">${OP_DESC[operationType] || '尚未設定操作策略'}</div>
+                    <div class="operation-badge-display ${op?.class || ''}">${t(op?.text || '無')}</div>
+                    <div class="operation-description">${t(OP_DESC[operationType] || '尚未設定操作策略')}</div>
                 </div>
                 ${statsHtml(stats)}
             </div>
             <div class="policy-summary-right">
                 <div class="sell-ratio-block">
-                    <div class="sell-ratio-title">賣出比例</div>
-                    <div class="sell-ratio-row"><span class="sell-ratio-label">首次訊號</span><span class="sell-ratio-value">${sellRatioHtml(settings.sell1_ratio)}</span></div>
-                    <div class="sell-ratio-row"><span class="sell-ratio-label">再次訊號</span><span class="sell-ratio-value">${sellRatioHtml(settings.sell2_ratio)}</span></div>
+                    <div class="sell-ratio-title">${t('賣出比例')}</div>
+                    <div class="sell-ratio-row"><span class="sell-ratio-label">${t('首次訊號')}</span><span class="sell-ratio-value">${sellRatioHtml(settings.sell1_ratio)}</span></div>
+                    <div class="sell-ratio-row"><span class="sell-ratio-label">${t('再次訊號')}</span><span class="sell-ratio-value">${sellRatioHtml(settings.sell2_ratio)}</span></div>
                 </div>
                 <div class="policy-conditions">
                     ${conditionGroupHtml('buy', sortBy(settings.buy, BUY_ORDER))}
@@ -410,8 +410,8 @@ function render(body, api, stockId, opts = {}) {
         </div>
         <div class="policy-history-section">
             <div class="history-header">
-                <span class="history-title">策略回測歷史</span>
-                <span class="history-count">${history.length} 筆</span>
+                <span class="history-title">${t('策略回測歷史')}</span>
+                <span class="history-count">${t('{n} 筆', { n: history.length })}</span>
             </div>
             <div class="history-list">${historyHtml(history, openSet)}</div>
         </div>`;
@@ -447,7 +447,7 @@ function render(body, api, stockId, opts = {}) {
 export function open(stockId, opts = {}) {
     const s = store.get(stockId) || opts.stock;
     const api = openView({
-        title: `${s?.name || stockId} - 策略`,
+        title: `${tn(s?.name || stockId)} - ${t('策略')}`,
         variant: 'dialog',
         size: 'lg',
         render: (body, a) => render(body, a, stockId, opts),

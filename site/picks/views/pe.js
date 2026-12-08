@@ -5,14 +5,14 @@ import { openView, embedView, useCss, makeChart } from './shell.js';
 import * as store from '../store.js';
 import { fetchOutlook } from '../data.js';
 import { dayjs } from '../libs/chart-lib.js';
-import { esc, isDark } from '../util.js';
+import { esc, isDark, tn, t } from '../util.js';
 
 useCss('./pe.css');
 
 export function open(stockId, opts = {}) {
     const s = store.get(stockId);
     return openView({
-        title: `${s?.name ?? ''} - 本益比`,
+        title: `${tn(s?.name ?? '')} - ${t('本益比')}`,
         variant: 'dialog',
         size: 'xl', // 電腦版：表格 / 統計放右欄（見 shell.css），一個畫面看完
         render: (body, api) => render(body, api, stockId, opts),
@@ -243,7 +243,7 @@ export function computePe(stockId, stockData, peRatio, outlook, dark) {
                   }
                 : undefined;
             datasets.push({
-                label: `${pe.toFixed(0)}倍`,
+                label: t('{n}倍', { n: pe.toFixed(0) }),
                 data,
                 backgroundColor: RIVER_COLORS[i]?.backgroundColor || 'rgba(128, 128, 128, 0.4)',
                 borderColor: RIVER_COLORS[i]?.borderColor || 'rgba(128, 128, 128, 1)',
@@ -260,7 +260,7 @@ export function computePe(stockId, stockData, peRatio, outlook, dark) {
         const priceData = monthlyDataArr.map((d, idx) => ({ x: timestamps[idx], y: d.close }));
         if (forecastEps && forecastPriceTarget != null) priceData.push({ x: forecastTs, y: forecastPriceTarget });
         datasets.push({
-            label: forecastEps ? '股價（含明年預估）' : '股價',
+            label: forecastEps ? t('股價（含明年預估）') : t('股價'),
             data: priceData,
             borderColor: dark ? 'rgba(255, 255, 255, 0.95)' : 'rgba(40, 40, 40, 0.9)',
             backgroundColor: 'transparent',
@@ -316,7 +316,7 @@ export function computePe(stockId, stockData, peRatio, outlook, dark) {
                     label: (context) => {
                         const label = context.dataset.label || '';
                         const value = context.parsed.y;
-                        if (label.startsWith('股價')) return `${label}: ${value.toFixed(2)}`;
+                        if (label.startsWith(t('股價'))) return `${label}: ${value.toFixed(2)}`;
                         return `PE ${label}: ${value.toFixed(2)}`;
                     },
                 },
@@ -339,7 +339,7 @@ export function computePe(stockId, stockData, peRatio, outlook, dark) {
                 max: roundAxisBound(maxY * 1.1, 'up'),
                 grid: { color: dark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)', drawBorder: false },
                 ticks: { color: dark ? '#aaa' : '#666', font: { size: 12 }, callback: (value) => formatAxisValue(value) },
-                title: { display: true, text: '股價', color: dark ? '#aaa' : '#666', font: { size: 12 } },
+                title: { display: true, text: t('股價'), color: dark ? '#aaa' : '#666', font: { size: 12 } },
             },
         },
     };
@@ -348,11 +348,11 @@ export function computePe(stockId, stockData, peRatio, outlook, dark) {
 }
 
 const times = (v) =>
-    `<span style="font-size: 14px">${v != null ? v.toFixed(2) : '-'}</span>${v != null ? '<span style="font-size: 12px"> 倍</span>' : ''}`;
+    `<span style="font-size: 14px">${v != null ? v.toFixed(2) : '-'}</span>${v != null ? `<span style="font-size: 12px">${t(' 倍')}</span>` : ''}`;
 
 async function render(body, api, stockId) {
     body.classList.add('ikx-pe');
-    body.innerHTML = `<div class="chart-section"><div class="loading">載入中...</div></div>`;
+    body.innerHTML = `<div class="chart-section"><div class="loading">${t('載入中...')}</div></div>`;
     let chart = null;
     let alive = true;
     let seq = 0;
@@ -362,7 +362,7 @@ async function render(body, api, stockId) {
         const [st, outlook] = await Promise.all([store.getIkdxStock(stockId), fetchOutlook(stockId).catch(() => null)]);
         if (!alive || my !== seq) return;
         if (!st) {
-            body.innerHTML = '<div class="chart-section"><div class="no-data">無資料</div></div>';
+            body.innerHTML = `<div class="chart-section"><div class="no-data">${t('無資料')}</div></div>`;
             return;
         }
         const metric = await calcMetric(st);
@@ -375,48 +375,48 @@ async function render(body, api, stockId) {
         chart?.destroy();
         chart = null;
         body.innerHTML = `
-          <div class="chart-section">${v.chartData.datasets.length ? '<div class="pe-canvas"><canvas></canvas></div>' : '<div class="no-data">無資料</div>'}</div>
+          <div class="chart-section">${v.chartData.datasets.length ? '<div class="pe-canvas"><canvas></canvas></div>' : `<div class="no-data">${t('無資料')}</div>`}</div>
           <div class="scrollable-content">
             <div class="info-section">
-              <div class="info-title">PE 本益比河流圖：顯示不同本益比區間的股價範圍。</div>
-              <div class="info-subtitle">河流顏色由深藍(低估)到深紅(高估),白線為實際股價。</div>
-              ${v.hasForecastExtension ? `<div class="info-subtitle info-subtitle-forecast">淡色河流段與虛線為 ${esc(v.nextForecastYearNum)} 年 EPS 預估延伸，非實際歷史資料。</div>` : ''}
+              <div class="info-title">${t('PE 本益比河流圖：顯示不同本益比區間的股價範圍。')}</div>
+              <div class="info-subtitle">${t('河流顏色由深藍(低估)到深紅(高估),白線為實際股價。')}</div>
+              ${v.hasForecastExtension ? `<div class="info-subtitle info-subtitle-forecast">${t('淡色河流段與虛線為 {year} 年 EPS 預估延伸，非實際歷史資料。', { year: esc(v.nextForecastYearNum) })}</div>` : ''}
             </div>
             <div class="pe-grid">
               <div class="stats-section">
                 <div class="stats-row">
-                  <span class="stats-label left">最新 PE：</span>
+                  <span class="stats-label left">${t('最新 PE：')}</span>
                   <span class="stats-value highlight right" style="color:${lp.color || ''}">${times(peRatio?.last)}</span>
                   ${
                       lp.badge
-                          ? `<span class="pe-badge left" style="background-color:${lp.color}22;color:${lp.color}">${esc(lp.badge)}</span>`
+                          ? `<span class="pe-badge left" style="background-color:${lp.color}22;color:${lp.color}">${esc(t(lp.badge))}</span>`
                           : '<span class="stats-label left"></span><span class="stats-value right"></span>'
                   }
                 </div>
                 <div class="stats-row">
-                  <span class="stats-label left">近 5 年 中位數：</span><span class="stats-value right">${times(peRatio?.median)}</span>
-                  <span class="stats-label left">近 5 年 最大：</span><span class="stats-value right">${times(peRatio?.max)}</span>
+                  <span class="stats-label left">${t('近 5 年 中位數：')}</span><span class="stats-value right">${times(peRatio?.median)}</span>
+                  <span class="stats-label left">${t('近 5 年 最大：')}</span><span class="stats-value right">${times(peRatio?.max)}</span>
                 </div>
                 <div class="stats-row">
-                  <span class="stats-label left">近 5 年 平均：</span><span class="stats-value right">${times(peRatio?.mean)}</span>
-                  <span class="stats-label left">近 5 年 最小：</span><span class="stats-value right">${times(peRatio?.min)}</span>
+                  <span class="stats-label left">${t('近 5 年 平均：')}</span><span class="stats-value right">${times(peRatio?.mean)}</span>
+                  <span class="stats-label left">${t('近 5 年 最小：')}</span><span class="stats-value right">${times(peRatio?.min)}</span>
                 </div>
               </div>
               <div class="eps-section">
-                <div class="eps-section-title">基於近 4 季 EPS 的本益比估算股價</div>
+                <div class="eps-section-title">${t('基於近 4 季 EPS 的本益比估算股價')}</div>
                 ${v.epsEstimates
                     .slice()
                     .reverse()
                     .map(
                         (it) => `<div class="eps-row">
-                  <div class="eps-label"><span class="eps-pe" style="color:${it.color}">${esc(it.pe)} 倍</span><span class="eps-text">本益比</span></div>
-                  <div class="eps-price" style="color:${it.color}"><span style="font-size: 14px">${esc(it.price)}</span><span style="font-size: 12px"> 元</span></div>
+                  <div class="eps-label"><span class="eps-pe" style="color:${it.color}">${t('{n} 倍', { n: esc(it.pe) })}</span><span class="eps-text">${t('本益比')}</span></div>
+                  <div class="eps-price" style="color:${it.color}"><span style="font-size: 14px">${esc(it.price)}</span><span style="font-size: 12px">${t(' 元')}</span></div>
                 </div>`,
                     )
                     .join('')}
               </div>
             </div>
-            <div class="date-section"><span class="stats-label">計算日期:</span><span class="date-value">${dayjs().format('YYYY-MM-DD')}</span></div>
+            <div class="date-section"><span class="stats-label">${t('計算日期:')}</span><span class="date-value">${dayjs().format('YYYY-MM-DD')}</span></div>
           </div>`;
         const sc = body.querySelector('.scrollable-content');
         if (sc && scrollTop) sc.scrollTop = scrollTop;
@@ -430,15 +430,15 @@ async function render(body, api, stockId) {
 
     await draw();
     // 股票資料更新（即時價、重算）後重畫
-    let t = 0;
+    let timer = 0;
     const off = store.on((id) => {
         if (id !== stockId || store.get(stockId)?._busy) return;
-        clearTimeout(t);
-        t = setTimeout(() => alive && draw().catch((e) => console.warn('[pe]', e)), 300);
+        clearTimeout(timer);
+        timer = setTimeout(() => alive && draw().catch((e) => console.warn('[pe]', e)), 300);
     });
     return () => {
         alive = false;
-        clearTimeout(t);
+        clearTimeout(timer);
         off();
         chart?.destroy();
     };

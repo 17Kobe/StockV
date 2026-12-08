@@ -4,11 +4,10 @@
 //  - dividendDialog：點累積股利 → 股利明細（總額、各股利來源、最近記錄）
 import { openView, useCss } from './views/shell.js';
 import { loadChart } from './libs/chart-lib.js';
-import { getFormattedStockName } from './libs/stock-name-line-breaks.js';
 import { calcValuation, buildAdvice, TIER_CHEAP, TIER_EXPENSIVE, STALE_DAYS } from './libs/valuation-score.js';
 import { fetchOutlook } from './data.js';
 import * as store from './store.js';
-import { esc, t, logoSvg, themeStyle, redUp } from './util.js';
+import { esc, t, tn, nameLines, logoSvg, themeStyle, redUp } from './util.js';
 import { dec, pctHtml, typeColor, ymdW } from './profit-table.js';
 
 useCss('../profit.css');
@@ -16,6 +15,15 @@ useCss('../profit.css');
 const STOCK_COLORS = ['#FFD700', '#FF6B6B', '#4ECDC4', '#A78BFA', '#F97316', '#06B6D4', '#84CC16', '#FB923C'];
 const DIVIDEND_COLORS = ['#3b82f6', '#f97316', '#22c55e', '#a855f7', '#ef4444', '#06b6d4', '#eab308', '#ec4899'];
 const fmt = (n) => Math.round(n).toLocaleString('zh-TW');
+// 英文名稱換行：依空白分詞，累加到超過 max 個字元就換行
+const wrapWords = (str, max) => {
+    const out = [];
+    for (const w of str.split(' ')) {
+        if (out.length && out[out.length - 1].length + 1 + w.length <= max) out[out.length - 1] += ' ' + w;
+        else out.push(w);
+    }
+    return out;
+};
 const vcls = (v) => (v > 0 ? 'pk-up' : v < 0 ? 'pk-dn' : '');
 const signedMoney = (v) => `$ ${v >= 0 ? '+' : '-'}${fmt(Math.abs(v || 0))}`;
 const logoBox = (id, type, name, size, color) =>
@@ -62,7 +70,7 @@ export function todayDialog(o) {
         const stockList = items.length
             ? `<div class="pf-stitle pf-wonly">${t('個股明細')}</div><div class="pf-tlist">${items
                   .map(
-                      (it, i) => `<div class="pf-trow">${logoBox(it.id, it.type, it.name, 34, STOCK_COLORS[i % STOCK_COLORS.length])}<div class="nm">${esc(it.name)}</div>${
+                      (it, i) => `<div class="pf-trow">${logoBox(it.id, it.type, it.name, 34, STOCK_COLORS[i % STOCK_COLORS.length])}<div class="nm">${esc(tn(it.name))}</div>${
                           it.changePercent != null ? `<div class="pc">${pctHtml(it.changePercent)}</div>` : ''
                       }<div class="ch"><span class="pf-badge ${vcls(chg(it))}">${signedMoney(chg(it))}</span></div></div>`,
                   )
@@ -97,7 +105,7 @@ async function drawHBar(canvas, items, chg) {
     const ctx = canvas.getContext('2d');
     ctx.save();
     ctx.font = '600 11px sans-serif';
-    const yW = Math.max(56, Math.ceil(Math.max(...items.map((s) => ctx.measureText(s.name).width))) + 8);
+    const yW = Math.max(56, Math.ceil(Math.max(...items.map((s) => ctx.measureText(tn(s.name)).width))) + 8);
     ctx.font = '600 13px sans-serif';
     const maxPos = Math.max(0, ...items.map(chg));
     ctx.restore();
@@ -141,7 +149,7 @@ async function drawHBar(canvas, items, chg) {
     const chart = new Chart(canvas, {
         type: 'bar',
         plugins: [ChartDataLabels, labels],
-        data: { labels: items.map((s) => s.name), datasets: [{ data: items.map(() => 0), backgroundColor: real.map((v) => (v > 0 ? up : dn)), borderRadius: 4, borderSkipped: false }] },
+        data: { labels: items.map((s) => tn(s.name)), datasets: [{ data: items.map(() => 0), backgroundColor: real.map((v) => (v > 0 ? up : dn)), borderRadius: 4, borderSkipped: false }] },
         options: {
             indexAxis: 'y',
             responsive: true,
@@ -158,7 +166,7 @@ async function drawHBar(canvas, items, chg) {
                             const n = Number(v);
                             if (!n) return '0';
                             const a = Math.abs(n);
-                            const s = a >= 10000 ? `${(a / 10000).toFixed(0)}萬` : a.toLocaleString();
+                            const s = a >= 10000 ? t('{n}萬', { n: (a / 10000).toFixed(0) }) : a.toLocaleString();
                             return n >= 0 ? `+${s}` : `-${s}`;
                         },
                     },
@@ -197,7 +205,7 @@ export function dividendDialog(o) {
                   ? `<div class="pf-stitle">${t('各股利來源')}</div><div class="pf-dbars">${o.byStock
                         .map(
                             (it, i) =>
-                                `<div class="pf-dbar">${logoBox(it.stockId, it.type, it.name, 28, typeColor(it.type))}<div class="nm" style="color:${typeColor(it.type)}">${esc(it.name)}</div><div class="tr"><i style="width:${(it.total / max) * 100}%;background:${DIVIDEND_COLORS[i % DIVIDEND_COLORS.length]}"></i></div><div class="am">$ ${fmt(it.total)}</div></div>`,
+                                `<div class="pf-dbar">${logoBox(it.stockId, it.type, it.name, 28, typeColor(it.type))}<div class="nm" style="color:${typeColor(it.type)}">${esc(tn(it.name))}</div><div class="tr"><i style="width:${(it.total / max) * 100}%;background:${DIVIDEND_COLORS[i % DIVIDEND_COLORS.length]}"></i></div><div class="am">$ ${fmt(it.total)}</div></div>`,
                         )
                         .join('')}</div>`
                   : ''
@@ -234,7 +242,7 @@ const BAR_TITLE = { rate: '各股報酬率對比', diff: '各股價差對比', p
 const outlooks = {}; // id → outlook.json（null = 沒有）
 const wanLabel = (v) => {
     const r = Math.round((Math.abs(v) / 10000) * 10) / 10;
-    return `${v >= 0 ? '+' : '-'}${Number.isInteger(r) ? r.toFixed(0) : r.toFixed(1)}萬`;
+    return `${v >= 0 ? '+' : '-'}${t('{n}萬', { n: Number.isInteger(r) ? r.toFixed(0) : r.toFixed(1) })}`;
 };
 
 /** @param {object[]} rows 價差列表目前模式的列 */
@@ -282,19 +290,19 @@ export function sumDialog(rows) {
         }
         return list;
     };
-    const sortLabel = () => (S.sort === 'default' ? t('預設排序') : `${t({ rate: '報酬率', diff: '價差', pe: '分數' }[S.mode])} ${S.sort === 'desc' ? '高→低' : '低→高'}`);
+    const sortLabel = () => (S.sort === 'default' ? t('預設排序') : `${t({ rate: '報酬率', diff: '價差', pe: '分數' }[S.mode])} ${S.sort === 'desc' ? t('高→低') : t('低→高')}`);
     const u = (s) => dec(s, false, true);
 
     function kpis() {
         const d = sumOf(items());
-        const w = (n) => (Math.abs(n) >= 10000 ? `$${(n / 10000).toFixed(1)}萬` : `$${fmt(n)}`);
+        const w = (n) => (Math.abs(n) >= 10000 ? `$${t('{n}萬', { n: (n / 10000).toFixed(1) })}` : `$${fmt(n)}`);
         const sign = d.gain >= 0 ? '+' : '';
         return {
             d,
             cards: [
-                ['總報酬率', `${d.rate.toFixed(2)}%`, `${sign}$${fmt(d.gain)} 元`, '#FFD700'],
-                ['目前市值', w(d.value), `$${fmt(d.value)} 元`, '#60a5fa'],
-                ['累計本金', w(d.cost), `$${fmt(d.cost)} 元`, '#a78bfa'],
+                ['總報酬率', `${d.rate.toFixed(2)}%`, `${sign}$${fmt(d.gain)} ${t('元')}`, '#FFD700'],
+                ['目前市值', w(d.value), `$${fmt(d.value)} ${t('元')}`, '#60a5fa'],
+                ['累計本金', w(d.cost), `$${fmt(d.cost)} ${t('元')}`, '#a78bfa'],
                 ['累計獲利', w(d.gain), `${sign}${d.rate.toFixed(2)}%`, '#22c55e'],
             ],
         };
@@ -314,14 +322,14 @@ export function sumDialog(rows) {
                 ? `<div class="pf-vdet"><div class="g"><span>${t('未來12月預估EPS')}</span><b>${v.ntmEps.toFixed(2)}</b><span>${t('預估PE')}</span><b>${v.forwardPe.toFixed(1)}x</b><span>${t('目前PE（近4季）')}</span><b>${v.trailingPe?.toFixed(1) ?? '-'}x</b><span>${t('歷史中位PE')}</span><b>${v.medianPe?.toFixed(1) ?? '-'}x</b><span>${t('EPS成長')}</span><b>${u(`${v.growthPct?.toFixed(0) ?? '-'}%`)}</b><span>PEG</span><b>${v.peg?.toFixed(2) ?? '-'}</b><span>${t('目標價中值空間')}</span><b>${v.upsidePct != null ? u(`${v.upsidePct >= 0 ? '+' : ''}${v.upsidePct.toFixed(0)}%`) : '-'}</b></div>
               <div class="pt">${t('分數拆解：')}${Object.entries(PART_LABELS)
                   .map(([k, l]) => `<span>${t(l)} ${v.parts[k] != null ? Math.round(v.parts[k]) : '—'}</span>`)
-                  .join('')}</div><div class="pt${v.stale ? ' stale' : ''}">${t('預估資料更新：')}${esc(v.updatedAt || '-')}${v.stale ? `（已逾 ${STALE_DAYS} 天）` : ''}</div></div>`
+                  .join('')}</div><div class="pt${v.stale ? ' stale' : ''}">${t('預估資料更新：')}${esc(v.updatedAt || '-')}${v.stale ? t('（已逾 {n} 天）', { n: STALE_DAYS }) : ''}</div></div>`
                 : '';
-        return `<div class="pf-sitem"><div class="pf-scard${S.mode === 'pe' && v ? ' click' : ''}" data-sx="${esc(s.id)}" style="border-color:${c}44">${logoBox(s.id, s.type, s.name, 32, c)}<div class="in"><div class="nm">${esc(s.name)}</div><div class="mv">${t('市值')} $${fmt(s.marketValue)}</div>${peLine}</div><div class="rr">${right}</div></div>${detail}</div>`;
+        return `<div class="pf-sitem"><div class="pf-scard${S.mode === 'pe' && v ? ' click' : ''}" data-sx="${esc(s.id)}" style="border-color:${c}44">${logoBox(s.id, s.type, s.name, 32, c)}<div class="in"><div class="nm">${esc(tn(s.name))}</div><div class="mv">${t('市值')} $${fmt(s.marketValue)}</div>${peLine}</div><div class="rr">${right}</div></div>${detail}</div>`;
     }
     function advice(vm) {
         const a = buildAdvice(items().map((s) => ({ ...s, val: vm[s.id] || null, score: vm[s.id]?.score ?? null })));
         const col = (title, list, empty, note) =>
-            `<div class="col"><p class="tt">${title}</p>${list.length ? list.map((s) => `<div class="it"><div class="ln"><span class="nm">${esc(s.name)}</span><span class="sc" style="color:${TIER_COLORS[s.val.tier]}">${s.score}</span></div><div class="nt">${note(s)}</div></div>`).join('') : `<p class="em">${t(empty)}</p>`}</div>`;
+            `<div class="col"><p class="tt">${title}</p>${list.length ? list.map((s) => `<div class="it"><div class="ln"><span class="nm">${esc(tn(s.name))}</span><span class="sc" style="color:${TIER_COLORS[s.val.tier]}">${s.score}</span></div><div class="nt">${note(s)}</div></div>`).join('') : `<p class="em">${t(empty)}</p>`}</div>`;
         return `<div class="pf-adv">${col(`🛒 ${t('有錢先買')}`, a.buy, '目前沒有明顯便宜的標的', (s) => `${t('預估PE')} ${s.val.forwardPe.toFixed(1)}x · ${t('佔比')} ${u(`${s.weightPct.toFixed(0)}%`)}`)}${col(
             `💸 ${t('缺錢先賣')}`,
             a.sell,
@@ -329,16 +337,16 @@ export function sumDialog(rows) {
             (s) => `${t('預估PE')} ${s.val.forwardPe.toFixed(1)}x · ${t('報酬')} ${u(`${(s.returnRate * 100).toFixed(0)}%`)} · ${t('佔比')} ${u(`${s.weightPct.toFixed(0)}%`)}`,
         )}</div>`;
     }
-    const FORMULA = `<div class="pf-formula"><p class="tt">📖 分數怎麼算</p>
-      <p><b>預估PE</b> = 現價 ÷ 未來 12 個月 EPS。未來 12 個月 EPS 取 outlook 的今年與明年 EPS 區間中值，依剩餘時間加權（例如 10 月時今年約 21%、明年約 79%）；非曆年財年依財年結束月份換算。</p>
-      <p><b>估值分數（0–100，越高越便宜）</b> = 三項加權平均：</p>
-      <ul><li><b>目標價位置 40%</b>：現價在未來 12 個月目標價 Low～High 區間的位置。貼近 Low 為 100 分，貼近 High 為 0 分。</li>
-      <li><b>歷史PE 40%</b>：目前 PE（近 4 季）相對歷史中位數。等於中位數 50 分，低一半為 100 分，高 50% 為 0 分。</li>
-      <li><b>PEG 20%</b>：預估PE ÷ 預估EPS成長率(%)。PEG ≤ 0.5 為 100 分，≥ 2 為 0 分；EPS 沒有成長為 0 分。</li></ul>
-      <p>缺少某一項資料時，其餘項目的權重會自動重新分配。</p>
-      <p><b>等級</b>：≥ ${TIER_CHEAP} 便宜、${TIER_EXPENSIVE}～${TIER_CHEAP - 1} 合理、&lt; ${TIER_EXPENSIVE} 偏貴。</p>
-      <p><b>🛒 有錢先買</b>：分數 ≥ 55，依「分數 70% + 持股佔比低 30%」排序。<br><b>💸 缺錢先賣</b>：分數 &lt; 50，依「偏貴程度 50% + 報酬率 30% + 持股佔比 20%」排序，優先賣出偏貴、已獲利且佔比高的。</p>
-      <p class="nt">※ 沒有預估資料的標的（如 ETF、債券）不計分。預估資料來自 outlook.json 的 AI 整理，未經逐筆查證，僅供參考，不構成投資建議。</p></div>`;
+    const FORMULA = `<div class="pf-formula"><p class="tt">📖 ${t('分數怎麼算')}</p>
+      <p>${t('<b>預估PE</b> = 現價 ÷ 未來 12 個月 EPS。未來 12 個月 EPS 取 outlook 的今年與明年 EPS 區間中值，依剩餘時間加權（例如 10 月時今年約 21%、明年約 79%）；非曆年財年依財年結束月份換算。')}</p>
+      <p>${t('<b>估值分數（0–100，越高越便宜）</b> = 三項加權平均：')}</p>
+      <ul><li>${t('<b>目標價位置 40%</b>：現價在未來 12 個月目標價 Low～High 區間的位置。貼近 Low 為 100 分，貼近 High 為 0 分。')}</li>
+      <li>${t('<b>歷史PE 40%</b>：目前 PE（近 4 季）相對歷史中位數。等於中位數 50 分，低一半為 100 分，高 50% 為 0 分。')}</li>
+      <li>${t('<b>PEG 20%</b>：預估PE ÷ 預估EPS成長率(%)。PEG ≤ 0.5 為 100 分，≥ 2 為 0 分；EPS 沒有成長為 0 分。')}</li></ul>
+      <p>${t('缺少某一項資料時，其餘項目的權重會自動重新分配。')}</p>
+      <p>${t('<b>等級</b>：≥ {cheap} 便宜、{exp}～{mid} 合理、&lt; {exp} 偏貴。', { cheap: TIER_CHEAP, exp: TIER_EXPENSIVE, mid: TIER_CHEAP - 1 })}</p>
+      <p>${t('<b>🛒 有錢先買</b>：分數 ≥ 55，依「分數 70% + 持股佔比低 30%」排序。<br><b>💸 缺錢先賣</b>：分數 &lt; 50，依「偏貴程度 50% + 報酬率 30% + 持股佔比 20%」排序，優先賣出偏貴、已獲利且佔比高的。')}</p>
+      <p class="nt">${t('※ 沒有預估資料的標的（如 ETF、債券）不計分。預估資料來自 outlook.json 的 AI 整理，未經逐筆查證，僅供參考，不構成投資建議。')}</p></div>`;
 
     function paint() {
         if (!body?.isConnected) return;
@@ -355,7 +363,7 @@ export function sumDialog(rows) {
               .join('')}</div>
           <div class="pf-crow">
             <div class="box"><p class="ct">${t('市值佔比')}</p><div class="pw"><canvas data-c="pie"></canvas></div><div class="lg">${pie
-                .map((s, i) => `<div><i style="background:${STOCK_COLORS[i % 8]}"></i><span class="n">${esc(s.name)}</span><span class="p" style="color:${STOCK_COLORS[i % 8]}">${u(pieTotal > 0 ? `${((s.marketValue / pieTotal) * 100).toFixed(1)}%` : '-')}</span></div>`)
+                .map((s, i) => `<div><i style="background:${STOCK_COLORS[i % 8]}"></i><span class="n">${esc(tn(s.name))}</span><span class="p" style="color:${STOCK_COLORS[i % 8]}">${u(pieTotal > 0 ? `${((s.marketValue / pieTotal) * 100).toFixed(1)}%` : '-')}</span></div>`)
                 .join('')}</div></div>
             <div class="box"><p class="ct">${t('本金 vs 獲利')}</p><div class="pw dn"><canvas data-c="donut"></canvas><div class="cen"><div class="r">${u(cards[0][1])}</div><div class="rl">${t('報酬率')}</div></div></div>
               <div class="lg"><div><i style="background:#334155"></i><span class="n">${t('本金')}</span><span class="p" style="color:#a78bfa">${u(cards[2][1])}</span></div><div><i style="background:#ffd700"></i><span class="n">${t('獲利')}</span><span class="p" style="color:#22c55e">${u(cards[3][1])}</span></div></div></div>
@@ -391,7 +399,7 @@ export function sumDialog(rows) {
             charts.push(
                 new Chart(pc, {
                     type: 'doughnut',
-                    data: { labels: pie.map((s) => s.name), datasets: [{ data: pie.map((s) => s.marketValue), backgroundColor: pie.map((_, i) => STOCK_COLORS[i % 8]), borderWidth: 0 }] },
+                    data: { labels: pie.map((s) => tn(s.name)), datasets: [{ data: pie.map((s) => s.marketValue), backgroundColor: pie.map((_, i) => STOCK_COLORS[i % 8]), borderWidth: 0 }] },
                     options: { responsive: true, maintainAspectRatio: true, cutout: '55%', animation: { animateRotate: true, animateScale: true, duration: 700, easing: 'easeOutQuart' }, plugins: off },
                 }),
             );
@@ -400,7 +408,7 @@ export function sumDialog(rows) {
             charts.push(
                 new Chart(dc, {
                     type: 'doughnut',
-                    data: { labels: ['本金', '獲利'], datasets: [{ data: [Math.max(0, d.cost), Math.max(0, d.gain)], backgroundColor: ['#334155', '#FFD700'], borderWidth: 0 }] },
+                    data: { labels: [t('本金'), t('獲利')], datasets: [{ data: [Math.max(0, d.cost), Math.max(0, d.gain)], backgroundColor: ['#334155', '#FFD700'], borderWidth: 0 }] },
                     options: { responsive: true, maintainAspectRatio: true, cutout: '60%', rotation: -90, animation: { animateRotate: true, animateScale: true, duration: 900, easing: 'easeOutQuart' }, plugins: off },
                 }),
             );
@@ -441,9 +449,9 @@ export function sumDialog(rows) {
         // X 軸標籤：套用名稱換行設定，再依每根長條寬度切段，最多 3 行
         const per = Math.max(2, Math.floor((bc.parentElement.clientWidth - 40) / bars.length / 10));
         const lbl = (s) => {
-            const lines = getFormattedStockName(s.id, s.name)
-                .split('\n')
-                .flatMap((p) => p.match(new RegExp(`.{1,${per}}`, 'gu')) ?? []);
+            const lines = nameLines(s.id, s.name).flatMap((p) =>
+                /[⺀-鿿]/.test(p) ? p.match(new RegExp(`.{1,${per}}`, 'gu')) ?? [] : wrapWords(p, Math.max(per * 2, 6))
+            );
             if (lines.length <= 3) return lines;
             const k = lines.slice(0, 3);
             k[2] += '…';
@@ -465,7 +473,7 @@ export function sumDialog(rows) {
                     },
                     plugins: {
                         legend: { display: false },
-                        tooltip: { callbacks: { label: (c) => (pe ? ` ${bars[c.dataIndex].val ? `${c.raw} 分` : '無預估資料'}` : diff ? ` $${c.raw.toLocaleString('zh-TW')}` : ` ${c.raw.toFixed(2)}%`) } },
+                        tooltip: { callbacks: { label: (c) => (pe ? ` ${bars[c.dataIndex].val ? t('{n} 分', { n: c.raw }) : t('無預估資料')}` : diff ? ` $${c.raw.toLocaleString('zh-TW')}` : ` ${c.raw.toFixed(2)}%`) } },
                         datalabels: {
                             color: (c) => (pe ? (bars[c.dataIndex].val ? TIER_COLORS[bars[c.dataIndex].val.tier] : tick) : data[c.dataIndex] >= 0 ? posT : negT),
                             font: { size: 10, weight: 'bold' },

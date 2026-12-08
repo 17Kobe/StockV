@@ -5,6 +5,7 @@
 // 都存在 stockv-picks 的 meta store（key：assets / assetHistory / assetItemHistory），不用升級 IndexedDB 版本。
 // 持股市值不存在這裡：由 profit-data.js 的目前持股即時算出，畫面上當成「自動資產」顯示。
 import { getFromDb, putToDb } from './libs/idb-lib.js';
+import { t } from './util.js';
 
 const KEY = { list: 'assets', history: 'assetHistory', items: 'assetItemHistory' };
 const MAX_ITEM_HISTORY = 200; // 每個項目最多保留的變動記錄（同 iKDx）
@@ -64,7 +65,7 @@ export function todayManualChanges() {
         if (Math.abs(delta) < 1) continue;
         const it = get(id);
         if (!it || it.isDebt) continue;
-        out.push({ id, name: it.name || '未命名', delta: Math.round(delta) });
+        out.push({ id, name: it.name || t('未命名'), delta: Math.round(delta) });
     }
     return out.sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta));
 }

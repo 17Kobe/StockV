@@ -2,9 +2,8 @@
 //  日期(星期)、數值、股價、策略標籤。點圖上任一處 → 抓最近的那一週；提示框掛在 body、z-index 最高，不會被卡片上的 EPS / 本益比 / ROE / 殖利率 標籤蓋住。
 //  卡片上的小圖：點右下角的「K: D:」「RSI:」「MA60 收」文字才開大圖對話框（labelHit），其它地方只出提示框；對話框裡的圖也一樣。
 import { rowsOf, limitOf } from './charts.js';
-import { esc, num } from './util.js';
+import { esc, num, t } from './util.js';
 
-const WD = ['日', '一', '二', '三', '四', '五', '六'];
 const KD = { k: '#4286f5', d: '#e75c9a' };
 const RED = '#ee3333',
     GREEN = '#01aa00',
@@ -45,7 +44,7 @@ function dateLine(ymd) {
     const y = +ymd.slice(0, 4),
         m = +ymd.slice(4, 6),
         d = +ymd.slice(6, 8);
-    return `${ymd.slice(0, 4)}-${ymd.slice(4, 6)}-${ymd.slice(6, 8)}(${WD[new Date(y, m - 1, d).getDay()]})`;
+    return `${ymd.slice(0, 4)}-${ymd.slice(4, 6)}-${ymd.slice(6, 8)}(${I18n.weekday(new Date(y, m - 1, d).getDay())})`;
 }
 
 // 同一週的策略訊號（date 對得上才算，同 iKDx：找同一天的 policySignals）
@@ -67,10 +66,10 @@ function reasonHtml(s, ymd) {
     const tags = out
         .map((r) => {
             const [text, bg] = REASON[r] || [typeof r === 'string' ? r : JSON.stringify(r), GRAY];
-            return `<span class="tg" style="background:${bg}">${esc(text)}</span>`;
+            return `<span class="tg" style="background:${bg}">${esc(t(text))}</span>`;
         })
         .join(' ');
-    return `<div class="rs">策略: ${tags}</div>${cancelTarget != null ? `<div class="nt">小買採階梯加碼，K 需低於 ${esc(cancelTarget)} 才會再次觸發</div>` : ''}`;
+    return `<div class="rs">${t('策略')}: ${tags}</div>${cancelTarget != null ? `<div class="nt">${esc(t('小買採階梯加碼，K 需低於 {n} 才會再次觸發', { n: cancelTarget }))}</div>` : ''}`;
 }
 const closeOf = (s, ymd) => s.data?.weekly?.find((r) => ymdOf(r[0]) === ymd)?.[4];
 const byDate = (arr, ymd) => (arr || []).find((r) => ymdOf(r[0]) === ymd);
@@ -81,14 +80,14 @@ function contentHtml(s, kind, r) {
     if (kind === 'kd') {
         const px = closeOf(s, ymd);
         return `${head}<div><b style="color:${KD.k}">K: ${f2(r[1])}</b><b style="color:${KD.d};margin-left:8px">D: ${f2(r[2])}</b></div>${
-            num(px) ? `<div>股價: <b style="color:#834beb">${fmtP(px)}</b></div>` : ''
+            num(px) ? `<div>${t('股價')}: <b style="color:#834beb">${fmtP(px)}</b></div>` : ''
         }${reasonHtml(s, ymd)}`;
     }
     if (kind === 'rsi') {
         const hi = limitOf(s.policy?.settings?.sell, 'rsi_over_bought', 70);
         const lo = limitOf(s.policy?.settings?.buy, 'rsi_over_sold', 30);
-        const [st, c] = r[1] > hi ? ['超買', '#e74c3c'] : r[1] < lo ? ['超賣', '#27ae60'] : ['正常', '#666'];
-        return `${head}<div><b style="color:#1abc9c">RSI: ${f2(r[1])}</b></div><div>狀態: <b style="color:${c}">${st}</b></div>${reasonHtml(s, ymd)}`;
+        const [st, c] = r[1] > hi ? [t('超買'), '#e74c3c'] : r[1] < lo ? [t('超賣'), '#27ae60'] : [t('正常'), '#666'];
+        return `${head}<div><b style="color:#1abc9c">RSI: ${f2(r[1])}</b></div><div>${t('狀態')}: <b style="color:${c}">${st}</b></div>${reasonHtml(s, ymd)}`;
     }
     const all = s.data?.weekly || [];
     const i = all.findIndex((x) => ymdOf(x[0]) === ymd);
@@ -98,10 +97,10 @@ function contentHtml(s, kind, r) {
     const bb = byDate(s.data?.weeklyBollinger, ymd);
     const ma = byDate(s.data?.weeklyMA60, ymd);
     const BL = 'rgba(66,134,245,.9)';
-    return `${head}<div class="ln">開: <b>${f2(r[1])}</b></div><div class="ln">高: <b style="color:#e74c3c">${f2(r[2])}</b></div><div class="ln">低: <b style="color:#27ae60">${f2(r[3])}</b></div>
-      <div class="ln">收: <b style="color:${cc}">${f2(r[4])}</b> <small style="color:${cc}">(${chg >= 0 ? '+' : ''}${chg.toFixed(2)})</small></div>${
+    return `${head}<div class="ln">${t('開')}: <b>${f2(r[1])}</b></div><div class="ln">${t('高')}: <b style="color:#e74c3c">${f2(r[2])}</b></div><div class="ln">${t('低')}: <b style="color:#27ae60">${f2(r[3])}</b></div>
+      <div class="ln">${t('收')}: <b style="color:${cc}">${f2(r[4])}</b> <small style="color:${cc}">(${chg >= 0 ? '+' : ''}${chg.toFixed(2)})</small></div>${
           bb
-              ? `<div class="bb"><div class="ln">布林通道上軌: <b style="color:${BL}">${f2(bb[1])}</b></div><div class="ln">布林通道中軌(MA20): <b style="color:${BL}">${f2(bb[2])}</b></div><div class="ln">布林通道下軌: <b style="color:${BL}">${f2(bb[3])}</b></div></div>`
+              ? `<div class="bb"><div class="ln">${t('布林通道上軌')}: <b style="color:${BL}">${f2(bb[1])}</b></div><div class="ln">${t('布林通道中軌(MA20)')}: <b style="color:${BL}">${f2(bb[2])}</b></div><div class="ln">${t('布林通道下軌')}: <b style="color:${BL}">${f2(bb[3])}</b></div></div>`
               : ''
       }${ma ? `<div>MA60: <b style="color:rgba(230,126,34,.95)">${f2(ma[1])}</b></div>` : ''}`;
 }

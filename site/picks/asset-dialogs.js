@@ -3,7 +3,7 @@ import * as A from './asset-store.js';
 import { nameColor, QUICK_TYPES } from './asset-data.js';
 import { open } from './profit-dialogs.js';
 import { actionSheet, confirmBox } from './views/shell.js';
-import { esc, t, LS, logoSvg, isDark } from './util.js';
+import { esc, t, tn, LS, logoSvg, isDark } from './util.js';
 import { dec, vcls } from './profit-table.js';
 
 const fmt = (n) => Math.round(Number(n) || 0).toLocaleString('zh-TW');
@@ -28,7 +28,7 @@ export function sumDialog(tot) {
                                 ? `<span class="as-badge ${vcls(s.returnRate)}">${dec(`${s.returnRate > 0 ? '+' : ''}${s.returnRate.toFixed(1)}%`, false, true)}</span>`
                                 : ''
                             : `<span class="as-badge ${vcls(s.gainAmount)}">${signed(s.gainAmount)}</span>`;
-                    return `<div class="as-row"><div class="nmw"><span class="nm" style="color:${nameColor(s, dark)}">${esc(s.name)}</span><span class="pf-logo" style="width:18px;height:18px">${logoSvg(s.stockId, s.stype, '')}</span></div><div class="rt">${badge}<span class="am">${money(s.amount)}</span></div></div>`;
+                    return `<div class="as-row"><div class="nmw"><span class="nm" style="color:${nameColor(s, dark)}">${esc(tn(s.name))}</span><span class="pf-logo" style="width:18px;height:18px">${logoSvg(s.stockId, s.stype, '')}</span></div><div class="rt">${badge}<span class="am">${money(s.amount)}</span></div></div>`;
                 })
                 .join('');
             body.innerHTML = `<div class="pf-dbody as-sum${two ? ' two' : ''}">
@@ -147,6 +147,6 @@ export async function typeSheet(item) {
     if (pick) A.update(item.id, { type: pick.value });
 }
 export async function removeItem(item) {
-    const ok = await confirmBox(`${t('確定要刪除')}「${esc(item.name || t('未命名'))}」${t('嗎？')}`, { title: t(item.isDebt ? '刪除負債' : '刪除資產'), ok: t('刪除'), cancel: t('取消'), danger: true });
+    const ok = await confirmBox(t('確定要刪除「{name}」嗎？', { name: esc(item.name || t('未命名')) }), { title: t(item.isDebt ? '刪除負債' : '刪除資產'), ok: t('刪除'), cancel: t('取消'), danger: true });
     if (ok) A.remove(item.id);
 }
