@@ -393,6 +393,9 @@
 .pd-ctl{display:flex;align-items:baseline;gap:8px;font-size:13px;padding:0 4px}
 .pd-range{margin-left:auto;color:var(--pk-text-3);font-size:12px}
 .pd-hint{color:var(--pk-text-3);font-size:11px;opacity:.7}
+.pd-zoom{display:inline-flex;gap:4px;margin-left:6px}
+.pd-zoom button{min-width:26px;height:22px;padding:0 6px;border:1px solid var(--pk-border);border-radius:6px;background:transparent;color:var(--pk-text-2,var(--pk-text));font-size:13px;line-height:1;cursor:pointer}
+.pd-zoom button:hover{background:var(--pk-border)}
 .pd-info{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;font-size:12px;padding:4px 4px 2px;min-height:22px;font-family:var(--num)}
 .pd-info span{color:var(--pk-text-3);white-space:nowrap}
 .pd-info .d{color:#f0b93a;font-weight:700}

@@ -116,14 +116,19 @@ async function load(st, s) {
     st.ma = new Map(merge(rec?.weeklyMA60, d.weeklyMA60).map((r) => [String(r[0]), r]));
     st.daily = rec?.daily || [];
     const n = st.rows.length;
-    st.count = Math.min(n, desktop.matches ? 156 : 52);
-    st.start = Math.max(0, n - st.count);
+    resetRange(st);
     st.sel = n - 1;
     st.outlook = await fetchOutlook(s.id).catch(() => null);
     render(st);
 }
 
 /* ================= 版面 ================= */
+// 圖表預設顯示範圍：最近 156 週（手機 52 週）
+function resetRange(st) {
+    const n = st.rows.length;
+    st.count = Math.min(n, desktop.matches ? 156 : 52);
+    st.start = Math.max(0, n - st.count);
+}
 function header(st) {
     const s = st.s;
     const w = st.rows;
@@ -186,7 +191,9 @@ function render(st) {
     win.innerHTML = `${header(st)}
     <div class="pd-scroll">
       <section class="pd-chart">
-        <div class="pd-ctl"><b>${t('週K線')}</b><span class="pd-range"></span><span class="pd-hint">${desktop.matches ? t('滾輪縮放、拖曳平移') : t('雙指縮放、左右拖曳')}</span></div>
+        <div class="pd-ctl"><b>${t('週K線')}</b><span class="pd-range"></span><span class="pd-hint">${desktop.matches ? t('Ctrl+滾輪縮放、Shift+滾輪平移、雙擊還原') : t('雙指縮放、左右拖曳')}</span>${
+          n ? `<span class="pd-zoom"><button type="button" data-z="out" title="${t('縮小')}" aria-label="${t('縮小')}">－</button><button type="button" data-z="in" title="${t('放大')}" aria-label="${t('放大')}">＋</button><button type="button" data-z="reset" title="${t('還原範圍')}" aria-label="${t('還原範圍')}">⟲</button></span>` : ''
+        }</div>
         <div class="pd-info"></div>
         <div class="pd-canvas">${n ? '' : `<p class="pk-note" style="padding:20px">${t('還沒有週線資料，請稍候計算完成')}</p>`}</div>
       </section>
@@ -540,17 +547,39 @@ function bindChart(st) {
     };
     box.addEventListener('pointerup', end);
     box.addEventListener('pointercancel', end);
+    // 滾輪：一般滾動交給頁面（右側捲軸）；Ctrl/Cmd+滾輪（含觸控板雙指捏合）縮放；Shift+滾輪或橫向滾動平移
     box.addEventListener(
         'wheel',
         (e) => {
-            if (Math.abs(e.deltaY) < Math.abs(e.deltaX)) {
-                st.start = Math.max(0, Math.min(st.rows.length - st.count, st.start + Math.round(e.deltaX / 20)));
-                redraw();
-            } else zoomTo(st.count * (e.deltaY > 0 ? 1.15 : 1 / 1.15), idxAt(e.clientX));
+            if (e.ctrlKey || e.metaKey) {
+                const d = Math.max(-100, Math.min(100, e.deltaY));
+                zoomTo(st.count * Math.exp(d * 0.0015), idxAt(e.clientX));
+                e.preventDefault();
+                return;
+            }
+            const d = e.shiftKey ? e.deltaX || e.deltaY : Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : 0;
+            if (!d) return;
+            const step = Math.sign(d) * Math.max(1, Math.round(Math.abs(d) / 20));
+            st.start = Math.max(0, Math.min(st.rows.length - st.count, st.start + step));
+            redraw();
             e.preventDefault();
         },
         { passive: false },
     );
+    // 雙擊還原預設範圍
+    box.addEventListener('dblclick', () => {
+        resetRange(st);
+        redraw();
+    });
+    // 縮放按鈕（以目前可見範圍中央為錨點）
+    st.wrap.querySelector('.pd-zoom')?.addEventListener('click', (e) => {
+        const z = e.target.closest('[data-z]')?.dataset.z;
+        if (!z) return;
+        if (z === 'reset') {
+            resetRange(st);
+            redraw();
+        } else zoomTo(st.count * (z === 'in' ? 1 / 1.3 : 1.3), st.start + st.count / 2);
+    });
     // 電腦版：左右鍵移動選取的週
     st.wrap.tabIndex = -1;
     st.wrap.addEventListener('keydown', (e) => {
