@@ -1900,16 +1900,7 @@
             deco: true,
             landmark: true,
         }, // 英國：蘇格蘭愛丁堡
-        {
-            src: 'critters/sphinx.svg',
-            lon: 31.1376,
-            lat: 29.9753,
-            mode: 'still',
-            face: 'F',
-            iso: 'building',
-            deco: true,
-            landmark: true,
-        }, // 埃及：吉薩
+        // 人面獅身像：吉薩金字塔圖（pyramid.svg）已經畫了人面獅身像，獨立的圖示重複，已移除
         {
             src: 'critters/chefchaouen.svg',
             lon: -5.264,
@@ -2140,7 +2131,7 @@
             landmark: true,
         }, // 中國：桂林山水與竹筏
         // ── 第十四批補充（11-20 用戶列的清單：北韓、澳洲、印度，全部 2.5D 統一風格） ──
-        { src: 'critters/juche-tower.svg', lon: 125.77, lat: 39.02, mode: 'still', face: 'F', iso: 'tower', isoK: 0.6, deco: true, landmark: true }, // 北韓：平壤主體思想塔（170m，比樂天世界塔 555m 矮很多，isoK 0.6 縮小）
+        // 主體思想塔：金日成廣場圖（kim-il-sung-square.svg）已經畫了主體思想塔，獨立的圖示重複，已移除
         { src: 'critters/sydney-harbour-bridge.svg', lon: 151.6, lat: -34.0, mode: 'still', face: 'F', iso: 'building', sea: true, deco: true, landmark: true }, // 澳洲：雪梨港灣大橋（歌劇院在東南外海，兩個錯開）
         { src: 'critters/twelve-apostles.svg', lon: 143.1, lat: -38.9, mode: 'still', face: 'F', iso: 'nature', isoK: 0.8, sea: true, deco: true, landmark: true }, // 澳洲：大洋路十二使徒岩
         { src: 'critters/amber-fort.svg', lon: 75.5, lat: 27.4, mode: 'still', face: 'F', iso: 'building', deco: true, landmark: true }, // 印度：齋浦爾琥珀堡（往西北拉開，跟風之宮錯開）
@@ -9166,7 +9157,6 @@
             'critters/grand-canyon.svg',
             'critters/chichen-itza.svg',
             'critters/angkor-wat.svg',
-            'critters/niagara-falls.svg',
             'critters/titanic.svg',
             'critters/rushmore.svg',
         ]);
@@ -9229,7 +9219,6 @@
             'critters/kilimanjaro.svg',
             'critters/greek-house.svg',
             'critters/hanging-gardens.svg',
-            'critters/kraken.svg',
             // 12-06 使用者指定：桌山全球縮小視角也要看到
             'critters/table-mountain.svg',
             // 12-06 使用者指定：紐西蘭峽灣國家公園最遠視角也要看到
@@ -9245,6 +9234,10 @@
             'critters/socotra.svg',
             // 12-07 使用者指定：獅子岩最遠視角也要看到
             'critters/sigiriya.svg',
+            // 12-07 使用者指定：亞特蘭提斯最遠視角也要看到
+            'critters/atlantis.svg',
+            // 12-07 使用者指定：首里城最遠視角也要看到
+            'critters/shuri-castle.svg',
             'critters/bora-bora.svg',
         ]);
         // 使用者指定「全球縮小視角不要出現」的清單：優先度最低，全球視角的名額幾乎都被上面幾層吃光，
@@ -9294,6 +9287,8 @@
             'critters/samarkand.svg',
             'critters/empire-state.svg',
             'critters/noah-ark.svg',
+            'critters/kraken.svg',
+            'critters/niagara-falls.svg',
             // 原本掛在旗幟卡片上的國家代表動物，現在獨立成裝飾項目，一樣排在最低優先度
             'critters/deer.svg',
             'animals/dog.png',
