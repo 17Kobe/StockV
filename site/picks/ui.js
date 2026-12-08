@@ -58,6 +58,11 @@ const desktop = matchMedia('(min-width:900px)');
 const CHARTS = ['kd', 'rsi', 'k'];
 const CHART_LABEL = { kd: 'KD', rsi: 'RSI', k: t('K線') };
 const ACT_W = 230; // 手機右滑露出的動作區寬度（同 iKDx SwipeCell）
+// 電腦版熱鍵（只用左手一區，上下相鄰）：1 2 3 = 主分頁（左到右）、Q W E = 子篩選（左到右）、A S = 卡片 / 列表、R = 更新
+const HK_TABS = ['1', '2', '3'];
+const HK_SUBS = ['Q', 'W', 'E'];
+const HK_VIEW = { card: 'A', list: 'S' };
+const HK_RELOAD = 'R';
 
 const ui = {
     view: LS.get('picksView', 'card'), // 'card' | 'list'
@@ -217,6 +222,7 @@ function build() {
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && ui.active && !document.querySelector('.pk-dlg')) hideResults();
     });
+    document.addEventListener('keydown', onHotkey);
     document.addEventListener('visibilitychange', () => {
         if (!document.hidden && ui.active) store.refreshOpen();
     });
@@ -438,6 +444,51 @@ function updChips() {
     el.querySelectorAll('.pk-tabs [data-tab]').forEach((x) => (x.hidden = (x.dataset.tab === 'asset' || x.dataset.tab === 'budget') !== bal));
     el.classList.toggle('bal', bal);
     el.setAttribute('aria-label', t(bal ? '資產負債' : '個股'));
+    applyHotkeys();
+}
+// 把熱鍵標在按鈕上（data-hk），電腦版 hover 的提示文字附上熱鍵；手機維持原本的提示
+function applyHotkeys() {
+    const on = desktop.matches;
+    const label = (b) =>
+        b.getAttribute('aria-label') ||
+        [...b.childNodes]
+            .filter((n) => n.nodeType === Node.TEXT_NODE)
+            .map((n) => n.textContent)
+            .join('')
+            .trim();
+    const set = (b, k) => {
+        if (k) b.dataset.hk = k;
+        else delete b.dataset.hk;
+        if (k && on) {
+            b.title = `${label(b)}（${k}）`;
+            b.setAttribute('aria-keyshortcuts', k);
+            return;
+        }
+        b.removeAttribute('aria-keyshortcuts');
+        if (b.hasAttribute('aria-label')) b.title = label(b);
+        else b.removeAttribute('title');
+    };
+    // 主分頁依「目前看得到的」順序編號（個股 1 2 3、資產負債 1 2）
+    let i = 0;
+    el.querySelectorAll('.pk-tabs [data-tab]').forEach((b) => set(b, b.hidden ? '' : HK_TABS[i++]));
+    el.querySelectorAll('.pk-sub [data-sub]').forEach((b, j) => set(b, HK_SUBS[j]));
+    el.querySelectorAll('[data-view]').forEach((b) => set(b, HK_VIEW[b.dataset.view]));
+    set(el.querySelector('[data-act="reload"]'), HK_RELOAD);
+}
+// 熱鍵 = 直接點對應的按鈕（行為與滑鼠點擊完全一致）。用 e.code，不受輸入法 / 大小寫影響
+function onHotkey(e) {
+    if (!ui.active || !desktop.matches || e.defaultPrevented || e.isComposing || e.repeat) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+    if (e.target.closest('input,textarea,select,[contenteditable]')) return;
+    // 對話框 / 詳情頁 / 設定面板開著、或正在拖曳排序時不處理
+    if (isReordering() || document.querySelector('.pk-dlg,.ikx-ov,.pk-detail,#sheet:not([hidden])')) return;
+    const m = /^(?:Digit|Numpad|Key)([0-9A-Z])$/.exec(e.code);
+    if (!m) return;
+    // offsetParent 為 null = 被 CSS 隱藏（例如資產負債沒有子篩選），不觸發
+    const b = [...el.querySelectorAll('[data-hk]')].find((x) => x.dataset.hk === m[1] && !x.hidden && x.offsetParent);
+    if (!b) return;
+    e.preventDefault();
+    b.click();
 }
 function updStatus() {
     const st = el.querySelector('.pk-status');
