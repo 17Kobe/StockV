@@ -718,9 +718,11 @@ void main() {
       e.preventDefault();
       ready = false;
       Dbg.ev('sea: webglcontextlost');
+      Dbg.ui('sea contextlost');
     });
     cv.addEventListener('webglcontextrestored', () => {
       Dbg.ev('sea: webglcontextrestored');
+      Dbg.ui('sea contextrestored');
       try {
         setupGL();
         onReady();

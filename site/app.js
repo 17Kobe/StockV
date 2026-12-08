@@ -3643,11 +3643,13 @@
     function watchGpuLoss(cv) {
         cv.addEventListener('contextlost', () => {
             Dbg.ev('GPU：地形畫布 contextlost');
+            Dbg.ui('terrain contextlost');
             clearTimeout(gpuLostTimer);
             gpuLostTimer = setTimeout(recoverGpu, 4000); // 保險：一直沒收到 contextrestored 也重做一次
         });
         cv.addEventListener('contextrestored', () => {
             Dbg.ev('GPU：地形畫布 contextrestored');
+            Dbg.ui('terrain contextrestored');
             clearTimeout(gpuLostTimer);
             recoverGpu();
         });
@@ -9183,7 +9185,6 @@
             'critters/treasure-ship.svg',
             // 第二批補充（前 50 → 前 70，多出來的名額換成這些）：紫禁城、帆船飯店已經在上面，不重複列
             'critters/petronas-towers.svg',
-            'critters/marina-bay-sands.svg',
             'critters/panama-canal.svg',
             'critters/caravel-dias.svg',
             'critters/amazon-boat.svg',
@@ -9236,6 +9237,8 @@
             'critters/sigiriya.svg',
             // 12-07 使用者指定：亞特蘭提斯最遠視角也要看到
             'critters/atlantis.svg',
+            // 12-08 使用者指定：峇里島海神廟最遠視角也要看到
+            'critters/tanah-lot.svg',
             // 12-07 使用者指定：首里城最遠視角也要看到
             'critters/shuri-castle.svg',
             'critters/bora-bora.svg',
@@ -9289,6 +9292,8 @@
             'critters/noah-ark.svg',
             'critters/kraken.svg',
             'critters/niagara-falls.svg',
+            // 12-08 使用者指定：濱海灣金沙最遠視角去掉（原本在 LOD_FORCE，已移出）
+            'critters/marina-bay-sands.svg',
             // 原本掛在旗幟卡片上的國家代表動物，現在獨立成裝飾項目，一樣排在最低優先度
             'critters/deer.svg',
             'animals/dog.png',

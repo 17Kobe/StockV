@@ -36,7 +36,7 @@ import {
     fmtPriceDate,
     priceHtml,
     dirClass,
-    signalClass,
+    signalBadgeHtml,
     opOf,
     nameClass,
     nameHtml,
@@ -477,7 +477,7 @@ function cardHtml(s) {
     const nm = nameHtml(s);
     const op = opOf(s);
     const ci = chartIdx(s.id);
-    const sig = s.signalBadge ? `<span class="pk-sig ${signalClass(s.signalBadge)}" data-act="signal">${esc(s.signalBadge)}</span>` : '';
+    const sig = s.signalBadge ? signalBadgeHtml(s.signalBadge, 'pk-sig', 'data-act="signal"') : '';
     const arrow = dir === 'up' ? '▲' : dir === 'dn' ? '▼' : '';
     const big = num(pct) && Math.abs(pct) >= 2 ? ' big' : '';
     return `<article class="pk-card ${dir}${s._busy ? ' busy' : ''}${s._err ? ' err' : ''}" data-id="${esc(s.id)}">

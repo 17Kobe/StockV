@@ -81,6 +81,19 @@ export function signalClass(b) {
     if (b.includes('賣')) return !b.startsWith('準') ? 'signal-sell' : b.startsWith('準小賣') ? 'signal-pre-small-sell' : 'signal-pre-sell';
     return '';
 }
+// 確定訊號的動畫與圖示（iKDx useSignalBadge.getSignalBadgeInfo）：
+// 買→左右搖、大買→傾斜擺動、賣 / 大賣→上下彈跳；小買 🔪、大賣 🌾；準系列與取消不動
+export function signalAnim(b) {
+    if (!b || b.includes('取消') || b.startsWith('準')) return { cls: '', icon: '' };
+    if (b.includes('買')) return { cls: b.startsWith('大') ? 'shake-tilt' : 'shake-base', icon: b.includes('小買') ? '🔪' : '' };
+    if (b.includes('賣')) return { cls: 'shake-sell', icon: b.includes('大賣') ? '🌾' : '' };
+    return { cls: '', icon: '' };
+}
+// 卡片 / 列表共用的訊號徽章 <span>：base 為版面 class（pk-sig / wl-sig），attrs 為 data 屬性
+export function signalBadgeHtml(b, base, attrs) {
+    const a = signalAnim(b);
+    return `<span class="${base} ${signalClass(b)}${a.cls ? ` ${a.cls}` : ''}" ${attrs}>${a.icon ? `<i class="sig-ico">${a.icon}</i>` : ''}${esc(b)}</span>`;
+}
 export const OP = {
     long: { text: '存', cls: 'op-long', label: '長存' },
     half: { text: '半', cls: 'op-half', label: '半存' },

@@ -21,7 +21,7 @@
             return null;
         }
     })();
-    const noop = { at() {}, ev() {} };
+    const noop = { at() {}, ev() {}, note() {}, ui() {} };
     if (!ls) {
         window.Dbg = noop;
         return;
@@ -143,7 +143,46 @@
         }).observe({ type: 'long-animation-frame', buffered: false });
     } catch {}
 
-    window.Dbg = { at, ev, note };
+    // 頂部浮動介面（概況卡、篩選列、個股摘要卡）有時整塊變空白但還點得到：把它們當下的樣式、大小、
+    // 中心點被誰蓋住記下來，用來分辨是「樣式 / 版面變了」還是「元素正常但瀏覽器沒畫出來（GPU 圖層掉了）」。
+    // 元素樣式和中心點都正常、卻是空白 = 沒畫出來
+    const UI_SEL = ['#hud', '#chips', '#picks .pk-top', '#picks .pk-sum', '#rail'];
+    function uiSnap() {
+        const html = document.documentElement;
+        const out = [`layer=${html.dataset.layer || '?'}`, `vp=${innerWidth}x${innerHeight}`];
+        for (const sel of UI_SEL) {
+            const e = document.querySelector(sel);
+            if (!e) {
+                out.push(`${sel}:無此元素`);
+                continue;
+            }
+            const cs = getComputedStyle(e);
+            const r = e.getBoundingClientRect();
+            let cover = '-';
+            if (r.width > 0 && r.height > 0) {
+                const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+                cover = !top ? 'null' : e.contains(top) ? 'self' : `${top.tagName.toLowerCase()}${top.id ? '#' + top.id : ''}${top.className && top.className.baseVal === undefined ? '.' + String(top.className).split(' ')[0] : ''}`;
+            }
+            out.push(
+                `${sel}:${cs.display}/${cs.visibility}/op${cs.opacity} ${Math.round(r.left)},${Math.round(r.top)} ${Math.round(r.width)}x${Math.round(r.height)} text=${(e.textContent || '').trim().length} cover=${cover}`,
+            );
+        }
+        return out.join(' | ');
+    }
+    function ui(tag) {
+        try {
+            ev(`ui[${tag}] ${uiSnap()}`);
+        } catch (e) {
+            ev(`ui[${tag}] 快照失敗：${e && e.message}`);
+        }
+    }
+    // 回到前景、從 bfcache 回來、切圖層後各記一次（稍等一下讓版面穩定）；之後每 60 秒記一次（只在前景）
+    document.addEventListener('visibilitychange', () => !document.hidden && setTimeout(() => ui('visible+0.5s'), 500));
+    window.addEventListener('pageshow', (e) => e.persisted && setTimeout(() => ui('pageshow'), 500));
+    window.addEventListener('stockv:layer', (e) => setTimeout(() => ui(`layer→${e.detail && e.detail.layer}`), 500));
+    setInterval(() => !document.hidden && ui('60s'), 60000);
+
+    window.Dbg = { at, ev, note, ui };
 
     // ?dbg：顯示紀錄
     if (/[?&]dbg(=|&|$)/.test(location.search)) {

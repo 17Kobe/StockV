@@ -157,7 +157,18 @@
 .pk-name{position:relative;border:0;font-size:16px;font-weight:900;color:#fff!important;background:rgb(64,158,255);border-radius:10px;padding:3px 5px;letter-spacing:1px;line-height:1.15;max-width:100%;white-space:nowrap;overflow:visible;text-align:center}
 .pk-name.us{background:#f56c6c}.pk-name.fund{background:#e6a23c}.pk-name.idx{background:#919191}.pk-name.crypto{background:#f3c60d}
 .pk-name .nt{display:block;overflow:hidden;text-overflow:ellipsis;max-width:104px}
-.pk-sig{position:absolute;top:-5px;right:-6px;font-size:11px;font-weight:700;line-height:13px;padding:0 3px;border-radius:6px;letter-spacing:0;white-space:nowrap;z-index:2}
+/* 買賣訊號徽章：卡片（pk-sig）與列表（wl-sig）共用同一組字型 / 內距 / 圓角 / 陰影，只有定位不同 */
+.pk-sig,.wl-sig{position:absolute;font-family:'PingFang TC','Microsoft JhengHei','Noto Sans TC',sans-serif;font-size:11px;font-weight:700;line-height:1;height:17px;padding:0 3px;display:flex;align-items:center;justify-content:center;border-radius:6px;letter-spacing:0;white-space:nowrap;box-shadow:0 1px 3px #0003;cursor:pointer;box-sizing:border-box}
+.pk-sig{top:-6px;right:-8px;z-index:2}
+.sig-ico{font-style:normal;font-size:9px;margin-right:-1px;vertical-align:middle}
+/* 確定訊號動畫（iKDx signal-badge.scss）：買左右搖、大買傾斜、賣 / 大賣上下彈跳 */
+@keyframes sig-shake-base{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}50%{transform:translateX(4px)}75%{transform:translateX(-4px)}}
+@keyframes sig-shake-tilt{0%,100%{transform:rotate(0)}25%{transform:rotate(12deg)}75%{transform:rotate(-12deg)}}
+@keyframes sig-shake-sell{0%,100%{transform:translateY(0)}20%{transform:translateY(-3px)}40%{transform:translateY(2px)}60%{transform:translateY(-2px)}80%{transform:translateY(1px)}}
+.shake-base{animation:sig-shake-base 1.8s infinite ease-in-out}
+.shake-tilt{animation:sig-shake-tilt 1.8s infinite ease-in-out;transform-origin:center}
+.shake-sell{animation:sig-shake-sell 1.5s infinite ease-in-out}
+@media (prefers-reduced-motion:reduce){.shake-base,.shake-tilt,.shake-sell{animation:none}}
 .signal-buy{background:#ff2828;color:#fff;border:1px solid #fff}
 .signal-sell{background:#04ef27;color:#fff;border:1px solid #fff}
 .signal-pre-buy,.signal-pre-small-buy{background:#ffefef;color:#ff2828;border:1px solid #ff2828}
@@ -265,7 +276,7 @@
 .wl-nm{font-size:15px;font-weight:500;line-height:1.3;min-width:0;white-space:normal;word-break:break-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .wl-nm.en{display:block;white-space:nowrap;word-break:normal;text-overflow:ellipsis;-webkit-line-clamp:unset}
 .wl-nmw{position:relative;display:block;min-width:0}
-.wl-sig{position:absolute;top:-8px;right:-13px;z-index:3;padding:0 3px;border-radius:6px;font-size:11px;font-weight:700;white-space:nowrap;box-shadow:0 1px 3px #0003;cursor:pointer}
+.wl-sig{top:-8px;right:-13px;z-index:3}
 .wl-pct{display:inline-flex;align-items:center;padding:1px;border-radius:4px;font-weight:600}
 .wl-pct.b7{font-weight:700}
 .wl-pct.zero{color:var(--pk-text-2)}

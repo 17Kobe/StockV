@@ -1,6 +1,6 @@
 // 價差 / 股利分頁的列表（表格）：欄位、寬度、格式照 iKDx 的 PriceDiff.vue / Dividend.vue。
 // 排序：點表頭第一次降冪（股利為升冪，同 iKDx）、再點一次反向；沒選排序時價差依自選清單順序、歷史依賣出日期、股利依發放日。
-import { esc, t, signalClass, logoHtml, nameWrapClass } from './util.js';
+import { esc, t, signalBadgeHtml, logoHtml, nameWrapClass } from './util.js';
 import { isUS } from './data.js';
 
 const wide = matchMedia('(min-width:768px)');
@@ -133,7 +133,7 @@ export function sortRows(tab, rows, sort) {
 /* ---------- 儲存格 ---------- */
 function nameCell(r, name, withSig) {
     const s = { id: r.stockId || r.id, type: r.type };
-    const sig = withSig && r.signalBadge ? `<span class="wl-sig ${signalClass(r.signalBadge)}" data-pf="signal">${esc(r.signalBadge)}</span>` : '';
+    const sig = withSig && r.signalBadge ? signalBadgeHtml(r.signalBadge, 'wl-sig', 'data-pf="signal"') : '';
     return `<div class="wl-name">${logoHtml(s)}<span class="wl-nmw"><span class="wl-nm pf-link${nameWrapClass(name)}" data-pf="detail" style="color:${typeColor(r.type)}">${esc(name)}</span>${sig}</span></div>`;
 }
 function diffCell(k, r) {
