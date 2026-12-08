@@ -24,8 +24,8 @@
   #picks.bal .pk-tools{visibility:hidden}
 }
 @media (min-width:900px){
-  /* 搜尋框（加自選股用）在資產負債沒用：只藏起來不拿掉，摘要卡才會和個股頁在同一個位置 */
-  #picks.bal .pk-search{visibility:hidden}
+  /* 搜尋框（加自選股用）在資產負債沒用：直接拿掉不佔位，整列（摘要卡、主篩選…）靠左對齊 */
+  #picks.bal .pk-search{display:none}
 }
 
 /* ---------- 內容：我的資產 / 我的負債 + 圖表 ---------- */
