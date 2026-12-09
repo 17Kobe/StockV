@@ -9243,8 +9243,6 @@
             // 冰島小火山：同樣原本只是一般世界地標，使用者反饋一般情況看不到，改成強制顯示
             'critters/iceland-volcano.svg',
             // 阿空加瓜山、德納利山：同樣原本只是一般世界地標，使用者反饋一般解析度（縮小視角）看不到，改成強制顯示
-            'critters/aconcagua.svg',
-            'critters/denali.svg',
             // 馬特洪峰、白朗峰：使用者希望兩座山在一般情況能同時看到，原本都是第 3 層一般地標，可能其中一個被名額擠掉，改成強制顯示
             // 12-06 使用者指定：全球縮小視角也要看到
             'critters/hot-balloon.svg',
@@ -9274,6 +9272,10 @@
             'critters/atlantis.svg',
             // 12-08 使用者指定：峇里島海神廟最遠視角也要看到
             'critters/tanah-lot.svg',
+            // 12-08 使用者指定：大皇宮與玉佛寺最遠視角也要看到（原本在 LOD_DEMOTE，已移出）
+            'critters/grand-palace.svg',
+            // 12-08 使用者指定：濱海灣金沙最遠視角又要看到（改回 LOD_FORCE，跟雙峰塔疊在一起也都顯示）
+            'critters/marina-bay-sands.svg',
             // 12-07 使用者指定：首里城最遠視角也要看到
             'critters/shuri-castle.svg',
             'critters/bora-bora.svg',
@@ -9282,7 +9284,6 @@
         // 這層通常拿不到名額而被收起來；放大地圖到名額不再受限時（budgetPool 沒超過 lodBudget）一樣會正常顯示
         const LOD_DEMOTE = new Set([
             // 12-06 使用者指定：全球縮小視角不要出現（放大後照常顯示）
-            'critters/grand-palace.svg',
             'critters/red-fort.svg',
             'critters/emei-mountain.svg',
             'critters/edge-of-the-world.svg',
@@ -9327,8 +9328,10 @@
             'critters/noah-ark.svg',
             'critters/kraken.svg',
             'critters/niagara-falls.svg',
-            // 12-08 使用者指定：濱海灣金沙最遠視角去掉（原本在 LOD_FORCE，已移出）
-            'critters/marina-bay-sands.svg',
+            // 12-08 使用者指定：德納利山最遠視角去掉（原本在 LOD_FORCE，已移出）
+            'critters/denali.svg',
+            // 12-08 使用者指定：阿空加瓜山最遠視角去掉（原本在 LOD_FORCE，已移出）
+            'critters/aconcagua.svg',
             // 原本掛在旗幟卡片上的國家代表動物，現在獨立成裝飾項目，一樣排在最低優先度
             'critters/deer.svg',
             'animals/dog.png',
