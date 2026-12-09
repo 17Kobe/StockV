@@ -77,8 +77,8 @@ export function historyDialog(item) {
     }, '', 560);
 }
 
-/* ================= 金額鍵盤 / 計算機 ================= */
-// iKDx 用 Vant NumberKeyboard 改金額、另一個計算機算式；這裡合成一個：可以直接輸入金額，也可以打算式（例如 12000+3500*2），按「完成」才存
+/* ================= 計算機 ================= */
+// 金額本身改在列上直接編輯（下方數字鍵盤，見 asset-keypad.js）；這裡是右滑 / 列尾的「計算機」：打算式（例如 12000+3500*2），按「完成」才把結果存成金額
 const KEYS = ['7', '8', '9', '÷', '4', '5', '6', '×', '1', '2', '3', '-', '0', '00', '.', '+', 'C', '⌫', '(', ')'];
 function evalExpr(expr) {
     const s = String(expr).replace(/[×x]/g, '*').replace(/÷/g, '/').replace(/,/g, '').trim();
@@ -91,10 +91,9 @@ function evalExpr(expr) {
         return null;
     }
 }
-export function amountDialog(item, calc = false) {
-    const title = calc ? `🧮 ${t('計算機')}` : `${item.isDebt ? t('負債金額') : t('資產金額')}`;
-    let expr = calc ? '' : String(Number(item.amount) || 0);
-    const v = open(`${title}・${item.name || t('未命名')}`, 360, (body, api) => {
+export function calcDialog(item) {
+    let expr = '';
+    const v = open(`🧮 ${t('計算機')}・${item.name || t('未命名')}`, 360, (body, api) => {
         body.innerHTML = `<div class="pf-dbody as-calc"><input class="as-expr" inputmode="none" autocomplete="off" spellcheck="false" aria-label="${t('金額或算式')}">
           <div class="as-res"></div><div class="as-keys">${KEYS.map((k) => `<button data-k="${k}" class="${/[0-9.]/.test(k) ? 'n' : k === 'C' ? 'c' : 'o'}">${k}</button>`).join('')}</div>
           <div class="as-cbtns"><button class="as-cancel" data-x="0">${t('取消')}</button><button class="as-ok" data-x="1">${t('完成')}</button></div></div>`;

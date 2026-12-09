@@ -75,6 +75,9 @@
 #picks .as-amt.debt{color:rgb(255,130,160);background:rgba(255,99,132,.15)}
 :where(html[data-theme="light"]) #picks .as-amt{background:rgba(54,162,235,.2);color:rgb(54,162,235)}
 :where(html[data-theme="light"]) #picks .as-amt.debt{background:rgba(255,99,132,.2);color:rgb(255,99,132)}
+/* 手動資產 / 負債的金額是輸入框（手機點了跳下方數字鍵盤、電腦直接打字，見 asset-keypad.js）：寬度跟著文字長度（--n 個字），電腦版由下面的格線欄寬覆寫 */
+#picks input.as-amt{box-sizing:border-box;width:calc(var(--n,8)*1ch + 22px);outline:0;cursor:pointer}
+#picks .as-card:not(.auto) input.as-amt:focus{border-color:var(--pk-primary);box-shadow:0 0 0 1.5px var(--pk-primary);cursor:text}
 /* 自動同步的持股金額是唯讀（iKDx 為 disabled input，透明度 0.75） */
 #picks .as-card.auto .as-amt{opacity:.75;cursor:pointer}
 .as-btns,.as-more{display:none}
@@ -216,3 +219,26 @@
   box-shadow:0 0 0 1px var(--outline),inset 0 0 0 1px rgba(255,255,255,.9),0 2px 5px rgba(31,45,69,.25);text-shadow:none;
 }
 :where(html[data-theme="light"]) #picks .as-ur button{border-color:rgba(31,45,69,.25);background:rgba(31,45,69,.06)}
+
+/* ---------- 金額數字鍵盤（手機；同個股交易記錄的 Vant NumberKeyboard theme=custom, extra-key=".", 完成） ---------- */
+/* 開著時清單底部多留鍵盤的高度（--as-kb 由 asset-keypad.js 量出來），最後幾列才能捲到鍵盤上方 */
+.pk-body.as.as-kb-open{padding-bottom:calc(var(--as-kb,260px) + 16px)}
+@media (min-width:900px){.pk-body.as.as-kb-open{padding-bottom:12px}.as-kb-open .as-lists{padding-bottom:var(--as-kb,260px)}}
+.as-kb{position:fixed;left:0;right:0;bottom:0;z-index:60;width:100%;padding-bottom:calc(22px + env(safe-area-inset-bottom));background:#f2f3f5;user-select:none;-webkit-user-select:none;touch-action:manipulation;
+  transform:translateY(100%);visibility:hidden;transition:transform .3s,visibility .3s;font-family:var(--font,system-ui)}
+.as-kb.show{transform:none;visibility:visible}
+.as-kb .kb-body{display:flex;padding:6px 0 0 6px}
+.as-kb .kb-keys{display:flex;flex:3;flex-wrap:wrap}
+.as-kb .kb-sidebar{display:flex;flex:1;flex-direction:column}
+.as-kb .kb-wrap{position:relative;flex:1;flex-basis:33%;box-sizing:border-box;padding:0 6px 6px 0}
+.as-kb .kb-wrap.wider{flex-basis:66%}
+.as-kb .kb-key{display:flex;align-items:center;justify-content:center;height:48px;font-size:28px;line-height:1.5;color:#323233;background:#fff;border-radius:8px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.as-kb .kb-key.active{background:#ebedf0}
+.as-kb .kb-key.large{position:absolute;top:0;right:6px;bottom:6px;left:0;height:auto}
+.as-kb .kb-key.del,.as-kb .kb-key.blue{font-size:16px}
+.as-kb .kb-key.blue{color:#fff;background:#1989fa}
+.as-kb .kb-key.blue.active{opacity:.7;background:#1989fa}
+.as-kb.dark{background:#1a1a1a}
+.as-kb.dark .kb-key{background:#2c2c2c;color:#e0e0e0}
+.as-kb.dark .kb-key.active{background:#444}
+.as-kb.dark .kb-key.blue{background:#1989fa;color:#fff}

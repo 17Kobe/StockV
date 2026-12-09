@@ -4428,7 +4428,7 @@
             // 跳得越高，地上的影子越小越淡
             const lift = Math.max(0, Math.min(1, -hop / (R * 0.35)));
             w.shadow.setAttribute('transform', `scale(${(1 - lift * 0.35).toFixed(3)})`);
-            w.shadow.style.opacity = (0.5 * (1 - lift * 0.5)).toFixed(2);
+            w.shadow.style.opacity = w.shadow._off ? '0' : (0.5 * (1 - lift * 0.5)).toFixed(2); // _off：圖自己有影子或還沒分析完（見 sizeFigure）
             w.mood.style.opacity = sleeping ? '0.9' : '0'; // 💤 只在睡著時出現
             w.wk.setAttribute('transform', `translate(${w.x.toFixed(2)},${w.y.toFixed(2)})`);
             w.body.setAttribute(
@@ -4989,7 +4989,7 @@
             const lift = Math.max(0, Math.min(1, -hop / (R * 0.35)));
             c.shadow.setAttribute('transform', `scale(${(1 - lift * 0.4).toFixed(3)})`);
             // 海上生物：船是斜俯視、常常多艘共用一個 shadow，固定橢圓怎麼擺都對不齊，直接關掉只留 WebGL 水波
-            c.shadow.style.opacity = c.d.noShadow || c.d.sea ? '0' : (0.45 * (1 - lift * 0.5) * op).toFixed(2);
+            c.shadow.style.opacity = c.d.noShadow || c.d.sea || c.shadow._off ? '0' : (0.45 * (1 - lift * 0.5) * op).toFixed(2);
             c.body.style.opacity = op.toFixed(2);
             // 夜間暗化：依晨昏線壓低亮度（海上生物依浮沉位置估算當前經緯）
             {
@@ -7165,10 +7165,18 @@
         g.select('.ring')
             .attrQ('rx', z * 0.62)
             .attrQ('ry', z * 0.22);
-        g.select('.shadow')
-            .attrQ('rx', z * 0.36)
-            .attrQ('ry', z * 0.1)
-            .attrQ('cy', -z * 0.02);
+        // 影子依圖片的實際像素定位（ShadowFit）：貼在腳下、寬度跟著腳印，圖自己有畫影子就不再疊一顆。
+        // 沒有圖片（退回 emoji）時沿用固定橢圓
+        const sh = g.select('.shadow'),
+            bn = img.node();
+        if (bn && bn._src) {
+            const fit = ShadowFit.get(bn._src, scheduleLayout); // undefined = 還在分析、null = 分析失敗：都先不畫
+            const e = fit && !fit.baked && !fit.ground ? ShadowFit.ellipse(fit, z) : null;
+            sh.each(function () {
+                this._off = !e; // 每幀更新透明度的地方（walkStep）會看這個
+            });
+            if (e) sh.attrQ('rx', e.rx).attrQ('ry', e.ry).attrQ('cx', e.cx).attrQ('cy', e.cy);
+        } else sh.attrQ('rx', z * 0.36).attrQ('ry', z * 0.1).attrQ('cy', -z * 0.02);
         img.attrQ('x', -z / 2)
             .attrQ('y', -z)
             .attrQ('width', z)
@@ -7887,6 +7895,7 @@
             else
                 {
                     const lmUrl = `assets/icons/${lm.icon}.${LM_SVG.has(lm.icon) ? 'svg' : 'png'}`;
+                    lm.url = lmUrl; // 影子位置依這張圖的像素決定（layoutLandmarks）
                     const lmImg = i.append('image').attr('class', 'lm-img').attr('preserveAspectRatio', 'xMidYMax meet');
                     // 含 SMIL 動畫的 SVG（鴿子、白宮、古典建築、交叉劍）和動物一樣走 setAnimHref：沒被選進 LIVE_MAX 就換成靜態快照，
                     // 不然外部 <image> 裡的 SMIL 會一直照螢幕更新率播，不受 LIVE_MAX 限制
@@ -7922,10 +7931,18 @@
             if (hide) continue;
             g.attrQ('transform', `translate(${x},${y})`);
             g.select('.lm-i').styleQ('filter', landmarkNightFilter(lm));
-            g.select('.lm-sh')
-                .attrQ('rx', z * 0.5)
-                .attrQ('ry', z * 0.16)
-                .styleQ('opacity', lm.noShadow ? 0 : null); // lm.noShadow：這個地標不要圓形陰影（例如白宮、聯準會的圖示本身底部帶陰影，另外疊一個圓影子看起來像浮空）
+            // 影子依圖示的實際像素定位（ShadowFit）；圖示自己畫了影子、底部本身就是一塊地、還在分析、或 lm.noShadow 就不畫
+            // （lm.noShadow：這個地標不要圓形陰影，例如白宮、聯準會的圖示本身底部帶陰影，另外疊一個圓影子看起來像浮空）
+            {
+                const fit = lm.url ? ShadowFit.get(lm.url, scheduleLayout) : null,
+                    e = fit && !fit.baked && !fit.ground && !lm.noShadow ? ShadowFit.ellipse(fit, z) : null;
+                g.select('.lm-sh')
+                    .attrQ('rx', e ? e.rx.toFixed(2) : 0)
+                    .attrQ('ry', e ? e.ry.toFixed(2) : 0)
+                    .attrQ('cx', e ? e.cx.toFixed(2) : 0)
+                    .attrQ('cy', e ? e.cy.toFixed(2) : 0)
+                    .styleQ('opacity', e ? null : 0);
+            }
             g.select('.lm-img')
                 .attrQ('x', -z / 2)
                 .attrQ('y', -z)
@@ -9460,9 +9477,24 @@
                 setQ(c.rail, 'height', vh * k);
             }
             // 海上生物的白色水波影子（softWake）只貼在船身正下方一小塊，不蓋過 WebGL 的水波；陸上陰影維持原本比例
-            setQ(c.shadow, 'rx', z * (c.d.sea ? 0.22 : 0.36));
-            setQ(c.shadow, 'ry', z * (c.d.sea ? 0.06 : 0.1));
-            setQ(c.shadow, 'cy', -z * 0.03);
+            if (c.d.sea || !c.href) {
+                // 海上的影子不畫（opacity 0，見 stepCritters）；原住民小人沒有圖檔可分析，沿用固定橢圓
+                setQ(c.shadow, 'rx', z * (c.d.sea ? 0.22 : 0.36));
+                setQ(c.shadow, 'ry', z * (c.d.sea ? 0.06 : 0.1));
+                setQ(c.shadow, 'cy', -z * 0.03);
+            } else {
+                // 陸上的圖：影子依圖片實際像素定位。圖自己畫了影子（建築、地形、場景）或底部本身就是一塊地，就不再疊橢圓；
+                // 還在分析（undefined）或分析失敗（null）也先不畫
+                const fit = ShadowFit.get(c.href, scheduleLayout),
+                    e = fit && !fit.baked && !fit.ground ? ShadowFit.ellipse(fit, z) : null;
+                c.shadow._off = !e;
+                if (e) {
+                    setQ(c.shadow, 'rx', e.rx.toFixed(2));
+                    setQ(c.shadow, 'ry', e.ry.toFixed(2));
+                    setQ(c.shadow, 'cx', e.cx.toFixed(2));
+                    setQ(c.shadow, 'cy', e.cy.toFixed(2));
+                }
+            }
         }
     }
 

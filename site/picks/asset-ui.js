@@ -7,10 +7,11 @@ import * as A from './asset-store.js';
 import * as AD from './asset-data.js';
 import * as AC from './asset-charts.js';
 import * as ADlg from './asset-dialogs.js';
+import * as AK from './asset-keypad.js';
 import { esc, t, tn, logoSvg, isDark } from './util.js';
 import { useCss, actionSheet } from './views/shell.js';
 
-useCss('../assets.css?v=20261204r');
+useCss('../assets.css?v=20261209a');
 
 const money = (n) => `$ ${Math.round(Number(n) || 0).toLocaleString('zh-TW')}`;
 const ICON = {
@@ -28,6 +29,13 @@ const ACT_ICON = {
 const iconBtn = ([k, l]) =>
     `<button class="a-${k}" data-aact="${k}" title="${t(l)}" aria-label="${t(l)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ACT_ICON[k]}</svg></button>`;
 
+// 持股自動同步的金額是唯讀按鈕（點了開個股）；手動資產 / 負債的金額是輸入框，編輯行為見 asset-keypad.js（手機下方數字鍵盤、電腦直接打字）
+function amtHtml(it, auto) {
+    const text = money(it.amount);
+    if (auto) return `<button class="as-amt${it.isDebt ? ' debt' : ''}" data-aact="stock" title="${t('自動同步自持股')}">${text}</button>`;
+    return `<input class="as-amt${it.isDebt ? ' debt' : ''}" data-aact="amount" value="${esc(text)}" style="--n:${text.length}" inputmode="${AK.isTouch() ? 'none' : 'decimal'}" autocomplete="off" enterkeyhint="done" aria-label="${t(it.isDebt ? '負債金額' : '資產金額')}">`;
+}
+
 function cardHtml(it, dark) {
     const auto = !!it.isAutoAdded;
     const color = AD.nameColor(it, dark) || 'var(--pk-text)';
@@ -41,7 +49,7 @@ function cardHtml(it, dark) {
       <div class="pk-main as-main">
         ${auto ? `<span class="pk-logo">${logoSvg(it.stockId, it.stype, '')}</span>` : ''}${name}
         ${!auto && !it.isDebt ? `<button class="as-tp" data-aact="type" title="${t('屬性')}">${esc(t(it.type || '現金'))}</button>` : ''}
-        <button class="as-amt${it.isDebt ? ' debt' : ''}" data-aact="${auto ? 'stock' : 'amount'}"${auto ? ` title="${t('自動同步自持股')}"` : ''}>${money(it.amount)}</button>
+        ${amtHtml(it, auto)}
         ${auto ? '' : `<span class="as-btns">${actList.map(iconBtn).join('')}</span><button class="as-more" data-aact="more" title="${t('更多')}" aria-label="${t('更多')}">⋯</button>`}
       </div></article>`;
 }
@@ -136,7 +144,10 @@ export function render(body) {
     AC.updateCharts(wrap, { totals: tot, trend: tr, alloc: AD.allocation(), atrend: AD.allocationTrend(tr), yearly: AD.yearly() });
     return tot;
 }
-export const destroy = () => AC.destroyCharts();
+export const destroy = () => (AK.close(), AC.destroyCharts());
+/** 掛上金額欄的編輯行為（body = .pk-body，只需呼叫一次） */
+export const attach = (body) => AK.attach(body, money);
+export const closeKeypad = AK.close;
 export function onFocusOut(body) {
     // 焦點移到另一個名稱框時不用重畫；真的離開列表才補畫
     setTimeout(() => pending && !body.querySelector('.as-lists input:focus') && render(body), 0);
@@ -167,6 +178,7 @@ export function onClick(e, h) {
     const id = b.closest('.as-card')?.dataset.id;
     const it = id && A.get(id);
     h.closeActs();
+    if (act === 'amount') return true; // 金額欄的編輯由 asset-keypad.js 的 focusin 處理
     switch (act) {
         case 'undo':
             return A.undo(), true;
@@ -196,8 +208,7 @@ export function onClick(e, h) {
     return true;
 }
 function run(act, it) {
-    if (act === 'amount') ADlg.amountDialog(it);
-    else if (act === 'calc') ADlg.amountDialog(it, true);
+    if (act === 'calc') ADlg.calcDialog(it);
     else if (act === 'type') ADlg.typeSheet(it);
     else if (act === 'hist') ADlg.historyDialog(it);
     else if (act === 'del') ADlg.removeItem(it);

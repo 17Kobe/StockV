@@ -1,0 +1,770 @@
+{
+ "critters/mr-brown-avenue.svg": {
+  "baked": false,
+  "ground": true,
+  "by": 0.96875,
+  "cx": 0.5416666666666666,
+  "fw": 0.6041666666666666,
+  "fwLow": 0.8229166666666666
+ },
+ "critters/muhammad-ali.svg": {
+  "baked": true,
+  "ground": false,
+  "by": 0.90625,
+  "cx": 0.4322916666666667,
+  "fw": 0.23958333333333334,
+  "fwLow": 0.23958333333333334
+ },
+ "critters/myohyangsan.svg": {
+  "baked": true,
+  "ground": true,
+  "by": 0.9479166666666666,
+  "cx": 0.4739583333333333,
+  "fw": 0.3854166666666667,
+  "fwLow": 0.7708333333333334
+ },
+ "critters/n-seoul-tower.svg": {
+  "baked": true,
+  "ground": true,
+  "by": 0.9375,
+  "cx": 0.515625,
+  "fw": 0.46875,
+  "fwLow": 0.5520833333333334
+ },
+ "critters/nami-island.svg": {
+  "baked": false,
+  "ground": true,
+  "by": 0.9583333333333334,
+  "cx": 0.65625,
+  "fw": 0.5,
+  "fwLow": 0.7291666666666666
+ },
+ "critters/napoleon-bonaparte.svg": {
+  "baked": true,
+  "ground": false,
+  "by": 0.90625,
+  "cx": 0.46875,
+  "fw": 0.20833333333333334,
+  "fwLow": 0.25
+ },
+ "critters/nara-park.svg": {
+  "baked": true,
+  "ground": false,
+  "by": 0.9270833333333334,
+  "cx": 0.390625,
+  "fw": 0.2604166666666667,
+  "fwLow": 0.4791666666666667
+ },
+ "critters/national-palace-museum.svg": {
+  "baked": true,
+  "ground": true,
+  "by": 0.9583333333333334,
+  "cx": 0.4739583333333333,
+  "fw": 0.21875,
+  "fwLow": 0.5729166666666666
+ },
+ "critters/nazca-lines.svg": {
+  "baked": false,
+  "ground": true,
+  "by": 0.9583333333333334,
+  "cx": 0.5833333333333334,
+  "fw": 0.5208333333333334,
+  "fwLow": 0.7708333333333334
+ },
+ "critters/nessie.svg": {
+  "baked": false,
+  "ground": true,
+  "by": 0.9583333333333334,
+  "cx": 0.6302083333333334,
+  "fw": 0.5520833333333334,
+  "fwLow": 0.78125
+ },
+ "critters/neuschwanstein.svg": {
+  "baked": true,
+  "ground": true,
+  "by": 0.9375,
+  "cx": 0.5052083333333334,
+  "fw": 0.5520833333333334,
+  "fwLow": 0.6041666666666666
+ },
+ "critters/niagara-falls.svg": {
+  "baked": false,
+  "ground": true,
+  "by": 0.9583333333333334,
+  "cx": 0.5677083333333334,
+  "fw": 0.21875,
+  "fwLow": 0.53125
+ },
+ "critters/nikola-tesla.svg": {
+  "baked": true,
+  "ground": false,
+  "by": 0.8958333333333334,
+  "cx": 0.453125,
+  "fw": 0.4479166666666667,
+  "fwLow": 0.4479166666666667
+ },
+ "critters/nile-felucca.svg": {
+  "baked": true,
+  "ground": false,
+  "by": 0.9583333333333334,
+  "cx": 0.59375,
+  "fw": 0.25,
+  "fwLow": 0.4375
+ },
+ "critters/noah-ark.svg": {
+  "baked": false,
+  "ground": true,
+  "by": 0.9583333333333334,
+  "cx": 0.5260416666666666,
+  "fw": 0.5729166666666666,
+  "fwLow": 0.7916666666666666
+ },
+ "critters/normandy.svg": {
+  "baked": false,
+  "ground": true,
+  "by": 0.9583333333333334,
+  "cx": 0.5,
+  "fw": 0.1875,
+  "fwLow": 0.5
+ },
+ "critters/norway-fjord.svg": {
+  "baked": false,
+  "ground": true,
+  "by": 0.9583333333333334,
+  "cx": 0.5,
+  "fw": 0.5625,
+  "fwLow": 0.8229166666666666
+ },
+ "critters/nyhavn.svg": {
+  "baked": false,
+  "ground": true,
+  "by": 0.9583333333333334,
+  "cx": 0.6875,
+  "fw": 0.25,
+  "fwLow": 0.59375
+ },
+ "critters/okavango.svg": {
+  "baked": false,
+  "ground": true,
+  "by": 0.9479166666666666,
+  "cx": 0.5,
+  "fw": 0.5833333333333334,
+  "fwLow": 0.7916666666666666
+ },
+ "critters/oktoberfest.svg": {
+  "baked": true,
+  "ground": true,
+  "by": 0.875,
+  "cx": 0.5,
+  "fw": 0.375,
+  "fwLow": 0.6875
+ },
+ "critters/oman-frankincense.svg": {
+  "baked": false,
+  "ground": true,
+  "by": 0.96875,
+  "cx": 0.5,
+  "fw": 0.6041666666666666,
+  "fwLow": 0.875
+ },
+ "critters/opera-house.svg": {
+  "baked": false,
+  "ground": true,
+  "by": 0.9583333333333334,
+  "cx": 0.6458333333333334,
+  "fw": 0.22916666666666666,
+  "fwLow": 0.5833333333333334
+ },
+ "critters/orangutan.svg": {
+  "baked": true,
+  "ground": false,
+  "by": 0.9270833333333334,
+  "cx": 0.4479166666666667,
+  "fw": 0.375,
+  "fwLow": 0.4166666666666667
+ },
+ "critters/osaka-castle.svg": {
+  "baked": true,
+  "ground": true,
+  "by": 0.8958333333333334,
+  "cx": 0.4739583333333333,
+  "fw": 0.4479166666666667,
+  "fwLow": 0.75
+ },
+ "critters/oslo-opera.svg": {
+  "baked": false,
+  "ground": true,
+  "by": 1,
+  "cx": 0.5,
+  "fw": 1,
+  "fwLow": 1
+ },
+ "critters/otaru-canal.svg": {
+  "baked": false,
+  "ground": false,
+  "by": 0.9583333333333334,
+  "cx": 0.5416666666666666,
+  "fw": 0.16666666666666666,
+  "fwLow": 0.4583333333333333
+ },
+ "critters/overwater-bungalow.svg": {
+  "baked": false,
+  "ground": true,
+  "by": 0.9583333333333334,
+  "cx": 0.65625,
+  "fw": 0.5625,
+  "fwLow": 0.7708333333333334
+ },
+ "critters/palau-milky-way.svg": {
+  "baked": false,
+  "ground": true,
+  "by": 0.9583333333333334,
+  "cx": 0.640625,
+  "fw": 0.6145833333333334,
+  "fwLow": 0.7083333333333334
+ },
+ "critters/pamukkale.svg": {
+  "baked": false,
+  "ground": true,
+  "by": 0.9583333333333334,
+  "cx": 0.4583333333333333,
+  "fw": 0.5625,
+  "fwLow": 0.7916666666666666
+ },
+ "critters/panama-canal.svg": {
+  "baked": false,
+  "ground": true,
+  "by": 0.9583333333333334,
+  "cx": 0.5833333333333334,
+  "fw": 0.5208333333333334,
+  "fwLow": 0.7395833333333334
+ },
+ "critters/panda.svg": {
+  "baked": true,
+  "ground": true,
+  "by": 0.8958333333333334,
+  "cx": 0.4375,
+  "fw": 0.625,
+  "fwLow": 0.625
+ },
+ "critters/pantheon-rome.svg": {
+  "baked": true,
+  "ground": true,
+  "by": 0.9375,
+  "cx": 0.3645833333333333,
+  "fw": 0.25,
+  "fwLow": 0.6875
+ },
+ "critters/parthenon.svg": {
+  "baked": true,
+  "ground": true,
+  "by": 0.9375,
+  "cx": 0.4322916666666667,
+  "fw": 0.28125,
+  "fwLow": 0.6770833333333334
+ },
+ "critters/peacock.svg": {
+  "baked": true,
+  "ground": false,
+  "by": 0.9270833333333334,
+  "cx": 0.5,
+  "fw": 0.08333333333333333,
+  "fwLow": 0.125
+ },
+ "critters/pearl-harbor.svg": {
+  "baked": false,
+  "ground": false,
+  "by": 0.84375,
+  "cx": 0.484375,
+  "fw": 0.07291666666666667,
+  "fwLow": 0.20833333333333334
+ },
+ "critters/penghu-bridge.svg": {
+  "baked": false,
+  "ground": true,
+  "by": 0.9583333333333334,
+  "cx": 0.7083333333333334,
+  "fw": 0.4375,
+  "fwLow": 0.6666666666666666
+ },
+ "critters/penguin.svg": {
+  "baked": true,
+  "ground": false,
+  "by": 0.9166666666666666,
+  "cx": 0.4947916666666667,
+  "fw": 0.19791666666666666,
+  "fwLow": 0.2708333333333333
+ },
+ "critters/perito-moreno.svg": {
+  "baked": false,
+  "ground": true,
+  "by": 0.9583333333333334,
+  "cx": 0.53125,
+  "fw": 0.25,
+  "fwLow": 0.5520833333333334
+ },
+ "critters/persepolis.svg": {
+  "baked": true,
+  "ground": true,
+  "by": 0.9583333333333334,
+  "cx": 0.5052083333333334,
+  "fw": 0.40625,
+  "fwLow": 0.7395833333333334
+ },
+ "critters/petra.svg": {
+  "baked": true,
+  "ground": true,
+  "by": 0.9583333333333334,
+  "cx": 0.609375,
+  "fw": 0.46875,
+  "fwLow": 0.7291666666666666
+ },
+ "critters/petronas-towers.svg": {
+  "baked": true,
+  "ground": false,
+  "by": 0.875,
+  "cx": 0.5364583333333334,
+  "fw": 0.2604166666666667,
+  "fwLow": 0.46875
+ },
+ "critters/phuket-longtail.svg": {
+  "baked": false,
+  "ground": true,
+  "by": 0.9583333333333334,
+  "cx": 0.703125,
+  "fw": 0.46875,
+  "fwLow": 0.7395833333333334
+ },
+ "critters/pier-2.svg": {
+  "baked": true,
+  "ground": false,
+  "by": 0.9583333333333334,
+  "cx": 0.5208333333333334,
+  "fw": 0.20833333333333334,
+  "fwLow": 0.4270833333333333
+ },
+ "critters/pingyao-ancient-city.svg": {
+  "baked": true,
+  "ground": false,
+  "by": 0.9166666666666666,
+  "cx": 0.734375,
+  "fw": 0.21875,
+  "fwLow": 0.4166666666666667
+ },
+ "critters/piranha.svg": {
+  "baked": false,
+  "ground": false,
+  "by": 0.9375,
+  "cx": 0.3489583333333333,
+  "fw": 0.19791666666666666,
+  "fwLow": 0.19791666666666666
+ },
+ "critters/plato-aristotle.svg": {
+  "baked": true,
+  "ground": true,
+  "by": 0.90625,
+  "cx": 0.4947916666666667,
+  "fw": 0.53125,
+  "fwLow": 0.53125
+ },
+ "critters/platypus.svg": {
+  "baked": false,
+  "ground": true,
+  "by": 0.9583333333333334,
+  "cx": 0.6979166666666666,
+  "fw": 0.4583333333333333,
+  "fwLow": 0.6458333333333334
+ },
+ "critters/polar-bear-l.svg": {
+  "baked": true,
+  "ground": false,
+  "by": 0.9375,
+  "cx": 0.546875,
+  "fw": 0.4479166666666667,
+  "fwLow": 0.46875
+ },
+ "critters/polar-bear.svg": {
+  "baked": false,
+  "ground": true,
+  "by": 0.9166666666666666,
+  "cx": 0.4739583333333333,
+  "fw": 0.5520833333333334,
+  "fwLow": 0.5729166666666666
+ },
+ "critters/pompeii.svg": {
+  "baked": true,
+  "ground": false,
+  "by": 0.8854166666666666,
+  "cx": 0.3958333333333333,
+  "fw": 0.16666666666666666,
+  "fwLow": 0.4270833333333333
+ },
+ "critters/pompidou-centre.svg": {
+  "baked": true,
+  "ground": true,
+  "by": 0.875,
+  "cx": 0.65625,
+  "fw": 0.2708333333333333,
+  "fwLow": 0.53125
+ },
+ "critters/potala-palace.svg": {
+  "baked": false,
+  "ground": true,
+  "by": 0.9583333333333334,
+  "cx": 0.4479166666666667,
+  "fw": 0.5,
+  "fwLow": 0.84375
+ },
+ "critters/prague-old-town-square.svg": {
+  "baked": true,
+  "ground": true,
+  "by": 0.9583333333333334,
+  "cx": 0.5677083333333334,
+  "fw": 0.4270833333333333,
+  "fwLow": 0.65625
+ },
+ "critters/proboscis-monkey.svg": {
+  "baked": true,
+  "ground": true,
+  "by": 0.9583333333333334,
+  "cx": 0.609375,
+  "fw": 0.052083333333333336,
+  "fwLow": 0.5208333333333334
+ },
+ "critters/prophets-mosque.svg": {
+  "baked": false,
+  "ground": true,
+  "by": 0.9583333333333334,
+  "cx": 0.5,
+  "fw": 0.2708333333333333,
+  "fwLow": 0.7083333333333334
+ },
+ "critters/provence-lavender.svg": {
+  "baked": false,
+  "ground": true,
+  "by": 0.9583333333333334,
+  "cx": 0.5833333333333334,
+  "fw": 0.20833333333333334,
+  "fwLow": 0.5
+ },
+ "critters/puerto-princesa-underground-river.svg": {
+  "baked": false,
+  "ground": true,
+  "by": 0.9583333333333334,
+  "cx": 0.6666666666666666,
+  "fw": 0.5,
+  "fwLow": 0.71875
+ },
+ "critters/puffin.svg": {
+  "baked": true,
+  "ground": true,
+  "by": 0.9583333333333334,
+  "cx": 0.6145833333333334,
+  "fw": 0.4583333333333333,
+  "fwLow": 0.6458333333333334
+ },
+ "critters/pyramid.svg": {
+  "baked": true,
+  "ground": true,
+  "by": 0.9583333333333334,
+  "cx": 0.14583333333333334,
+  "fw": 0.20833333333333334,
+  "fwLow": 0.90625
+ },
+ "critters/qimei-twin-hearts.svg": {
+  "baked": false,
+  "ground": true,
+  "by": 0.9270833333333334,
+  "cx": 0.5,
+  "fw": 0.5833333333333334,
+  "fwLow": 0.75
+ },
+ "critters/qinghai-lake.svg": {
+  "baked": false,
+  "ground": true,
+  "by": 0.9583333333333334,
+  "cx": 0.546875,
+  "fw": 0.4479166666666667,
+  "fwLow": 0.65625
+ },
+ "critters/quebec-old-city.svg": {
+  "baked": false,
+  "ground": true,
+  "by": 0.9583333333333334,
+  "cx": 0.5625,
+  "fw": 0.25,
+  "fwLow": 0.6041666666666666
+ },
+ "critters/qutub-minar.svg": {
+  "baked": true,
+  "ground": false,
+  "by": 0.84375,
+  "cx": 0.4583333333333333,
+  "fw": 0.2916666666666667,
+  "fwLow": 0.3333333333333333
+ },
+ "critters/rabbit.svg": {
+  "baked": true,
+  "ground": false,
+  "by": 0.9166666666666666,
+  "cx": 0.53125,
+  "fw": 0.3541666666666667,
+  "fwLow": 0.3645833333333333
+ },
+ "critters/racehorse.svg": {
+  "baked": true,
+  "ground": true,
+  "by": 0.9166666666666666,
+  "cx": 0.4895833333333333,
+  "fw": 0.5625,
+  "fwLow": 0.5625
+ },
+ "critters/red-crowned-crane.svg": {
+  "baked": true,
+  "ground": false,
+  "by": 0.9166666666666666,
+  "cx": 0.5208333333333334,
+  "fw": 0.08333333333333333,
+  "fwLow": 0.09375
+ },
+ "critters/red-fort.svg": {
+  "baked": true,
+  "ground": false,
+  "by": 0.875,
+  "cx": 0.8333333333333334,
+  "fw": 0.16666666666666666,
+  "fwLow": 0.4791666666666667
+ },
+ "critters/rhinoceros.svg": {
+  "baked": true,
+  "ground": false,
+  "by": 0.9166666666666666,
+  "cx": 0.5572916666666666,
+  "fw": 0.3854166666666667,
+  "fwLow": 0.3854166666666667
+ },
+ "critters/ring-tailed-lemur.svg": {
+  "baked": true,
+  "ground": false,
+  "by": 0.9270833333333334,
+  "cx": 0.5,
+  "fw": 0.2708333333333333,
+  "fwLow": 0.3125
+ },
+ "critters/rms-olympic.svg": {
+  "baked": true,
+  "ground": false,
+  "by": 0.9583333333333334,
+  "cx": 0.7864583333333334,
+  "fw": 0.3020833333333333,
+  "fwLow": 0.4791666666666667
+ },
+ "critters/rocket-launch.svg": {
+  "baked": false,
+  "ground": false,
+  "by": 0.9375,
+  "cx": 0.5,
+  "fw": 0.2708333333333333,
+  "fwLow": 0.2708333333333333
+ },
+ "critters/rocket-pad.svg": {
+  "baked": true,
+  "ground": false,
+  "by": 0.9375,
+  "cx": 0.5052083333333334,
+  "fw": 0.34375,
+  "fwLow": 0.34375
+ },
+ "critters/rooster.svg": {
+  "baked": true,
+  "ground": false,
+  "by": 0.9166666666666666,
+  "cx": 0.4322916666666667,
+  "fw": 0.09375,
+  "fwLow": 0.16666666666666666
+ },
+ "critters/rower.png": {
+  "baked": false,
+  "ground": false,
+  "by": 1,
+  "cx": 0.5,
+  "fw": 1,
+  "fwLow": 1
+ },
+ "critters/rower.svg": {
+  "baked": true,
+  "ground": false,
+  "by": 0.9270833333333334,
+  "cx": 0.7760416666666666,
+  "fw": 0.15625,
+  "fwLow": 0.34375
+ },
+ "critters/ruins-of-st-paul.svg": {
+  "baked": false,
+  "ground": true,
+  "by": 0.9583333333333334,
+  "cx": 0.4947916666666667,
+  "fw": 0.3229166666666667,
+  "fwLow": 0.5208333333333334
+ },
+ "critters/rushmore.svg": {
+  "baked": true,
+  "ground": true,
+  "by": 0.9479166666666666,
+  "cx": 0.53125,
+  "fw": 0.5833333333333334,
+  "fwLow": 0.8229166666666666
+ },
+ "critters/russian-matryoshka.svg": {
+  "baked": true,
+  "ground": true,
+  "by": 0.9270833333333334,
+  "cx": 0.4947916666666667,
+  "fw": 0.78125,
+  "fwLow": 0.8229166666666666
+ },
+ "critters/sagrada-familia.svg": {
+  "baked": true,
+  "ground": true,
+  "by": 0.8958333333333334,
+  "cx": 0.5052083333333334,
+  "fw": 0.3020833333333333,
+  "fwLow": 0.5
+ },
+ "critters/sailboat.png": {
+  "baked": false,
+  "ground": false,
+  "by": 1,
+  "cx": 0.5,
+  "fw": 1,
+  "fwLow": 1
+ },
+ "critters/salar-de-uyuni.svg": {
+  "baked": false,
+  "ground": true,
+  "by": 0.9583333333333334,
+  "cx": 0.609375,
+  "fw": 0.59375,
+  "fwLow": 0.8020833333333334
+ },
+ "critters/samarkand.svg": {
+  "baked": false,
+  "ground": false,
+  "by": 0.8645833333333334,
+  "cx": 0.59375,
+  "fw": 0.1875,
+  "fwLow": 0.28125
+ },
+ "critters/santa-sleigh.svg": {
+  "baked": true,
+  "ground": true,
+  "by": 0.90625,
+  "cx": 0.4947916666666667,
+  "fw": 0.6979166666666666,
+  "fwLow": 0.6979166666666666
+ },
+ "critters/sea-turtle.svg": {
+  "baked": false,
+  "ground": false,
+  "by": 0.9270833333333334,
+  "cx": 0.5520833333333334,
+  "fw": 0.2916666666666667,
+  "fwLow": 0.3333333333333333
+ },
+ "critters/seal.png": {
+  "baked": false,
+  "ground": false,
+  "by": 1,
+  "cx": 0.390625,
+  "fw": 0.78125,
+  "fwLow": 0.9166666666666666
+ },
+ "critters/seal.svg": {
+  "baked": false,
+  "ground": true,
+  "by": 0.9583333333333334,
+  "cx": 0.640625,
+  "fw": 0.3645833333333333,
+  "fwLow": 0.53125
+ },
+ "critters/sendai-castle.svg": {
+  "baked": true,
+  "ground": true,
+  "by": 0.9270833333333334,
+  "cx": 0.5364583333333334,
+  "fw": 0.13541666666666666,
+  "fwLow": 0.5
+ },
+ "critters/seongsan-ilchulbong.svg": {
+  "baked": false,
+  "ground": true,
+  "by": 0.9583333333333334,
+  "cx": 0.5572916666666666,
+  "fw": 0.4270833333333333,
+  "fwLow": 0.6145833333333334
+ },
+ "critters/seoraksan.svg": {
+  "baked": false,
+  "ground": true,
+  "by": 0.96875,
+  "cx": 0.59375,
+  "fw": 0.5,
+  "fwLow": 0.8645833333333334
+ },
+ "critters/serengeti.svg": {
+  "baked": false,
+  "ground": true,
+  "by": 0.9583333333333334,
+  "cx": 0.5833333333333334,
+  "fw": 0.6041666666666666,
+  "fwLow": 0.8333333333333334
+ },
+ "critters/shanghai.svg": {
+  "baked": true,
+  "ground": true,
+  "by": 0.9583333333333334,
+  "cx": 0.5520833333333334,
+  "fw": 0.25,
+  "fwLow": 0.65625
+ },
+ "critters/shaolin-temple.svg": {
+  "baked": true,
+  "ground": true,
+  "by": 0.9479166666666666,
+  "cx": 0.5104166666666666,
+  "fw": 0.14583333333333334,
+  "fwLow": 0.6666666666666666
+ },
+ "critters/shark-fin.svg": {
+  "baked": false,
+  "ground": true,
+  "by": 0.9583333333333334,
+  "cx": 0.4791666666666667,
+  "fw": 0.6041666666666666,
+  "fwLow": 0.6875
+ },
+ "critters/shark.png": {
+  "baked": false,
+  "ground": false,
+  "by": 1,
+  "cx": 0.4739583333333333,
+  "fw": 0.19791666666666666,
+  "fwLow": 0.5625
+ },
+ "critters/shark.svg": {
+  "baked": false,
+  "ground": true,
+  "by": 0.9375,
+  "cx": 0.484375,
+  "fw": 0.07291666666666667,
+  "fwLow": 0.71875
+ },
+ "critters/shiba-inu.svg": {
+  "baked": true,
+  "ground": false,
+  "by": 0.9166666666666666,
+  "cx": 0.5416666666666666,
+  "fw": 0.4166666666666667,
+  "fwLow": 0.4166666666666667
+ }
+}

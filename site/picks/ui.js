@@ -166,6 +166,7 @@ function build() {
     });
     body.addEventListener('keydown', (e) => ui.tab === 'asset' && AU.onKeyDown(e));
     body.addEventListener('focusout', () => ui.tab === 'asset' && AU.onFocusOut(body));
+    AU.attach(body);
     body.addEventListener('scroll', PC.hideTip, { capture: true, passive: true });
     P.onCharts(() => ui.active && (ui.tab === 'asset' ? scheduleRender() : ui.tab !== 'stock' && renderProfit()));
     A.on(() => ui.active && ui.tab === 'asset' && scheduleRender());
@@ -1213,6 +1214,7 @@ function deactivate() {
     ui.active = false;
     showRail();
     clearInterval(ui.timer);
+    AU.closeKeypad();
     closeAllDialogs();
     closeAllViews();
     closeDetail();

@@ -1,0 +1,354 @@
+{
+ "animals/axolotl.svg": {
+  "baked": true,
+  "ground": false,
+  "by": 0.9270833333333334,
+  "cx": 0.5,
+  "fw": 0.22916666666666666,
+  "fwLow": 0.3333333333333333
+ },
+ "animals/badger.png": {
+  "baked": false,
+  "ground": false,
+  "by": 0.9583333333333334,
+  "cx": 0.5364583333333334,
+  "fw": 0.71875,
+  "fwLow": 0.78125
+ },
+ "animals/beaver.png": {
+  "baked": false,
+  "ground": false,
+  "by": 0.96875,
+  "cx": 0.4739583333333333,
+  "fw": 0.6979166666666666,
+  "fwLow": 0.78125
+ },
+ "animals/camel.png": {
+  "baked": false,
+  "ground": false,
+  "by": 0.96875,
+  "cx": 0.6302083333333334,
+  "fw": 0.59375,
+  "fwLow": 0.59375
+ },
+ "animals/cow.png": {
+  "baked": false,
+  "ground": false,
+  "by": 0.96875,
+  "cx": 0.5989583333333334,
+  "fw": 0.59375,
+  "fwLow": 0.6666666666666666
+ },
+ "animals/deer.png": {
+  "baked": false,
+  "ground": false,
+  "by": 0.96875,
+  "cx": 0.6354166666666666,
+  "fw": 0.6666666666666666,
+  "fwLow": 0.6666666666666666
+ },
+ "animals/dog.png": {
+  "baked": false,
+  "ground": false,
+  "by": 0.96875,
+  "cx": 0.6770833333333334,
+  "fw": 0.5,
+  "fwLow": 0.7916666666666666
+ },
+ "animals/dragon.png": {
+  "baked": false,
+  "ground": false,
+  "by": 0.96875,
+  "cx": 0.453125,
+  "fw": 0.8020833333333334,
+  "fwLow": 0.8958333333333334
+ },
+ "animals/eagle.png": {
+  "baked": false,
+  "ground": false,
+  "by": 0.96875,
+  "cx": 0.5260416666666666,
+  "fw": 0.6145833333333334,
+  "fwLow": 0.6354166666666666
+ },
+ "animals/elephant.png": {
+  "baked": false,
+  "ground": false,
+  "by": 0.96875,
+  "cx": 0.5885416666666666,
+  "fw": 0.7604166666666666,
+  "fwLow": 0.9270833333333334
+ },
+ "animals/ewe.png": {
+  "baked": false,
+  "ground": false,
+  "by": 0.96875,
+  "cx": 0.6510416666666666,
+  "fw": 0.6354166666666666,
+  "fwLow": 0.6666666666666666
+ },
+ "animals/goat.png": {
+  "baked": false,
+  "ground": false,
+  "by": 0.9583333333333334,
+  "cx": 0.6145833333333334,
+  "fw": 0.6875,
+  "fwLow": 0.6875
+ },
+ "animals/hedgehog.png": {
+  "baked": false,
+  "ground": false,
+  "by": 0.96875,
+  "cx": 0.5833333333333334,
+  "fw": 0.625,
+  "fwLow": 0.8541666666666666
+ },
+ "animals/horse.png": {
+  "baked": false,
+  "ground": false,
+  "by": 0.9583333333333334,
+  "cx": 0.6875,
+  "fw": 0.3125,
+  "fwLow": 0.7916666666666666
+ },
+ "animals/kangaroo.png": {
+  "baked": false,
+  "ground": false,
+  "by": 0.9583333333333334,
+  "cx": 0.4479166666666667,
+  "fw": 0.10416666666666667,
+  "fwLow": 0.5520833333333334
+ },
+ "animals/leopard.png": {
+  "baked": false,
+  "ground": false,
+  "by": 0.96875,
+  "cx": 0.4947916666666667,
+  "fw": 0.59375,
+  "fwLow": 0.7708333333333334
+ },
+ "animals/lizard.png": {
+  "baked": false,
+  "ground": false,
+  "by": 0.9583333333333334,
+  "cx": 0.671875,
+  "fw": 0.3229166666666667,
+  "fwLow": 0.5625
+ },
+ "animals/llama.png": {
+  "baked": false,
+  "ground": false,
+  "by": 0.96875,
+  "cx": 0.6145833333333334,
+  "fw": 0.625,
+  "fwLow": 0.625
+ },
+ "animals/monkey.png": {
+  "baked": false,
+  "ground": false,
+  "by": 0.96875,
+  "cx": 0.4114583333333333,
+  "fw": 0.7604166666666666,
+  "fwLow": 0.9166666666666666
+ },
+ "animals/orangutan.png": {
+  "baked": false,
+  "ground": false,
+  "by": 0.96875,
+  "cx": 0.5,
+  "fw": 0.9166666666666666,
+  "fwLow": 0.9270833333333334
+ },
+ "animals/ox.png": {
+  "baked": false,
+  "ground": false,
+  "by": 0.96875,
+  "cx": 0.6041666666666666,
+  "fw": 0.5833333333333334,
+  "fwLow": 0.65625
+ },
+ "animals/parrot.png": {
+  "baked": false,
+  "ground": false,
+  "by": 0.96875,
+  "cx": 0.4114583333333333,
+  "fw": 0.3645833333333333,
+  "fwLow": 0.7291666666666666
+ },
+ "animals/peacock.png": {
+  "baked": false,
+  "ground": false,
+  "by": 0.96875,
+  "cx": 0.5364583333333334,
+  "fw": 0.2604166666666667,
+  "fwLow": 0.8541666666666666
+ },
+ "animals/penguin.png": {
+  "baked": false,
+  "ground": false,
+  "by": 0.96875,
+  "cx": 0.5,
+  "fw": 0.6458333333333334,
+  "fwLow": 0.6458333333333334
+ },
+ "animals/rabbit.png": {
+  "baked": false,
+  "ground": false,
+  "by": 0.9583333333333334,
+  "cx": 0.5208333333333334,
+  "fw": 0.625,
+  "fwLow": 0.6666666666666666
+ },
+ "animals/rhinoceros.png": {
+  "baked": false,
+  "ground": false,
+  "by": 0.96875,
+  "cx": 0.5625,
+  "fw": 0.7916666666666666,
+  "fwLow": 0.7916666666666666
+ },
+ "animals/rooster.png": {
+  "baked": false,
+  "ground": false,
+  "by": 0.96875,
+  "cx": 0.4479166666666667,
+  "fw": 0.3333333333333333,
+  "fwLow": 0.5
+ },
+ "animals/tiger.png": {
+  "baked": false,
+  "ground": false,
+  "by": 0.96875,
+  "cx": 0.4947916666666667,
+  "fw": 0.59375,
+  "fwLow": 0.7708333333333334
+ },
+ "animals/toucan.svg": {
+  "baked": true,
+  "ground": false,
+  "by": 0.9583333333333334,
+  "cx": 0.6458333333333334,
+  "fw": 0.0625,
+  "fwLow": 0.4583333333333333
+ },
+ "animals/turkey.png": {
+  "baked": false,
+  "ground": false,
+  "by": 0.96875,
+  "cx": 0.4375,
+  "fw": 0.3958333333333333,
+  "fwLow": 0.8645833333333334
+ },
+ "icons/bank.png": {
+  "baked": false,
+  "ground": false,
+  "by": 0.9375,
+  "cx": 0.5,
+  "fw": 0.875,
+  "fwLow": 0.875
+ },
+ "icons/bar_chart.png": {
+  "baked": false,
+  "ground": false,
+  "by": 0.9375,
+  "cx": 0.5,
+  "fw": 0.8541666666666666,
+  "fwLow": 0.875
+ },
+ "icons/classical_building.png": {
+  "baked": false,
+  "ground": false,
+  "by": 0.9375,
+  "cx": 0.5,
+  "fw": 0.8125,
+  "fwLow": 0.8125
+ },
+ "icons/classical_building.svg": {
+  "baked": true,
+  "ground": true,
+  "by": 0.9166666666666666,
+  "cx": 0.640625,
+  "fw": 0.2604166666666667,
+  "fwLow": 0.53125
+ },
+ "icons/collision.png": {
+  "baked": false,
+  "ground": false,
+  "by": 0.9270833333333334,
+  "cx": 0.4375,
+  "fw": 0.0625,
+  "fwLow": 0.3229166666666667
+ },
+ "icons/collision.svg": {
+  "baked": true,
+  "ground": true,
+  "by": 0.9375,
+  "cx": 0.578125,
+  "fw": 0.3645833333333333,
+  "fwLow": 0.6875
+ },
+ "icons/crossed_swords.png": {
+  "baked": false,
+  "ground": false,
+  "by": 0.9375,
+  "cx": 0.5,
+  "fw": 0.8541666666666666,
+  "fwLow": 0.875
+ },
+ "icons/crossed_swords.svg": {
+  "baked": true,
+  "ground": true,
+  "by": 0.9583333333333334,
+  "cx": 0.5,
+  "fw": 0.7916666666666666,
+  "fwLow": 0.7916666666666666
+ },
+ "icons/dove.png": {
+  "baked": false,
+  "ground": false,
+  "by": 0.9375,
+  "cx": 0.7083333333333334,
+  "fw": 0.22916666666666666,
+  "fwLow": 0.8229166666666666
+ },
+ "icons/dove.svg": {
+  "baked": false,
+  "ground": true,
+  "by": 0.9479166666666666,
+  "cx": 0.8385416666666666,
+  "fw": 0.17708333333333334,
+  "fwLow": 0.6041666666666666
+ },
+ "icons/oil_drum.png": {
+  "baked": false,
+  "ground": false,
+  "by": 0.9375,
+  "cx": 0.5,
+  "fw": 0.625,
+  "fwLow": 0.625
+ },
+ "icons/whitehouse.svg": {
+  "baked": true,
+  "ground": true,
+  "by": 0.9583333333333334,
+  "cx": 0.5520833333333334,
+  "fw": 0.25,
+  "fwLow": 0.65625
+ },
+ "icons/white_flag.png": {
+  "baked": false,
+  "ground": false,
+  "by": 0.9270833333333334,
+  "cx": 0.22916666666666666,
+  "fw": 0.0625,
+  "fwLow": 0.0625
+ },
+ "icons/white_flag.svg": {
+  "baked": true,
+  "ground": false,
+  "by": 0.9583333333333334,
+  "cx": 0.3541666666666667,
+  "fw": 0.3333333333333333,
+  "fwLow": 0.3333333333333333
+ }
+}
