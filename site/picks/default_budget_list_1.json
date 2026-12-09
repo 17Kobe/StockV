@@ -1,0 +1,150 @@
+{
+    "monthlyIncome": 40000,
+    "monthlyExpenses": [
+        {
+            "id": "default::fixed_expense_mortgage",
+            "name": "房貸",
+            "amount": 20000
+        },
+        {
+            "id": "default::fixed_expense_car_loan",
+            "name": "信貸",
+            "amount": 10000
+        },
+        {
+            "id": "default::fixed_expense_fuel",
+            "name": "油費",
+            "amount": 3500
+        }
+    ],
+    "oneTimeIncome": [
+        {
+            "id": "default::onetime_income_lunar_bonus",
+            "name": "春節獎金1個月月薪",
+            "month": 1,
+            "day": 31,
+            "multiplier": 1
+        },
+        {
+            "id": "default::onetime_income_company_bonus_jan",
+            "name": "企業獎金0.5個月月薪",
+            "month": 1,
+            "day": 31,
+            "multiplier": 0.5
+        },
+        {
+            "id": "default::onetime_income_performance_bonus",
+            "name": "績效獎金2個月月薪",
+            "month": 1,
+            "day": 31,
+            "multiplier": 2
+        },
+        {
+            "id": "default::onetime_income_reward_apr",
+            "name": "酬勞0.6個月月薪",
+            "month": 4,
+            "day": 30,
+            "multiplier": 0.6
+        },
+        {
+            "id": "default::onetime_income_company_bonus_may",
+            "name": "企業化獎金1.6個月月薪",
+            "month": 5,
+            "day": 31,
+            "multiplier": 1.6
+        },
+        {
+            "id": "default::onetime_income_dragon_boat_bonus",
+            "name": "端午獎金0.3個月月薪",
+            "month": 6,
+            "day": 5,
+            "multiplier": 0.3
+        },
+        {
+            "id": "default::onetime_income_reward_jul",
+            "name": "酬勞1個月月薪",
+            "month": 7,
+            "day": 15,
+            "multiplier": 1
+        },
+        {
+            "id": "default::onetime_income_mid_autumn_bonus",
+            "name": "中秋獎金0.3個月月薪",
+            "month": 9,
+            "day": 5,
+            "multiplier": 0.3
+        }
+    ],
+    "oneTimeExpenses": [
+        {
+            "id": "default::onetime_expense_red_envelope",
+            "name": "紅包",
+            "month": 1,
+            "day": 31,
+            "amount": 50000
+        },
+        {
+            "id": "default::onetime_expense_car_insurance",
+            "name": "車子保險費",
+            "month": 3,
+            "day": 5,
+            "amount": 30000
+        },
+        {
+            "id": "default::onetime_expense_car_license_tax",
+            "name": "汽車牌照稅",
+            "month": 4,
+            "day": 5,
+            "amount": 11230
+        },
+        {
+            "id": "default::onetime_expense_house_tax",
+            "name": "房屋稅",
+            "month": 5,
+            "day": 5,
+            "amount": 4983
+        },
+        {
+            "id": "default::onetime_expense_house_fire_insurance",
+            "name": "房子火險",
+            "month": 5,
+            "day": 5,
+            "amount": 2000
+        },
+        {
+            "id": "default::onetime_expense_personal_insurance",
+            "name": "保險費",
+            "month": 5,
+            "day": 17,
+            "amount": 23000
+        },
+        {
+            "id": "default::onetime_expense_car_fuel_tax",
+            "name": "汽車燃料稅",
+            "month": 7,
+            "day": 5,
+            "amount": 6180
+        },
+        {
+            "id": "default::onetime_expense_vacation",
+            "name": "出去玩",
+            "month": 8,
+            "day": 5,
+            "amount": 20000
+        },
+        {
+            "id": "default::onetime_expense_land_tax",
+            "name": "地價稅",
+            "month": 11,
+            "day": 5,
+            "amount": 190
+        },
+        {
+            "id": "default::onetime_expense_car_maintenance",
+            "name": "車保養",
+            "month": 12,
+            "day": 5,
+            "amount": 15000
+        }
+    ]
+}

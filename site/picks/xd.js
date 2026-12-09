@@ -1,7 +1,8 @@
 // 開發者工具（移植 iKDx 的 #/xd 頁）：網址加上 #/xd 會開啟這個對話框。
-// 重建技術指標、載入預設股票清單（含範例交易）、載入預設資產清單。iKDx 的「載入預設預算清單」因 StockV 還沒有預算功能，沒有移植
+// 重建技術指標、載入預設股票清單（含範例交易）、載入預設資產清單、載入預設預算清單
 import * as store from './store.js';
 import * as A from './asset-store.js';
+import * as B from './budget-store.js';
 import { t, esc, toast, openDialog, confirmDialog } from './util.js';
 
 export const XD_HASH = '#/xd';
@@ -18,6 +19,7 @@ const ICON_SVG = {
     stock2: badge('2', '#FF9800', '#FFF3E0'),
     asset1: badge('A', '#4CAF50', '#E8F5E9'),
     asset2: badge('A2', '#2196F3', '#E3F2FD'),
+    budget1: badge('B', '#E67E22', '#FDF2E9'),
 };
 const ARROW = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M6 4L10 8L6 12" stroke="#c8c9cc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
@@ -76,6 +78,12 @@ const ITEMS = [
         title: '載入預設資產清單2',
         message: '這將會清除您目前的資產清單，並載入預設資產清單2。確定要繼續嗎？',
         run: loadAssets('./default_asset_list_2.json', '載入預設資產清單2'),
+    },
+    {
+        icon: 'budget1',
+        title: '載入預設預算清單',
+        message: '這將會清除您目前的預算清單與月薪基準，並載入預設預算清單。確定要繼續嗎？',
+        run: async () => t('已載入 {n} 筆預設預算', { n: await B.loadDefault(await fetchJson('./default_budget_list_1.json')) }),
     },
 ];
 

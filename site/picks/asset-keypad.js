@@ -5,6 +5,7 @@
 // 存檔只在結束編輯時寫一筆（A.update 會記一筆變動歷史、可還原）
 
 import * as A from './asset-store.js';
+import * as B from './budget-store.js';
 import { t, isDark } from './util.js';
 
 const MAX_LEN = 12;
@@ -74,10 +75,11 @@ function scrollAboveKeyboard(input) {
 
 function start(input) {
     const id = input.closest('.as-card')?.dataset.id;
-    const it = id && A.get(id);
-    if (!it) throw new Error(`[asset-keypad] 找不到金額欄對應的資產項目：id=${id}`);
+    const S = input.closest('.bg-card') ? B : A; // 預算列（budget-ui.js）共用同一套金額編輯
+    const it = id && S.get(id);
+    if (!it) throw new Error(`[asset-keypad] 找不到金額欄對應的項目：id=${id}`);
     const orig = String(Number(it.amount) || 0);
-    cur = { input, id, orig, display: input.value, value: orig, selected: true };
+    cur = { S, input, id, orig, display: input.value, value: orig, selected: true };
     input.value = orig;
     if (isTouch()) showKeyboard();
     setTimeout(() => {
@@ -93,13 +95,14 @@ function start(input) {
  */
 function finish(keepKeyboard = false) {
     if (!cur) return;
-    const { input, id, orig, display, value } = cur;
+    const { S, input, id, orig, display, value } = cur;
     cur = null;
     if (!keepKeyboard) hideKeyboard();
     const amount = parseFloat(value) || 0;
     input.value = amount === Number(orig) ? display : format(amount); // 重畫列表前先顯示正確的值，避免閃一下原始數字
     input.blur();
-    A.update(id, { amount });
+    // 預算項目手動改金額時，倍數連結就失效（同 iKDx：金額以使用者輸入為準）
+    S.update(id, S === B && amount !== Number(orig) ? { amount, multiplier: null } : { amount });
 }
 
 function press(k) {

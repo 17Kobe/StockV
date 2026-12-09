@@ -232,7 +232,10 @@
 /* .pk-mt 是 <button>，#picks button 的 font:inherit 會把上面的 12px 蓋成繼承的 16px，所以字級、粗細要加 #picks 才有效 */
 #picks .pk-mt{font-size:12px;font-weight:700;line-height:1}
 #picks .pk-mt .v{font-weight:400}
-.pk-mt .l{font-size:9px;opacity:.85;color:#222326;font-family:'PingFang TC','Microsoft JhengHei','Noto Sans TC',sans-serif;white-space:nowrap;letter-spacing:0}
+/* 英數沿用原字型（和右邊數值同一套字型度量，才會對齊），中文才改走繁體字型（簡體字型會把「週」「回」畫成簡體字形） */
+.pk-mt .l{font-size:9px;opacity:.85;color:#222326;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,'PingFang TC','Microsoft JhengHei','Noto Sans TC',sans-serif;white-space:nowrap;letter-spacing:0}
+/* 標籤與數值的行盒高度各由字型的 ascent/descent 決定，不同字型會讓文字看起來偏上或偏下；把行盒修剪到「大寫字高～基線」，flex 置中才是真的置中（支援的瀏覽器才生效） */
+@supports (text-box:trim-both cap alphabetic){.pk-mt .l,#picks .pk-mt .v{text-box:trim-both cap alphabetic}}
 .pk-mt .v small{font-size:9px}
 .pk-mt.eps{background:rgba(231,255,251,.9);color:rgb(62,207,188)}
 .pk-mt.peRatio{background:rgba(241,255,209,.9);color:rgb(81,177,35)}

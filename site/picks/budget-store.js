@@ -1,0 +1,181 @@
+// 預算的資料（移植 iKDx budget-store.js）：
+//  - 預算清單：{ id, name, amount, category, dayOfMonth, startMonth, endMonth, date（MM-DD）, multiplier, order }
+//    category：fixedIncome 週期性收入 / oneTimeIncome 一次性收入 / fixedExpense 週期性支出 / oneTimeExpense 一次性支出
+//  - 月薪基準 salary：收入項目設了倍數（multiplier）時，金額 = 月薪 × 倍數，月薪一改就跟著重算
+// 存在 stockv-picks 的 meta store（key：budget / budgetSalary），不用升級 IndexedDB 版本。
+import { getFromDb, putToDb } from './libs/idb-lib.js';
+import { t } from './util.js';
+
+export const CAT = { FI: 'fixedIncome', FE: 'fixedExpense', OI: 'oneTimeIncome', OE: 'oneTimeExpense' };
+const KEY = { list: 'budget', salary: 'budgetSalary' };
+
+let items = [];
+let salary = 0;
+let loaded = null;
+const listeners = new Set();
+
+export const on = (fn) => (listeners.add(fn), () => listeners.delete(fn));
+const emit = () => listeners.forEach((fn) => fn());
+const clone = (v) => JSON.parse(JSON.stringify(v));
+const byOrder = (a, b) => (a.order ?? 0) - (b.order ?? 0);
+const pad = (n) => String(n).padStart(2, '0');
+
+export const isIncome = (it) => it.category === CAT.FI || it.category === CAT.OI;
+export const isOneTime = (it) => it.category === CAT.OI || it.category === CAT.OE;
+
+export function init() {
+    if (loaded) return loaded;
+    loaded = (async () => {
+        const [l, s] = await Promise.all([KEY.list, KEY.salary].map((k) => getFromDb('meta', k).catch(() => null)));
+        items = Array.isArray(l?.list) ? l.list : [];
+        salary = Number(s?.value) || 0;
+        emit();
+    })();
+    return loaded;
+}
+
+/* ---------- 讀取 ---------- */
+export const incomeList = () => items.filter(isIncome).sort(byOrder);
+export const expenseList = () => items.filter((x) => !isIncome(x)).sort(byOrder);
+export const get = (id) => items.find((x) => String(x.id) === String(id));
+export const getSalary = () => salary;
+
+/** 週期性項目在 fromMonth ~ 12 月之間有幾個月落在 [startMonth, endMonth]（YYYY-MM）內 */
+function monthsIn(it, year, fromMonth) {
+    let n = 0;
+    for (let m = fromMonth; m <= 12; m++) {
+        const s = `${year}-${pad(m)}`;
+        if ((!it.startMonth || s >= it.startMonth) && (!it.endMonth || s <= it.endMonth)) n++;
+    }
+    return n;
+}
+
+/**
+ * 年度預估（iKDx budgetAllDetail / budgetToYearEnd）
+ * @param {boolean} rest true = 今年餘期（本月 ~ 12 月、一次性只算今天以後）；false = 全年
+ */
+export function detail(rest = false) {
+    const now = new Date();
+    const year = now.getFullYear();
+    const from = rest ? now.getMonth() + 1 : 1;
+    const today = `${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+    const out = { fi: [], fe: [], oi: [], oe: [], fiT: 0, feT: 0, oiT: 0, oeT: 0, periodLabel: t('{m}月 ~ 12月', { m: from }) };
+    for (const it of items) {
+        const amt = Number(it.amount) || 0;
+        if (!amt) continue;
+        const name = it.name || t('未命名');
+        if (!isOneTime(it)) {
+            const months = monthsIn(it, year, from);
+            if (!months) continue;
+            const k = isIncome(it) ? 'fi' : 'fe';
+            out[k].push({ name, amount: amt, months, subtotal: amt * months });
+            out[`${k}T`] += amt * months;
+        } else {
+            // 日期支援 MM-DD 與 YYYY-MM-DD
+            if (rest && it.date) {
+                const d = it.date.length <= 5 ? it.date : it.date.slice(5);
+                if ((it.date.length > 5 && it.date.slice(0, 4) !== String(year)) || d < today) continue;
+            }
+            const k = isIncome(it) ? 'oi' : 'oe';
+            out[k].push({ name, amount: amt, date: it.date || '' });
+            out[`${k}T`] += amt;
+        }
+    }
+    out.income = out.fiT + out.oiT;
+    out.expense = out.feT + out.oeT;
+    out.net = out.income - out.expense;
+    return out;
+}
+
+/* ---------- 存檔 ---------- */
+let saveT = 0;
+function save() {
+    clearTimeout(saveT);
+    saveT = setTimeout(flush, 300);
+    emit();
+}
+export function flush() {
+    clearTimeout(saveT);
+    saveT = 0;
+    return putToDb('meta', { key: KEY.list, list: clone(items) }).catch((e) => console.error('[budget] 存檔失敗', e));
+}
+const saveSalary = () => putToDb('meta', { key: KEY.salary, value: salary }).catch((e) => console.error('[budget] 月薪存檔失敗', e));
+addEventListener('pagehide', () => saveT && flush());
+document.addEventListener('visibilitychange', () => document.hidden && saveT && flush());
+
+/* ---------- 修改 ---------- */
+/** 新增項目：預設為一次性、日期今天（同 iKDx addBudgetItem） */
+export function add(income) {
+    const d = new Date();
+    const same = income ? incomeList() : expenseList();
+    const item = {
+        id: `b${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
+        name: '',
+        amount: 0,
+        category: income ? CAT.OI : CAT.OE,
+        dayOfMonth: 0,
+        startMonth: '',
+        endMonth: '',
+        date: `${pad(d.getMonth() + 1)}-${pad(d.getDate())}`,
+        order: (same.at(-1)?.order ?? 0) + 1000,
+    };
+    items.push(item);
+    save();
+    return item;
+}
+export function update(id, patch) {
+    const it = get(id);
+    if (!it) return;
+    if (!Object.keys(patch).some((k) => patch[k] !== it[k])) return;
+    Object.assign(it, patch);
+    save();
+}
+export function remove(id) {
+    const i = items.findIndex((x) => String(x.id) === String(id));
+    if (i < 0) return;
+    items.splice(i, 1);
+    save();
+}
+/** 拖曳排序後：依 ids 的順序重新給 order（收入、支出各自一組） */
+export function reorder(ids) {
+    ids.forEach((id, i) => {
+        const it = get(id);
+        if (it) it.order = (i + 1) * 1000;
+    });
+    save();
+}
+/** 設定月薪基準：有倍數的項目金額跟著重算 */
+export function setSalary(v) {
+    salary = Math.max(0, Number(v) || 0);
+    for (const it of items) if (it.multiplier > 0) it.amount = Math.round(salary * it.multiplier);
+    saveSalary();
+    save();
+}
+
+/**
+ * 用預設預算清單整個取代目前的預算（iKDx loadDefaultBudgetList）
+ * @param {{monthlyIncome:number, monthlyExpenses?:any[], oneTimeIncome?:any[], oneTimeExpenses?:any[]}} data default_budget_list_*.json
+ * @returns {Promise<number>} 載入的項目數
+ */
+export async function loadDefault(data) {
+    if (!data || typeof data !== 'object') throw new Error(`loadDefault: 預算清單格式錯誤（收到 ${typeof data}）`);
+    await init();
+    const base = Number(data.monthlyIncome) || 0;
+    const md = (x) => `${pad(x.month || 1)}-${pad(x.day || 1)}`;
+    let order = 1000;
+    const mk = (x) => ({ dayOfMonth: 0, startMonth: '', endMonth: '', date: '', order: (order += 1000), ...x });
+    const list = [];
+    if (base) list.push(mk({ id: 'default::fixed_income_salary', name: t('月薪'), amount: base, category: CAT.FI, dayOfMonth: 5 }));
+    (data.oneTimeIncome || []).forEach((x, i) =>
+        list.push(mk({ id: x.id || `bd_oi${i}`, name: x.name, multiplier: x.multiplier || 0, amount: Math.round(base * (x.multiplier || 0)), category: CAT.OI, date: md(x) })),
+    );
+    (data.monthlyExpenses || []).forEach((x, i) => list.push(mk({ id: x.id || `bd_fe${i}`, name: x.name, amount: x.amount || 0, category: CAT.FE, dayOfMonth: 5 })));
+    (data.oneTimeExpenses || []).forEach((x, i) => list.push(mk({ id: x.id || `bd_oe${i}`, name: x.name, amount: x.amount || 0, category: CAT.OE, date: md(x) })));
+    items = list;
+    salary = base;
+    clearTimeout(saveT);
+    saveT = 0;
+    await Promise.all([putToDb('meta', { key: KEY.list, list: clone(items) }), saveSalary()]);
+    emit();
+    return items.length;
+}
