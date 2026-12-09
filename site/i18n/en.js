@@ -1535,5 +1535,9 @@ I18n.add('en', {
   "圓頂禮帽與領帶、蘇格蘭裙、戴報童帽的學生": "a bowler hat and tie, a Scottish kilt, and a student in a newsboy cap",
   "巴伐利亞皮褲與提洛爾帽、迪恩德爾裙、小朋友": "Bavarian lederhosen with a Tyrolean hat, a dirndl dress, and a child",
   "貝雷帽與條紋衫、藍貝雷帽加紅圍巾、小廚師": "a beret and striped shirt, a blue beret with a red scarf, and a little chef",
-  "格紋伐木工衫與毛帽、楓葉毛帽加北歐毛衣、毛領外套小朋友": "a plaid lumberjack shirt with a beanie, a maple-leaf beanie with a Nordic sweater, and a child in a fur-collar coat"
+  "格紋伐木工衫與毛帽、楓葉毛帽加北歐毛衣、毛領外套小朋友": "a plaid lumberjack shirt with a beanie, a maple-leaf beanie with a Nordic sweater, and a child in a fur-collar coat",
+  "年均": "Avg/yr",
+  "週K": "Wk K",
+  "回落": "Off high",
+  "近 20 週高點回落": "Drop from 20-week high"
 });

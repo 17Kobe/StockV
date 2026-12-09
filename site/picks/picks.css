@@ -232,7 +232,7 @@
 /* .pk-mt 是 <button>，#picks button 的 font:inherit 會把上面的 12px 蓋成繼承的 16px，所以字級、粗細要加 #picks 才有效 */
 #picks .pk-mt{font-size:12px;font-weight:700;line-height:1}
 #picks .pk-mt .v{font-weight:400}
-.pk-mt .l{font-size:9px;opacity:.85;color:#222326;font-family:var(--font-cjk);white-space:nowrap;letter-spacing:0}
+.pk-mt .l{font-size:9px;opacity:.85;color:#222326;font-family:'PingFang TC','Microsoft JhengHei','Noto Sans TC',sans-serif;white-space:nowrap;letter-spacing:0}
 .pk-mt .v small{font-size:9px}
 .pk-mt.eps{background:rgba(231,255,251,.9);color:rgb(62,207,188)}
 .pk-mt.peRatio{background:rgba(241,255,209,.9);color:rgb(81,177,35)}
@@ -244,6 +244,24 @@
 #picks[data-theme="dark"] .pk-mt.dividendYield{background:rgba(45,57,72,.94);color:#93c5fd;box-shadow:inset 0 0 0 1px rgba(147,197,253,.28),0 1px 4px rgba(0,0,0,.35)}
 #picks[data-theme="dark"] .pk-mt .l{color:inherit;opacity:.72}
 .pk-mt.slot3{margin-top:63px}
+/* 觀察「長期」卡片：平均年漲幅 / 目標價 / 目標漲幅（殖利率沿用 .dividendYield） */
+.pk-mt.lt-avg{background:rgba(255,236,236,.9);color:rgb(229,72,77)}
+.pk-mt.lt-tgt{background:rgba(243,236,255,.9);color:rgb(124,77,214)}
+.pk-mt.lt-up{background:rgba(255,241,228,.9);color:rgb(226,110,30)}
+#picks[data-theme="dark"] .pk-mt.lt-avg{background:rgba(72,42,46,.94);color:#fca5a5;box-shadow:inset 0 0 0 1px rgba(252,165,165,.28),0 1px 4px rgba(0,0,0,.35)}
+#picks[data-theme="dark"] .pk-mt.lt-tgt{background:rgba(56,46,78,.94);color:#c4b5fd;box-shadow:inset 0 0 0 1px rgba(196,181,253,.28),0 1px 4px rgba(0,0,0,.35)}
+#picks[data-theme="dark"] .pk-mt.lt-up{background:rgba(72,52,36,.94);color:#fdba74;box-shadow:inset 0 0 0 1px rgba(253,186,116,.28),0 1px 4px rgba(0,0,0,.35)}
+/* 觀察「左側」卡片：左側分數 / 跌勢（文字顏色依跌勢，inline）/ 週 K / 20 週高點回落 */
+.pk-mt.lf-score{background:rgba(255,241,208,.9);color:rgb(237,140,15)}
+.pk-mt.lf-drop{background:rgba(245,245,247,.92);color:#8a8f98}
+.pk-mt.lf-drop.solo{justify-content:center}
+.pk-mt.lf-k{background:rgba(231,255,251,.9);color:rgb(40,170,155)}
+.pk-mt.lf-fall{background:rgba(235,246,255,.9);color:rgb(48,152,241)}
+#picks .pk-mt.lf-drop.solo .v{font-size:11px;font-weight:700;font-family:var(--font-cjk)}
+#picks[data-theme="dark"] .pk-mt.lf-score{background:rgba(67,56,38,.94);color:#fdba74;box-shadow:inset 0 0 0 1px rgba(253,186,116,.26),0 1px 4px rgba(0,0,0,.35)}
+#picks[data-theme="dark"] .pk-mt.lf-drop{background:rgba(48,50,56,.94);color:#9ca3af;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 1px 4px rgba(0,0,0,.35)}
+#picks[data-theme="dark"] .pk-mt.lf-k{background:rgba(38,63,64,.94);color:#5eead4;box-shadow:inset 0 0 0 1px rgba(94,234,212,.28),0 1px 4px rgba(0,0,0,.35)}
+#picks[data-theme="dark"] .pk-mt.lf-fall{background:rgba(45,57,72,.94);color:#93c5fd;box-shadow:inset 0 0 0 1px rgba(147,197,253,.28),0 1px 4px rgba(0,0,0,.35)}
 
 /* ---------- 新增股票的浮動泡泡（手機版右下角） ---------- */
 .pk-fab{position:absolute;right:20px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:4;width:60px;height:60px;border-radius:50%;padding:0;

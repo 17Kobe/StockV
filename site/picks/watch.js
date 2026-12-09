@@ -63,6 +63,14 @@ function yearTarget(o, year) {
 }
 
 /* ---------- 左側交易分數 ---------- */
+// 近 20 週最高價到現在的跌幅 %（週線不足 4 根回傳 null）
+function dropOf(s) {
+    const weekly = s.data?.weekly || [];
+    if (weekly.length < 4) return null;
+    const high = Math.max(...weekly.slice(-20).map((d) => d[2]));
+    const close = weekly[weekly.length - 1][4];
+    return high > 0 ? ((high - close) / high) * 100 : null;
+}
 // 週 KD 的 K 值低於策略的 kd_k_value 門檻（預設 30）才有分數：K 越低、跌越深、出現第二波跌勢分數越高
 function leftOf(s) {
     if (SKIP_TYPES.has(s.type)) return null;
@@ -74,13 +82,7 @@ function leftOf(s) {
     const th = entry ? entry.limit : 30;
     if (k > th) return null;
 
-    const weekly = s.data?.weekly || [];
-    let priceDrop = 0; // 近 20 週最高價到現在的跌幅 %
-    if (weekly.length >= 4) {
-        const high = Math.max(...weekly.slice(-20).map((d) => d[2]));
-        const close = weekly[weekly.length - 1][4];
-        if (high > 0) priceDrop = ((high - close) / high) * 100;
-    }
+    const priceDrop = dropOf(s) || 0;
     const isMedium = k <= Math.round((th * 2) / 3) || priceDrop >= 20;
     const isBig = k <= Math.round(th / 3) || priceDrop >= 35;
     // 第二波：近 24 週內先到過低點（K ≤ 門檻+5）→ 回升（K ≥ 門檻+15）→ 再跌破門檻
@@ -139,6 +141,8 @@ export function buildRows(list) {
             leftDetail: left,
             leftK: Number.isNaN(lastK) ? null : lastK,
             leftKThreshold: th ? th.limit : 30,
+            // 近 20 週高點回落幅度（左側卡片用；不論有沒有左側分數都算）
+            weekDrop: SKIP_TYPES.has(s.type) ? null : dropOf(s),
             upside,
             // 平均年漲幅：到目標年度的漲幅 ÷ 年數（展望資料不到 4 年的股票也能用年平均互相比較）
             avgAnnualUpside: lt && yrs > 0 ? upside / yrs : null,

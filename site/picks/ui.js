@@ -526,6 +526,37 @@ function medalHtml(s) {
     const m = ui.tab === 'stock' ? wMedals.get(s.id) : '';
     return m ? `<span class="pk-medal" title="${t(MEDAL_TIP[subKey()])}">${m}</span>` : '';
 }
+// 卡片圖表左上角的指標標籤：全部 = EPS / 本益比 / ROE / 殖利率；
+// 長期 = 平均年漲幅 / 目標價 / 目標漲幅 / 殖利率（未來展望）；左側 = 左側分數 / 跌勢 / 週 K / 20 週高點回落
+const pctTxt = (v, frac = true) => (num(v) ? `${v >= 0 && frac ? '+' : v < 0 ? '-' : ''}${Math.abs(v).toFixed(Math.abs(v) >= 100 ? 0 : 1)}<small>%</small>` : '-');
+const tgtTxt = (v) => (num(v) ? v.toLocaleString('en-US', { maximumFractionDigits: v >= 100 ? 0 : 2 }) : '-');
+function pill(s, cls, label, html, fk, fv, tip) {
+    return `<button class="pk-mt ${cls}" data-act="wmetric"${tip ? ` title="${esc(tip)}"` : ''}>${label ? `<span class="l">${label}</span>` : ''}<span class="v"${fk ? ` data-fk="${esc(s.id)}|${fk}" data-fv="${num(fv) ? fv : ''}"` : ''}>${html}</span></button>`;
+}
+function cardMetricsHtml(s) {
+    const mode = ui.tab === 'stock' ? subKey() : 'all';
+    if (mode === 'all' || ['crypto', 'currency', 'index'].includes(s.type)) return metricsHtml(s);
+    const r = W.buildRows([s])[0];
+    let pills;
+    if (mode === 'long') {
+        const yy = r.targetYear ? `'${String(r.targetYear).slice(-2)}` : '';
+        pills = [
+            pill(s, 'lt-avg', t('年均'), pctTxt(num(r.avgAnnualUpside) ? r.avgAnnualUpside * 100 : null), 'avgUp', r.avgAnnualUpside, t('平均年漲幅')),
+            pill(s, 'lt-tgt', `${yy}${t('目標')}`, tgtTxt(r.targetMid), 'tgt', r.targetMid, r.targetYear ? t('{y} 年目標', { y: r.targetYear }) : t('目標')),
+            pill(s, 'lt-up', t('漲幅'), pctTxt(num(r.upside) ? r.upside * 100 : null), 'up', r.upside, t('目標漲幅')),
+            pill(s, 'dividendYield', t('殖利率'), pctTxt(r.dy, false), 'dy', r.dy),
+        ];
+    } else {
+        const drop = r.leftDropType;
+        pills = [
+            pill(s, 'lf-score', t('分數'), num(r.leftScore) ? String(r.leftScore) : '-', 'lscore', r.leftScore, t('左側分數')),
+            drop ? `<button class="pk-mt lf-drop solo" data-act="wmetric" style="color:${W.DROP_COLOR[drop] || '#60a5fa'}"><span class="v">${esc(t(drop))}</span></button>` : pill(s, 'lf-drop', t('跌勢'), '-'),
+            pill(s, 'lf-k', t('週K'), num(r.leftK) ? `${r.leftK.toFixed(1)}<small>/${r.leftKThreshold}</small>` : '-', 'lk', r.leftK, t('週K值')),
+            pill(s, 'lf-fall', t('回落'), pctTxt(r.weekDrop, false), 'fall', r.weekDrop, t('近 20 週高點回落')),
+        ];
+    }
+    return `<div class="pk-metrics">${pills.join('')}</div>`;
+}
 function cardHtml(s) {
     const pct = s.lastPriceChangePercent;
     const dir = num(pct) && pct > 0 ? 'up' : num(pct) && pct < 0 ? 'dn' : '';
@@ -549,7 +580,7 @@ function cardHtml(s) {
             <div class="pk-date" data-fk="${esc(s.id)}|date">${esc(fmtPriceDate(s) || (s._busy ? t('載入中') : ''))}</div></div></div>
           ${profitHtml(s)}</div>
         <div class="pk-ccol"><div class="pk-chart" data-act="chart"><div class="pk-track" style="transform:translateX(${-ci * 100}%)">${CHARTS.map((k) => `<div class="pk-pane" data-k="${k}"></div>`).join('')}</div>
-          ${metricsHtml(s)}<div class="pk-dots">${CHARTS.map((k, i) => `<i class="${i === ci ? 'on' : ''}"></i>`).join('')}</div></div></div>
+          ${cardMetricsHtml(s)}<div class="pk-dots">${CHARTS.map((k, i) => `<i class="${i === ci ? 'on' : ''}"></i>`).join('')}</div></div></div>
       </div></article>`;
 }
 function drawCharts(card) {
@@ -1020,6 +1051,9 @@ function onBodyClick(e) {
             return openPick(s.trade?.holdingStats?.totalShares ? 'holding' : 'trade', s.id);
         case 'metric':
             return openPick(a.dataset.m, s.id);
+        case 'wmetric':
+            // 長期 → 個股詳情的「未來展望」；左側 → 週 KD 大圖
+            return subKey() === 'long' ? openDetail(s, 'outlook') : D.chartDialog(s, 'kd');
         case 'chart': {
             // 點右下角的「K: D:」文字才開大圖對話框；點圖的其它地方是提示框（同 iKDx）
             const svg = e.target.closest('svg.pk-svg');
