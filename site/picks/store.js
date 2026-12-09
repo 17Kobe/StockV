@@ -375,6 +375,16 @@ export async function refreshOne(id, { force = false } = {}) {
                 }
             }
         }
+        // 畫面還停在盤中價（lastPriceFinal === false），但市場已收盤、沒有新日線、也沒有要疊的即時價：
+        // 用已存的日線重算一次，否則昨晚盤中的價格、漲跌與 KD 會一直留在畫面上
+        if (!result && s.lastPriceFinal === false && !marketOpen(s.type)) {
+            result = await policyPool.executeTask(
+                'calcSinglePolicy',
+                { stockId: id, newDailyData: [], policySettings: settings, type: 'priceChange', star: 0 },
+                120000,
+            );
+            if (!result?.success) throw new Error(result?.error || '收盤後重算失敗');
+        }
         if (result) applyPolicyResult(s, result, rtTime);
         await calcHolding(s);
         await calcMetric(s, result?.daily || rec?.daily?.slice(-252), result?.weekly || rec?.weekly?.slice(-312));
@@ -413,7 +423,7 @@ export function refresh(ids, opts) {
 // 盤中只更新開盤中市場的股票（即時價）
 export function refreshOpen() {
     const ids = list()
-        .filter((s) => marketOpen(s.type))
+        .filter((s) => marketOpen(s.type) || s.lastPriceFinal === false) // 已收盤但畫面還是盤中價的，補抓最終收盤價
         .map((s) => s.id);
     return ids.length ? refresh(ids) : Promise.resolve();
 }
