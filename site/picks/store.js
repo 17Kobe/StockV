@@ -6,6 +6,7 @@ import { getAllFromDb, getFromDb, putToDb, deleteFromDb, clearDb, replaceAllInDb
 import {
     fetchNewDaily,
     fetchRealtime,
+    fetchCrypto,
     fetchFundamentals,
     fetchUsdDaily,
     lastClose,
@@ -291,7 +292,7 @@ function cleanRealtime(rt, sameDay, date = String(rt[0])) {
     return [date, o, h, l, c, v];
 }
 
-function applyPolicyResult(s, r, rtTime) {
+function applyPolicyResult(s, r, rtTime, rtTs = null) {
     const daily = r.daily || [];
     const last = daily.at(-1),
         prev = daily.at(-2);
@@ -302,7 +303,8 @@ function applyPolicyResult(s, r, rtTime) {
         s.lastPriceChange = p != null ? Math.round((c - p) * 10000) / 10000 : 0;
         s.lastPriceChangePercent = p ? Math.round(((c - p) / p) * 10000) / 100 : 0;
         // 資料保留市場時間，畫面與「今日價差」一律用本地日期時間（美股週五收盤 = 台灣週六 05:00）
-        const ts = priceTs(s.type, last[0], rtTime);
+        // 加密貨幣的即時價沒有「市場時間」，時間就是抓取當下（rtTs）
+        const ts = rtTs ?? priceTs(s.type, last[0], rtTime);
         const lp = ts == null ? { date: String(last[0]), time: rtTime || '' } : localStamp(ts);
         s.lastPriceTs = ts;
         s.lastPriceDate = lp.date;
@@ -337,7 +339,9 @@ export async function refreshOne(id, { force = false } = {}) {
     try {
         let rec = await getFromDb('stock-data', id).catch(() => null);
         const lastDate = rec?.daily?.length ? String(rec.daily.at(-1)[0]) : '';
-        const { rows, full } = await fetchNewDaily(id, lastDate);
+        // 加密貨幣直接向 Binance 取日 K（一次同時拿到已收的日線與還在走的那根）；其他走 iKDx-realtime
+        const crypto = s.type === 'crypto' ? await fetchCrypto(id, lastDate) : null;
+        const { rows, full } = crypto || (await fetchNewDaily(id, lastDate));
         if (full && rec) {
             await deleteFromDb('stock-data', id);
             rec = null;
@@ -356,8 +360,9 @@ export async function refreshOne(id, { force = false } = {}) {
         // 即時價：比最後一根日線新（或同一天但還在盤中）才疊上去，不寫入 stock-data
         const dailyNow = result?.daily || rec?.daily || [];
         const lastD = String(dailyNow.at(-1)?.[0] || '');
-        const rt = await fetchRealtime(id);
+        const rt = crypto ? crypto.live : await fetchRealtime(id);
         let rtTime = '';
+        let rtTs = null;
         if (rt && lastD) {
             const d = rtDataDate(s.type, rt[0]); // 美股即時價是美東日期，換成日線的日期約定才能和 lastD 比較
             const t = rt[6] || '';
@@ -372,6 +377,7 @@ export async function refreshOne(id, { force = false } = {}) {
                 if (r2?.success) {
                     result = r2;
                     rtTime = t;
+                    rtTs = crypto ? crypto.ts : null;
                 }
             }
         }
@@ -385,7 +391,7 @@ export async function refreshOne(id, { force = false } = {}) {
             );
             if (!result?.success) throw new Error(result?.error || '收盤後重算失敗');
         }
-        if (result) applyPolicyResult(s, result, rtTime);
+        if (result) applyPolicyResult(s, result, rtTime, rtTs);
         await calcHolding(s);
         await calcMetric(s, result?.daily || rec?.daily?.slice(-252), result?.weekly || rec?.weekly?.slice(-312));
         s._at = Date.now();

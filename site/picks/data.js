@@ -196,6 +196,7 @@ export function marketOpen(type) {
         return WEEKDAY.has(z.wd) && z.m >= 570 && z.m <= 970;
     }
     if (type === 'fund') return false;
+    if (type === 'crypto') return true; // 24 小時交易，不看台股 / 美股時段，隨時都可以抓
     const z = zoned('Asia/Taipei');
     return WEEKDAY.has(z.wd) && z.m >= 540 && z.m <= 815;
 }
@@ -203,6 +204,7 @@ export function marketOpen(type) {
 // ?嗥蝯???嚗??單?嚗??啗 13:30嚗??∩誑?啁?? 04:00嚗?隞歹?/ 05:00嚗隞歹?銵函內
 export function isSettlementTime(type, time) {
     if (!time) return true;
+    if (type === 'crypto') return false; // 24 小時交易，有時間就代表是盤中價（時間 = 抓取當下）
     if (isUS(type)) return time === '04:00:00' || time === '05:00:00' || time >= '16:00:00';
     return time === '13:30:00';
 }
@@ -216,7 +218,11 @@ export function isSettlementTime(type, time) {
  * 之後要支援其他國家只要在 marketOf 加市場即可。
  */
 const marketOf = (type) =>
-    isUS(type) ? { tz: 'America/New_York', close: '16:00:00', dateShift: -1 } : { tz: 'Asia/Taipei', close: '13:30:00', dateShift: 0 };
+    isUS(type)
+        ? { tz: 'America/New_York', close: '16:00:00', dateShift: -1 }
+        : type === 'crypto' // 日 K 日期 D = 台北 D 08:00 ~ D+1 08:00，收盤 = D+1 08:00
+          ? { tz: 'Asia/Taipei', close: '08:00:00', dateShift: 1 }
+          : { tz: 'Asia/Taipei', close: '13:30:00', dateShift: 0 };
 function tzOffset(ts, tz) {
     const p = Object.fromEntries(
         new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' })
@@ -233,7 +239,7 @@ const p2 = (n) => String(n).padStart(2, '0');
 /** 即時價的日期換成日線的日期約定（美股：美東日期 + 1 天；其他不變），讓兩者能直接比較 */
 export function rtDataDate(type, date) {
     const d = String(date || '');
-    const sh = -marketOf(type).dateShift;
+    const sh = type === 'crypto' ? 0 : -marketOf(type).dateShift; // 加密貨幣的即時價日期本來就是日 K 日期
     if (!sh || !/^\d{8}$/.test(d)) return d;
     const t = new Date(Date.UTC(+d.slice(0, 4), +d.slice(4, 6) - 1, +d.slice(6, 8) + sh));
     return `${t.getUTCFullYear()}${p2(t.getUTCMonth() + 1)}${p2(t.getUTCDate())}`;
@@ -250,4 +256,49 @@ export function priceTs(type, dataDate, marketTime) {
 export function localStamp(ts) {
     const d = new Date(ts);
     return { date: `${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}`, time: `${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}` };
+}
+
+/* ---------- 加密貨幣（比特幣）：iKDx-realtime 沒有這類資料，直接向 Binance 取日 K ----------
+ * api.binance.com 在公司網路會被擋，改用 Binance 官方公開行情站 data-api.binance.vision
+ * （同樣的 /api/v3/klines 格式、CORS 全開、只提供行情）。
+ * 日 K 以 UTC 00:00 切日（= 台北 08:00），日期取開盤那天的 UTC 日期，和舊 iKDx 存的日線一致。
+ * 最後一根還沒收完 → 當作即時價疊上去（不寫進日線），時間用「抓取當下」，不再固定 23:59:59。
+ * 失敗直接拋錯，由 store 記到 s._err。
+ */
+const CRYPTO_KLINES = 'https://data-api.binance.vision/api/v3/klines';
+const CRYPTO_PAGE = 1000; // Binance 單次上限
+const CRYPTO_INIT_DAYS = 3650; // 沒有歷史資料時往前抓 10 年（同舊 iKDx）
+const DAY_MS = 86400000;
+const utcDay = (ms) => new Date(ms).toISOString().slice(0, 10).replace(/-/g, '');
+const klineRow = (k) => [utcDay(k[0]), +k[1], +k[2], +k[3], +k[4], +k[5]];
+
+/**
+ * @param {string} symbol 交易對，如 BTCUSDT
+ * @param {string} lastDate 本機日線最後一根的日期 YYYYMMDD（沒有就抓完整歷史）
+ * @returns {Promise<{rows:Array, full:boolean, live:Array|null, ts:number}>}
+ *   rows = 已收完的新日 K；live = 還在走的那根，格式同 realtime.json（最後一欄是抓取當下的本地時間）；ts = 抓取當下的 epoch ms
+ */
+export async function fetchCrypto(symbol, lastDate) {
+    const now = Date.now();
+    let cursor = lastDate
+        ? Date.UTC(+lastDate.slice(0, 4), +lastDate.slice(4, 6) - 1, +lastDate.slice(6, 8)) + DAY_MS
+        : now - CRYPTO_INIT_DAYS * DAY_MS;
+    const klines = [];
+    for (;;) {
+        const batch = await getJson(
+            `${CRYPTO_KLINES}?symbol=${encodeURIComponent(symbol)}&interval=1d&startTime=${cursor}&limit=${CRYPTO_PAGE}`,
+            { noStore: true },
+        );
+        if (!Array.isArray(batch)) throw new Error(`Binance klines 回傳格式不對: ${symbol} ${JSON.stringify(batch).slice(0, 100)}`);
+        klines.push(...batch);
+        if (batch.length < CRYPTO_PAGE) break;
+        cursor = batch.at(-1)[0] + 1;
+    }
+    const cur = klines.find((k) => k[6] >= now); // closeTime 還沒到 = 還在走的那根
+    return {
+        rows: klines.filter((k) => k[6] < now).map(klineRow),
+        full: !lastDate,
+        live: cur ? [...klineRow(cur), localStamp(now).time] : null,
+        ts: now,
+    };
 }
