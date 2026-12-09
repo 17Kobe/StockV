@@ -6889,40 +6889,9 @@
                 ],
                 panExtent(),
             );
-        // 遊戲 filter：固定看歐亞大陸（大西洋在左、太平洋在右，緯度框在溫帶一帶，比亞太篩選再偏北一點）。
-        // 不借用「亞太」篩選的動態範圍——亞太會把中東、北非也納入，範圍太偏南、太寬。
-        // 遊戲模式旗幟卡片全部隱藏（見 gameMode），不用像一般篩選預留卡片空間，只扣掉頂部篩選列即可
-        if (key === 'game') {
-            const ins = overlayInsets();
-            const px = 20,
-                pb = 20;
-            const aw = Math.max(80, W - ins.l - ins.r - px * 2),
-                ah = Math.max(80, H - ins.t - ins.b - px - pb);
-            // 手機直式畫面窄：以日本為右邊界（東經 160 度，日本右側留一些海），左邊切到中東 / 東非也可以；
-            // 電腦版橫向很寬，維持完整的歐亞大陸
-            const mobile = !desktopMQ.matches;
-            const p0 = projection([mobile ? 35 : -20, 60]),
-                p1 = projection([mobile ? 160 : 150, -10]);
-            const bb = [Math.min(p0[0], p1[0]), Math.min(p0[1], p1[1]), Math.max(p0[0], p1[0]), Math.max(p0[1], p1[1])];
-            const k = Math.max(1, Math.min(REGION_MAX_K, Math.min(aw / (bb[2] - bb[0]), ah / (bb[3] - bb[1]))));
-            const cx = (bb[0] + bb[2]) / 2,
-                cy = (bb[1] + bb[3]) / 2;
-            const sx = ins.l + px + aw / 2,
-                sy = ins.t + px + ah / 2;
-            // 手機直式畫面最小縮放時世界仍比螢幕寬，框不進整個歐亞大陸：改成讓東經 157 度（日本右側的海）貼著右緣，
-            // 往左能看到多少算多少
-            const tx = mobile ? W - 12 - k * projection([157, 0])[0] : sx - k * cx;
-            return zoomB.constrain()(
-                d3.zoomIdentity.translate(tx, sy - k * cy).scale(k),
-                [
-                    [0, 0],
-                    [W, H],
-                ],
-                panExtent(),
-            );
-        }
+        // 冒險（key === 'game'）的視角和全球市場的「全球」篩選一致，直接共用下面 'all' 的算法
         // 手機版全球：縮到最小，經度置中在太平洋（日本到美國西部）；下方兩欄旗幟列十大市值
-        if (key === 'all' && !desktopMQ.matches)
+        if ((key === 'all' || key === 'game') && !desktopMQ.matches)
             return zoomB.constrain()(
                 d3.zoomIdentity.translate(W / 2 - projection([GLOBAL_LON, 0])[0], 0),
                 [
@@ -6934,7 +6903,7 @@
         // 桌機版全球：世界縮到最小，畫面貼著南界（南緯 58 度）。市場集中在北緯 20～50 度，
         // 這樣美國、中國會落在畫面中上段，南半球（澳洲、智利、阿根廷）完整看得到，上方不會空出一大片北極。
         // 左邊界從日期變更線再往東移一點（西經 155 度），美洲不會貼著左緣，右邊的日本、紐西蘭也放得下
-        if (key === 'all')
+        if (key === 'all' || key === 'game')
             return zoomB.constrain()(
                 d3.zoomIdentity.translate(-projection([GLOBAL_LEFT_LON, 0])[0], H - projection([0, VIEW_S])[1]),
                 [
