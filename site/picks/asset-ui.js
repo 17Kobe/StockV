@@ -11,7 +11,7 @@ import * as AK from './asset-keypad.js';
 import { esc, t, tn, logoSvg, isDark } from './util.js';
 import { useCss, actionSheet } from './views/shell.js';
 
-useCss('../assets.css?v=20261209a');
+useCss('../assets.css?v=20261209b');
 
 const money = (n) => `$ ${Math.round(Number(n) || 0).toLocaleString('zh-TW')}`;
 const ICON = {
