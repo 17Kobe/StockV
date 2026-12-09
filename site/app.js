@@ -6994,6 +6994,9 @@
     function animateTo(tr, animate) {
         const id = ++flyId,
             map = $('#map');
+        // 目標視角和目前幾乎相同（例如冒險切到全球市場）就不用飛：飛行動畫會把卡片淡出、等 900ms 才淡入，反而像卡住
+        const t0 = d3.zoomTransform(svg.node());
+        if (animate && Math.abs(t0.k - tr.k) < 1e-3 * tr.k && Math.abs(t0.x - tr.x) < 1 && Math.abs(t0.y - tr.y) < 1) animate = false;
         if (animate && state.anim) {
             state.flying = true;
             map.classList.add('flying');
