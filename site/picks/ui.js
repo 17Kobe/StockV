@@ -318,7 +318,7 @@ function setTab(tab) {
     else LS.set('picksTab', tab);
     render();
 }
-// 手機：在右上角篩選區（主分頁 + 子篩選 + 檢視按鈕，不含左邊摘要卡）左右滑動切換主分頁：左滑 = 下一個、右滑 = 上一個（順序同按鈕排列）
+// 手機：在整個頂部區域（左邊摘要卡 + 主分頁 + 子篩選 + 檢視按鈕；搜尋框除外）左右滑動切換主分頁：左滑 = 下一個、右滑 = 上一個（順序同按鈕排列）
 // 電腦版與滑鼠不處理（按鈕就在旁邊）；要搭配 CSS 的 touch-action:pan-y，不然瀏覽器會把橫向滑動吃掉
 function initTabSwipe() {
     const MIN_DX = 40;
@@ -328,7 +328,7 @@ function initTabSwipe() {
     top.addEventListener('pointerdown', (e) => {
         sw = null;
         if (desktop.matches || e.pointerType === 'mouse' || !e.isPrimary) return;
-        if (e.target.closest('.pk-sum, .pk-search')) return;
+        if (e.target.closest('.pk-search')) return;
         sw = { id: e.pointerId, x0: e.clientX, y0: e.clientY };
     });
     top.addEventListener('pointerup', (e) => {
