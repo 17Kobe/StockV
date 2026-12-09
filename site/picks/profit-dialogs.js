@@ -104,8 +104,9 @@ async function drawHBar(canvas, items, chg) {
     const grid = dark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)';
     const ctx = canvas.getContext('2d');
     ctx.save();
-    ctx.font = '600 11px sans-serif';
-    const yW = Math.max(56, Math.ceil(Math.max(...items.map((s) => ctx.measureText(tn(s.name)).width))) + 8);
+    const yFont = window.matchMedia('(min-width:1000px)').matches ? 14 : 11; // 電腦版（dialog 的 wide 版面）Y 軸股名放大
+    ctx.font = `600 ${yFont}px sans-serif`;
+    const yW =Math.max(56, Math.ceil(Math.max(...items.map((s) => ctx.measureText(tn(s.name)).width))) + 8);
     ctx.font = '600 13px sans-serif';
     const maxPos = Math.max(0, ...items.map(chg));
     ctx.restore();
@@ -171,7 +172,7 @@ async function drawHBar(canvas, items, chg) {
                         },
                     },
                 },
-                y: { grid: { display: false }, ticks: { color: tick, font: { size: 11 } }, afterFit: (a) => (a.width = yW) },
+                y: { grid: { display: false }, ticks: { color: tick, font: { size: yFont } }, afterFit: (a) => (a.width = yW) },
             },
             plugins: { legend: { display: false }, datalabels: { display: false }, tooltip: { callbacks: { label: (c) => deltaLabel(c.raw) } } },
         },

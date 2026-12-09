@@ -407,6 +407,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 /* 小角色（海洋生物、船、人物）：陸上用柔和影子，海上用白色水波 */
 .cr .shadow{fill:url(#softShadow);opacity:.45;transform-box:fill-box;transform-origin:center}
 .cr .wake{fill:url(#softWake);transform-box:fill-box;transform-origin:center}
+.cr .hullsh{fill:url(#softShadowSea);opacity:.68;transform-box:fill-box;transform-origin:center}
 /* 小人找不到國家附近的空位時，用虛線連回國家的位置（和主題卡片的引線同一個風格） */
 .folk-lead{pointer-events:none}
 .folk-lead line{stroke:var(--gold-l);stroke-width:1.2;stroke-opacity:.85;stroke-dasharray:3 3}

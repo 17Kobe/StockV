@@ -372,4 +372,26 @@
   .rec-l{max-height:var(--pf-colh);overflow:auto;padding-right:4px}
   .rec-list-scroll{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}
   .rec-body .rec-kd-formula{margin-top:0}
+  /* 電腦版推薦清單字級放大（手機維持原樣） */
+  .rec-body{grid-template-columns:minmax(0,1fr) 300px}
+  .rec-card{gap:12px;padding:7px 3px}
+  .rec-rank-badge{width:32px;height:32px;font-size:15px}
+  .rec-main{gap:7px}
+  .rec-name-chip{font-size:18px;padding:5px 12px;gap:8px}
+  .rec-logo{width:26px;height:26px}
+  .rec-drop-tag{font-size:12px;padding:2px 8px}
+  .rec-long-prices{font-size:14px}
+  .rec-formula-detail{font-size:13px}
+  .rec-k-label,.rec-k-value{font-size:13px}
+  .rec-k-track{height:6px}
+  .rec-score-col{min-width:44px}
+  .rec-score-col:has(.rec-upside-num){min-width:78px}
+  .rec-score-num{font-size:26px}
+  .rec-upside-num{font-size:20px}
+  .rec-score-label{font-size:13px}
+  .rec-kd-formula{padding:14px 16px}
+  .rec-kd-formula-title{font-size:18px}
+  .rec-kd-formula-body{font-size:14px}
+  .formula-note{font-size:12px}
+  .formula-remark{font-size:13px}
 }

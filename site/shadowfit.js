@@ -20,6 +20,7 @@
     const BAKED_MIN = 24; // 影子像素至少幾個才算「圖有畫影子」（N=96 時約 0.4% 的畫布），太少可能只是煙、陰影細節
     const BAND_MIN = 4,
         BAND_FRAC = 0.1; // 量腳印寬度：取實心內容最底下的 10% 高度（至少 4 列），單腳著地的馬、跳躍中的袋鼠才不會只量到一個蹄
+    const HULL_FRAC = 0.3; // 船：取實心內容最底下的 30% 高度當船身（桅杆、帆在上面，不算）
     const MIN_ROW_PX = 2; // 一列至少幾個實心像素才算內容（過濾散落的星點、鳥）
     // 向量圖底部很寬（≥ 圖寬的 45%）→ 那是一整個場景（島、水池、山脈、長城、街區），不是站在地上的單一個體：
     // 一顆置中的橢圓怎麼放都對不上，場景自己有地面與樹影，所以不疊橢圓。點陣圖的動物（大象、犀牛）腳印本來就寬，不受這條限制
@@ -72,6 +73,37 @@
                     xmax = Math.max(xmax, x);
                 }
         const fw = (xmax - xmin + 1) / n;
+        // 船身（最底下 30%）的位置、長短軸與傾斜角：用實心像素的二階矩擬合出一個橢圓（等角視角的船身常常是斜的）
+        let hn = 0,
+            hx = 0,
+            hy = 0,
+            hxx = 0,
+            hyy = 0,
+            hxy = 0;
+        for (let y = Math.max(yt, yb - Math.round((yb - yt + 1) * HULL_FRAC) + 1); y <= yb; y++)
+            for (let x = 0; x < n; x++)
+                if (px[(y * n + x) * 4 + 3] >= A_SOLID) {
+                    hn++;
+                    hx += x;
+                    hy += y;
+                    hxx += x * x;
+                    hyy += y * y;
+                    hxy += x * y;
+                }
+        const mx = hx / hn,
+            my = hy / hn,
+            vxx = hxx / hn - mx * mx,
+            vyy = hyy / hn - my * my,
+            vxy = hxy / hn - mx * my,
+            half = (vxx + vyy) / 2,
+            dev = Math.sqrt(((vxx - vyy) / 2) ** 2 + vxy * vxy);
+        const hull = {
+            x: (mx + 0.5) / n,
+            y: (my + 0.5) / n,
+            a: (2 * Math.sqrt(half + dev)) / n, // 半長軸（占圖寬的比例）
+            b: (2 * Math.sqrt(Math.max(0, half - dev))) / n, // 半短軸
+            ang: (0.5 * Math.atan2(2 * vxy, vxx - vyy) * 180) / Math.PI, // 長軸與水平的夾角（度，順時針為正，同 SVG rotate）
+        };
         // 底部 1/4 高度內，實心像素最左到最右的寬度
         let lmin = n,
             lmax = -1;
@@ -89,6 +121,7 @@
             cx: (xmin + xmax + 1) / 2 / n,
             fw,
             fwLow,
+            hull,
         };
     }
 
@@ -164,5 +197,20 @@
         };
     }
 
-    window.ShadowFit = { get, ellipse, analyze, measure };
+    // 船在水面上的影子：貼著船身，長軸順著船身的斜度，往右下偏一點（光從左上來）。
+    // 回傳 { cx, cy, rx, ry, ang }：橢圓以 (cx, cy) 為中心、長軸轉 ang 度；船被水平翻面（dir = -1）時要鏡射：x 與角度取負號
+    function hullEllipse(f, z, dir) {
+        const h = f.hull,
+            rx = Math.max(0.12, h.a * 1.15) * z,
+            ry = Math.max(h.b * 1.1, rx / z * 0.3) * z;
+        return {
+            cx: ((h.x - 0.5) * z + z * 0.03) * dir,
+            cy: -(1 - h.y) * z + ry * 0.45 + z * 0.015,
+            rx,
+            ry,
+            ang: h.ang * dir,
+        };
+    }
+
+    window.ShadowFit = { get, ellipse, hullEllipse, analyze, measure };
 })();

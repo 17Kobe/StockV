@@ -95,7 +95,7 @@ export function recommendDialog(rows, mode, onPick) {
             body.addEventListener('keydown', (e) => (e.key === 'Enter' || e.key === ' ') && e.target.closest('[data-rid]') && (e.preventDefault(), pick(e)));
         },
         '',
-        list.length > 1 ? 1180 : 680,
+        list.length > 1 ? 1320 : 680,
     );
     return api;
 }

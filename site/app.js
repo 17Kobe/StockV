@@ -167,12 +167,11 @@
             iso: 'vehicle',
             sea: true,
             maxDeg: 1.2,
-            noShadow: true,
             axisDeg: 30, // 船身素材本身就畫成斜的（不會轉向、不會翻面），只能沿著這條線前後移動，尾流方向才會跟船身一致
         },
-        { src: 'critters/tatara-yami.svg', lon: -146, lat: 14, mode: 'boat', face: 'F', iso: 'vehicle', sea: true, noShadow: true, axisDeg: 30 },
-        { src: 'critters/tatara-yami.svg', lon: 163, lat: 7, mode: 'boat', face: 'F', iso: 'vehicle', sea: true, noShadow: true, axisDeg: 30 },
-        { src: 'critters/tatara-yami.svg', lon: 56, lat: -14, mode: 'boat', face: 'F', iso: 'vehicle', sea: true, noShadow: true, axisDeg: 30 },
+        { src: 'critters/tatara-yami.svg', lon: -146, lat: 14, mode: 'boat', face: 'F', iso: 'vehicle', sea: true, axisDeg: 30 },
+        { src: 'critters/tatara-yami.svg', lon: 163, lat: 7, mode: 'boat', face: 'F', iso: 'vehicle', sea: true, axisDeg: 30 },
+        { src: 'critters/tatara-yami.svg', lon: 56, lat: -14, mode: 'boat', face: 'F', iso: 'vehicle', sea: true, axisDeg: 30 },
         // 日本黑船（1853 年培里艦隊開進浦賀、逼日本開國）
         { src: 'critters/black-ship.svg', lon: 146, lat: 30, mode: 'boat', face: 'F', iso: 'vehicle', sea: true, maxDeg: 1 }, // 原座標跟東京鐵塔、迪士尼太近（全球視角互相遮擋，一直沒顯示），拉遠到太平洋上
         // 大航海時代的船隊：馬尼拉大帆船（太平洋）、鄭和寶船（印度洋）
@@ -186,7 +185,7 @@
         { src: 'critters/dhow.svg', lon: 64, lat: 22, mode: 'boat', face: 'F', iso: 'vehicle', sea: true },
         { src: 'critters/yacht-vendee.svg', lon: 40, lat: -47, mode: 'race', face: 'R', iso: 'vehicle', sea: true },
         // 北大西洋：鐵達尼號沉了一半（1912 年撞冰山的海域）
-        { src: 'critters/titanic.svg', lon: -49.9, lat: 41.7, mode: 'still', face: 'F', iso: 'vehicle', isoK: 1.6, sea: true, deco: true }, // isoK 從 1.3 再調到 1.6 放大
+        { src: 'critters/titanic.svg', lon: -49.9, lat: 41.7, mode: 'still', face: 'F', iso: 'vehicle', isoK: 1.6, sea: true, deco: true, noShadow: true }, // isoK 從 1.3 再調到 1.6 放大
         // 哥斯大黎加外海的海龜
         { src: 'critters/sea-turtle.svg', lon: -86.8, lat: 8.8, mode: 'turtle', iso: 'small', sea: true, deco: true },
         // 傳說生物：水怪週期性浮出水面（emerge）、幽靈船半透明漂移（ghost）
@@ -3755,6 +3754,7 @@
             rg.append('stop').attr('offset', '100%').attr('stop-color', col).attr('stop-opacity', 0);
         };
         soft('softShadow', '#0f1a08');
+        soft('softShadowSea', '#010811'); // 船在水面上的影子：偏藍的深色，疊在海面上才自然
         soft('softWake', '#e8f6ff');
         // 旗幟底色（深藍漸層）
         const grad = (id, a, b) => {
@@ -4463,6 +4463,8 @@
 
     /* ---------- 小角色：海洋生物、船、各地人物 ---------- */
     const critters = [];
+    // 海上的船：影子貼著船身、順著船身的斜度，隨船移動與翻面（見 stepCritters、layoutCritters 的 hull 處理）
+    const isBoat = (d) => !!d.sea && d.iso === 'vehicle' && !d.folk && !d.noShadow;
     const faceDir = (c, dx) => (c.face === 'F' ? 1 : dx > 0 === (c.face === 'L') ? -1 : 1);
     const folkLeads = new Map(); // 小人找不到國家附近的空位時，用虛線連回國家的位置
     function buildCritters() {
@@ -4480,7 +4482,9 @@
                 ? g.append('image').attr('preserveAspectRatio', 'none').attr('href', 'assets/' + d.rail.src).style('pointer-events', 'none')
                 : null;
             const wk = g.append('g');
-            const shadow = wk.append('ellipse').attr('class', d.sea ? 'wake' : 'shadow');
+            // 船（海上的交通工具）畫在水面上的影子（hullsh）；其它海上生物不畫影子（會有水波）
+            const boat = isBoat(d);
+            const shadow = wk.append('ellipse').attr('class', boat ? 'hullsh' : d.sea ? 'wake' : 'shadow');
             const body = wk.append('g');
             let img,
                 poses = null;
@@ -4516,6 +4520,7 @@
                 wk: wk.node(),
                 body: body.node(),
                 shadow: shadow.node(),
+                boat,
                 img: img.node(),
                 rail: rail && rail.node(),
                 // 非原住民小人才有外部 SVG 參照：收起來（畫面外 / 被擋住）時連 href 一起拔掉，
@@ -4987,9 +4992,19 @@
                 c.seaAmp = wake;
             }
             const lift = Math.max(0, Math.min(1, -hop / (R * 0.35)));
-            c.shadow.setAttribute('transform', `scale(${(1 - lift * 0.4).toFixed(3)})`);
-            // 海上生物：船是斜俯視、常常多艘共用一個 shadow，固定橢圓怎麼擺都對不齊，直接關掉只留 WebGL 水波
-            c.shadow.style.opacity = c.d.noShadow || c.d.sea || c.shadow._off ? '0' : (0.45 * (1 - lift * 0.5) * op).toFixed(2);
+            if (c.boat) {
+                // 船的影子：橢圓中心在原點，位置、傾斜角隨船面向（c.dir）鏡射，船浮起時縮小變淡
+                const h = c.hull;
+                c.shadow.setAttribute(
+                    'transform',
+                    h ? `translate(${(h.cx * c.dir).toFixed(2)},${h.cy.toFixed(2)}) rotate(${(h.ang * c.dir).toFixed(1)}) scale(${(1 - lift * 0.4).toFixed(3)})` : '',
+                );
+                c.shadow.style.opacity = h ? (0.68 * (1 - lift * 0.5) * op).toFixed(2) : '0';
+            } else {
+                c.shadow.setAttribute('transform', `scale(${(1 - lift * 0.4).toFixed(3)})`);
+                // 其它海上生物（鯨魚、海豚…）不畫影子，只留 WebGL 水波
+                c.shadow.style.opacity = c.d.noShadow || c.d.sea || c.shadow._off ? '0' : (0.45 * (1 - lift * 0.5) * op).toFixed(2);
+            }
             c.body.style.opacity = op.toFixed(2);
             // 夜間暗化：依晨昏線壓低亮度（海上生物依浮沉位置估算當前經緯）
             {
@@ -9477,7 +9492,17 @@
                 setQ(c.rail, 'height', vh * k);
             }
             // 海上生物的白色水波影子（softWake）只貼在船身正下方一小塊，不蓋過 WebGL 的水波；陸上陰影維持原本比例
-            if (c.d.sea || !c.href) {
+            if (c.boat) {
+                // 船：橢圓的位置與傾斜角每幀依面向（c.dir）決定，這裡只存「面向右」時的幾何與大小
+                const fit = ShadowFit.get(c.href, scheduleLayout);
+                if (fit) {
+                    const e = ShadowFit.hullEllipse(fit, z, 1);
+                    // 素材本身畫死斜角的船（d.axisDeg，例如達悟族拼板舟）只沿那條線走，影子也照那個角度
+                    c.hull = { cx: e.cx, cy: e.cy, ang: c.d.axisDeg ?? e.ang };
+                    setQ(c.shadow, 'rx', e.rx.toFixed(2));
+                    setQ(c.shadow, 'ry', e.ry.toFixed(2));
+                } else c.hull = null; // 還在分析（undefined）或分析失敗（null）：先不畫
+            } else if (c.d.sea || !c.href) {
                 // 海上的影子不畫（opacity 0，見 stepCritters）；原住民小人沒有圖檔可分析，沿用固定橢圓
                 setQ(c.shadow, 'rx', z * (c.d.sea ? 0.22 : 0.36));
                 setQ(c.shadow, 'ry', z * (c.d.sea ? 0.06 : 0.1));
