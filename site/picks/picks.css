@@ -488,6 +488,8 @@
   #picks .pk-tools [data-act="reload"]{display:none}
   /* 頂部區域（摘要卡 + 篩選區）左右滑動切換主分頁（ui.js initTabSwipe）：只留垂直方向給瀏覽器，橫向交給程式處理 */
   .pk-sum,.pk-tabs,.pk-sub,.pk-tools{touch-action:pan-y}
+  /* 頂部區域整塊（含按鈕下方、右側的空白處）都接收觸控，空白處滑動也能切換分頁（原本空白處會穿透到背景地圖變成拖地圖）；電腦版不受影響 */
+  .pk-top{pointer-events:auto;touch-action:pan-y}
   .pk-sum{padding:6px 10px;gap:2px 8px;grid-template-columns:auto minmax(0,1fr)}
   .pk-sum .sl,.pk-sum .sr{font-size:13px}
   /* 第一列（標籤 + 右側小標籤）整體往上提 --sum-row1-up，各分頁共用同一個位置；要調高低只改這個變數 */
