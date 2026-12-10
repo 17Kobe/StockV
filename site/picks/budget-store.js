@@ -1,16 +1,17 @@
 // 預算的資料（移植 iKDx budget-store.js）：
 //  - 預算清單：{ id, name, amount, category, dayOfMonth, startMonth, endMonth, date（MM-DD）, multiplier, order }
 //    category：fixedIncome 週期性收入 / oneTimeIncome 一次性收入 / fixedExpense 週期性支出 / oneTimeExpense 一次性支出
-//  - 月薪基準 salary：收入項目設了倍數（multiplier）時，金額 = 月薪 × 倍數，月薪一改就跟著重算
-// 存在 stockv-picks 的 meta store（key：budget / budgetSalary），不用升級 IndexedDB 版本。
+//  - 月薪列（id = SALARY_ID）：永遠存在的週期性收入，不能刪除 / 改名 / 換類型 / 設倍數，只能改金額與每月幾日發。
+//    收入項目設了倍數（multiplier）時，金額 = 月薪列的金額 × 倍數，月薪列一改就跟著重算
+// 存在 stockv-picks 的 meta store（key：budget；budgetSalary 是舊版獨立的月薪基準，init 時一次性併入月薪列），不用升級 IndexedDB 版本。
 import { getFromDb, putToDb } from './libs/idb-lib.js';
 import { t } from './util.js';
 
 export const CAT = { FI: 'fixedIncome', FE: 'fixedExpense', OI: 'oneTimeIncome', OE: 'oneTimeExpense' };
 const KEY = { list: 'budget', salary: 'budgetSalary' };
+export const SALARY_ID = 'default::fixed_income_salary';
 
 let items = [];
-let salary = 0;
 let loaded = null;
 const listeners = new Set();
 
@@ -22,13 +23,22 @@ const pad = (n) => String(n).padStart(2, '0');
 
 export const isIncome = (it) => it.category === CAT.FI || it.category === CAT.OI;
 export const isOneTime = (it) => it.category === CAT.OI || it.category === CAT.OE;
+export const isSalary = (it) => it.id === SALARY_ID;
+const salaryItem = (amount) => ({ id: SALARY_ID, name: t('月薪'), amount, category: CAT.FI, dayOfMonth: 5, startMonth: '', endMonth: '', date: '', order: 0 });
 
 export function init() {
     if (loaded) return loaded;
     loaded = (async () => {
         const [l, s] = await Promise.all([KEY.list, KEY.salary].map((k) => getFromDb('meta', k).catch(() => null)));
         items = Array.isArray(l?.list) ? l.list : [];
-        salary = Number(s?.value) || 0;
+        // 月薪列一定要有；舊版獨立的月薪基準（>0）一次性併入月薪列後歸零，倍數項目當時就是用它算的，金額不變
+        const legacy = Number(s?.value) || 0;
+        const row = get(SALARY_ID);
+        if (!row) items.push(salaryItem(legacy));
+        else if (legacy > 0) row.amount = legacy;
+        if (!row || legacy > 0) {
+            await Promise.all([flush(), putToDb('meta', { key: KEY.salary, value: 0 }).catch((e) => console.error('[budget] 舊月薪基準歸零失敗', e))]);
+        }
         emit();
     })();
     return loaded;
@@ -38,7 +48,8 @@ export function init() {
 export const incomeList = () => items.filter(isIncome).sort(byOrder);
 export const expenseList = () => items.filter((x) => !isIncome(x)).sort(byOrder);
 export const get = (id) => items.find((x) => String(x.id) === String(id));
-export const getSalary = () => salary;
+/** 月薪 = 月薪列的金額（倍數項目的計算基準） */
+export const getSalary = () => Number(get(SALARY_ID)?.amount) || 0;
 
 /** 週期性項目在 fromMonth ~ 12 月之間有幾個月落在 [startMonth, endMonth]（YYYY-MM）內 */
 function monthsIn(it, year, fromMonth) {
@@ -99,7 +110,6 @@ export function flush() {
     saveT = 0;
     return putToDb('meta', { key: KEY.list, list: clone(items) }).catch((e) => console.error('[budget] 存檔失敗', e));
 }
-const saveSalary = () => putToDb('meta', { key: KEY.salary, value: salary }).catch((e) => console.error('[budget] 月薪存檔失敗', e));
 addEventListener('pagehide', () => saveT && flush());
 document.addEventListener('visibilitychange', () => document.hidden && saveT && flush());
 
@@ -123,16 +133,28 @@ export function add(income) {
     save();
     return item;
 }
+/** 有倍數的項目金額 = 月薪 × 倍數 */
+function recalcMultiples() {
+    const s = getSalary();
+    for (const it of items) if (it.multiplier > 0) it.amount = Math.round(s * it.multiplier);
+}
 export function update(id, patch) {
     const it = get(id);
     if (!it) return;
     if (!Object.keys(patch).some((k) => patch[k] !== it[k])) return;
+    if (isSalary(it)) {
+        const bad = ['name', 'category'].filter((k) => k in patch && patch[k] !== it[k]);
+        if (bad.length || patch.multiplier > 0) throw new Error(`update: 月薪列只能修改金額與每月幾日發（收到不允許的修改：${bad.join(', ') || 'multiplier'}）`);
+    }
+    const amountChanged = isSalary(it) && 'amount' in patch && patch.amount !== it.amount;
     Object.assign(it, patch);
+    if (amountChanged) recalcMultiples();
     save();
 }
 export function remove(id) {
     const i = items.findIndex((x) => String(x.id) === String(id));
     if (i < 0) return;
+    if (isSalary(items[i])) throw new Error('remove: 月薪列不能刪除（只能修改金額與每月幾日發）');
     items.splice(i, 1);
     save();
 }
@@ -144,14 +166,6 @@ export function reorder(ids) {
     });
     save();
 }
-/** 設定月薪基準：有倍數的項目金額跟著重算 */
-export function setSalary(v) {
-    salary = Math.max(0, Number(v) || 0);
-    for (const it of items) if (it.multiplier > 0) it.amount = Math.round(salary * it.multiplier);
-    saveSalary();
-    save();
-}
-
 /**
  * 用預設預算清單整個取代目前的預算（iKDx loadDefaultBudgetList）
  * @param {{monthlyIncome:number, monthlyExpenses?:any[], oneTimeIncome?:any[], oneTimeExpenses?:any[]}} data default_budget_list_*.json
@@ -164,18 +178,16 @@ export async function loadDefault(data) {
     const md = (x) => `${pad(x.month || 1)}-${pad(x.day || 1)}`;
     let order = 1000;
     const mk = (x) => ({ dayOfMonth: 0, startMonth: '', endMonth: '', date: '', order: (order += 1000), ...x });
-    const list = [];
-    if (base) list.push(mk({ id: 'default::fixed_income_salary', name: t('月薪'), amount: base, category: CAT.FI, dayOfMonth: 5 }));
+    const list = [salaryItem(base)];
     (data.oneTimeIncome || []).forEach((x, i) =>
         list.push(mk({ id: x.id || `bd_oi${i}`, name: x.name, multiplier: x.multiplier || 0, amount: Math.round(base * (x.multiplier || 0)), category: CAT.OI, date: md(x) })),
     );
     (data.monthlyExpenses || []).forEach((x, i) => list.push(mk({ id: x.id || `bd_fe${i}`, name: x.name, amount: x.amount || 0, category: CAT.FE, dayOfMonth: 5 })));
     (data.oneTimeExpenses || []).forEach((x, i) => list.push(mk({ id: x.id || `bd_oe${i}`, name: x.name, amount: x.amount || 0, category: CAT.OE, date: md(x) })));
     items = list;
-    salary = base;
     clearTimeout(saveT);
     saveT = 0;
-    await Promise.all([putToDb('meta', { key: KEY.list, list: clone(items) }), saveSalary()]);
+    await putToDb('meta', { key: KEY.list, list: clone(items) });
     emit();
     return items.length;
 }

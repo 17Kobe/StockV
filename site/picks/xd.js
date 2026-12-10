@@ -82,7 +82,7 @@ const ITEMS = [
     {
         icon: 'budget1',
         title: '載入預設預算清單',
-        message: '這將會清除您目前的預算清單與月薪基準，並載入預設預算清單。確定要繼續嗎？',
+        message: '這將會清除您目前的預算清單，並載入預設預算清單。確定要繼續嗎？',
         run: async () => t('已載入 {n} 筆預設預算', { n: await B.loadDefault(await fetchJson('./default_budget_list_1.json')) }),
     },
 ];

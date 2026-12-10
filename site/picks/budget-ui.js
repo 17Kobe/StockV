@@ -1,6 +1,7 @@
 // 資產負債圖層的「預算」分頁（移植 iKDx Budget.vue / BudgetCategoryList.vue / Finance.vue 的年度預算預估明細）。
 // 和資產分頁共用 #picks 與 .as-* 樣式（卡片、金額欄、數字鍵盤 asset-keypad.js、右滑動作），差異在 budget.css：
-//  - 手機（同 iKDx）：月薪基準 → 收入預算 → 支出預算，一列一張；右滑露出 類型 / 倍數 / 刪除；長按拖曳排序。
+//  - 手機（同 iKDx）：收入預算 → 支出預算，一列一張；右滑露出 類型 / 倍數 / 刪除；長按拖曳排序。
+//    收入預算第一列是固定的「月薪」列：不能刪除 / 改名 / 換類型 / 設倍數，只能改金額與每月幾日發（倍數項目以它為基準）
 //    年度預估放在上方摘要卡（同資產的累計資產），點了開明細
 //  - 電腦：左邊 收入 | 支出 兩欄並排（< 1280 改成上下），右邊直接攤開年度預估明細，不用再點
 import * as B from './budget-store.js';
@@ -9,7 +10,7 @@ import { actionSheet, confirmBox, useCss } from './views/shell.js';
 import { esc, t } from './util.js';
 import * as AK from './asset-keypad.js';
 
-useCss('../budget.css?v=20261210a');
+useCss('../budget.css?v=20261210b');
 
 const fmt = (n) => Math.round(Number(n) || 0).toLocaleString('zh-TW');
 const money = (n) => `$ ${fmt(n)}`;
@@ -22,9 +23,11 @@ const ACT_ICON = {
     del: '<path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6.5 7l1 13h9l1-13"/><path d="M10 11v6M14 11v6"/>',
 };
 const ACT_LABEL = { type: '類型', mult: '倍數', del: '刪除' };
-const acts = (it) => ['type', B.isIncome(it) && 'mult', 'del'].filter(Boolean);
-const iconBtn = (k) =>
-    `<button class="a-${k}" data-bact="${k}" title="${t(ACT_LABEL[k])}" aria-label="${t(ACT_LABEL[k])}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ACT_ICON[k]}</svg></button>`;
+const acts = (it) => (B.isSalary(it) ? ['type'] : ['type', B.isIncome(it) && 'mult', 'del'].filter(Boolean));
+// 月薪列的「類型」只剩選每月幾日發
+const actLabel = (k, it) => t(k === 'type' && B.isSalary(it) ? '發薪日' : ACT_LABEL[k]);
+const iconBtn = (k, it) =>
+    `<button class="a-${k}" data-bact="${k}" title="${actLabel(k, it)}" aria-label="${actLabel(k, it)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ACT_ICON[k]}</svg></button>`;
 
 /** 類型標籤：週期性「每月 5 日」/ 一次性「3/15」（iKDx getSubLabel） */
 function subLabel(it) {
@@ -39,12 +42,12 @@ function cardHtml(it) {
     const text = money(it.amount);
     const mult = it.multiplier > 0 ? `<i class="bg-mx">×${it.multiplier}</i>` : '';
     return `<article class="pk-card as-card bg-card${inc ? '' : ' debt'}" data-id="${esc(it.id)}" style="--as-c:${inc ? COLOR.in : COLOR.out}">
-      <div class="pk-acts as-acts">${acts(it).map((k) => `<button class="a-${k}" data-bact="${k}">${t(ACT_LABEL[k])}</button>`).join('')}</div>
+      <div class="pk-acts as-acts">${acts(it).map((k) => `<button class="a-${k}" data-bact="${k}">${actLabel(k, it)}</button>`).join('')}</div>
       <div class="pk-main as-main">
         <button class="bg-tp ${one ? 'one' : 'per'}" data-bact="type" title="${t(one ? '一次性' : '週期性')}"><span class="ic">${one ? '📌' : '🔄'}</span>${esc(subLabel(it))}</button>
-        <input class="as-nm" value="${esc(it.name || '')}" placeholder="${t('名稱')}" maxlength="20" aria-label="${t('名稱')}">
+        <input class="as-nm" value="${esc(it.name || '')}" placeholder="${t('名稱')}" maxlength="20" aria-label="${t('名稱')}"${B.isSalary(it) ? ' readonly' : ''}>
         <span class="bg-aw">${mult}<input class="as-amt${inc ? '' : ' debt'}" data-aact="amount" value="${esc(text)}" style="--n:${text.length}" inputmode="${AK.isTouch() ? 'none' : 'decimal'}" autocomplete="off" enterkeyhint="done" aria-label="${t(inc ? '收入金額' : '支出金額')}"></span>
-        <span class="as-btns">${acts(it).map(iconBtn).join('')}</span><button class="as-more" data-bact="more" title="${t('更多')}" aria-label="${t('更多')}">⋯</button>
+        <span class="as-btns">${acts(it).map((k) => iconBtn(k, it)).join('')}</span><button class="as-more" data-bact="more" title="${t('更多')}" aria-label="${t('更多')}">⋯</button>
       </div></article>`;
 }
 
@@ -108,8 +111,7 @@ export function render(body) {
     }
     const lists = wrap.querySelector('.bg-lists');
     const st = lists.scrollTop;
-    const sal = B.getSalary();
-    lists.innerHTML = `<div class="bg-sal"><span class="l">💵 ${t('月薪基準')}</span><button data-bact="salary">${sal > 0 ? money(sal) : t('點此設定')}</button></div>${sectionHtml('in', res.all)}${sectionHtml('out', res.all)}`;
+    lists.innerHTML = `${sectionHtml('in', res.all)}${sectionHtml('out', res.all)}`;
     lists.scrollTop = st;
     wrap.querySelector('.bg-det').innerHTML = `<div class="bg-dt">📊 ${t('年度預算預估')}</div>${detailHtml()}`;
     return res;
@@ -133,7 +135,6 @@ export function onClick(e, h) {
     if (!b) return false;
     const act = b.dataset.bact;
     h.closeActs();
-    if (act === 'salary') return salaryDialog(), true;
     if (act === 'addIn' || act === 'addOut') {
         const n = B.add(act === 'addIn');
         if (lastBody) render(lastBody);
@@ -145,14 +146,14 @@ export function onClick(e, h) {
     const it = B.get(b.closest('.bg-card')?.dataset.id);
     if (!it) return true;
     if (act === 'more') {
-        actionSheet(acts(it).map((k) => ({ k, name: t(ACT_LABEL[k]), danger: k === 'del' })), { title: it.name || t('未命名'), cancel: t('取消') }).then((p) => p && run(p.k, it));
+        actionSheet(acts(it).map((k) => ({ k, name: actLabel(k, it), danger: k === 'del' })), { title: it.name || t('未命名'), cancel: t('取消') }).then((p) => p && run(p.k, it));
         return true;
     }
     run(act, it);
     return true;
 }
 function run(act, it) {
-    if (act === 'type') typeSheet(it);
+    if (act === 'type') B.isSalary(it) ? dateDialog(it) : typeSheet(it);
     else if (act === 'mult') multiplierDialog(it);
     else if (act === 'del') removeItem(it);
 }
@@ -183,6 +184,7 @@ async function typeSheet(it) {
 const opts = (n, cur, unit) => Array.from({ length: n }, (_, i) => `<option value="${i + 1}"${i + 1 === cur ? ' selected' : ''}>${i + 1} ${t(unit)}</option>`).join('');
 function dateDialog(it) {
     const one = B.isOneTime(it);
+    const sal = B.isSalary(it); // 月薪列只能選每月幾日，起訖月份不開放
     const now = new Date();
     const [m0, d0] = (it.date || '').split('-').slice(-2).map(Number);
     return open(one ? `📌 ${t('選擇月日')}` : `🔄 ${t('每月幾日')}`, 360, (body, api) => {
@@ -191,9 +193,13 @@ function dateDialog(it) {
               one
                   ? `<div class="bg-sel"><select data-f="m">${opts(12, m0 || now.getMonth() + 1, '月')}</select><select data-f="d">${opts(31, d0 || now.getDate(), '日')}</select></div>`
                   : `<div class="bg-sel"><select data-f="dom">${opts(31, it.dayOfMonth || 1, '日')}</select></div>
-                 <label class="bg-fl">${t('起始月份')}<input type="month" data-f="sm" value="${esc(it.startMonth || '')}"></label>
+                 ${
+                     sal
+                         ? ''
+                         : `<label class="bg-fl">${t('起始月份')}<input type="month" data-f="sm" value="${esc(it.startMonth || '')}"></label>
                  <label class="bg-fl">${t('結束月份')}<input type="month" data-f="em" value="${esc(it.endMonth || '')}"></label>
                  <div class="bg-hint">${t('留空代表不限，年度預估只計入範圍內的月份')}</div>`
+                 }`
           }
           <div class="bg-btns"><button class="c" data-x="0">${t('取消')}</button><button class="ok" data-x="1">${t('確認')}</button></div></div>`;
         const f = (k) => body.querySelector(`[data-f="${k}"]`)?.value;
@@ -202,14 +208,14 @@ function dateDialog(it) {
             if (!x) return;
             if (x.dataset.x === '1') {
                 const pad = (n) => String(n).padStart(2, '0');
-                B.update(it.id, one ? { date: `${pad(f('m'))}-${pad(f('d'))}` } : { dayOfMonth: +f('dom'), startMonth: f('sm') || '', endMonth: f('em') || '' });
+                B.update(it.id, one ? { date: `${pad(f('m'))}-${pad(f('d'))}` } : sal ? { dayOfMonth: +f('dom') } : { dayOfMonth: +f('dom'), startMonth: f('sm') || '', endMonth: f('em') || '' });
             }
             api.close();
         });
     });
 }
 
-/** 數字輸入對話框（月薪基準、月薪倍數共用） */
+/** 數字輸入對話框（月薪倍數） */
 function numberDialog({ title, sub = '', value, placeholder, prefix = '', suffix = '', step, hint = '', preview, onOk }) {
     return open(title, 360, (body, api) => {
         body.innerHTML = `<div class="pf-dbody bg-form">${sub ? `<div class="bg-sub">${esc(sub)}</div>` : ''}
@@ -230,10 +236,6 @@ function numberDialog({ title, sub = '', value, placeholder, prefix = '', suffix
         setTimeout(() => (inp.focus(), inp.select()), 50);
     });
 }
-function salaryDialog() {
-    const s = B.getSalary();
-    numberDialog({ title: `💵 ${t('設定月薪基準')}`, value: s > 0 ? s : '', placeholder: t('請輸入月薪金額'), prefix: '$', step: 1000, onOk: (v) => B.setSalary(v) });
-}
 function multiplierDialog(it) {
     const s = B.getSalary();
     numberDialog({
@@ -244,13 +246,8 @@ function multiplierDialog(it) {
         suffix: t('× 月薪'),
         step: 0.1,
         hint: t('支援小數，例如 0.3、1.6 等；設為 0 可移除倍數連結'),
-        preview: (m) => (m > 0 && s > 0 ? `≈ ${money(s * m)}` : ''),
-        onOk: (m) => {
-            if (m > 0 && s <= 0) {
-                salaryDialog(); // 還沒設月薪：先設月薪
-                return false;
-            }
-            B.update(it.id, m > 0 ? { multiplier: m, amount: Math.round(s * m) } : { multiplier: null });
-        },
+        // 月薪列還是 0 也能設倍數：金額先是 $ 0，月薪列填了金額就自動算
+        preview: (m) => (m > 0 ? (s > 0 ? `≈ ${money(s * m)}` : t('月薪還是 $ 0，填入月薪後會自動計算')) : ''),
+        onOk: (m) => B.update(it.id, m > 0 ? { multiplier: m, amount: Math.round(s * m) } : { multiplier: null }),
     });
 }
