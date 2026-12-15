@@ -53,6 +53,14 @@
 /* 子篩選：比主篩選小一號的分段膠囊，前面的「↳」表示它是上面那個分頁的子項；三個分頁共用（選項由 ui.js 的 SUBS 決定） */
 .pk-sub{display:flex;align-items:center;min-width:0;padding:2px 2px 2px 8px;gap:1px;border-radius:999px;background:var(--pk-card);box-shadow:0 2px 6px rgba(0,0,0,.35),0 0 0 1px rgba(0,0,0,.1)}
 .pk-sub::before{content:"↳";flex:none;margin-right:2px;font-size:12px;font-weight:700;color:var(--pk-text-3)}
+/* 訊號回顧鈕（觀察 / 價差 / 股利）：在最右側。和旁邊的卡片 / 列表 / 更新（.chip，選中會變金色實心）有點區別：
+   它是「點了就跳出對話框」的動作鈕，沒有選中狀態，所以只用金色細框 + 金色圖示、淡金底，不會有實心的選中樣子；按下去會縮一下 */
+#picks .pk-sg{position:relative;flex:none;width:34px;height:34px;padding:0;display:grid;place-items:center;border-radius:50%;border:1px solid var(--gold);
+  background:rgba(227,189,92,.16);color:var(--gold-l,#f0c75e);box-shadow:0 2px 5px rgba(0,0,0,.35);transition:transform .08s,background .15s}
+#picks .pk-sg svg{width:18px;height:18px;display:block}
+#picks .pk-sg:hover{background:rgba(227,189,92,.34)}
+#picks .pk-sg:active{transform:scale(.88)}
+#picks .pk-sg[hidden]{display:none}
 #picks .pk-sub button{flex:1 1 0;min-width:0;height:26px;padding:0 4px;border:0;border-radius:999px;background:transparent;color:var(--pk-text);font-weight:700;font-size:12px;white-space:nowrap}
 #picks .pk-sub button:hover{background:var(--pk-card-2)}
 #picks .pk-sub button.on{background:linear-gradient(180deg,#fff0bf 0%,#f0c75e 50%,#c89533 100%);color:var(--ink);box-shadow:inset 0 0 0 1px rgba(255,250,225,.55)}
@@ -681,3 +689,19 @@
 .sd-pred b{font-size:22px;font-weight:800;letter-spacing:.5px}
 .sd-pred.buy b{color:#e23b4e}.sd-pred.sell b{color:#18a058}
 .pk-dlg[data-theme="dark"] .sd-pred.buy b{color:#ff7a88}.pk-dlg[data-theme="dark"] .sd-pred.sell b{color:#4ed98a}
+
+/* 手機：右側三顆（卡片 / 列表 / 訊號）縮成 26px 並收緊間距、「↳」收窄，讓子篩選三個字都放得下 */
+@media (max-width:899px){
+  #picks .pk-sg{width:26px;height:26px}
+  #picks .pk-sg svg{width:16px;height:16px}
+  .pk-top{column-gap:5px}
+  .pk-tools{gap:3px}
+  #picks .pk-tools .chip{width:26px}
+  .pk-sub{padding-left:6px}
+  .pk-sub::before{margin-right:0;font-size:11px}
+  #picks .pk-sub button{padding:0;font-size:11px}
+}
+/* 更窄的手機（360 一類）：子篩選只剩約 80px，再拿掉「↳」才放得下三個字 */
+@media (max-width:379px){
+  .pk-sub::before{display:none}
+}

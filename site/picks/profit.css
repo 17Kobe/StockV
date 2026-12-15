@@ -395,3 +395,34 @@
   .formula-note{font-size:12px}
   .formula-remark{font-size:13px}
 }
+
+/* ================= 訊號回顧（觀察 / 價差：上週 vs 本週的買賣訊號） ================= */
+.sg-body{padding:10px 14px 18px;font-variant-numeric:tabular-nums}
+.sg-sum{display:flex;flex-direction:column;gap:5px;margin-bottom:8px}
+.sg-sl{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;font-size:12px;color:var(--text-secondary,#666)}
+.sg-sl b{font-size:14px;color:var(--text-primary,#333)}
+.sg-sum-last,.sg-sum-now{display:inline-flex;gap:10px}
+.sg-n{font-weight:700;white-space:nowrap}.sg-n b{font-size:13px;margin-left:2px}
+.sg-n.buy{color:#ff2828}.sg-n.sell{color:#00cd1f}.sg-n.pre{color:var(--text-secondary,#666)}
+.dark .sg-n.sell{color:#04ef27}
+.sg-prog{min-height:0;font-size:12px;color:var(--text-secondary,#666)}
+.sg-prog:not(:empty){margin-bottom:6px}
+.sg-hd,.sg-row{display:grid;grid-template-columns:minmax(0,1fr) 88px 88px;gap:6px;align-items:center}
+.sg-hd{padding:5px 2px;font-size:11px;font-weight:700;letter-spacing:.5px;color:#8c6900;border-bottom:1px solid rgba(0,0,0,.1)}
+.dark .sg-hd{color:#ffd700;border-bottom-color:rgba(255,255,255,.12)}
+.sg-hd span:not(:first-child){text-align:center}
+.sg-row{padding:7px 2px;border-bottom:1px solid rgba(0,0,0,.06);cursor:pointer;border-radius:6px}
+.dark .sg-row{border-bottom-color:rgba(255,255,255,.07)}
+.sg-row:hover,.sg-row:focus-visible{background:rgba(127,127,127,.08);outline:0}
+.sg-row:active{background:rgba(127,127,127,.14)}
+.sg-nm{display:flex;align-items:center;gap:8px;min-width:0}
+.sg-logo{flex:none;width:28px;height:28px;border-radius:7px;overflow:hidden;display:grid;place-items:center}
+.sg-logo svg{width:100%;height:100%;display:block}
+.sg-nt{display:flex;flex-direction:column;min-width:0;line-height:1.2}
+.sg-name{font-size:14px;font-weight:700;color:var(--text-primary,#333);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sg-name.us{color:#e0524f}.sg-name.fund{color:#d68a1f}.sg-name.idx{color:#919191}.sg-name.crypto{color:#c9a20a}
+.sg-id{font-size:11px;color:var(--text-tertiary,#999)}
+.sg-c{display:flex;justify-content:center;min-width:0}
+.sg-bd{display:inline-flex;align-items:center;justify-content:center;height:22px;max-width:100%;padding:0 8px;border-radius:7px;box-sizing:border-box;font-size:12px;font-weight:700;line-height:1;white-space:nowrap;box-shadow:0 1px 3px #0003;cursor:pointer}
+.sg-none,.sg-wait{color:#bbb;font-size:13px}
+.sg-note{margin:12px 2px 0;font-size:11px;line-height:1.5;color:var(--text-tertiary,#999)}

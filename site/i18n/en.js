@@ -1539,5 +1539,20 @@ I18n.add('en', {
   "年均": "Avg/yr",
   "週K": "Wk K",
   "回落": "Off high",
-  "近 20 週高點回落": "Drop from 20-week high"
+  "近 20 週高點回落": "Drop from 20-week high",
+  "上週": "Last week",
+  "本週": "This week",
+  "準": "Pre",
+  "上週 / 本週訊號": "Last week / this week signals",
+  "價差列表沒有股票": "No stocks in the Gain list",
+  "價差持股・上週 / 本週訊號": "Held stocks · Last week / this week signals",
+  "觀察清單・上週 / 本週訊號": "Watchlist · Last week / this week signals",
+  "{d} 起（目前）": "From {d} (now)",
+  "計算上週訊號 {n}/{m}": "Calculating last week's signals {n}/{m}",
+  "{n} 檔上週訊號計算失敗：{names}": "Last week's signals failed for {n}: {names}",
+  "上週與本週都沒有買賣訊號": "No buy/sell signals last week or this week",
+  "上週 = 上週最後一個交易日收盤當下的訊號（美股以台灣週六為最後一天）；本週 = 目前的訊號。不含「取消」。點股票看個股詳情，點徽章看觸發條件。": "Last week = the signal at the close of last week's final trading day (US stocks end on Saturday, Taiwan time); this week = the current signal. “Cancelled” signals are excluded. Tap a stock for its details, tap a badge to see what triggered it.",
+  "這是上週最後一個交易日收盤當下的訊號（回推計算），之後可能已經改變；「準」表示當時條件接近成立。": "This is the signal at the close of last week's final trading day (recomputed); it may have changed since. “Pre” means the conditions were close to being met.",
+  "股利列表沒有股票": "No stocks in the Dividend list",
+  "股利持股・上週 / 本週訊號": "Dividend stocks · Last week / this week signals"
 });

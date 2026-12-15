@@ -162,7 +162,8 @@ function pricePredictions(s, reasons, limits) {
     return out;
 }
 
-export function signalDialog(s) {
+/** @param {{lastWeek?:boolean}} [o] lastWeek：這是回推的「上週收盤」訊號（訊號回顧用），說明文字改成不會說「本週」 */
+export function signalDialog(s, o = {}) {
     const b = s.signalBadge;
     const reasons = Array.isArray(s.signalBadgeReason) ? s.signalBadgeReason : [];
     const settings = s.policy?.settings || {};
@@ -176,10 +177,12 @@ export function signalDialog(s) {
     const sure = b && !b.includes('準') && !b.includes('取消');
     const note = !b
         ? ''
-        : sure
+        : o.lastWeek
+          ? t('這是上週最後一個交易日收盤當下的訊號（回推計算），之後可能已經改變；「準」表示當時條件接近成立。')
+          : sure
           ? t('因為是按週線來看，所以就算是買賣訊號，必須是該週最後收盤值（通常為週五）才是確認的買賣訊號，否則訊號會因該週持續異動而重新計算買賣訊號。')
           : t('「準」表示本週尚未收盤、條件可能成立；收盤後才確定。「取消」表示條件已不成立。');
-    openDialog({
+    return openDialog({
         title: head(s),
         cls: 'sd',
         html: `<div class="sd-top ${side}">

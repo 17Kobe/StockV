@@ -96,6 +96,18 @@ function currentRows() {
         .filter(Boolean);
 }
 
+/** 價差「目前」列表裡的股票（有買進記錄，含 0 股）：訊號回顧只看這些 */
+export function diffStocks() {
+    return currentRows().map((r) => store.get(r.id));
+}
+
+/** 股利「全部」列表裡的股票（領過或預期會領股利的），只取還在自選清單裡的 */
+export function divStocks() {
+    return divRows('all')
+        .map((r) => store.get(r.stockId))
+        .filter((s) => s && store.has(s.id));
+}
+
 // 歷史已賣出（含已隱藏的股票）
 function historyRows() {
     const out = [];

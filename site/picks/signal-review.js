@@ -1,0 +1,168 @@
+// 訊號回顧：觀察 / 價差分頁子篩選列最前面的訊號按鈕點開的對話框，一次看「上週」與「本週」哪些股票有買賣訊號（買 / 賣 / 準買 / 準賣…）。
+//  - 本週 = 目前的即時訊號（stock.signalBadge，卡片上看到的那個）
+//  - 上週 = 上週最後一個交易日收盤當下的訊號：交給 calc-weekly-policy-worker 的 calcSignalAsOf，
+//    把日線與週線指標切到上週日為止再算一次（美股的週五收盤記在台灣週六，仍落在同一週，所以週一～週日整週算）
+//  - 「取消」不算訊號（同 iKDx 今日訊號對話框）
+import * as store from './store.js';
+import { open } from './profit-dialogs.js';
+import { useCss } from './views/shell.js';
+import { esc, t, tn, logoSvg, nameClass, signalClass, signalText, signalAnim } from './util.js';
+
+useCss('../profit.css');
+
+const pad2 = (n) => String(n).padStart(2, '0');
+const ymd8 = (d) => `${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}`;
+const md = (d) => `${pad2(d.getMonth() + 1)}/${pad2(d.getDate())}`;
+
+/** 本週一、上週一、上週日（本機日期；週一～週日為一週） */
+export function weekRanges(now = new Date()) {
+    const day = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const thisStart = new Date(day);
+    thisStart.setDate(day.getDate() - ((day.getDay() + 6) % 7));
+    const lastStart = new Date(thisStart);
+    lastStart.setDate(thisStart.getDate() - 7);
+    const lastEnd = new Date(thisStart);
+    lastEnd.setDate(thisStart.getDate() - 1);
+    return { thisStart, lastStart, lastEnd };
+}
+
+export const isSignal = (b) => !!b && !b.includes('取消');
+// 確定訊號（買 / 賣 / 小買 / 大賣…）= 1，準訊號 = 2，沒有 = 9（排序用）
+const rank = (b) => (!isSignal(b) ? 9 : b.startsWith('準') ? 2 : 1);
+const kind = (b) => (b.startsWith('準') ? 'pre' : b.includes('買') ? 'buy' : 'sell');
+
+// 上週的訊號算完就不會變（除非策略改了或資料補齊），同一次開啟網頁內不重算；key 帶策略內容，改策略自然換新的
+const memo = new Map();
+function lastWeekSignal(s, { weekStart, weekEnd }) {
+    const settings = s.policy.settings;
+    const key = `${s.id}|${weekEnd}|${JSON.stringify(settings)}`;
+    let p = memo.get(key);
+    if (!p) {
+        p = store.runTask(
+            'policy',
+            'calcSignalAsOf',
+            { stockId: s.id, policySettings: JSON.parse(JSON.stringify(settings)), weekStart, weekEnd },
+            120000,
+        );
+        memo.set(key, p);
+        // 失敗、或那一週沒有資料（之後更新股價可能補齊）都不留著，下次開啟再算；錯誤仍由呼叫端的 await 處理
+        p.then((r) => !r.hasData && memo.delete(key)).catch(() => memo.delete(key));
+    }
+    return p;
+}
+
+function badgeHtml(b, which) {
+    if (!isSignal(b)) return '<span class="sg-none">—</span>';
+    const a = signalAnim(b);
+    return `<span class="sg-bd ${signalClass(b)}" data-sgb="${which}" role="button" tabindex="0">${a.icon ? `<i class="sig-ico">${a.icon}</i>` : ''}${esc(signalText(b))}</span>`;
+}
+
+function countsHtml(badges) {
+    const n = { buy: 0, sell: 0, pre: 0 };
+    badges.filter(isSignal).forEach((b) => n[kind(b)]++);
+    return `<span class="sg-n buy">${t('買')} <b>${n.buy}</b></span><span class="sg-n sell">${t('賣')} <b>${n.sell}</b></span><span class="sg-n pre">${t('準')} <b>${n.pre}</b></span>`;
+}
+
+/**
+ * @param {object} o
+ * @param {string} o.title 對話框標題
+ * @param {object[]} o.stocks 要看的股票（store 裡的 stock 物件）
+ * @param {(s:object) => void} o.onPick 點股票列（開個股詳情）
+ * @param {(s:object, badge:string, reasons:string[], isLastWeek:boolean) => void} o.onBadge 點訊號徽章（看觸發條件）
+ */
+export function signalReviewDialog({ title, stocks, onPick, onBadge }) {
+    const wk = weekRanges();
+    const range = { weekStart: ymd8(wk.lastStart), weekEnd: ymd8(wk.lastEnd) };
+    // 沒有策略設定的股票（例如匯率）不會有訊號，也無從回推
+    const items = stocks
+        .filter((s) => s?.policy?.settings)
+        .map((s) => ({ s, now: s.signalBadge || null, nowReasons: s.signalBadgeReason || [], last: undefined, lastReasons: [], lastErr: null }));
+    const byId = new Map(items.map((it) => [it.s.id, it]));
+    const total = items.length;
+    let done = 0;
+    let api = null;
+
+    const draw = () => {
+        if (!api?.el.isConnected) return;
+        const shown = items
+            .filter((it) => isSignal(it.now) || isSignal(it.last))
+            .sort((a, b) => Math.min(rank(a.now), rank(a.last)) - Math.min(rank(b.now), rank(b.last)) || rank(a.now) - rank(b.now) || (a.s.order || 0) - (b.s.order || 0));
+        const failed = items.filter((it) => it.lastErr);
+        const pending = done < total;
+        const row = (it) => {
+            const lastCell = it.last === undefined ? '<span class="sg-wait">…</span>' : badgeHtml(it.last, 'last');
+            return `<div class="sg-row" data-id="${esc(it.s.id)}" role="button" tabindex="0">
+              <div class="sg-nm"><span class="sg-logo">${logoSvg(it.s.id, it.s.type, tn(it.s.name || '').slice(0, 2))}</span>
+                <span class="sg-nt"><span class="sg-name ${nameClass(it.s.type)}">${esc(tn(it.s.name || it.s.id))}</span><span class="sg-id">${esc(it.s.id)}</span></span></div>
+              <div class="sg-c">${lastCell}</div><div class="sg-c">${badgeHtml(it.now, 'now')}</div></div>`;
+        };
+        const body = api.body.querySelector('.sg-body');
+        body.querySelector('.sg-sum-last').innerHTML = countsHtml(items.map((it) => it.last));
+        body.querySelector('.sg-sum-now').innerHTML = countsHtml(items.map((it) => it.now));
+        body.querySelector('.sg-prog').innerHTML = pending
+            ? `⏳ ${esc(t('計算上週訊號 {n}/{m}', { n: done, m: total }))}`
+            : failed.length
+              ? `⚠️ ${esc(t('{n} 檔上週訊號計算失敗：{names}', { n: failed.length, names: failed.map((it) => tn(it.s.name || it.s.id)).join('、') }))}`
+              : '';
+        body.querySelector('.sg-list').innerHTML = shown.length
+            ? shown.map(row).join('')
+            : pending
+              ? ''
+              : `<div class="pf-nodata">${esc(t('上週與本週都沒有買賣訊號'))}</div>`;
+    };
+
+    api = open(
+        title,
+        480,
+        (bodyEl, a) => {
+            api = a; // open() 回傳之前 render 就會執行，這裡先接住
+            bodyEl.innerHTML = `<div class="sg-body">
+              <div class="sg-sum">
+                <div class="sg-sl"><b>${esc(t('上週'))}</b><small>${md(wk.lastStart)}–${md(wk.lastEnd)}</small><span class="sg-sum-last"></span></div>
+                <div class="sg-sl"><b>${esc(t('本週'))}</b><small>${esc(t('{d} 起（目前）', { d: md(wk.thisStart) }))}</small><span class="sg-sum-now"></span></div>
+              </div>
+              <div class="sg-prog" aria-live="polite"></div>
+              <div class="sg-hd"><span>${esc(t('股票'))}</span><span>${esc(t('上週'))}</span><span>${esc(t('本週'))}</span></div>
+              <div class="sg-list"></div>
+              <p class="sg-note">${esc(t('上週 = 上週最後一個交易日收盤當下的訊號（美股以台灣週六為最後一天）；本週 = 目前的訊號。不含「取消」。點股票看個股詳情，點徽章看觸發條件。'))}</p>
+            </div>`;
+            const pick = (e) => {
+                const rowEl = e.target.closest('.sg-row');
+                if (!rowEl) return;
+                const it = byId.get(rowEl.dataset.id);
+                if (!it) return;
+                const bd = e.target.closest('[data-sgb]');
+                if (bd) {
+                    const last = bd.dataset.sgb === 'last';
+                    return onBadge(it.s, last ? it.last : it.now, last ? it.lastReasons : it.nowReasons, last);
+                }
+                api.close();
+                onPick(it.s);
+            };
+            bodyEl.addEventListener('click', pick);
+            bodyEl.addEventListener('keydown', (e) => (e.key === 'Enter' || e.key === ' ') && e.target.closest('.sg-row,[data-sgb]') && (e.preventDefault(), pick(e)));
+            draw();
+        },
+        '',
+        560,
+    );
+
+    // 本週立刻看得到；上週逐支從 worker 回推，回來一支就補一支
+    items.forEach((it) => {
+        lastWeekSignal(it.s, range)
+            .then((r) => {
+                it.last = r.signalBadge;
+                it.lastReasons = r.signalBadgeReason;
+            })
+            .catch((e) => {
+                console.warn('[picks] 上週訊號計算失敗', it.s.id, e);
+                it.last = null;
+                it.lastErr = e.message || String(e);
+            })
+            .finally(() => {
+                done++;
+                draw();
+            });
+    });
+    return api;
+}

@@ -18,6 +18,7 @@ import * as PT from './profit-table.js';
 import * as PC from './profit-charts.js';
 import * as PD from './profit-dialogs.js';
 import { recommendDialog } from './watch-dialog.js';
+import { signalReviewDialog } from './signal-review.js';
 import { useCss } from './views/shell.js';
 import * as A from './asset-store.js';
 import * as AU from './asset-ui.js';
@@ -105,6 +106,8 @@ const ICON = {
     card: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg>',
     list: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>',
     reload: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><polyline points="20 4 20 11 13 11"/></svg>',
+    // 子篩選列最前面的「訊號回顧」：中間一點、左右各兩道電波
+    signal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="1.8" fill="currentColor" stroke="none"/><path d="M8.2 8.2a5.4 5.4 0 0 0 0 7.6M15.8 8.2a5.4 5.4 0 0 1 0 7.6M4.6 4.6a10.5 10.5 0 0 0 0 14.8M19.4 4.6a10.5 10.5 0 0 1 0 14.8"/></svg>',
     // 上方分頁「觀察」：放大鏡看著一段上漲走勢
     tabStock: '<svg viewBox="0 0 24 24"><path d="M15.2 15.2 21 21" stroke="#7a4a1c" stroke-width="4.2" stroke-linecap="round"/><path d="M15.2 15.2 21 21" stroke="#c98a3a" stroke-width="2.2" stroke-linecap="round"/><circle cx="10" cy="10" r="7.3" fill="#e9f6ff" stroke="#f2b632" stroke-width="2.2"/><path d="M5.6 12.6 8.4 9.8 10.6 11.6 14.4 7.4" fill="none" stroke="#e5413a" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 7.2h2.6v2.6" fill="none" stroke="#e5413a" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.2 6.6a5 5 0 0 1 2.6-1.8" stroke="#fff" stroke-width="1.3" stroke-linecap="round" fill="none"/></svg>',
     // 上方分頁「價差」：低點的綠 K 買進、高點的紅 K 賣出，加一支上升箭頭
@@ -147,6 +150,7 @@ function build() {
           <span class="csep" aria-hidden="true"></span>
           <button class="chip gbtn" data-act="reload" aria-label="${t('更新')}" title="${t('更新')}"><span class="ci">${ICON.reload}</span></button>
           <span class="pk-status" aria-live="polite"></span>
+          <button class="pk-sg" data-act="signal" aria-label="${t('上週 / 本週訊號')}" title="${t('上週 / 本週訊號')}">${ICON.signal}</button>
         </div>
       </nav>
       <div class="pk-sum" aria-live="polite"><span class="sl"></span><span class="sr"></span><b class="sv">—</b></div>
@@ -365,6 +369,7 @@ function onChips(e) {
         LS.set('picksView', ui.view);
         return render();
     }
+    if (b.dataset.act === 'signal') return openSignalReview();
     if (b.dataset.act === 'reload') {
         toast(t('更新中…'));
         store.refresh().then(() => toast(t('已更新')));
@@ -395,6 +400,22 @@ function updSub() {
     sum.querySelector('.sr').textContent = t(list.find((x) => x[0] === cur)[1]);
     sum.querySelector('.sv').className = 'sv';
     sum.querySelector('.sv').textContent = '—';
+}
+// 訊號回顧：觀察 = 自選清單全部、價差 = 價差「目前」列表裡的股票（有買進記錄，含 0 股）
+function openSignalReview() {
+    const tab = ui.tab;
+    const stocks = tab === 'diff' ? P.diffStocks() : tab === 'div' ? P.divStocks() : store.list();
+    if (!stocks.length) return toast(t({ stock: '自選清單是空的', diff: '價差列表沒有股票', div: '股利列表沒有股票' }[tab]));
+    signalReviewDialog({
+        title: `📡 ${t({ stock: '觀察清單・上週 / 本週訊號', diff: '價差持股・上週 / 本週訊號', div: '股利持股・上週 / 本週訊號' }[tab])}`,
+        stocks,
+        onPick: (s) => openDetail(s),
+        onBadge: (s, badge, reasons, isLast) => {
+            // 上週的「準」訊號不做價位推算（那是用現在的週線算的），所以上週不帶 data
+            const d = D.signalDialog({ ...s, signalBadge: badge, signalBadgeReason: reasons, ...(isLast ? { data: {} } : {}) }, { lastWeek: isLast });
+            d.el.style.zIndex = 50; // 要蓋在訊號回顧對話框（z-index 40）上面
+        },
+    });
 }
 // 觀察分頁的摘要卡：全 = 今日漲跌焦點、長期 = 長期展望推薦、左側 = 左側交易推薦（內容見 watch.js panelOf）
 function updSum(rows, list) {
@@ -444,6 +465,8 @@ function updChips() {
     // 價差、股利、資產只有列表，不顯示卡片 / 列表切換
     const stock = ui.tab === 'stock';
     el.querySelectorAll('[data-view],.pk-vsep').forEach((x) => (x.hidden = !stock));
+    // 訊號回顧：觀察 / 價差 / 股利都有，資產負債沒有
+    el.querySelector('.pk-sg').hidden = !['stock', 'diff', 'div'].includes(ui.tab);
     // 個股：觀察 / 價差 / 股利；資產負債：資產 / 預算
     const bal = ui.layer === 'balance';
     el.querySelectorAll('.pk-tabs [data-tab]').forEach((x) => (x.hidden = (x.dataset.tab === 'asset' || x.dataset.tab === 'budget') !== bal));

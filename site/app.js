@@ -7464,6 +7464,8 @@
             if (q) {
                 const x = econView(r, q);
                 Object.assign(v, { val: x.val, chg: x.chg, vcol: x.vcol || null, ref: econRefLabel(q.ref), stale: !!q.stale });
+                // 經濟數據列：數值靠同一條右緣對齊（變動欄寬取整張卡最寬的），避免「0」或沒有變動的列數值位置跑掉。央行利率本來就不顯示變動，不參與
+                v.alignVal = r.f !== 'rate';
                 if (r.f === 'k') v.hint = econHintK(q);
                 // 持平（變動四捨五入後是 0）：用灰色的平盤色，不要有漲跌顏色
                 if (x.flat) Object.assign(v, { col: FLAT_TEXT, cd: 0 });
@@ -7623,6 +7625,7 @@
             }
             return { g: Math.max(gi, 0), n: inG++ };
         });
+        const econChgW = Math.max(0, ...rows.map((x) => (x.alignVal && x.chg ? numW(x.chg, 'rp', true) : 0)));
         b.selectAll('.row').each(function (_, i) {
             const x = rows[i],
                 g = d3.select(this),
@@ -7671,7 +7674,8 @@
                 rp.textQ('');
                 return;
             }
-            const rvx = w - 8 - (x.chg ? numW(x.chg, 'rp', true) + 5 : 0);
+            const cw0 = x.alignVal ? econChgW : x.chg ? numW(x.chg, 'rp', true) : 0;
+            const rvx = w - 8 - (cw0 ? cw0 + 5 : 0);
             // 名稱縮到最小（8px）還是放不下：改縮小數值字級，兩者才不會疊在一起
             const vw0 = numW(x.val, 'rv', 'dec'),
                 labMin = (textWidthOf(labWithIcon, 'rn') * 8) / 11,

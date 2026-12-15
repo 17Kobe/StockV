@@ -15,6 +15,11 @@ if (!DEBUG_WORKER) {
     console.log = () => {};
 }
 
+// 訊號徽章判斷用的「現在」：平常就是系統時間；回推過去某一週的訊號（calcSignalAsOf）時，
+// 暫時換成那一週最後一個交易日，「最後一筆訊號距今 4 天內」「每年 / 每月固定日買賣」這類看日期的條件才會照當時算
+let _nowOverride = null;
+const nowDay = () => _nowOverride || dayjs();
+
 // lodash 相關工具函數（避免在 Worker 中引入完整 lodash）
 const _ = {
     has: (obj, path) => {
@@ -1661,14 +1666,14 @@ function calcPolicyFinalSignals({
                 // 最後一筆離今天是在5天內
                 if (
                     index === array.length - 1 &&
-                    dayjs().diff(dayjs(obj.date, 'YYYYMMDD'), 'day') <= 4
+                    nowDay().diff(dayjs(obj.date, 'YYYYMMDD'), 'day') <= 4
                 ) {
                     signalBadge = lastBadge;
                     signalBadgeReason = [...obj.reason];
                 }
             } else if (
                 index === array.length - 1 &&
-                dayjs().diff(dayjs(obj.date, 'YYYYMMDD'), 'day') <= 4
+                nowDay().diff(dayjs(obj.date, 'YYYYMMDD'), 'day') <= 4
             ) {
                 signalBadge =
                     obj.reason.includes('kd_w') || obj.reason.includes('rsi_w')
@@ -1864,7 +1869,7 @@ function calcPolicyFinalSignals({
                     obj.is_sure_sell &&
                     dataDailyLastDate &&
                     (dataDailyLastDate.format('YYYYMMDD') === obj.date ||
-                        dayjs().diff(dayjs(obj.date, 'YYYYMMDD'), 'day') <= 4)
+                        nowDay().diff(dayjs(obj.date, 'YYYYMMDD'), 'day') <= 4)
                 ) {
                     if (!isCancelToSell) {
                         const unitSymbol = getUnitSymbol(unit);
@@ -1942,7 +1947,7 @@ function calcPolicyFinalSignals({
             if (
                 dataDailyLastDate &&
                 (dataDailyLastDate.format('YYYYMMDD') === obj.date ||
-                    dayjs().diff(dayjs(obj.date, 'YYYYMMDD'), 'day') <= 4)
+                    nowDay().diff(dayjs(obj.date, 'YYYYMMDD'), 'day') <= 4)
             ) {
                 signalBadge = isCancelToSell ? `取消${sellLabel}` : sellLabel;
                 signalBadgeReason = [...obj.reason];
@@ -1967,7 +1972,7 @@ function calcPolicyFinalSignals({
     const history = policyRawHistory
         .filter(
             obj =>
-                dayjs().diff(dayjs(obj.date, 'YYYYMMDD'), 'year') <= 9 &&
+                nowDay().diff(dayjs(obj.date, 'YYYYMMDD'), 'year') <= 9 &&
                 (obj.is_sure_buy || obj.is_sure_sell || obj.is_latest)
         )
         .reverse()
@@ -2057,7 +2062,7 @@ function calcPolicyFinalSignals({
             let kdWReady2 = false;
             let preKdWTurnUpDate = '';
 
-            const twoYearsAgo = dayjs().subtract(2, 'year');
+            const twoYearsAgo = nowDay().subtract(2, 'year');
             const filteredKdj = weeklyKdj.filter(entry => {
                 const entryDate = dayjs(entry[0], 'YYYYMMDD');
                 return entryDate.isAfter(twoYearsAgo);
@@ -2108,7 +2113,7 @@ function calcPolicyFinalSignals({
 
         // 每年固定日買準備
         if (foundAnnualFixedDateBuy) {
-            const today = dayjs().startOf('day');
+            const today = nowDay().startOf('day');
             const limit = dayjs(foundAnnualFixedDateBuy.limit, 'MM/DD').year(today.year());
             if (limit.diff(today, 'day') <= 3 && limit.diff(today, 'day') >= 0) {
                 signalBadge = '準買';
@@ -2122,7 +2127,7 @@ function calcPolicyFinalSignals({
             'monthly_fixed_date_buy',
         ]);
         if (monthlyFixedBuyList.length > 0) {
-            const today = dayjs().startOf('day');
+            const today = nowDay().startOf('day');
             const todayDay = today.date(); // 今天是幾號
             const isNearBuy = monthlyFixedBuyList.some(entry => {
                 const targetDay = Number(entry.limit) || 1;
@@ -2300,7 +2305,7 @@ function calcPolicyFinalSignals({
 
             // 每年固定日賣準備
             if (foundAnnualFixedDateSell) {
-                const today = dayjs().startOf('day');
+                const today = nowDay().startOf('day');
                 const limit = dayjs(foundAnnualFixedDateSell.limit, 'MM/DD').year(today.year());
                 if (limit.diff(today, 'day') <= 3 && limit.diff(today, 'day') >= 0) {
                     const sell1_symbol = getUnitSymbol(sell1_ratio);
@@ -3144,6 +3149,71 @@ const workerMethods = {
         }
 
         return { success: true, results };
+    },
+
+    /**
+     * 回推某一週收盤當下的買賣訊號徽章（訊號回顧的「上週」用）。
+     * 週線 KD / RSI 都是往後遞推、不會看到未來，所以只要把 stock-data 的日線與週線指標切到 weekEnd 為止，
+     * 再用同一套 calcPolicyIndicatorSignals + calcPolicyFinalSignals 算一次，就等於那一週最後一天看到的徽章。
+     * 不寫入 IndexedDB。
+     * @param {Object} params
+     * @param {string} params.stockId
+     * @param {Object} params.policySettings 策略設定 { buy, sell, sell1_ratio, sell2_ratio, operationType }
+     * @param {string} params.weekStart 那一週第一天 YYYYMMDD（週一）；切完後最後一根日線早於它 = 那一週沒有交易資料
+     * @param {string} params.weekEnd 那一週最後一天 YYYYMMDD（週日）；之後的資料全部排除
+     * @returns {Promise<{success:true, stockId:string, hasData:boolean, asOf:string|null, signalBadge:string|null, signalBadgeReason:string[]}>}
+     */
+    calcSignalAsOf: async function (params) {
+        const { stockId, policySettings, weekStart, weekEnd } = params;
+        if (!stockId) throw new Error('calcSignalAsOf: stockId 必須提供');
+        if (!policySettings) throw new Error(`calcSignalAsOf: ${stockId} 沒有策略設定，無法回推訊號`);
+        if (!/^\d{8}$/.test(String(weekStart)) || !/^\d{8}$/.test(String(weekEnd))) {
+            throw new Error(`calcSignalAsOf: weekStart / weekEnd 必須是 YYYYMMDD（收到 ${weekStart}, ${weekEnd}）`);
+        }
+
+        const rec = await getFromDb('stock-data', stockId);
+        // RSI 要滿 6 週才有值，剛上市的股票可以是空陣列（calcSinglePolicy 也是這樣），所以只要求它是陣列
+        if (!rec?.daily?.length || !rec.weekly?.length || !rec.weeklyKdj?.length || !Array.isArray(rec.weeklyRsi)) {
+            throw new Error(
+                `calcSignalAsOf: ${stockId} 的 stock-data 缺少日線 / 週線 / KD / RSI（daily=${rec?.daily?.length || 0}, weekly=${rec?.weekly?.length || 0}, kdj=${rec?.weeklyKdj?.length || 0}, rsi=${rec?.weeklyRsi?.length ?? '無'}），請先更新股價`
+            );
+        }
+
+        const upTo = rows => rows.filter(r => String(r[0]).slice(0, 8) <= weekEnd);
+        const daily = upTo(rec.daily);
+        const weekly = upTo(rec.weekly);
+        const weeklyKdj = upTo(rec.weeklyKdj);
+        const weeklyRsi = upTo(rec.weeklyRsi);
+
+        // 那一週沒有任何交易日（停牌、還沒上市、資料斷了）：沒有「那一週的訊號」可講，不拿更早的資料充數
+        const asOf = daily.length ? String(daily[daily.length - 1][0]).slice(0, 8) : null;
+        if (!asOf || asOf < weekStart) {
+            return { success: true, stockId, hasData: false, asOf, signalBadge: null, signalBadgeReason: [] };
+        }
+
+        // 沒有 await：設定與還原 _nowOverride 之間不會被別的任務插進來
+        _nowOverride = dayjs(asOf, 'YYYYMMDD');
+        try {
+            const policyIndicatorSignals = calcPolicyIndicatorSignals({ weeklyKdj, weeklyRsi, weekly, policySettings });
+            const final = calcPolicyFinalSignals({
+                policyIndicatorSignals,
+                policySettings,
+                daily,
+                weeklyKdj,
+                weeklyRsi,
+                star: params.star || 0,
+            });
+            return {
+                success: true,
+                stockId,
+                hasData: true,
+                asOf,
+                signalBadge: final.signalBadge || null,
+                signalBadgeReason: final.signalBadgeReason || [],
+            };
+        } finally {
+            _nowOverride = null;
+        }
     },
 
     ping: async function () {
