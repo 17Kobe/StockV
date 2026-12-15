@@ -211,21 +211,74 @@ function render(st) {
         drawChart(st);
         bindChart(st);
     }
+    bindTabSwipe(st);
     renderTab(st);
+}
+
+// 切換下方分頁（點分頁按鈕與左右滑動共用）
+function setDetailTab(st, key) {
+    const tb = st.wrap.querySelector(`.pd-tabs [data-tab="${key}"]`);
+    if (!tb) throw new Error(`[picks] 找不到分頁按鈕：${key}（目前可用：${tabsFor(st).map(([k]) => k).join(', ')}）`);
+    st.tab = key;
+    sessionStorage.setItem('pkDetailTab', st.tab);
+    st.wrap.querySelectorAll('.pd-tabs [data-tab]').forEach((b) => {
+        b.classList.toggle('on', b === tb);
+        b.setAttribute('aria-selected', b === tb);
+    });
+    tb.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+    return renderTab(st);
+}
+
+// 手機：在分頁內容區（圖表、表格、文字…任意位置）左右滑動切換分頁：左滑 = 下一個、右滑 = 上一個（順序同分頁列）。
+// 用 touch 事件而非 pointer 事件：pointer 事件在瀏覽器接手橫向手勢時會被 pointercancel，要另外設 touch-action 才收得到。
+// 以下情況不切換，把手勢留給內容本身：
+//   - 起點在自己處理橫向平移的元件（標記 data-no-tab-swipe，或持倉明細走勢圖 [data-trend-wrap]）
+//   - 起點在表單控制項（range 滑桿、輸入框…）
+//   - 起點的祖先有「實際內容溢出」的橫向捲動容器（例如寬表格，讓它自己捲）
+const SWIPE_MIN_DX = 50;
+function bindTabSwipe(st) {
+    const el = st.wrap.querySelector('.pd-tab');
+    if (!el) return;
+    let sw = null;
+    el.addEventListener(
+        'touchstart',
+        (e) => {
+            sw = null;
+            if (e.touches.length !== 1 || e.target.closest('[data-no-tab-swipe], [data-trend-wrap], input, textarea, select')) return;
+            if (hasScrollableX(e.target, el)) return;
+            sw = { x0: e.touches[0].clientX, y0: e.touches[0].clientY };
+        },
+        { passive: true },
+    );
+    el.addEventListener(
+        'touchend',
+        (e) => {
+            if (!sw) return;
+            const dx = e.changedTouches[0].clientX - sw.x0;
+            const dy = e.changedTouches[0].clientY - sw.y0;
+            sw = null;
+            // 水平位移夠大，且至少是垂直位移的 1.5 倍，才算左右滑（避免上下捲動誤觸）
+            if (Math.abs(dx) < SWIPE_MIN_DX || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+            const keys = tabsFor(st).map(([k]) => k);
+            const next = keys[keys.indexOf(st.tab) + (dx < 0 ? 1 : -1)];
+            if (next) setDetailTab(st, next);
+        },
+        { passive: true },
+    );
+    el.addEventListener('touchcancel', () => (sw = null), { passive: true });
+}
+// 從 node 往上走到 root（不含）為止，是否有內容實際溢出的橫向捲動容器
+function hasScrollableX(node, root) {
+    for (let n = node; n && n !== root; n = n.parentElement) {
+        const ox = getComputedStyle(n).overflowX;
+        if ((ox === 'auto' || ox === 'scroll') && n.scrollWidth > n.clientWidth + 4) return true;
+    }
+    return false;
 }
 
 function onClick(st, e) {
     const tb = e.target.closest('[data-tab]');
-    if (tb) {
-        st.tab = tb.dataset.tab;
-        sessionStorage.setItem('pkDetailTab', st.tab);
-        st.wrap.querySelectorAll('.pd-tabs [data-tab]').forEach((b) => {
-            b.classList.toggle('on', b === tb);
-            b.setAttribute('aria-selected', b === tb);
-        });
-        tb.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
-        return renderTab(st);
-    }
+    if (tb) return setDetailTab(st, tb.dataset.tab);
     const a = e.target.closest('[data-a]')?.dataset.a;
     const s = store.get(st.s.id) || st.s;
     if (a === 'close') st.close();
