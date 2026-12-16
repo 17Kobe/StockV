@@ -9723,10 +9723,18 @@
             if (!b) return;
             // 手機版設定是整頁：點導覽列切換圖層時先離開設定頁
             const pg = $('#sheet');
-            if (!desktopMQ.matches && pg.classList.contains('page-sheet')) pg.hidden = true;
+            const leaveSettings = () => {
+                if (!desktopMQ.matches && pg.classList.contains('page-sheet')) pg.hidden = true;
+            };
             const l = LAYERS.find((x) => x.k === b.dataset.k);
-            if (!l.ready) toast(`🚧 ${l.icon} ${$t('{title}（{desc}）即將推出', { title: l.title, desc: l.desc })}`);
-            else if (l.k !== state.layer) switchLayer(l.k, true);
+            if (!l.ready) {
+                leaveSettings();
+                toast(`🚧 ${l.icon} ${$t('{title}（{desc}）即將推出', { title: l.title, desc: l.desc })}`);
+            } else
+                navTransition(l.k, () => {
+                    leaveSettings();
+                    if (l.k !== state.layer) switchLayer(l.k, true);
+                });
         };
     }
     // 目前圖層是否顯示世界地圖（冒險、全球市場共用同一張地圖）
@@ -9754,6 +9762,117 @@
             b.classList.toggle('on', on);
             b.setAttribute('aria-pressed', on);
         });
+    }
+    /* ---------- 手機版換場特效（仿 FB App）----------
+     * 導覽列順序：冒險 → 全球市場 → 個股 → 資產負債 → 設定。往右邊的項目：新內容從右邊滑進來、舊內容往左滑出；
+     * 往左邊的項目相反。背景地圖（地形、國界、動物）不動，只有浮在上面的內容（卡片、概況卡、篩選列、個股頁、設定頁）會滑。
+     * 舊內容在切換的當下就會被各圖層的邏輯收起來，所以滑出的是事先複製好的畫面（複製品只在動畫期間存在）。 */
+    const NAV_ORDER = ['adventure', 'stocks', 'picks', 'balance', 'settings'];
+    const NAV_MS = 300;
+    const NAV_EASE = 'cubic-bezier(.25,.8,.25,1)';
+    const NAV_NODES = {
+        adventure: '#hud, #diceBtn',
+        stocks: '#hud, #chips',
+        picks: '#picks',
+        balance: '#picks',
+        settings: '#sheet',
+    };
+    let navFx = null;
+    // 目前畫面在導覽列的哪一項（手機版設定整頁開著時是 settings）
+    function navCurrent() {
+        const sh = $('#sheet');
+        return !desktopMQ.matches && !sh.hidden && sh.classList.contains('page-sheet') ? 'settings' : state.layer;
+    }
+    // 該項目浮在地圖上的內容（真正的元素）：HTML 元素 + 全球市場的卡片群組（SVG g）
+    function navNodes(nav) {
+        const sel = NAV_NODES[nav];
+        if (!sel) throw new Error(`navNodes: unknown nav ${nav} (expected one of ${NAV_ORDER.join(', ')})`);
+        const nodes = [...document.querySelectorAll(sel)];
+        if (nav === 'stocks') nodes.push(...document.querySelectorAll('#map > g.bubbles, #map > g.topics'));
+        return nodes.filter((n) => !n.closest('[data-nav-clone]')); // 動畫期間的複製品（id 相同）不算
+    }
+    // 複製一份目前的畫面：canvas 內容要另外畫過去，捲動位置要另外設
+    function navCloneHtml(n) {
+        const c = n.cloneNode(true);
+        const src = [n, ...n.querySelectorAll('*')],
+            dst = [c, ...c.querySelectorAll('*')];
+        const scrolls = [];
+        src.forEach((a, i) => {
+            if (a instanceof HTMLCanvasElement && a.width && a.height) {
+                const d = dst[i];
+                d.width = a.width;
+                d.height = a.height;
+                d.getContext('2d').drawImage(a, 0, 0);
+            } else if (a.scrollTop || a.scrollLeft) scrolls.push([dst[i], a.scrollLeft, a.scrollTop]);
+        });
+        c.style.pointerEvents = 'none';
+        c.setAttribute('inert', '');
+        c.setAttribute('data-nav-clone', '');
+        c.querySelectorAll('.box.page').forEach((b) => b.classList.add('still')); // 設定頁的複製品不要再播進場動畫
+        n.after(c);
+        for (const [el, x, y] of scrolls) {
+            el.scrollLeft = x;
+            el.scrollTop = y;
+        }
+        return c;
+    }
+    // 全球市場的卡片是 #map 裡的 SVG 群組：複製到另一張疊在 #map 上面的 SVG（id 也叫 map，#map 開頭的 CSS 才套得到）
+    function navCloneSvg(groups) {
+        const map = $('#map');
+        const host = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        host.id = 'map';
+        host.setAttribute('data-nav-clone', '');
+        host.setAttribute('viewBox', map.getAttribute('viewBox'));
+        host.style.pointerEvents = 'none';
+        for (const g of groups) host.appendChild(g.cloneNode(true));
+        map.after(host);
+        return host;
+    }
+    function endNavFx() {
+        const fx = navFx;
+        if (!fx) return;
+        navFx = null;
+        clearTimeout(fx.timer);
+        fx.anims.forEach((a) => a.cancel());
+        fx.clones.forEach((c) => c.remove());
+        fx.hidden.forEach((n) => (n.style.visibility = ''));
+    }
+    // 切到導覽項目 to：change() 負責真正的切換（同步執行），這裡負責前後的滑出 / 滑進
+    function navTransition(to, change) {
+        endNavFx();
+        const from = navCurrent();
+        if (desktopMQ.matches || !state.anim || reduceMotion.matches || from === to) return change();
+        const dir = NAV_ORDER.indexOf(to) > NAV_ORDER.indexOf(from) ? 1 : -1; // 1 = 新內容從右邊進來
+        const fx = (navFx = { clones: [], anims: [], hidden: [], timer: 0 });
+        const old = navNodes(from);
+        const htmlOld = old.filter((n) => !n.closest('#map')),
+            svgOld = old.filter((n) => n.closest('#map'));
+        fx.clones = htmlOld.map(navCloneHtml);
+        if (svgOld.length) fx.clones.push(navCloneSvg(svgOld));
+        change();
+        const ins = navNodes(to);
+        // 舊內容的原件如果沒被圖層邏輯收起來（例如進設定頁時底下的卡片），動畫期間先藏起來，不然會和複製品重疊
+        for (const n of old)
+            if (!ins.includes(n)) {
+                n.style.visibility = 'hidden';
+                fx.hidden.push(n);
+            }
+        const w = $('#stage').clientWidth;
+        for (const n of ins)
+            fx.anims.push(
+                n.animate(
+                    [{ transform: `translateX(${dir * w}px)` }, { transform: 'translateX(0)' }],
+                    { duration: NAV_MS, easing: NAV_EASE },
+                ),
+            );
+        for (const c of fx.clones)
+            fx.anims.push(
+                c.animate(
+                    [{ transform: 'translateX(0)' }, { transform: `translateX(${-dir * w}px)` }],
+                    { duration: NAV_MS, easing: NAV_EASE, fill: 'forwards' },
+                ),
+            );
+        fx.timer = setTimeout(endNavFx, NAV_MS + 80);
     }
     function switchLayer(k, animate) {
         setLayer(k);
@@ -10175,7 +10294,7 @@
         };
         new MutationObserver(syncRailOn).observe($('#sheet'), { attributes: true, attributeFilter: ['hidden', 'class'] });
         desktopMQ.addEventListener('change', syncRailOn);
-        $('#btnSet').addEventListener('click', openSettings);
+        $('#btnSet').addEventListener('click', () => navTransition('settings', openSettings));
         // 全球市場（電腦版）熱鍵：直接點篩選列上有 data-hk 的按鈕，行為與滑鼠點擊相同。用 e.code，不受輸入法 / 大小寫影響
         document.addEventListener('keydown', (e) => {
             if (state.layer !== 'stocks' || !desktopMQ.matches || e.defaultPrevented || e.isComposing || e.repeat) return;
