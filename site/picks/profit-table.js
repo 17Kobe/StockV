@@ -60,6 +60,11 @@ const DIFF_C = {
     returnRate: ['報酬率', 66, true],
     marketValue: ['市值', 78, true],
     changePercent: ['漲跌幅', 71, true],
+    // 區間漲跌幅（只在「目前」模式）。StockV 14px 字級下 "-12.34%" 比 iKDx 預設寬，同報酬率欄加寬
+    change1M: ['1個月', 72, true],
+    change3M: ['3個月', 72, true],
+    changeYtd: ['今年以來', 88, true],
+    change1Y: ['1年', 72, true],
     principal: ['本金', 78, true],
     lastPrice: ['現價', 60, true],
     avgCostPrice: ['成本價', 60, true],
@@ -79,7 +84,7 @@ const DIFF_C = {
     action: ['', 64, false],
 };
 const DIFF_COLS = {
-    now: ['name', 'priceDiff', 'returnRate', 'marketValue', 'changePercent', 'principal', 'lastPrice', 'avgCostPrice', 'lastPriceDate', 'lastPriceTime', 'totalShares', 'holdingRatio', 'categoryRatio', 'recentChange', 'todayChange', 'detail', 'actions'],
+    now: ['name', 'priceDiff', 'returnRate', 'marketValue', 'changePercent', 'change1M', 'change3M', 'changeYtd', 'change1Y', 'principal', 'lastPrice', 'avgCostPrice', 'lastPriceDate', 'lastPriceTime', 'totalShares', 'holdingRatio', 'categoryRatio', 'recentChange', 'todayChange', 'detail', 'actions'],
     hist: ['name', 'priceDiff', 'returnRate', 'marketValue', 'principal', 'sellPrice', 'avgCostPrice', 'totalShares', 'sellDate', 'action'],
     all: ['name', 'priceDiff', 'returnRate', 'marketValue', 'changePercent', 'principal', 'lastPrice', 'avgCostPrice', 'lastPriceDate', 'lastPriceTime', 'totalShares', 'soldShares', 'sellPrice', 'sellDate', 'holdingRatio', 'categoryRatio', 'recentChange', 'todayChange', 'detail', 'actions'],
 };
@@ -152,6 +157,11 @@ function diffCell(k, r) {
             return `<span class="pf-badge ${vcls(r.priceDiff)}">${money(r.priceDiff)}</span>`;
         case 'returnRate':
             return `<span class="${vcls(r.returnRate)}">${dec(rateText(r.returnRate), false, true)}</span>`;
+        case 'change1M':
+        case 'change3M':
+        case 'changeYtd':
+        case 'change1Y':
+            return isNum(r[k]) ? `<span class="${vcls(r[k])}">${dec(rateText(r[k]), false, true)}</span>` : '-';
         case 'avgCostPrice':
             return `<span class="pf-blue">${dec(price(r.avgCostPrice))}</span>`;
         case 'lastPrice':

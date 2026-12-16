@@ -9,6 +9,11 @@ const wide = matchMedia('(min-width:768px)');
 const C = {
     name: ['名稱', 0, true],
     changePercent: ['漲跌幅', 71, true],
+    // 區間漲跌幅（只在「全」模式）
+    change1M: ['1個月', 74, true],
+    change3M: ['3個月', 74, true],
+    changeYtd: ['今年以來', 88, true],
+    change1Y: ['1年', 74, true],
     lastPrice: ['現價', 60, true],
     lastPriceDate: ['日期', 78, false],
     lastPriceTime: ['時間', 50, false],
@@ -35,7 +40,7 @@ const C = {
     targetEps: ['預估 EPS', 110, false],
 };
 const POLICY = ['totalReturn', 'cagr', 'unitReturn', 'bestReturn', 'worstReturn', 'annualBuyCount', 'annualSellCount'];
-const BASE = ['name', 'changePercent', 'lastPrice', 'lastPriceDate', 'lastPriceTime', 'per', 'roe', 'eps', 'dy', ...POLICY];
+const BASE = ['name', 'changePercent', 'change1M', 'change3M', 'changeYtd', 'change1Y', 'lastPrice', 'lastPriceDate', 'lastPriceTime', 'per', 'roe', 'eps', 'dy', ...POLICY];
 const MODE_COLS = {
     all: BASE,
     left: ['name', 'leftScore', 'leftDropType', 'leftK', 'changePercent', 'lastPrice', 'lastPriceDate', 'lastPriceTime', 'per', 'roe', 'eps', 'dy', ...POLICY],
@@ -114,6 +119,10 @@ function cell(k, r, medal, longYear) {
         case 'upside':
         case 'avgAnnualUpside':
         case 'nearUpside':
+        case 'change1M':
+        case 'change3M':
+        case 'changeYtd':
+        case 'change1Y':
             return typeof r[k] === 'number' ? `${med}<span class="${upCls(r[k])}" style="font-weight:600">${upsideText(r[k])}${pctUnit}</span>` : '-';
         case 'targetMid':
             return typeof r.targetMid === 'number'

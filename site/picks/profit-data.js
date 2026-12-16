@@ -83,6 +83,11 @@ function currentRows() {
                 priceDiff: h.profit || 0,
                 returnRate: h.returnRate / 100 || 0,
                 changePercent: s.lastPriceChangePercent ? s.lastPriceChangePercent / 100 : 0,
+                // 區間漲跌幅（小數）：store.refreshOne 算好存在 s.periodReturns，資料不足的是 null
+                change1M: s.periodReturns?.change1M ?? null,
+                change3M: s.periodReturns?.change3M ?? null,
+                changeYtd: s.periodReturns?.changeYtd ?? null,
+                change1Y: s.periodReturns?.change1Y ?? null,
                 lastPrice: s.lastPrice || 0,
                 lastPriceDate: normDate(s.lastPriceDate),
                 lastPriceTime: s.lastPriceTime || '',

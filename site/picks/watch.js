@@ -125,6 +125,11 @@ export function buildRows(list) {
             type: s.type,
             changePercent: num(s.lastPriceChangePercent) ? s.lastPriceChangePercent : null,
             lastPrice: num(price) ? price : null,
+            // 區間漲跌幅（小數）：store.refreshOne 算好存在 s.periodReturns，資料不足的是 null
+            change1M: s.periodReturns?.change1M ?? null,
+            change3M: s.periodReturns?.change3M ?? null,
+            changeYtd: s.periodReturns?.changeYtd ?? null,
+            change1Y: s.periodReturns?.change1Y ?? null,
             per: metricVal(s, 'peRatio') ?? null,
             roe: metricVal(s, 'roe') ?? null,
             eps: metricVal(s, 'eps') ?? null,

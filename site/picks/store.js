@@ -2,6 +2,7 @@
 // 清單存在 IndexedDB 的 stock-info；股價歷史與週線指標由 calc-weekly-policy-worker 讀寫 stock-data；
 // 交易損益、基本面指標分別交給 calc-trade-worker、calc-stats-worker 計算
 import { workerPoolManager } from './workers/worker-pool.js';
+import { calcPeriodReturns } from './period-returns.js';
 import { getAllFromDb, getFromDb, putToDb, deleteFromDb, clearDb, replaceAllInDb } from './libs/idb-lib.js';
 import {
     fetchNewDaily,
@@ -277,6 +278,14 @@ async function calcMetric(s, daily, weekly) {
     }
 }
 
+// 區間漲跌幅（1 個月 / 3 個月 / 今年以來 / 1 年）：要看一年以上的日線，但 result.daily 只有近 252 筆，
+// 所以接在 IndexedDB 的完整日線後面；第一次抓（refreshOne 開頭還沒有 rec）才重讀 IndexedDB
+async function updatePeriodReturns(s, rec, result) {
+    const hist = rec ?? (await getStockData(s.id));
+    const recent = result?.daily?.length ? result.daily : s.data?.dailyTail;
+    s.periodReturns = calcPeriodReturns(tailMerge(hist?.daily, recent), s.lastPrice);
+}
+
 // iKDx-realtime 的即時報價沒有的欄位是 "-"（例如 ["20261201","-","-","-",2330,"-","11:03:00"]）：
 // 同一天就用當天日線補開高低與成交量，新的一天就用收盤價當開高低，否則週線會被字串弄壞
 function cleanRealtime(rt, sameDay, date = String(rt[0])) {
@@ -392,6 +401,7 @@ export async function refreshOne(id, { force = false } = {}) {
             if (!result?.success) throw new Error(result?.error || '收盤後重算失敗');
         }
         if (result) applyPolicyResult(s, result, rtTime, rtTs);
+        await updatePeriodReturns(s, rec, result);
         await calcHolding(s);
         await calcMetric(s, result?.daily || rec?.daily?.slice(-252), result?.weekly || rec?.weekly?.slice(-312));
         s._at = Date.now();
