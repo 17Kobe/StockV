@@ -239,7 +239,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 #ctip .trw u{text-decoration:none;font-family:var(--num);font-size:14px;text-align:right;color:var(--cream);opacity:.85}
 #ctip .tps{margin-top:9px;padding-top:8px;border-top:1px solid rgba(227,189,92,.3)}
 #ctip .tpt{margin-bottom:4px;font-size:14px;font-weight:700;color:var(--gold-l)}
-#ctip .trw{display:grid;grid-template-columns:22px minmax(0,1fr) auto auto 76px;gap:8px;align-items:baseline;font-size:16px;line-height:1.75}
+#ctip .trw{display:grid;grid-template-columns:22px 20px minmax(0,1fr) auto auto 76px;gap:8px;align-items:baseline;font-size:16px;line-height:1.75}
+/* 商標欄固定 20px（沒有商標的公司留空位），公司名稱才會上下對齊 */
+#ctip .trw .lg{align-self:center;width:20px;height:20px;line-height:0}
+#ctip .trw .lg svg{display:block;width:20px;height:20px}
 #ctip .trw i{font-style:normal;text-align:right;font-size:14px;color:#8fb8ff}
 #ctip .trw .n{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:600;color:var(--gold-l)}
 #ctip .trw b{font-family:var(--num);font-variant-numeric:tabular-nums;font-weight:700;text-align:right;color:#fff}

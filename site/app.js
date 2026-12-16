@@ -3478,6 +3478,16 @@
             twTopAt = 0; // 失敗了，下一輪再試
         }
     }
+    // 個股商標（和個股圖層共用 picks/libs/stock-logos.js，同一個 module 只會載入一次）。
+    // 提示框的市值前十大公司列有商標就顯示（目前只有台股數字代號與美股代號對得上），沒有就留空位，名稱才會上下對齊
+    let stockLogos = null;
+    import('./picks/libs/stock-logos.js')
+        .then((m) => (stockLogos = m))
+        .catch((e) => console.warn('[stock-logos] 商標載入失敗，市值前十大不顯示商標：', e));
+    const topLogoHtml = (sym) => {
+        if (!stockLogos || !sym || !Object.prototype.hasOwnProperty.call(stockLogos.LOGOS, sym)) return '<span class="lg"></span>';
+        return `<span class="lg">${stockLogos.getStockLogoSvg(sym, '', '', document.documentElement.dataset.theme !== 'light')}</span>`;
+    };
     // 其它十個國家 / 地區（中日韓印英德法美加港）的市值前十大公司：iKDx-realtime 的 top10.json，最多每 4 分鐘讀一次。
     // 失敗就沿用上一份，沒有的話那一國的旗幟照舊（不會多出公司列）
     let topsAt = 0;
@@ -8116,7 +8126,7 @@
                       const price = x.price == null ? '--' : x.price >= 1e5 ? fmtWan(x.price) : fmtN(x.price, 'short');
                       const pct = x.pct == null ? '' : fmtChgPct(x.pct);
                       return (
-                          `<div class="trw"><i>${x.rk || i + 1}</i><span class="n">${esc(x.name || x.s || '')}</span><u>${capOf(x)}</u>` +
+                          `<div class="trw"><i>${x.rk || i + 1}</i>${topLogoHtml(x.s)}<span class="n">${esc(x.name || x.s || '')}</span><u>${capOf(x)}</u>` +
                           `<b>${price}</b><em style="color:${x.pct == null ? FLAT_TEXT : pctColor(x.pct)}">${pct}</em></div>`
                       );
                   })
