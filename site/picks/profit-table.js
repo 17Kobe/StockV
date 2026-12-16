@@ -63,8 +63,9 @@ const DIFF_C = {
     principal: ['本金', 78, true],
     lastPrice: ['現價', 60, true],
     avgCostPrice: ['成本價', 60, true],
-    lastPriceDate: ['日期', 56, true],
-    lastPriceTime: ['時間', 50, false],
+    // 「12/16(三)」在 StockV 的 14px 字級下約 60px + 內距 6px，iKDx 的 56 會溢出而黏到時間欄；日期加寬到 70，時間欄 64 讓兩欄之間留出空隙
+    lastPriceDate: ['日期', 70, true],
+    lastPriceTime: ['時間', 64, false],
     totalShares: ['累積股數', 80, true],
     holdingRatio: ['持股比', 60, true],
     categoryRatio: ['股債金比', 68, true],
