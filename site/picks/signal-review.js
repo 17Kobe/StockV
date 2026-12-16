@@ -104,9 +104,9 @@ export function signalReviewDialog({ title, stocks, onPick, onBadge }) {
                       ? `<span class="sg-err" title="${esc(it.lastErr)}">⚠️</span>`
                       : '<span class="sg-wait">…</span>';
             return `<div class="sg-row" data-id="${esc(it.s.id)}" role="button" tabindex="0">
-              <div class="sg-nm"><span class="sg-logo">${logoSvg(it.s.id, it.s.type, tn(it.s.name || '').slice(0, 2))}</span>
-                <span class="sg-nt"><span class="sg-name ${nameClass(it.s.type)}">${esc(tn(it.s.name || it.s.id))}</span><span class="sg-id">${esc(it.s.id)}</span></span></div>
-              <div class="sg-c">${lastCell}</div><div class="sg-c">${badgeHtml(it.now, 'now')}</div></div>`;
+              <div class="sg-nm"><span class="sg-chip ${nameClass(it.s.type)}"><span class="sg-logo">${logoSvg(it.s.id, it.s.type, tn(it.s.name || '').slice(0, 2))}</span><span class="sg-name">${esc(tn(it.s.name || it.s.id))}</span></span>
+                <span class="sg-id">${esc(it.s.id)}</span></div>
+              <div class="sg-c" data-l="${esc(t('上週'))}">${lastCell}</div><div class="sg-c" data-l="${esc(t('本週'))}">${badgeHtml(it.now, 'now')}</div></div>`;
         };
         // 失敗原因相同的併成一行：「原因（名稱、名稱）」
         const byReason = new Map();
@@ -129,7 +129,38 @@ export function signalReviewDialog({ title, stocks, onPick, onBadge }) {
             : calc || wait
               ? ''
               : `<div class="pf-nodata">${esc(t('上週與本週都沒有買賣訊號'))}</div>`;
+        layout();
     };
+
+    // 電腦版（≥1000px）：先由「視窗高度能放幾列」決定欄數（列多、欄少），再依欄數決定對話框寬度，名單用 CSS 多欄由上而下、再由左而右排，欄與欄之間有分隔線。
+    // 手機與窄視窗維持單欄（欄數 1、寬度由 profit.css 的 --pf-w 決定）
+    const wide = matchMedia('(min-width:1000px)');
+    const COL_W = 370, // 一欄（卡片 + 欄間距）的寬度
+        ROW_GAP = 7;
+    function layout() {
+        const list = api?.body.querySelector('.sg-list');
+        const first = list?.querySelector('.sg-row');
+        if (!list) return;
+        if (!wide.matches || !first) {
+            list.style.columnCount = '';
+            api.el.style.removeProperty('--pf-wd');
+            return;
+        }
+        const n = list.querySelectorAll('.sg-row').length;
+        const box = api.el.querySelector('.ikx-box');
+        const sgBody = list.parentElement;
+        list.style.columnCount = '1';
+        // 版面固定高 = 標題列 + 名單以外的內容（統計、進度說明、備註、內距）；名單能用的高度 = 視窗高 92% 扣掉它們
+        const fixed = box.querySelector('.dialog-header').offsetHeight + (sgBody.offsetHeight - list.offsetHeight);
+        const avail = innerHeight * 0.92 - fixed;
+        const rowH = first.offsetHeight + ROW_GAP;
+        const maxRows = Math.max(3, Math.floor(avail / rowH));
+        const maxCols = Math.max(1, Math.floor((innerWidth * 0.94 - 40) / COL_W));
+        const cols = Math.min(maxCols, Math.max(1, Math.ceil(n / maxRows)));
+        list.style.columnCount = String(cols);
+        api.el.style.setProperty('--pf-wd', `${Math.max(560, cols * COL_W + 40)}px`);
+    }
+    addEventListener('resize', () => layout());
 
     const fail = (it, reason) => {
         it.state = 'err';
@@ -213,7 +244,7 @@ export function signalReviewDialog({ title, stocks, onPick, onBadge }) {
             return store.on(onStore); // 關掉對話框時取消訂閱
         },
         '',
-        560,
+        560, // 電腦版的實際寬度由 layout() 依欄數設定 --pf-wd
     );
 
     // 本週立刻看得到；上週逐支從 worker 回推，回來一支就補一支
