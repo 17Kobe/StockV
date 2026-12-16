@@ -71,6 +71,10 @@ function decimalText(text) {
 
 /* ==================== 計算（對應 iKDx 的 computed） ==================== */
 const WAVE_REVERSAL_THRESHOLD = 0.1;
+// 下跌段中的反彈需回補「該段已跌幅度」的此比例，才視為下跌結束（避免長波段下跌被途中反彈切成多段）
+const WAVE_DOWN_REBOUND_RETRACE_RATIO = 0.618;
+// 下跌段谷底之後超過此天數沒再破低（且已反彈 ≥ 10%），視為底部確認、下跌段結束
+const WAVE_DOWN_CONFIRM_DAYS = 90;
 const BUY_POSITION_TIER_META = {
     high: { label: '相對高位加碼', class: 'tier-high' },
     mid: { label: '回檔中加碼', class: 'tier-mid' },
@@ -94,37 +98,33 @@ function fullPriceSeries(weekly, daily) {
         .sort((a, b) => a.date.localeCompare(b.date));
 }
 
-/** ① 歷史最大跌幅：全期間最大的峰到谷 */
-function calcMaxDrawdown(series) {
-    if (series.length < 2) return null;
-    let peak = series[0];
-    let maxDD = 0;
-    let result = null;
-    for (const point of series) {
-        if (point.close > peak.close) peak = point;
-        const dd = (peak.close - point.close) / peak.close;
-        if (dd > maxDD) {
-            maxDD = dd;
-            result = { peakDate: peak.date, peakPrice: peak.close, troughDate: point.date, troughPrice: point.close, drawdownPct: dd * 100 };
-        }
-    }
-    return result;
-}
-
-/** ② 此波跌幅 / 此波漲幅：ZigZag（反轉門檻 10%）各自保留最近一段 */
+/**
+ * ①② 歷史最大跌幅 / 此波跌幅 / 此波漲幅：ZigZag 切出所有波段，
+ *   歷史最大跌幅 = 所有下跌波中跌幅最大的一波（與此波跌幅同一套切法，中途漲回 61.8% 以上就算中斷）；
+ *   此波跌幅 / 此波漲幅 = 各自保留最近一段。
+ * - 上漲段：自高點回檔 ≥ 10% 即結束（轉為下跌段）。
+ * - 下跌段：下跌途中的中繼反彈仍算同一波下跌，直到「底部確認」才結束，底部確認條件二擇一：
+ *   ① 反彈回補已跌幅度的 61.8% 以上（且 ≥ 10%）；
+ *   ② 谷底之後超過 90 天沒有再破低，且已自谷底反彈 ≥ 10%。
+ */
 function calcWaveSegments(series) {
-    if (series.length < 2) return { lastDown: null, lastUp: null };
+    if (series.length < 2) return { lastDown: null, lastUp: null, maxDown: null };
     let direction = null;
     let waveStart = series[0];
     let waveExtreme = series[0];
+    let reboundPeak = series[0]; // 下跌段中，自谷底（waveExtreme）之後出現過的最高收盤
     let lastDown = null;
     let lastUp = null;
+    let maxDown = null; // 所有下跌波中跌幅最大的一段（歷史最大跌幅）
     const commit = (dir, start, extreme, ongoing) => {
         const pct = dir === 'down' ? ((start.close - extreme.close) / start.close) * 100 : ((extreme.close - start.close) / start.close) * 100;
         const seg = { startDate: start.date, startPrice: start.close, extremeDate: extreme.date, extremePrice: extreme.close, pct, ongoing };
-        if (dir === 'down') lastDown = seg;
-        else lastUp = seg;
+        if (dir === 'down') {
+            lastDown = seg;
+            if (!maxDown || seg.pct > maxDown.pct) maxDown = seg;
+        } else lastUp = seg;
     };
+    const daysBetween = (from, to) => (Date.parse(to) - Date.parse(from)) / 86400000;
     for (let i = 1; i < series.length; i++) {
         const point = series[i];
         if (direction === null) {
@@ -132,6 +132,7 @@ function calcWaveSegments(series) {
             if (Math.abs(chg) >= WAVE_REVERSAL_THRESHOLD) {
                 direction = chg > 0 ? 'up' : 'down';
                 waveExtreme = point;
+                reboundPeak = point;
             }
             continue;
         }
@@ -142,17 +143,32 @@ function calcWaveSegments(series) {
                 waveStart = waveExtreme;
                 direction = 'down';
                 waveExtreme = point;
+                reboundPeak = point;
             }
-        } else if (point.close < waveExtreme.close) waveExtreme = point;
-        else if ((point.close - waveExtreme.close) / waveExtreme.close >= WAVE_REVERSAL_THRESHOLD) {
+            continue;
+        }
+        // direction === 'down'
+        if (point.close < waveExtreme.close) {
+            waveExtreme = point;
+            reboundPeak = point;
+            continue;
+        }
+        if (point.close > reboundPeak.close) reboundPeak = point;
+        const rebound = (point.close - waveExtreme.close) / waveExtreme.close;
+        const retraceNeeded = (WAVE_DOWN_REBOUND_RETRACE_RATIO * (waveStart.close - waveExtreme.close)) / waveExtreme.close;
+        const retraceConfirmed = rebound >= Math.max(WAVE_REVERSAL_THRESHOLD, retraceNeeded);
+        const timeConfirmed = rebound >= WAVE_REVERSAL_THRESHOLD && daysBetween(waveExtreme.date, point.date) >= WAVE_DOWN_CONFIRM_DAYS;
+        if (retraceConfirmed || timeConfirmed) {
             commit('down', waveStart, waveExtreme, false);
             waveStart = waveExtreme;
             direction = 'up';
-            waveExtreme = point;
+            waveExtreme = reboundPeak;
+            // 上漲段的高點可能早於當天（時間確認時），回頭用同一天重新判斷上漲段是否已回檔結束
+            if (reboundPeak !== point) i--;
         }
     }
     if (direction !== null) commit(direction, waveStart, waveExtreme, true);
-    return { lastDown, lastUp };
+    return { lastDown, lastUp, maxDown };
 }
 
 /** ③ 加碼位置提示：最近一次買進價位於最大跌幅區間（谷~峰）的百分位 */
@@ -311,8 +327,14 @@ function compute(p) {
     const getRateByDate = createRateLookup(p.currency, p.usdDailyData, p.usdWeeklyData);
 
     const series = fullPriceSeries(p.weekly, p.daily);
-    const dd = calcMaxDrawdown(series);
     const waves = calcWaveSegments(series);
+    const dd = waves.maxDown && {
+        peakDate: waves.maxDown.startDate,
+        peakPrice: waves.maxDown.startPrice,
+        troughDate: waves.maxDown.extremeDate,
+        troughPrice: waves.maxDown.extremePrice,
+        drawdownPct: waves.maxDown.pct,
+    };
     const lastBuy = calcLastBuyPosition(dd, holdings);
     const fmtWave = (seg) =>
         seg && {
