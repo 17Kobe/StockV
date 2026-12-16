@@ -1554,5 +1554,10 @@ I18n.add('en', {
   "上週 = 上週最後一個交易日收盤當下的訊號（美股以台灣週六為最後一天）；本週 = 目前的訊號。不含「取消」。點股票看個股詳情，點徽章看觸發條件。": "Last week = the signal at the close of last week's final trading day (US stocks end on Saturday, Taiwan time); this week = the current signal. “Cancelled” signals are excluded. Tap a stock for its details, tap a badge to see what triggered it.",
   "這是上週最後一個交易日收盤當下的訊號（回推計算），之後可能已經改變；「準」表示當時條件接近成立。": "This is the signal at the close of last week's final trading day (recomputed); it may have changed since. “Pre” means the conditions were close to being met.",
   "股利列表沒有股票": "No stocks in the Dividend list",
-  "股利持股・上週 / 本週訊號": "Dividend stocks · Last week / this week signals"
+  "股利持股・上週 / 本週訊號": "Dividend stocks · Last week / this week signals",
+  "{w} 檔股價資料更新中，完成後自動補上": "{w} still updating prices, will fill in automatically",
+  "{n} 檔上週訊號失敗": "Last week's signal failed for {n}",
+  "已不在自選清單或沒有策略設定": "No longer in the list, or has no strategy",
+  "沒有股價資料，這檔目前也沒有在更新（請按更新鈕）": "No price data, and it isn't being updated (press Refresh)",
+  "股價更新失敗：{e}": "Price update failed: {e}"
 });

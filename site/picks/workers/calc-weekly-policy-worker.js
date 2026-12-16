@@ -3161,7 +3161,8 @@ const workerMethods = {
      * @param {Object} params.policySettings 策略設定 { buy, sell, sell1_ratio, sell2_ratio, operationType }
      * @param {string} params.weekStart 那一週第一天 YYYYMMDD（週一）；切完後最後一根日線早於它 = 那一週沒有交易資料
      * @param {string} params.weekEnd 那一週最後一天 YYYYMMDD（週日）；之後的資料全部排除
-     * @returns {Promise<{success:true, stockId:string, hasData:boolean, asOf:string|null, signalBadge:string|null, signalBadgeReason:string[]}>}
+     * @returns {Promise<{success:true, stockId:string, hasData:boolean, pending?:true, asOf:string|null, signalBadge:string|null, signalBadgeReason:string[]}>}
+     *   pending：這檔的 stock-data（日線 / 週線 / KD / RSI）還沒算好（剛新增、剛重建、更新中），不是錯誤；呼叫端要等它更新完再問一次
      */
     calcSignalAsOf: async function (params) {
         const { stockId, policySettings, weekStart, weekEnd } = params;
@@ -3174,9 +3175,7 @@ const workerMethods = {
         const rec = await getFromDb('stock-data', stockId);
         // RSI 要滿 6 週才有值，剛上市的股票可以是空陣列（calcSinglePolicy 也是這樣），所以只要求它是陣列
         if (!rec?.daily?.length || !rec.weekly?.length || !rec.weeklyKdj?.length || !Array.isArray(rec.weeklyRsi)) {
-            throw new Error(
-                `calcSignalAsOf: ${stockId} 的 stock-data 缺少日線 / 週線 / KD / RSI（daily=${rec?.daily?.length || 0}, weekly=${rec?.weekly?.length || 0}, kdj=${rec?.weeklyKdj?.length || 0}, rsi=${rec?.weeklyRsi?.length ?? '無'}），請先更新股價`
-            );
+            return { success: true, stockId, hasData: false, pending: true, asOf: null, signalBadge: null, signalBadgeReason: [] };
         }
 
         const upTo = rows => rows.filter(r => String(r[0]).slice(0, 8) <= weekEnd);

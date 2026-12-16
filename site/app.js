@@ -9752,6 +9752,12 @@
     }
     function switchLayer(k, animate) {
         setLayer(k);
+        // 手機版個股 / 資產負債圖層的導覽列是浮在內容上（position:fixed，不佔版面），切回全球市場時導覽列變回佔版面，
+        // #stage 會立刻變矮；但 #stage 的 ResizeObserver 有 120ms debounce，期間 SVG 的 viewBox 還是舊的（較高）尺寸，
+        // 被等比縮小並置中，旗幟卡片就先以偏小的樣子出現，debounce 結束重排後才變回正常大小。
+        // 所以這裡馬上量一次（會強制 reflow），尺寸變了就同步重算幾何，不等 ResizeObserver。
+        const st = $('#stage');
+        if (st.clientWidth !== W || st.clientHeight !== H) layoutGeometry();
         state.activeRegion = k === 'adventure' ? 'game' : isPicksLayer(k) ? PICKS_REGION : marketRegion();
         updateChips();
         applyRegion(animate);

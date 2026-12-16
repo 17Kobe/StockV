@@ -63,12 +63,19 @@ function countsHtml(badges) {
     return `<span class="sg-n buy">${t('買')} <b>${n.buy}</b></span><span class="sg-n sell">${t('賣')} <b>${n.sell}</b></span><span class="sg-n pre">${t('準')} <b>${n.pre}</b></span>`;
 }
 
+const anyBusy = () => store.list().some((s) => s._busy);
+
 /**
  * @param {object} o
  * @param {string} o.title 對話框標題
  * @param {object[]} o.stocks 要看的股票（store 裡的 stock 物件）
  * @param {(s:object) => void} o.onPick 點股票列（開個股詳情）
  * @param {(s:object, badge:string, reasons:string[], isLastWeek:boolean) => void} o.onBadge 點訊號徽章（看觸發條件）
+ *
+ * 每一檔的上週訊號有四種狀態（it.state）：
+ *   calc 計算中 → ok 完成（it.last 是徽章或 null）
+ *            ↘ wait 這檔的股價資料還沒算好（剛載入 / 新增 / 重建、正在更新）：不是錯誤，等它更新完自動補算
+ *            ↘ err 真的失敗：it.lastErr 寫明原因，顯示在對話框上方
  */
 export function signalReviewDialog({ title, stocks, onPick, onBadge }) {
     const wk = weekRanges();
@@ -76,39 +83,100 @@ export function signalReviewDialog({ title, stocks, onPick, onBadge }) {
     // 沒有策略設定的股票（例如匯率）不會有訊號，也無從回推
     const items = stocks
         .filter((s) => s?.policy?.settings)
-        .map((s) => ({ s, now: s.signalBadge || null, nowReasons: s.signalBadgeReason || [], last: undefined, lastReasons: [], lastErr: null }));
+        .map((s) => ({ s, now: s.signalBadge || null, nowReasons: s.signalBadgeReason || [], state: 'calc', last: undefined, lastReasons: [], lastErr: null }));
     const byId = new Map(items.map((it) => [it.s.id, it]));
-    const total = items.length;
-    let done = 0;
     let api = null;
 
     const draw = () => {
         if (!api?.el.isConnected) return;
         const shown = items
-            .filter((it) => isSignal(it.now) || isSignal(it.last))
+            .filter((it) => isSignal(it.now) || isSignal(it.last) || it.state === 'err')
             .sort((a, b) => Math.min(rank(a.now), rank(a.last)) - Math.min(rank(b.now), rank(b.last)) || rank(a.now) - rank(b.now) || (a.s.order || 0) - (b.s.order || 0));
-        const failed = items.filter((it) => it.lastErr);
-        const pending = done < total;
+        const count = (st) => items.filter((it) => it.state === st).length;
+        const calc = count('calc'),
+            wait = count('wait');
+        const failed = items.filter((it) => it.state === 'err');
         const row = (it) => {
-            const lastCell = it.last === undefined ? '<span class="sg-wait">…</span>' : badgeHtml(it.last, 'last');
+            const lastCell =
+                it.state === 'ok'
+                    ? badgeHtml(it.last, 'last')
+                    : it.state === 'err'
+                      ? `<span class="sg-err" title="${esc(it.lastErr)}">⚠️</span>`
+                      : '<span class="sg-wait">…</span>';
             return `<div class="sg-row" data-id="${esc(it.s.id)}" role="button" tabindex="0">
               <div class="sg-nm"><span class="sg-logo">${logoSvg(it.s.id, it.s.type, tn(it.s.name || '').slice(0, 2))}</span>
                 <span class="sg-nt"><span class="sg-name ${nameClass(it.s.type)}">${esc(tn(it.s.name || it.s.id))}</span><span class="sg-id">${esc(it.s.id)}</span></span></div>
               <div class="sg-c">${lastCell}</div><div class="sg-c">${badgeHtml(it.now, 'now')}</div></div>`;
         };
+        // 失敗原因相同的併成一行：「原因（名稱、名稱）」
+        const byReason = new Map();
+        failed.forEach((it) => byReason.set(it.lastErr, [...(byReason.get(it.lastErr) || []), tn(it.s.name || it.s.id)]));
+        const lines = [];
+        if (calc || wait) {
+            const w = wait ? `（${t('{w} 檔股價資料更新中，完成後自動補上', { w: wait })}）` : '';
+            lines.push(`⏳ ${esc(t('計算上週訊號 {n}/{m}', { n: items.length - calc - wait, m: items.length }))}${esc(w)}`);
+        }
+        if (failed.length) {
+            lines.push(`⚠️ ${esc(t('{n} 檔上週訊號失敗', { n: failed.length }))}`);
+            byReason.forEach((names, reason) => lines.push(`<span class="sg-why">• ${esc(reason)}<small>（${esc(names.join('、'))}）</small></span>`));
+        }
         const body = api.body.querySelector('.sg-body');
-        body.querySelector('.sg-sum-last').innerHTML = countsHtml(items.map((it) => it.last));
+        body.querySelector('.sg-sum-last').innerHTML = countsHtml(items.map((it) => (it.state === 'ok' ? it.last : null)));
         body.querySelector('.sg-sum-now').innerHTML = countsHtml(items.map((it) => it.now));
-        body.querySelector('.sg-prog').innerHTML = pending
-            ? `⏳ ${esc(t('計算上週訊號 {n}/{m}', { n: done, m: total }))}`
-            : failed.length
-              ? `⚠️ ${esc(t('{n} 檔上週訊號計算失敗：{names}', { n: failed.length, names: failed.map((it) => tn(it.s.name || it.s.id)).join('、') }))}`
-              : '';
+        body.querySelector('.sg-prog').innerHTML = lines.join('<br>');
         body.querySelector('.sg-list').innerHTML = shown.length
             ? shown.map(row).join('')
-            : pending
+            : calc || wait
               ? ''
               : `<div class="pf-nodata">${esc(t('上週與本週都沒有買賣訊號'))}</div>`;
+    };
+
+    const fail = (it, reason) => {
+        it.state = 'err';
+        it.last = null;
+        it.lastErr = reason;
+    };
+    // 算一檔的上週訊號（也用在「等它更新完之後補算」）
+    const compute = (it) => {
+        const cur = store.get(it.s.id);
+        if (!cur?.policy?.settings) {
+            fail(it, t('已不在自選清單或沒有策略設定'));
+            draw();
+            return;
+        }
+        it.s = cur;
+        it.state = 'calc';
+        lastWeekSignal(cur, range)
+            .then((r) => {
+                if (r.pending) {
+                    // 股價資料還沒算好：還有股票在更新就繼續等（更新完會再叫一次），沒有任何更新在跑就是真的沒資料
+                    if (cur._busy || anyBusy()) it.state = 'wait';
+                    else fail(it, t('沒有股價資料，這檔目前也沒有在更新（請按更新鈕）'));
+                    return;
+                }
+                it.state = 'ok';
+                it.last = r.signalBadge;
+                it.lastReasons = r.signalBadgeReason;
+            })
+            .catch((e) => {
+                console.warn('[picks] 上週訊號計算失敗', it.s.id, e);
+                fail(it, e.message || String(e));
+            })
+            .finally(draw);
+    };
+
+    // 等待中的股票：自己更新完、或所有更新都結束了，就補算一次；更新失敗就直接把原因列出來
+    const onStore = (id) => {
+        let touched = false;
+        items.forEach((it) => {
+            if (it.state !== 'wait') return;
+            const cur = store.get(it.s.id);
+            if (!cur) return fail(it, t('已不在自選清單或沒有策略設定')), (touched = true);
+            if (cur._busy) return;
+            if (cur._err) return fail(it, t('股價更新失敗：{e}', { e: cur._err })), (touched = true);
+            if (id === it.s.id || !anyBusy()) compute(it); // 這檔剛更新完，或所有更新都結束了
+        });
+        if (touched) draw();
     };
 
     api = open(
@@ -142,27 +210,13 @@ export function signalReviewDialog({ title, stocks, onPick, onBadge }) {
             bodyEl.addEventListener('click', pick);
             bodyEl.addEventListener('keydown', (e) => (e.key === 'Enter' || e.key === ' ') && e.target.closest('.sg-row,[data-sgb]') && (e.preventDefault(), pick(e)));
             draw();
+            return store.on(onStore); // 關掉對話框時取消訂閱
         },
         '',
         560,
     );
 
     // 本週立刻看得到；上週逐支從 worker 回推，回來一支就補一支
-    items.forEach((it) => {
-        lastWeekSignal(it.s, range)
-            .then((r) => {
-                it.last = r.signalBadge;
-                it.lastReasons = r.signalBadgeReason;
-            })
-            .catch((e) => {
-                console.warn('[picks] 上週訊號計算失敗', it.s.id, e);
-                it.last = null;
-                it.lastErr = e.message || String(e);
-            })
-            .finally(() => {
-                done++;
-                draw();
-            });
-    });
+    items.forEach(compute);
     return api;
 }

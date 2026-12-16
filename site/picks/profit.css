@@ -425,4 +425,7 @@
 .sg-c{display:flex;justify-content:center;min-width:0}
 .sg-bd{display:inline-flex;align-items:center;justify-content:center;height:22px;max-width:100%;padding:0 8px;border-radius:7px;box-sizing:border-box;font-size:12px;font-weight:700;line-height:1;white-space:nowrap;box-shadow:0 1px 3px #0003;cursor:pointer}
 .sg-none,.sg-wait{color:#bbb;font-size:13px}
+.sg-err{font-size:14px}
+.sg-why{display:block;margin:2px 0 0 4px;color:var(--text-secondary,#666)}
+.sg-why small{font-size:11px;color:var(--text-tertiary,#999)}
 .sg-note{margin:12px 2px 0;font-size:11px;line-height:1.5;color:var(--text-tertiary,#999)}
