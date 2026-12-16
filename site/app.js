@@ -3555,7 +3555,8 @@
         zoomB,
         projection,
         W = 0,
-        H = 0;
+        H = 0,
+        HM = 0; // 地圖用的高度：手機版個股 / 資產負債的導覽列浮在內容上，#stage 比較高，HM 扣掉導覽列高度，地圖才和全球市場一致
     let S0 = 1,
         viewBox = [
             [0, 0],
@@ -6583,6 +6584,10 @@
         W = st.clientWidth;
         H = st.clientHeight;
         if (!W || !H) return;
+        // 手機版個股 / 資產負債圖層的導覽列是 position:fixed（不佔版面），#stage 因此多出一個導覽列的高度。
+        // 地圖的縮放比例與視角都用「扣掉導覽列」的高度算，切換圖層時背景地圖的位置與大小才會一致（不會慢慢飄移）；
+        // 多出來的那一段在導覽列底下，導覽列收起時露出的是地形延伸
+        HM = H - (!desktopMQ.matches && isPicksLayer(state.layer) ? $('#rail').offsetHeight : 0);
         svg.attr('viewBox', `0 0 ${W} ${H}`);
         d3.select('#borders').attr('viewBox', `0 0 ${W} ${H}`);
         svg.select('rect.hit').attr('width', W).attr('height', H);
@@ -6603,7 +6608,7 @@
             .translate([0.5, 0.5]);
         const yN = unit([0, VIEW_N])[1],
             yS = unit([0, VIEW_S])[1];
-        S0 = Math.max(W, H / (yS - yN)); // 讓可視範圍在最小縮放時也能填滿畫面
+        S0 = Math.max(W, HM / (yS - yN)); // 讓可視範圍在最小縮放時也能填滿畫面
         projection = d3
             .geoMercator()
             .scale(S0 / (2 * Math.PI))
@@ -6625,7 +6630,7 @@
         maxK = (Math.pow(2, MAX_TILE_Z + 1) * 256) / (S0 * dpr); // 最高層級再多放大 2 倍
         zoomB.extent([
             [0, 0],
-            [W, H],
+            [W, HM],
         ]);
         setZoomLimits();
         paintLand();
@@ -6885,7 +6890,7 @@
                 d3.zoomIdentity,
                 [
                     [0, 0],
-                    [W, H],
+                    [W, HM],
                 ],
                 panExtent(),
             );
@@ -6896,7 +6901,7 @@
                 d3.zoomIdentity.translate(W / 2 - projection([GLOBAL_LON, 0])[0], 0),
                 [
                     [0, 0],
-                    [W, H],
+                    [W, HM],
                 ],
                 panExtent(),
             );
@@ -6908,7 +6913,7 @@
                 d3.zoomIdentity.translate(-projection([GLOBAL_LEFT_LON, 0])[0], H - projection([0, VIEW_S])[1]),
                 [
                     [0, 0],
-                    [W, H],
+                    [W, HM],
                 ],
                 panExtent(),
             );
@@ -6919,7 +6924,7 @@
                 d3.zoomIdentity.translate(W / 2 - projection([topic.mlon, 0])[0], 0),
                 [
                     [0, 0],
-                    [W, H],
+                    [W, HM],
                 ],
                 panExtent(),
             );
@@ -6967,7 +6972,7 @@
             tr,
             [
                 [0, 0],
-                [W, H],
+                [W, HM],
             ],
             panExtent(),
         );
@@ -9698,7 +9703,7 @@
             tr,
             [
                 [0, 0],
-                [W, H],
+                [W, HM],
             ],
             zoomB.translateExtent(),
         );
@@ -9757,10 +9762,14 @@
         // 被等比縮小並置中，旗幟卡片就先以偏小的樣子出現，debounce 結束重排後才變回正常大小。
         // 所以這裡馬上量一次（會強制 reflow），尺寸變了就同步重算幾何，不等 ResizeObserver。
         const st = $('#stage');
-        if (st.clientWidth !== W || st.clientHeight !== H) layoutGeometry();
+        const prevRegion = state.activeRegion;
+        const resized = st.clientWidth !== W || st.clientHeight !== H;
+        if (resized) layoutGeometry();
         state.activeRegion = k === 'adventure' ? 'game' : isPicksLayer(k) ? PICKS_REGION : marketRegion();
         updateChips();
-        applyRegion(animate);
+        // 只是 #stage 尺寸變了、篩選沒換：視角的差異來自尺寸而不是使用者要看別的地方，直接套用，不要飛行。
+        // 否則 animateTo 會判定「視角不同」而飛 900ms，期間卡片淡出、不排版，看起來就是卡片延遲才出現
+        applyRegion(animate && !(resized && prevRegion === state.activeRegion));
         renderHud();
         scheduleLayout();
         startWalk();
