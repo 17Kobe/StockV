@@ -33,6 +33,12 @@
 .ikx-as-item small{display:block;font-size:12px;color:#969799;margin-top:2px}
 .ikx-as-item.danger{color:#ee0a24}
 .ikx-as-item:disabled{opacity:.4}
+/* 帶顏色的選項（資產屬性）：文字用該類型的顏色，目前選的整列填上同色底 + 左側色條 */
+.ikx-as-item.colored{color:var(--ic)}
+.ikx-box.dark .ikx-as-item.colored{color:var(--ic)}
+.ikx-as-item.colored.active{font-weight:700;background:color-mix(in srgb,var(--ic) 22%,#fff);box-shadow:inset 4px 0 0 var(--ic)}
+.ikx-box.dark .ikx-as-item.colored.active{background:color-mix(in srgb,var(--ic) 26%,#1a1a1a)}
+.ikx-as-item.colored.active small{color:var(--ic)}
 .ikx-xfloat{display:none!important}
 
 /* 電腦版：放大成置中視窗，寬度由 --ikx-w 決定（sm 480 / md 640 / lg 860 / xl 1120），高度最多 88vh */

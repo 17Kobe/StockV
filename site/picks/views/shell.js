@@ -152,7 +152,7 @@ export function actionSheet(items, { title = '', cancel = t('取消') } = {}) {
             size: 'sm',
             render(body, api) {
                 body.innerHTML = `${title ? `<div class="ikx-as-title">${esc(title)}</div>` : ''}${items
-                    .map((it, i) => `<button class="ikx-as-item${it.danger ? ' danger' : ''}" data-i="${i}" ${it.disabled ? 'disabled' : ''}>${esc(it.name)}${it.subname ? `<small>${esc(it.subname)}</small>` : ''}</button>`)
+                    .map((it, i) => `<button class="ikx-as-item${it.danger ? ' danger' : ''}${it.color ? ' colored' : ''}${it.active ? ' active' : ''}" data-i="${i}" ${it.color ? `style="--ic:${esc(it.color)}"` : ''} ${it.disabled ? 'disabled' : ''}>${esc(it.name)}${it.subname ? `<small>${esc(it.subname)}</small>` : ''}</button>`)
                     .join('')}`;
                 const c = api.el.querySelector('.ikx-cancel');
                 if (c) c.textContent = cancel;

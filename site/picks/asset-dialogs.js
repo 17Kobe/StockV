@@ -139,8 +139,10 @@ export function calcDialog(item) {
 /* ================= 屬性 / 刪除 ================= */
 export async function typeSheet(item) {
     const cur = item.type || '';
+    const dark = isDark();
     const pick = await actionSheet(
-        QUICK_TYPES.map(([value, name]) => ({ value, name: t(name), subname: value === cur ? t('目前') : '' })),
+        // color = 該屬性在列表 / 圓餅圖的顏色；active = 目前選的（整列填上該顏色的底色）
+        QUICK_TYPES.map(([value, name]) => ({ value, name: t(name), subname: value === cur ? t('目前') : '', color: nameColor({ type: value }, dark), active: value === cur })),
         { title: t('資產屬性'), cancel: t('取消') },
     );
     if (pick) A.update(item.id, { type: pick.value });
