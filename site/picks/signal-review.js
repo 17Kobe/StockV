@@ -244,6 +244,7 @@ export function signalReviewDialog({ title, stocks, onPick, onBadge }) {
         '',
         560, // 電腦版的實際寬度由 layout() 依欄數設定 --pf-wd
     );
+    api.el.classList.add('sg-dlg'); // 這個對話框的標題與表頭用中性配色（見 profit.css 的 .sg-dlg），不套用其他摘要對話框的金色標題
     layout(); // open() 在 render 之後才寫入 --pf-wd，要在它之後再設一次寬度
 
     // 本週立刻看得到；上週逐支從 worker 回推，回來一支就補一支
