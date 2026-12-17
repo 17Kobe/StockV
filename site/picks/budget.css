@@ -22,13 +22,16 @@
 
 /* 右欄的年度預估明細（電腦才顯示；手機點摘要卡開對話框） */
 .bg-det{display:none}
-.bg-dt{font-size:15px;font-weight:800;margin-bottom:10px;color:var(--gold-l)}
+.bg-dt{display:flex;align-items:center;gap:6px;font-size:17px;font-weight:800;margin:0 0 12px;padding-bottom:8px;border-bottom:1px solid rgba(240,199,94,.35);color:var(--gold-l)}
 .bd{font-size:14px}
-.bd-sh{margin:12px 0 4px;font-weight:700;color:#8c6900}
-.dark .bd-sh,#picks .bd-sh{color:var(--gold-l)}
+/* 區段標題（固定收入 / 一次性收入 / 固定支出 / 一次性支出）：整條色塊 + 左側色條，名稱靠左、小計靠右；收入藍、支出紅 */
+.bd-sh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:14px 0 4px;padding:6px 10px;border-radius:8px;font-size:15px;font-weight:700;color:inherit;background:rgba(128,128,128,.12);border-left:3px solid var(--sh,transparent)}
+.bd-sh.in{--sh:rgb(54,162,235);background:rgba(54,162,235,.14)}
+.bd-sh.out{--sh:rgb(255,99,132);background:rgba(255,99,132,.14)}
 .bd > .bd-sh:first-child{margin-top:0}
 .bd-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:5px 2px 5px 10px;border-bottom:1px solid rgba(128,128,128,.15)}
-.bd-row .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 名稱：全站的 .nm 是 19px 粗體金字（style.css），這裡要蓋掉，不然比旁邊的金額大很多 */
+.bd-row .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:400;color:inherit}
 .bd-row small{color:#999;font-size:12px}
 .bd-row .calc{flex:none;font-family:var(--num);font-size:13px}
 .bd-sum{display:flex;justify-content:space-between;align-items:center;padding:4px 2px;font-weight:700}

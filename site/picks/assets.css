@@ -59,8 +59,8 @@
 #picks .as-nm{flex:1;min-width:0;height:26px;border:0;outline:0;border-radius:8px;background:transparent;padding:0 6px;font-family:var(--font-cjk);font-size:16px;font-weight:700;text-align:left;color:var(--pk-text);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #picks .as-nm::placeholder{color:var(--pk-text-3);font-weight:400}
-/* 資產 / 負債列的名稱不用粗體（預算列 .bg-card 維持原樣） */
-#picks .as-card:not(.bg-card) .as-nm{font-weight:400}
+/* 資產 / 負債 / 預算列的名稱不用粗體 */
+#picks .as-card .as-nm{font-weight:400}
 #picks input.as-nm:focus{background:var(--pk-input);box-shadow:inset 0 0 0 1.5px var(--pk-primary)}
 #picks .as-nm.ro{cursor:pointer}
 /* 可編輯的欄位（手動資產 / 負債的名稱與金額）：實線框 + 輸入框底色一眼看得出來能改，滑過去框變金色、點進去變藍色；持股列是自動同步的唯讀欄位，維持無框 */

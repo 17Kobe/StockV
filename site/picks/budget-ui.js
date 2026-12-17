@@ -10,7 +10,7 @@ import { actionSheet, confirmBox, useCss } from './views/shell.js';
 import { esc, t, ADD_ICON } from './util.js';
 import * as AK from './asset-keypad.js';
 
-useCss('../budget.css?v=20261210b');
+useCss('../budget.css?v=20261216a');
 
 const fmt = (n) => Math.round(Number(n) || 0).toLocaleString('zh-TW');
 const money = (n) => `$ ${fmt(n)}`;
@@ -73,7 +73,7 @@ export function detailHtml() {
     };
     const sec = (icon, label, total, rows, a, sign) =>
         rows.length
-            ? `<div class="bd-sh">${icon} ${t(label)}: <span class="${sign > 0 ? 'amt-in' : 'amt-out'}">$ ${sign > 0 ? '+' : '-'}${fmt(total)}</span></div>${rows
+            ? `<div class="bd-sh ${sign > 0 ? 'in' : 'out'}"><span>${icon} ${t(label)}</span><span class="${sign > 0 ? 'amt-in' : 'amt-out'}">$ ${sign > 0 ? '+' : '-'}${fmt(total)}</span></div>${rows
                   .map(
                       (r) =>
                           `<div class="bd-row"><span class="nm">${esc(r.name)}${r.date ? ` <small>(${esc(md(r.date))})</small>` : ''}</span><span class="calc">${r.months ? `${a(r.amount)}×${r.months}${t('月')} = ${a(r.subtotal)}` : a(r.amount)}</span></div>`,
