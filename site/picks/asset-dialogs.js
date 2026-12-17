@@ -11,13 +11,9 @@ const money = (n) => `$ ${fmt(n)}`;
 const signed = (v) => `$ ${v >= 0 ? '+' : '-'}${fmt(Math.abs(v))}`;
 
 /* ================= 累計資產明細 ================= */
-// 名稱前的圖示格（固定 28px，名稱才會上下對齊）。--tc = 資產屬性顏色（同圓餅圖）：有 logo 就加一圈屬性色外框；沒有 logo（基金、手動資產…）改用名稱第一個字的色塊
-const icon = (item, name, dark, logo) => {
-    const tc = nameColor(item, dark);
-    return logo
-        ? `<span class="ic has-logo" style="--tc:${tc}"><span class="pf-logo">${logo}</span></span>`
-        : `<span class="ic" style="--tc:${tc}">${esc(Array.from(String(name).trim())[0] || '?')}</span>`;
-};
+// 名稱前的圖示格（固定 28px，名稱才會上下對齊）。--tc = 資產屬性顏色（同圓餅圖）：有 logo 就加一圈屬性色外框；沒有 logo 就留白（空格子佔位，不硬塞圖示）
+const icon = (item, dark, logo) =>
+    logo ? `<span class="ic has-logo" style="--tc:${nameColor(item, dark)}"><span class="pf-logo">${logo}</span></span>` : `<span class="ic"></span>`;
 /** @param {{auto:any[], manual:any[], assets:number}} tot  asset-data.js totals() */
 export function sumDialog(tot) {
     const dark = isDark();
@@ -35,7 +31,7 @@ export function sumDialog(tot) {
                                 ? `<span class="as-badge ${vcls(s.returnRate)}">${dec(`${s.returnRate > 0 ? '+' : ''}${s.returnRate.toFixed(1)}%`, false, true)}</span>`
                                 : ''
                             : `<span class="as-badge ${vcls(s.gainAmount)}">${signed(s.gainAmount)}</span>`;
-                    return `<div class="as-row">${icon(s, tn(s.name), dark, logoSvg(s.stockId, s.stype, ''))}<span class="nm" style="color:${nameColor(s, dark)}" title="${esc(tn(s.name))}">${esc(tn(s.name))}</span><span class="bd">${badge}</span><span class="am">${money(s.amount)}</span></div>`;
+                    return `<div class="as-row">${icon(s, dark, logoSvg(s.stockId, s.stype, ''))}<span class="nm" style="color:${nameColor(s, dark)}" title="${esc(tn(s.name))}">${esc(tn(s.name))}</span><span class="bd">${badge}</span><span class="am">${money(s.amount)}</span></div>`;
                 })
                 .join('');
             body.innerHTML = `<div class="pf-dbody as-sum${two ? ' two' : ''}">
@@ -50,7 +46,7 @@ export function sumDialog(tot) {
                       ? `<div class="as-sh"><span>🏦 ${t('手動資產')}</span></div><div class="as-list m">${manual
                             .map((m) => {
                                 const name = m.name || t('未命名');
-                                return `<div class="as-row">${icon(m, name, dark, '')}<span class="nm" style="color:${nameColor(m, dark)}" title="${esc(name)}">${esc(name)}</span><span class="am">${money(m.amount)}</span></div>`;
+                                return `<div class="as-row">${icon(m, dark, '')}<span class="nm" style="color:${nameColor(m, dark)}" title="${esc(name)}">${esc(name)}</span><span class="am">${money(m.amount)}</span></div>`;
                             })
                             .join('')}</div><div class="as-subt"><span>${t('小計')}</span><span class="am">${money(A.sum(manual))}</span></div>`
                       : ''
