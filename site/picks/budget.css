@@ -67,11 +67,16 @@
   #picks .bg-card .as-main .bg-aw{grid-column:3}
   #picks .bg-card .as-main .as-amt{width:calc(var(--n,8)*1ch + 22px);min-width:110px}
   #picks .bg-card .as-main .as-btns,#picks .bg-card .as-main .as-more{grid-column:4}
-  .bg-card .as-btns{grid-template-columns:repeat(3,26px)}
-  #picks .bg-card .as-btns .a-type{grid-column:1}#picks .bg-card .as-btns .a-mult{grid-column:2;color:#1989fa}#picks .bg-card .as-btns .a-del{grid-column:3}
+  /* 動作按鈕：收入 = 倍數 + 刪除，支出只有刪除（類型改點列前面的標籤） */
+  .bg-card .as-btns{grid-template-columns:repeat(2,26px)}
+  #picks .bg-card .as-btns .a-mult{grid-column:1;color:#1989fa}#picks .bg-card .as-btns .a-del{grid-column:2}
+  .bg-sec[data-sec="out"] .as-btns{grid-template-columns:26px}
+  #picks .bg-sec[data-sec="out"] .as-btns .a-del{grid-column:1}
 }
 @media (min-width:1280px){
-  .as-wrap.bg-wrap{--as-act-w:86px}
+  /* 動作欄寬度依區段：收入 2 顆（56px）、支出 1 顆（26px），支出不再空一格 */
+  .bg-sec[data-sec="in"]{--as-act-w:56px}
+  .bg-sec[data-sec="out"]{--as-act-w:26px}
   .bg-lists{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:12px;overflow:hidden}
   .bg-sec{min-height:0;overflow:auto;padding-right:4px}
 }

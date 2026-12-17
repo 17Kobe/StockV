@@ -10,7 +10,7 @@ import { actionSheet, confirmBox, useCss } from './views/shell.js';
 import { esc, t, ADD_ICON } from './util.js';
 import * as AK from './asset-keypad.js';
 
-useCss('../budget.css?v=20261216b');
+useCss('../budget.css?v=20261216c');
 
 const fmt = (n) => Math.round(Number(n) || 0).toLocaleString('zh-TW');
 const money = (n) => `$ ${fmt(n)}`;
@@ -18,16 +18,16 @@ export const signed = (v) => (v > 0 ? `$ +${fmt(v)}` : v < 0 ? `$ -${fmt(-v)}` :
 const COLOR = { in: 'rgb(54,162,235)', out: 'rgb(255,99,132)' };
 
 const ACT_ICON = {
-    type: '<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
-    mult: '<path d="M6 6l12 12M18 6 6 18"/>',
+    // 倍數：疊起來的層（原本是「×」，看起來像刪除）
+    mult: '<path d="M12 3 3 8l9 5 9-5-9-5z"/><path d="m3 12.5 9 5 9-5"/><path d="m3 17 9 5 9-5"/>',
     del: '<path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6.5 7l1 13h9l1-13"/><path d="M10 11v6M14 11v6"/>',
 };
-const ACT_LABEL = { type: '類型', mult: '倍數', del: '刪除' };
-const acts = (it) => (B.isSalary(it) ? ['type'] : ['type', B.isIncome(it) && 'mult', 'del'].filter(Boolean));
-// 月薪列的「類型」只剩選每月幾日發
-const actLabel = (k, it) => t(k === 'type' && B.isSalary(it) ? '發薪日' : ACT_LABEL[k]);
-const iconBtn = (k, it) =>
-    `<button class="a-${k}" data-bact="${k}" title="${actLabel(k, it)}" aria-label="${actLabel(k, it)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ACT_ICON[k]}</svg></button>`;
+const ACT_LABEL = { mult: '倍數', del: '刪除' };
+// 類型（週期性 / 一次性 / 月薪發薪日）改點列前面的類型標籤，不再放動作按鈕；月薪列沒有倍數也不能刪，所以沒有任何動作
+const acts = (it) => (B.isSalary(it) ? [] : [B.isIncome(it) && 'mult', 'del'].filter(Boolean));
+const actLabel = (k) => t(ACT_LABEL[k]);
+const iconBtn = (k) =>
+    `<button class="a-${k}" data-bact="${k}" title="${actLabel(k)}" aria-label="${actLabel(k)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ACT_ICON[k]}</svg></button>`;
 
 /** 類型標籤：週期性「每月 5 日」/ 一次性「3/15」（iKDx getSubLabel） */
 function subLabel(it) {
@@ -42,12 +42,12 @@ function cardHtml(it) {
     const text = money(it.amount);
     const mult = it.multiplier > 0 ? `<i class="bg-mx">×${it.multiplier}</i>` : '';
     return `<article class="pk-card as-card bg-card${inc ? '' : ' debt'}" data-id="${esc(it.id)}" style="--as-c:${inc ? COLOR.in : COLOR.out}">
-      <div class="pk-acts as-acts">${acts(it).map((k) => `<button class="a-${k}" data-bact="${k}">${actLabel(k, it)}</button>`).join('')}</div>
+      ${acts(it).length ? `<div class="pk-acts as-acts">${acts(it).map((k) => `<button class="a-${k}" data-bact="${k}">${actLabel(k)}</button>`).join('')}</div>` : ''}
       <div class="pk-main as-main">
         <button class="bg-tp ${one ? 'one' : 'per'}" data-bact="type" title="${t(one ? '一次性' : '週期性')}"><span class="ic">${one ? '📌' : '🔄'}</span>${esc(subLabel(it))}</button>
         <input class="as-nm" value="${esc(it.name || '')}" placeholder="${t('名稱')}" maxlength="20" aria-label="${t('名稱')}"${B.isSalary(it) ? ' readonly' : ''}>
         <span class="bg-aw">${mult}<input class="as-amt${inc ? '' : ' debt'}" data-aact="amount" value="${esc(text)}" style="--n:${text.length}" inputmode="${AK.isTouch() ? 'none' : 'decimal'}" autocomplete="off" enterkeyhint="done" aria-label="${t(inc ? '收入金額' : '支出金額')}"></span>
-        <span class="as-btns">${acts(it).map((k) => iconBtn(k, it)).join('')}</span><button class="as-more" data-bact="more" title="${t('更多')}" aria-label="${t('更多')}">⋯</button>
+        ${acts(it).length ? `<span class="as-btns">${acts(it).map(iconBtn).join('')}</span><button class="as-more" data-bact="more" title="${t('更多')}" aria-label="${t('更多')}">⋯</button>` : ''}
       </div></article>`;
 }
 
@@ -146,7 +146,7 @@ export function onClick(e, h) {
     const it = B.get(b.closest('.bg-card')?.dataset.id);
     if (!it) return true;
     if (act === 'more') {
-        actionSheet(acts(it).map((k) => ({ k, name: actLabel(k, it), danger: k === 'del' })), { title: it.name || t('未命名'), cancel: t('取消') }).then((p) => p && run(p.k, it));
+        actionSheet(acts(it).map((k) => ({ k, name: actLabel(k), danger: k === 'del' })), { title: it.name || t('未命名'), cancel: t('取消') }).then((p) => p && run(p.k, it));
         return true;
     }
     run(act, it);
