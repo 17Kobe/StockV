@@ -72,6 +72,8 @@
 .pk-chips .chip{flex:none}
 #picks .pk-chips .chip{color:var(--cream);font-size:14px;font-weight:700}
 #picks .pk-chips .chip.on{color:var(--ink)}
+/* 選中時是金色底：黃色系的 emoji（📒 💰）會融進去，加一圈深褐描邊讓圖示輪廓看得清楚 */
+#picks .pk-chips .chip.on .ci{filter:drop-shadow(0 0 .6px #3b2600) drop-shadow(0 0 .6px #3b2600) drop-shadow(0 0 .6px #3b2600)}
 #picks .pk-chips [hidden]{display:none!important}
 /* 分組分隔線：亮金色細柱 + 深色描邊 + 光暈，在地圖上也看得清楚（手機版也顯示） */
 #picks .pk-chips .csep{display:block;flex:none;width:3px;height:30px;margin:0 5px;border-radius:2px;
