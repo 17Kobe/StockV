@@ -36,7 +36,7 @@
 .bd-sh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:14px 0 4px;padding:6px 10px;border-radius:8px;font-size:15px;font-weight:700;color:inherit;background:rgba(128,128,128,.12);border-left:3px solid var(--sh,transparent)}
 .bd-sh.in{--sh:rgb(54,162,235);background:rgba(54,162,235,.14)}
 .bd-sh.out{--sh:rgb(255,99,132);background:rgba(255,99,132,.14)}
-.bd > .bd-sh:first-child{margin-top:0}
+.bd-c > .bd-sh:first-child{margin-top:0}
 .bd-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:5px 2px 5px 10px;border-bottom:1px solid rgba(128,128,128,.15)}
 /* 名稱：全站的 .nm 是 19px 粗體金字（style.css），這裡要蓋掉，不然比旁邊的金額大很多 */
 .bd-row .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:400;color:inherit}
@@ -46,6 +46,19 @@
 .bd-sum.tot{font-size:15px;font-weight:800}
 .bd .amt-in,.bd-sum .amt-in{color:rgb(54,162,235);font-family:var(--num);font-weight:700}
 .bd .amt-out,.bd-sum .amt-out{color:rgb(255,99,132);font-family:var(--num);font-weight:700}
+
+/* 電腦版的年度預算預估對話框：收入 | 支出 並排，下方四個總計排一橫列，整個一個畫面看完（手機 / 右欄維持直排） */
+@media (min-width:1000px){
+  .bd-dlg .bd-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start;
+    max-height:calc(var(--pf-colh) - 170px);overflow:auto}  /* 項目極多時才在欄內捲動 */
+  .bd-dlg .bd-sh{margin:10px 0 2px;padding:5px 10px}
+  .bd-dlg .bd-row{padding:3px 2px 3px 10px}
+  .bd-dlg .as-div{margin:10px 0}
+  .bd-dlg .bd-sums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+  .bd-dlg .bd-sum{flex-direction:column;align-items:flex-start;gap:2px;padding:8px 12px;border-radius:10px;background:rgba(128,128,128,.1);font-size:13px}
+  .bd-dlg .bd-sum.tot{font-size:13px;font-weight:700}
+  .bd-dlg .bd-sum > span:last-child{font-size:20px}
+}
 
 /* 對話框表單（月薪、倍數、日期） */
 .bg-form{padding-top:10px}

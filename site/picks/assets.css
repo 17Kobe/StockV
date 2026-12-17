@@ -163,22 +163,36 @@
 .pf-today .pf-trow .ch.pk-up,.pf-today .pf-trow .ch.pk-dn{font-family:var(--num)}
 
 /* 累計資產明細（iKDx Finance.vue 的 asset-detail-popup） */
-.as-sum .as-sh{display:flex;align-items:center;justify-content:space-between;margin:12px 0 6px;font-size:14px;font-weight:700;color:#8c6900}
-.dark .as-sum .as-sh{color:#ffd700}
+/* 標題不用金色（金色只留給總資產金額）：對話框標題 = 主文字色，區段標題 = 較淡的灰藍 + 底線 */
+.pf-dlg.as-sum-dlg .dialog-title .pf-dttl{color:var(--text-primary,#222);font-size:17px;font-weight:800;letter-spacing:.3px}
+.pf-dlg.as-sum-dlg .ikx-box.dark .dialog-title .pf-dttl{color:#f1f4f9}
+.as-sum .as-sh{display:flex;align-items:center;justify-content:space-between;margin:12px 0 6px;padding-bottom:6px;border-bottom:1px solid rgba(128,128,128,.25);font-size:13px;font-weight:700;letter-spacing:.5px;color:#5b6678}
+.dark .as-sum .as-sh{color:#9fb0cc}
 .as-sum .a1 > .as-sh:first-child,.as-sum .a2 > .as-sh:first-child{margin-top:0}
-.as-sum .as-tgl{border:1px solid rgba(128,128,128,.35);background:transparent;color:inherit;border-radius:10px;font-size:12px;padding:2px 8px;cursor:pointer}
-.as-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 2px;border-bottom:1px solid rgba(128,128,128,.15);font-size:14px}
-.as-row .nmw{display:flex;align-items:center;gap:5px;min-width:0}
-.as-row .nm{font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.as-row .rt{display:flex;align-items:center;gap:8px;flex:none}
-.as-sum .am{font-family:var(--num);font-weight:700;white-space:nowrap}
-.as-badge{font-family:var(--num);font-size:12px;font-weight:700;padding:1px 6px;border-radius:10px;background:rgba(128,128,128,.12)}
+.as-sum .as-tgl{border:1px solid rgba(128,128,128,.35);background:transparent;color:#5b6678;border-radius:10px;font-size:12px;font-weight:600;padding:2px 8px;cursor:pointer}
+.dark .as-sum .as-tgl{color:#9fb0cc}
+/* 列 = 圖示 | 名稱 | 報酬率徽章 | 金額；用 subgrid 讓每一欄跨列對齊（徽章欄、金額欄寬度取最寬的一列） */
+.as-list{display:grid;column-gap:10px}
+.as-list.s{grid-template-columns:28px minmax(0,1fr) auto auto}
+.as-list.m{grid-template-columns:28px minmax(0,1fr) auto}
+.as-row{grid-column:1/-1;display:grid;grid-template-columns:subgrid;align-items:center;padding:7px 2px;border-bottom:1px solid rgba(128,128,128,.15);font-size:14px}
+.as-row:last-child{border-bottom:0}
+.as-row .nm{min-width:0;font-size:14.5px;font-weight:600;letter-spacing:.2px;text-shadow:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.as-row .bd{justify-self:end}
+/* 金額用外層清單的藍色（資產藍；深色模式亮一點） */
+.as-row .am{color:rgb(54,162,235)}
+.dark .as-row .am{color:rgb(100,181,246)}
+.as-row .ic{position:relative;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-size:13px;font-weight:800;color:var(--tc);background:color-mix(in srgb,var(--tc) 16%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tc) 40%,transparent)}
+.as-row .ic.has-logo{background:none;box-shadow:0 0 0 1.5px color-mix(in srgb,var(--tc) 55%,transparent)}
+.as-row .ic .pf-logo{width:100%;height:100%;border-radius:9px}
+.as-sum .am{font-family:var(--num);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.as-badge{display:inline-block;min-width:58px;text-align:center;font-family:var(--num);font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;padding:2px 7px;border-radius:10px;background:rgba(128,128,128,.12)}
 .as-badge.pk-up{background:color-mix(in srgb,var(--pk-up) 15%,transparent)}.as-badge.pk-dn{background:color-mix(in srgb,var(--pk-dn) 15%,transparent)}
 .as-subt{display:flex;justify-content:space-between;padding:8px 2px 0;font-size:13px;font-weight:700;color:#888}
 .as-div{height:1px;margin:14px 0 10px;background:rgba(128,128,128,.35)}
 .as-total{display:flex;justify-content:space-between;align-items:center;font-size:16px;font-weight:800}
-.as-total .am{font-size:20px;color:#d48806}
-.dark .as-total .am{color:#ffd700}
+.as-total .am{font-size:20px;color:rgb(54,162,235)}
+.dark .as-total .am{color:rgb(100,181,246)}
 
 /* 變動歷史（iKDx DialogAssetHistory.vue） */
 .as-hist{display:flex;flex-direction:column;gap:8px}

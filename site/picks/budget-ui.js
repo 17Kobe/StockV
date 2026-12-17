@@ -84,18 +84,16 @@ export function detailHtml() {
                   )
                   .join('')}`
             : '';
-    const body =
-        sec('💰', '固定收入', all.fiT, all.fi, inA, 1) +
-        sec('🎁', '一次性收入', all.oiT, all.oi, inA, 1) +
-        sec('💸', '固定支出', all.feT, all.fe, outA, -1) +
-        sec('🏷', '一次性支出', all.oeT, all.oe, outA, -1);
-    return `<div class="bd">${body || `<div class="pf-nodata">${t('尚未添加任何項目')}</div>`}<div class="as-div"></div>
-      <div class="bd-sum"><span>💰 ${t('全年總收入')}</span>${inA(all.income)}</div>
+    const inBody = sec('💰', '固定收入', all.fiT, all.fi, inA, 1) + sec('🎁', '一次性收入', all.oiT, all.oi, inA, 1);
+    const outBody = sec('💸', '固定支出', all.feT, all.fe, outA, -1) + sec('🏷', '一次性支出', all.oeT, all.oe, outA, -1);
+    // 收入 / 支出各包一欄：手機與右欄照舊直排；電腦版對話框（budget.css）並排成兩欄，一個畫面看完
+    return `<div class="bd">${inBody || outBody ? `<div class="bd-cols"><div class="bd-c">${inBody}</div><div class="bd-c">${outBody}</div></div>` : `<div class="pf-nodata">${t('尚未添加任何項目')}</div>`}<div class="as-div"></div>
+      <div class="bd-sums"><div class="bd-sum"><span>💰 ${t('全年總收入')}</span>${inA(all.income)}</div>
       <div class="bd-sum"><span>💸 ${t('全年總支出')}</span>${outA(all.expense)}</div>
       <div class="bd-sum tot"><span>📊 ${t('全年結餘')}</span>${sg(all.net)}</div>
-      <div class="bd-sum tot"><span>📅 ${t('今年餘期')} (${esc(rest.periodLabel)})</span>${sg(rest.net)}</div></div>`;
+      <div class="bd-sum tot"><span>📅 ${t('今年餘期')} (${esc(rest.periodLabel)})</span>${sg(rest.net)}</div></div></div>`;
 }
-export const sumDialog = () => open(`📊 ${t('年度預算預估')}`, 460, (body) => (body.innerHTML = `<div class="pf-dbody">${detailHtml()}</div>`));
+export const sumDialog = () => open(`📊 ${t('年度預算預估')}`, 460, (body) => (body.innerHTML = `<div class="pf-dbody bd-dlg">${detailHtml()}</div>`), '', 1040);
 
 let pending = false;
 let lastBody = null;

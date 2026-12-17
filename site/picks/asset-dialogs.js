@@ -11,6 +11,13 @@ const money = (n) => `$ ${fmt(n)}`;
 const signed = (v) => `$ ${v >= 0 ? '+' : '-'}${fmt(Math.abs(v))}`;
 
 /* ================= 累計資產明細 ================= */
+// 名稱前的圖示格（固定 28px，名稱才會上下對齊）。--tc = 資產屬性顏色（同圓餅圖）：有 logo 就加一圈屬性色外框；沒有 logo（基金、手動資產…）改用名稱第一個字的色塊
+const icon = (item, name, dark, logo) => {
+    const tc = nameColor(item, dark);
+    return logo
+        ? `<span class="ic has-logo" style="--tc:${tc}"><span class="pf-logo">${logo}</span></span>`
+        : `<span class="ic" style="--tc:${tc}">${esc(Array.from(String(name).trim())[0] || '?')}</span>`;
+};
 /** @param {{auto:any[], manual:any[], assets:number}} tot  asset-data.js totals() */
 export function sumDialog(tot) {
     const dark = isDark();
@@ -18,7 +25,7 @@ export function sumDialog(tot) {
     const manual = tot.manual.map((m) => ({ ...m, amount: Number(m.amount) || 0 })).sort((a, b) => b.amount - a.amount);
     let mode = LS.get('assetDetailStockDisplayMode', 'rate'); // 'rate' 報酬率 / 'gain' 損益金額
     const two = stocks.length && manual.length;
-    return open(`📊 ${t('累計資產明細')}`, 520, (body) => {
+    const v = open(`📊 ${t('累計資產明細')}`, 520, (body) => {
         const paint = () => {
             const stockRows = stocks
                 .map((s) => {
@@ -28,21 +35,24 @@ export function sumDialog(tot) {
                                 ? `<span class="as-badge ${vcls(s.returnRate)}">${dec(`${s.returnRate > 0 ? '+' : ''}${s.returnRate.toFixed(1)}%`, false, true)}</span>`
                                 : ''
                             : `<span class="as-badge ${vcls(s.gainAmount)}">${signed(s.gainAmount)}</span>`;
-                    return `<div class="as-row"><div class="nmw"><span class="nm" style="color:${nameColor(s, dark)}">${esc(tn(s.name))}</span><span class="pf-logo" style="width:18px;height:18px">${logoSvg(s.stockId, s.stype, '')}</span></div><div class="rt">${badge}<span class="am">${money(s.amount)}</span></div></div>`;
+                    return `<div class="as-row">${icon(s, tn(s.name), dark, logoSvg(s.stockId, s.stype, ''))}<span class="nm" style="color:${nameColor(s, dark)}" title="${esc(tn(s.name))}">${esc(tn(s.name))}</span><span class="bd">${badge}</span><span class="am">${money(s.amount)}</span></div>`;
                 })
                 .join('');
             body.innerHTML = `<div class="pf-dbody as-sum${two ? ' two' : ''}">
               ${
                   stocks.length
-                      ? `<div class="a1"><div class="as-sh"><span>📈 ${t('持有股票')}</span><button class="as-tgl" data-mode>${t(mode === 'rate' ? '切換→損益金額' : '切換→報酬率')}</button></div>${stockRows}
+                      ? `<div class="a1"><div class="as-sh"><span>📈 ${t('持有股票')}</span><button class="as-tgl" data-mode>${t(mode === 'rate' ? '切換→損益金額' : '切換→報酬率')}</button></div><div class="as-list s">${stockRows}</div>
                 <div class="as-subt"><span>${t('小計')}</span><span class="am">${money(A.sum(stocks))}</span></div></div>`
                       : ''
               }<div class="a2">
               ${
                   manual.length
-                      ? `<div class="as-sh"><span>🏦 ${t('手動資產')}</span></div>${manual
-                            .map((m) => `<div class="as-row"><span class="nm" style="color:${nameColor(m, dark)}">${esc(m.name || t('未命名'))}</span><span class="am">${money(m.amount)}</span></div>`)
-                            .join('')}<div class="as-subt"><span>${t('小計')}</span><span class="am">${money(A.sum(manual))}</span></div>`
+                      ? `<div class="as-sh"><span>🏦 ${t('手動資產')}</span></div><div class="as-list m">${manual
+                            .map((m) => {
+                                const name = m.name || t('未命名');
+                                return `<div class="as-row">${icon(m, name, dark, '')}<span class="nm" style="color:${nameColor(m, dark)}" title="${esc(name)}">${esc(name)}</span><span class="am">${money(m.amount)}</span></div>`;
+                            })
+                            .join('')}</div><div class="as-subt"><span>${t('小計')}</span><span class="am">${money(A.sum(manual))}</span></div>`
                       : ''
               }
               ${!stocks.length && !manual.length ? `<div class="pf-nodata">${t('尚未添加任何資產')}</div>` : ''}
@@ -56,6 +66,8 @@ export function sumDialog(tot) {
             paint();
         });
     }, '', two ? 900 : 520);
+    v.el.classList.add('as-sum-dlg');
+    return v;
 }
 
 /* ================= 單一項目的變動歷史 ================= */
