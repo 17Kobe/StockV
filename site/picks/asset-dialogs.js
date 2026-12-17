@@ -157,6 +157,8 @@ export async function typeSheet(item) {
     if (pick) A.update(item.id, { type: pick.value });
 }
 export async function removeItem(item) {
+    // 剛新增、名稱和金額都還沒填的空白項目：不用問，直接刪
+    if (!String(item.name ?? '').trim() && !Number(item.amount)) return A.remove(item.id);
     const ok = await confirmBox(t('確定要刪除「{name}」嗎？', { name: esc(item.name || t('未命名')) }), { title: t(item.isDebt ? '刪除負債' : '刪除資產'), ok: t('刪除'), cancel: t('取消'), danger: true });
     if (ok) A.remove(item.id);
 }

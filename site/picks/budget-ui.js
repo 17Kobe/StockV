@@ -162,6 +162,8 @@ function run(act, it) {
 
 /* ================= 對話框 ================= */
 async function removeItem(it) {
+    // 剛新增、名稱和金額都還沒填的空白項目：不用問，直接刪
+    if (!String(it.name ?? '').trim() && !Number(it.amount)) return B.remove(it.id);
     const ok = await confirmBox(t('確定要刪除「{name}」嗎？', { name: esc(it.name || t('此項目')) }), { title: t('確認刪除'), ok: t('刪除'), cancel: t('取消'), danger: true });
     if (ok) B.remove(it.id);
 }
