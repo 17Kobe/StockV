@@ -21,6 +21,11 @@
   --pk-card:rgba(30,30,30,.95);--pk-solid:#1e1e1e;--pk-card-2:#2a2a2a;--pk-text:#e0e0e0;--pk-text-2:#aaa;--pk-text-3:#777;--pk-border:#333;
   --pk-panel:#161616;--pk-input:#2a2a2a;--pk-primary:#409eff;--pk-brand:#ffd600;--pk-brand-t:#322b0d;
 }
+/* 卡片工具列 / 卡片底色（亮色：奶油色帶；暗色：全球市場旗幟的深藍漸層） */
+#picks{--cb-bg:linear-gradient(180deg,#fbf6e8 0%,#ece3cb 100%);--cb-hi:rgba(255,255,255,.8);--cb-fg:#4a3a14;--cb-fg-hv:#2a1d07;--cb-dim:#8a7a55;
+  --cb-chip:rgba(255,255,255,.65);--cb-chip-bd:rgba(154,118,48,.5);--cb-chip-hv:rgba(255,226,150,.5);--cb-track:rgba(60,45,15,.1);--cb-ring:rgba(154,118,48,.25);--cb-on-bg:linear-gradient(180deg,#3a5886 0%,#1f3357 100%);--cb-on-fg:#fff4dc;--cb-on-ring:rgba(255,255,255,.18)}
+#picks[data-theme="dark"]{--cb-bg:linear-gradient(180deg,#34507d 0%,#1b2d4d 100%);--cb-hi:rgba(255,255,255,.16);--cb-fg:var(--cream);--cb-fg-hv:#fff;--cb-dim:rgba(255,244,220,.62);
+  --cb-chip:rgba(6,11,21,.38);--cb-chip-bd:rgba(212,172,87,.6);--cb-chip-hv:rgba(227,189,92,.22);--cb-track:rgba(4,9,20,.6);--cb-ring:var(--outline);--cb-on-bg:linear-gradient(180deg,rgba(255,244,220,.34) 0%,rgba(255,244,220,.16) 100%);--cb-on-fg:#fff;--cb-on-ring:rgba(255,244,220,.4)}
 /* 綠漲紅跌（設定裡切換，和全球市場共用） */
 #picks.greenup{--pk-up:#01aa00;--pk-dn:#ee3333;--pk-up-bg:rgba(20,150,20,.82);--pk-dn-bg:rgba(210,45,45,.84)}
 #picks[data-theme="dark"].greenup{--pk-up:#33dd55;--pk-dn:#ff5555;--pk-up-bg:rgba(0,160,0,.5);--pk-dn-bg:rgba(220,40,40,.5)}
@@ -273,6 +278,12 @@
 #picks[data-theme="dark"] .pk-mt.lf-drop{background:rgba(48,50,56,.94);color:#9ca3af;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 1px 4px rgba(0,0,0,.35)}
 #picks[data-theme="dark"] .pk-mt.lf-k{background:rgba(38,63,64,.94);color:#5eead4;box-shadow:inset 0 0 0 1px rgba(94,234,212,.28),0 1px 4px rgba(0,0,0,.35)}
 #picks[data-theme="dark"] .pk-mt.lf-fall{background:rgba(45,57,72,.94);color:#93c5fd;box-shadow:inset 0 0 0 1px rgba(147,197,253,.28),0 1px 4px rgba(0,0,0,.35)}
+
+/* 暗色卡片本體：深藍漸層（同國家卡片的 bannerBg）+ 一圈淡金內線，不再是灰黑平面 */
+#picks[data-theme="dark"] .pk-main{background:linear-gradient(180deg,#1b2842 0%,#111b30 100%)}
+#picks[data-theme="dark"] .pk-card.pk-ph .pk-main,#picks[data-theme="dark"] .pk-card.pk-ph .pk-cardbar{background:transparent}
+.pk-main{box-shadow:inset 0 0 0 1px rgba(255,230,170,.1)}
+#picks[data-theme="dark"] .pk-price:not(.pk-up):not(.pk-dn){color:var(--cream)}
 
 /* ---------- 新增股票的浮動泡泡（手機版右下角） ---------- */
 .pk-fab{position:absolute;right:20px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:4;width:60px;height:60px;border-radius:50%;padding:0;
@@ -534,23 +545,33 @@
   .pk-grid .pk-card,.pk-card.pk-drag-ghost{margin:0;display:flex;flex-direction:column}
   .pk-grid .pk-card{height:100%}
   .pk-acts{display:none}
-  .pk-cardbar{flex:none;display:flex;align-items:center;gap:4px;height:28px;padding:0 6px 0 10px;border-bottom:1px solid var(--pk-border);background:var(--pk-card-2)}
-  .pk-cardbar .cb{flex:none;white-space:nowrap;border:0;background:transparent;border-radius:6px;padding:2px 6px;font-size:12px;font-weight:700;color:var(--pk-text-2)}
-  .pk-cardbar .cb:hover{background:var(--pk-card)}
-  .pk-cardbar .cb{display:inline-flex;align-items:center;gap:3px}
-  #picks .pk-cardbar .cb{font-size:13px;font-weight:700}
-  .pk-cardbar .cb svg{width:16px;height:16px;display:block;flex:none}
+  /* 卡片上方工具列：同全球市場國家卡片的名稱色帶（深藍漸層 + 金色細線），按鈕統一成金框小膠囊，不再各用各的顏色 */
+  .pk-cardbar{flex:none;position:relative;display:flex;align-items:center;gap:5px;height:30px;padding:0 6px 0 8px;background:var(--cb-bg);
+    box-shadow:inset 0 1px 0 var(--cb-hi),0 1px 0 var(--outline);border-bottom:1px solid var(--rim)}
+  .pk-cardbar .cb{flex:none;white-space:nowrap;display:inline-flex;align-items:center;gap:4px;border:1px solid transparent;background:transparent;
+    border-radius:8px;padding:0 7px;height:22px;font-size:12px;font-weight:700;color:var(--cb-fg);letter-spacing:.3px;
+    transition:background .15s,border-color .15s,color .15s,box-shadow .15s,transform .1s}
+  #picks .pk-cardbar .cb{font-size:12.5px;font-weight:700}
+  .pk-cardbar .cb svg{width:15px;height:15px;display:block;flex:none}
+  .pk-cardbar .cb:active{transform:translateY(1px)}
   .pk-cardbar .sp{flex:1}
-  /* KD / RSI / K線 切換：凹陷的分段膠囊，選中那顆沿用專案主色金（同子篩選 .pk-sub button.on 的金屬漸層） */
-  .pk-cardbar .cbtabs{flex:none;display:inline-flex;align-items:center;gap:2px;padding:2px;border-radius:999px;
-    background:rgba(0,0,0,.07);box-shadow:inset 0 1px 2px rgba(0,0,0,.18),0 0 0 1px rgba(0,0,0,.05)}
-  #picks[data-theme="dark"] .pk-cardbar .cbtabs{background:rgba(0,0,0,.4);box-shadow:inset 0 1px 3px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.06)}
-  #picks .pk-cardbar .cbtabs .cb{color:var(--pk-text-2);font-weight:400;height:20px;padding:0 11px;border-radius:999px;font-size:12px;line-height:20px;letter-spacing:.3px;
-    transition:background .15s,color .15s,box-shadow .15s}
-  #picks .pk-cardbar .cbtabs .cb:hover{background:rgba(227,189,92,.22);color:var(--pk-text)}
-  #picks .pk-cardbar .cbtabs .cb.on,#picks .pk-cardbar .cbtabs .cb.on:hover{background:linear-gradient(180deg,#fff0bf 0%,#f0c75e 50%,#c89533 100%);color:var(--ink);
-    box-shadow:inset 0 0 0 1px rgba(255,250,225,.55),0 1px 2px rgba(0,0,0,.4);text-shadow:0 1px 0 rgba(255,255,255,.35)}
-  .pk-cardbar .cb.a-trade{color:#e74c3c}.pk-cardbar .cb.a-policy{color:#f39c12}.pk-cardbar .cb.a-more{color:#c98a00}
+  /* 交易 / 策略：金框小膠囊（和上方篩選列的 .chip 同一家族）；刪除 / 更多：只有圖示的幽靈按鈕，平常淡淡的，滑過去才顯現 */
+  #picks .pk-cardbar .cb.a-trade,#picks .pk-cardbar .cb.a-policy{padding:0 9px 0 6px;color:var(--cb-fg);background:var(--cb-chip);
+    border-color:var(--cb-chip-bd);box-shadow:inset 0 1px 0 var(--cb-hi)}
+  #picks .pk-cardbar .cb.a-trade:hover,#picks .pk-cardbar .cb.a-policy:hover{background:var(--cb-chip-hv);border-color:var(--gold-l);color:var(--cb-fg-hv)}
+  #picks .pk-cardbar .cb.a-del,#picks .pk-cardbar .cb.a-more{width:22px;padding:0;justify-content:center;color:var(--cb-dim)}
+  #picks .pk-cardbar .cb.a-del svg{opacity:.7;transition:opacity .15s}
+  #picks .pk-cardbar .cb.a-more{font-size:16px;line-height:1;padding-bottom:3px}
+  #picks .pk-cardbar .cb.a-del:hover{background:rgba(238,51,51,.18);border-color:rgba(238,51,51,.45)}
+  #picks .pk-cardbar .cb.a-del:hover svg{opacity:1}
+  #picks .pk-cardbar .cb.a-more:hover{background:var(--cb-chip-hv);border-color:var(--cb-chip-bd);color:var(--cb-fg-hv)}
+  /* KD / RSI / K線 切換：凹陷的金框軌道，選中那顆沿用專案主色金（同 .chip.on 的金屬漸層） */
+  .pk-cardbar .cbtabs{flex:none;display:inline-flex;align-items:center;gap:1px;padding:2px;border-radius:999px;
+    background:var(--cb-track);border:1px solid var(--cb-chip-bd);box-shadow:inset 0 1px 3px rgba(0,0,0,.45),0 0 0 1px var(--cb-ring)}
+  #picks .pk-cardbar .cbtabs .cb{color:var(--cb-dim);font-weight:700;height:20px;min-width:34px;justify-content:center;padding:0 9px;border:0;border-radius:999px;font-size:11.5px;line-height:20px;letter-spacing:.4px}
+  #picks .pk-cardbar .cbtabs .cb:hover{background:rgba(227,189,92,.2);color:var(--cb-fg-hv)}
+  #picks .pk-cardbar .cbtabs .cb.on,#picks .pk-cardbar .cbtabs .cb.on:hover{background:var(--cb-on-bg);color:var(--cb-on-fg);
+    box-shadow:inset 0 0 0 1px var(--cb-on-ring),0 1px 2px rgba(0,0,0,.35);text-shadow:none}
   .pk-main{flex:1;height:auto;transition:none;touch-action:auto}
   .pk-ncol{width:178px}
   .pk-dots{display:none}
