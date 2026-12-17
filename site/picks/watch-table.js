@@ -40,7 +40,7 @@ const C = {
     targetEps: ['預估 EPS', 110, false],
 };
 const POLICY = ['totalReturn', 'cagr', 'unitReturn', 'bestReturn', 'worstReturn', 'annualBuyCount', 'annualSellCount'];
-const BASE = ['name', 'changePercent', 'change1M', 'change3M', 'changeYtd', 'change1Y', 'lastPrice', 'lastPriceDate', 'lastPriceTime', 'per', 'roe', 'eps', 'dy', ...POLICY];
+const BASE = ['name', 'changePercent', 'lastPrice', 'lastPriceDate', 'lastPriceTime', 'change1M', 'change3M', 'changeYtd', 'change1Y', 'per', 'roe', 'eps', 'dy', ...POLICY];
 const MODE_COLS = {
     all: BASE,
     left: ['name', 'leftScore', 'leftDropType', 'leftK', 'changePercent', 'lastPrice', 'lastPriceDate', 'lastPriceTime', 'per', 'roe', 'eps', 'dy', ...POLICY],
