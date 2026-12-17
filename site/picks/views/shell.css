@@ -42,7 +42,7 @@
   .ikx-sheet{align-items:center}
   .ikx-sheet .ikx-box{max-width:min(var(--ikx-w,640px),94vw);max-height:88vh;border-radius:14px}
   .ikx-cancel{display:none}
-  .ikx-xfloat{display:inline-flex!important;position:absolute!important;top:10px;right:12px;z-index:5;width:34px!important;height:34px!important}
+  .ikx-xfloat{display:inline-flex!important;position:absolute!important;top:10px;right:calc(var(--pk-sb,22px) + 12px);z-index:5;width:34px!important;height:34px!important}
 }
 /* ===== EPS / 本益比 / ROE / 殖利率 視窗的電腦版：表格（本益比是統計與估算股價）放右欄，左欄是圖表與統計，一個畫面看完 =====
    只套在視窗（.ikx-ov），詳情頁分頁裡的嵌入模式維持原本上下排列 */
