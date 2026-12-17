@@ -9,6 +9,7 @@ import { open } from './profit-dialogs.js';
 import { actionSheet, confirmBox, useCss } from './views/shell.js';
 import { esc, t, ADD_ICON } from './util.js';
 import * as AK from './asset-keypad.js';
+import { patchChildren } from './asset-ui.js';
 
 useCss('../budget.css?v=20261216e');
 
@@ -113,7 +114,14 @@ export function render(body) {
     }
     const lists = wrap.querySelector('.bg-lists');
     const st = lists.scrollTop;
-    lists.innerHTML = `${sectionHtml('in', res.all)}${sectionHtml('out', res.all)}`;
+    const html = `${sectionHtml('in', res.all)}${sectionHtml('out', res.all)}`;
+    // 就地更新而不是 innerHTML：新增後馬上按刪除時，失焦補畫若把刪除鈕換成新元素，這次 click 會被吃掉（同資產分頁的作法）
+    if (!lists.firstElementChild) lists.innerHTML = html;
+    else {
+        const next = document.createElement('div');
+        next.innerHTML = html;
+        patchChildren(lists, next);
+    }
     lists.scrollTop = st;
     wrap.querySelector('.bg-det').innerHTML = `<div class="bg-dt">📊 ${t('年度預算預估')}</div>${detailHtml()}`;
     return res;
