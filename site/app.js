@@ -3313,7 +3313,9 @@
     // 白色數值（股價、商品、匯率、經濟數據）的小字處理：小數部分與單位（萬、億、K、B、%、bp…）縮小，
     // 有無小數點的數字視覺上才好比較。切成「一般 / 小字」片段，小字片段包成 <tspan class="nd">（CSS 縮到 NUM_SMALL 倍）
     const NUM_SMALL = 0.72;
-    const NUM_TOK = /(\.\d+)|(\d[\d,]*)|(×100M|×10K|bp|[%KBM萬万만億亿억兆])/g;
+    const NUM_TOK = /(\.\d+)|(\d[\d,]*)|(×100M|×10K|bp| ?pts|[%KBM萬万만億亿억兆分点점])/g;
+    // 景氣燈號「41分 紅燈」：分數的單位（分 / 点 / 점 / pts）之後的燈號名稱也要縮小，否則 15px 的中文字會比數字大一圈
+    const SCORE_UNITS = new Set(['分', '点', '점', ' pts']);
     // 片段種類 cls：null 一般 / 'nd' 縮小且變灰 / 'nu' 只縮小（字色不變）
     // mode：不給 = 股價（指數、十大市值公司）：小數與單位都縮小變灰；
     //       true = 漲跌幅：只縮小 %、bp 和 K（不變灰），小數維持原大小；
@@ -3347,6 +3349,10 @@
                 // 單位只在緊接數字之後才縮小（避免誤傷其他文字）
                 const isUnit = afterNum && (!uo || m[0] === '%' || m[0] === 'bp' || m[0] === 'K');
                 push(m[0], isUnit ? (uo ? 'nu' : 'nd') : null);
+                if (isUnit && SCORE_UNITS.has(m[0])) {
+                    push(s.slice(NUM_TOK.lastIndex), 'nu');
+                    return out;
+                }
             }
             last = NUM_TOK.lastIndex;
         }
