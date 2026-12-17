@@ -47,8 +47,11 @@ const limitOf = (list, m, d) => {
     const p = (list || []).find((x) => x.method === m);
     return p && p.limit !== '' && p.limit != null && !isNaN(+p.limit) ? +p.limit : d;
 };
-const kv = (pairs) =>
-    `<div class="pk-kv">${pairs.map(([k, v, cls = '']) => `<div><span>${k}</span><b class="${cls}">${v}</b></div>`).join('')}</div>`;
+/** 未來展望上方的重點數字（同舊專案 DialogOutlook 的 metric 卡）：標籤 / 大字數值 / 小字說明（sub 是 HTML 時 subHtml = true） */
+const olStats = (items) =>
+    `<div class="pk-ol">${items
+        .map(([k, v, sub = '', cls = '', subHtml = false]) => `<div class="m"><span class="k">${k}</span><b class="v">${v}</b><i class="s ${cls}">${sub ? (subHtml ? sub : esc(sub)) : '&nbsp;'}</i></div>`)
+        .join('')}</div>`;
 
 // stock-data 存的是完整歷史；stock-info 的 data 是最近 60 週（含盤中即時價）。用最近的蓋掉同期的完整歷史
 function merge(full, recent) {
@@ -732,32 +735,41 @@ function tabOutlook(st) {
     const price = s.lastPrice ?? lv.currentPrice;
     const rec = { strong_buy: '強力買進', buy: '買進', hold: '持有', sell: '賣出', strong_sell: '強力賣出' }[lv.recommendationKey] || lv.recommendationKey;
     const up = (v) => (num(v) && price ? ((v - price) / price) * 100 : null);
+    const thisYear = String(new Date().getFullYear());
+    const isNow = (y) => String(y.year) === thisYear; // 今年那一列 / 那張卡片換底色
+    const epsGrowth = num(lv.currentYearEpsAvg) && num(lv.nextYearEpsAvg) && lv.currentYearEpsAvg > 0 ? (lv.nextYearEpsAvg / lv.currentYearEpsAvg - 1) * 100 : null;
     st.charts = st.charts || {};
     const chart = chartBox(st, 'outlook', (w) => outlookSvg(yrs, price, w, 200), t('分析師預估股價（低 / 中 / 高）與目前股價'));
     return `<div class="pk-sec"><p class="pk-note" style="margin:0 0 8px">${esc(o.source || '')}　${t('更新')}：${esc(o.updatedAt || '')}　${esc(o.note || '')}</p>
       ${
           lv.targetMeanPrice
-              ? kv([
+              ? olStats([
                     [t('目前股價'), fmtP(price)],
-                    [t('目標均價'), `${fmtP(lv.targetMeanPrice)}（${fmtPct(up(lv.targetMeanPrice), 1)}）`, dirClass(up(lv.targetMeanPrice))],
-                    [t('目標區間'), `${fmtP(lv.targetLowPrice)} ~ ${fmtP(lv.targetHighPrice)}`],
-                    [t('分析師'), `${esc(rec ? t(rec) : '-')}（${t('{n} 位', { n: lv.numberOfAnalystOpinions || '-' })}）`],
+                    [t('目標均價'), fmtP(lv.targetMeanPrice), fmtPct(up(lv.targetMeanPrice), 1), dirClass(up(lv.targetMeanPrice))],
+                    [
+                        t('目標區間'),
+                        `${fmtP(lv.targetLowPrice)} ~ ${fmtP(lv.targetHighPrice)}`,
+                        `<span class="${dirClass(up(lv.targetLowPrice))}">${fmtPct(up(lv.targetLowPrice), 0)}</span> ~ <span class="${dirClass(up(lv.targetHighPrice))}">${fmtPct(up(lv.targetHighPrice), 0)}</span>`,
+                        '',
+                        true,
+                    ],
+                    [t('分析師'), esc(rec ? t(rec) : '-'), t('{n} 位', { n: lv.numberOfAnalystOpinions || '-' })],
                     [t('預估本益比'), num(lv.forwardPE) ? lv.forwardPE.toFixed(1) : '-'],
-                    [t('今年 / 明年 EPS'), `${fmtNum(lv.currentYearEpsAvg, 1)} / ${fmtNum(lv.nextYearEpsAvg, 1)}`],
+                    [t('今年 / 明年 EPS'), `${fmtNum(lv.currentYearEpsAvg, 1)} / ${fmtNum(lv.nextYearEpsAvg, 1)}`, fmtPct(epsGrowth, 1), dirClass(epsGrowth)],
                 ])
               : ''
       }</div>${chart}
       <div class="pk-sec" style="overflow:auto"><table class="pk-tbl pk-tbl-nw"><thead><tr><th>${t('年度')}</th><th>${t('營收')}</th><th>${t('成長')}</th><th>EPS</th><th>${t('成長')}</th><th>${t('毛利率')}</th><th>${t('股價 低/中/高')}</th><th>${t('本益比')}</th><th>${t('股利')}</th></tr></thead><tbody>${yrs
           .map(
               (y, i) =>
-                  `<tr data-oy="${i}" style="cursor:pointer"><td>${esc(y.year)}${y.status === 'actual' ? '' : `<small class="pd-fc">${t('預估')}</small>`}</td><td>${esc(y.revenue)}</td><td>${esc(y.revenueGrowth)}</td><td>${esc(y.eps)}</td><td>${esc(y.epsGrowth)}</td><td>${esc(y.grossMargin)}</td><td>${esc(y.priceLow)} / <b>${esc(y.priceMid)}</b> / ${esc(y.priceHigh)}</td><td>${esc(y.pe)}</td><td>${esc(y.dividend)}</td></tr>`,
+                  `<tr data-oy="${i}"${isNow(y) ? ' class="now"' : ''} style="cursor:pointer"><td>${esc(y.year)}${y.status === 'actual' ? '' : `<small class="pd-fc">${t('預估')}</small>`}</td><td>${esc(y.revenue)}</td><td>${esc(y.revenueGrowth)}</td><td>${esc(y.eps)}</td><td>${esc(y.epsGrowth)}</td><td>${esc(y.grossMargin)}</td><td>${esc(y.priceLow)} / <b>${esc(y.priceMid)}</b> / ${esc(y.priceHigh)}</td><td>${esc(y.pe)}</td><td>${esc(y.dividend)}</td></tr>`,
           )
           .join('')}</tbody></table><p class="pk-note">${t('營收單位：十億；本益比 = 目標價中間值 ÷ EPS 中間值')}（${esc(o.unit || '')}）</p></div>
       <div class="pd-grid">${yrs
           .filter((y) => y.drivers?.length || y.risks?.length)
           .map(
               (y) =>
-                  `<div class="pk-sec pd-card"><h4>${esc(y.year)} ${y.status === 'actual' ? t('實際') : t('預估')}</h4>${(y.drivers || []).map((d) => `<div class="pd-li up">▲ ${esc(d)}</div>`).join('')}${(y.risks || []).map((d) => `<div class="pd-li dn">▼ ${esc(d)}</div>`).join('')}</div>`,
+                  `<div class="pk-sec pd-card${isNow(y) ? ' now' : ''}"><h4>${esc(y.year)} ${y.status === 'actual' ? t('實際') : t('預估')}</h4>${(y.drivers || []).map((d) => `<div class="pd-li up">▲ ${esc(d)}</div>`).join('')}${(y.risks || []).map((d) => `<div class="pd-li dn">▼ ${esc(d)}</div>`).join('')}</div>`,
           )
           .join('')}</div>`;
 }

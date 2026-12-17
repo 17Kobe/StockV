@@ -74,6 +74,8 @@
 #picks .pk-chips .chip.on{color:var(--ink)}
 /* 選中時是金色底：黃色系的 emoji（📒 💰）會融進去，加一圈深褐描邊讓圖示輪廓看得清楚 */
 #picks .pk-chips .chip.on .ci{filter:drop-shadow(0 0 .6px #3b2600) drop-shadow(0 0 .6px #3b2600) drop-shadow(0 0 .6px #3b2600)}
+/* 卡片 / 列表 / 更新是單色線條 SVG（stroke=currentColor），不需要描邊：三層 drop-shadow 會把細線糊成又黑又粗 */
+#picks .pk-chips .pk-tools .chip.on .ci{filter:none}
 #picks .pk-chips [hidden]{display:none!important}
 /* 分組分隔線：亮金色細柱 + 深色描邊 + 光暈，在地圖上也看得清楚（手機版也顯示） */
 #picks .pk-chips .csep{display:block;flex:none;width:3px;height:30px;margin:0 5px;border-radius:2px;
@@ -374,6 +376,13 @@
 .pk-kv div{background:var(--pk-card);border:1px solid var(--pk-border);border-radius:10px;padding:7px 10px}
 .pk-kv span{display:block;font-size:11px;color:var(--pk-text-3)}
 .pk-kv b{font-size:16px;font-family:var(--num)}
+/* 未來展望上方的重點數字：同舊專案 DialogOutlook 的 metric 卡（淡金框、小標籤 / 金橘大字 / 小字說明），欄寬平均填滿 */
+.pk-ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.pk-ol .m{min-width:0;padding:8px 12px;border-radius:10px;background:var(--pk-card);border:1px solid rgba(245,158,11,.28)}
+.pk-ol .k{display:block;font-size:12px;color:var(--pk-text-3);letter-spacing:.04em;margin-bottom:2px}
+.pk-ol .v{display:block;font-size:19px;font-weight:700;font-family:var(--num);line-height:1.25;color:#d97706;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#picks[data-theme="dark"] .pk-ol .v{color:#f5a524}
+.pk-ol .s{display:block;font-style:normal;font-size:12px;font-family:var(--num);color:var(--pk-text-3);margin-top:1px;white-space:nowrap}
 .pk-rows{display:flex;flex-direction:column;gap:6px}
 .pk-row{display:flex;align-items:center;gap:6px;background:var(--pk-card);border:1px solid var(--pk-border);border-radius:10px;padding:6px 8px;flex-wrap:wrap}
 .pk-row label{font-size:11px;color:var(--pk-text-3);display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
@@ -464,6 +473,12 @@
 .pd-li.up{color:var(--pk-text)}.pd-li.dn{color:var(--pk-text-2)}
 .pd-li.up::first-letter{color:var(--pk-up)}.pd-li.dn::first-letter{color:var(--pk-dn)}
 .pd-fc{font-size:10px;color:#409eff;margin-left:4px}
+/* 今年：展望表那一列、下方那張卡片換成淡金底（左側加一條金色色條） */
+.pk-tbl tr.now td{background:rgba(245,158,11,.14)}
+.pk-tbl tr.now td:first-child{box-shadow:inset 3px 0 0 #f59e0b;font-weight:700}
+.pd-card.now{background:linear-gradient(180deg,rgba(245,158,11,.16),rgba(245,158,11,.07));border-color:rgba(245,158,11,.55);box-shadow:inset 3px 0 0 #f59e0b}
+.pd-card.now h4{color:#d97706}
+#picks[data-theme="dark"] .pd-card.now h4{color:#f5a524}
 .pd-years{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px}
 .pd-years span{display:inline-flex;align-items:center;gap:4px;color:var(--pk-text-2)}
 .pd-years i{width:12px;height:3px;border-radius:2px;background:var(--c)}

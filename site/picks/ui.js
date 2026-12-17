@@ -131,7 +131,7 @@ function build() {
     el.innerHTML = `
     <div class="pk-top">
       <div class="pk-search">
-        <div class="pk-search-box"><input type="search" placeholder="${t('搜尋股票代碼或名稱，加入自選')}" autocomplete="off" aria-label="${t('搜尋股票')}">
+        <div class="pk-search-box"><input type="search" placeholder="${t('搜尋股票代碼或名稱')}" autocomplete="off" aria-label="${t('搜尋股票')}">
           <button class="pk-sclear" aria-label="${t('清除')}" hidden>${ICON.close}</button><button class="pk-sgo" aria-label="${t('搜尋')}">${ICON.search}</button></div>
         <div class="pk-results" hidden></div>
       </div>

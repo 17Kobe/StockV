@@ -1225,7 +1225,7 @@ I18n.add('en', {
   "RSI 的值": "RSI value",
   "KD 形成 M 頭": "KD M-top",
   "K線": "Chart",
-  "搜尋股票代碼或名稱，加入自選": "Search by symbol or name to add to your watchlist",
+  "搜尋股票代碼或名稱": "Search by symbol or name",
   "搜尋股票": "Search stocks",
   "清除": "Clear",
   "搜尋": "Search",
