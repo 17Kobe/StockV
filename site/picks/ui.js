@@ -834,28 +834,38 @@ function updProfitSum(rows) {
     }
 }
 // 金額完整顯示不截斷：依摘要卡寬度縮小字級（22→13px，最小 13px）
-const fitCtx = document.createElement('canvas').getContext('2d');
+// 用藏起來的 <span> 實際排版量寬度（等寬數字、字型都算得進去）；不用 canvas.measureText，也不看 <button> 的 scrollWidth：
+// iOS Safari 上兩者都量不準（canvas 量到的偏窄、button 的 scrollWidth 不反映溢出），導致大金額沒有縮小而被截成「…」
 function fitSum(btn, text) {
     btn.style.fontSize = '';
     const sv = btn.parentElement;
     const cs = getComputedStyle(btn);
     const max = parseFloat(cs.fontSize) || 22;
-    const width = (px) => {
-        fitCtx.font = `${cs.fontWeight} ${px}px ${cs.fontFamily}`;
-        return fitCtx.measureText(text).width;
-    };
     const padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0); // 徽章底色的左右內距也要算進去
-    const room = sv.clientWidth - padX - 2;
-    // canvas 量的寬度不含等寬數字（tabular-nums），實際字會寬一點：放進最終文字後若還是溢出就再縮
-    const set = (px, min) => {
-        btn.style.fontSize = `${px}px`;
-        const keep = btn.innerHTML;
-        btn.textContent = text;
-        while (px > min && btn.scrollWidth > btn.clientWidth + 0.5) btn.style.fontSize = `${--px}px`;
-        btn.innerHTML = keep;
-    };
-    for (let px = max; px >= 13; px--) if (width(px) <= room) return set(px, 13);
-    btn.style.fontSize = '13px';
+    const room = sv.clientWidth - padX - 4;
+    const probe = document.createElement('span');
+    probe.setAttribute('aria-hidden', 'true');
+    Object.assign(probe.style, {
+        position: 'absolute',
+        left: '0',
+        top: '0',
+        visibility: 'hidden',
+        pointerEvents: 'none',
+        whiteSpace: 'nowrap',
+        fontFamily: cs.fontFamily,
+        fontWeight: cs.fontWeight,
+        fontVariantNumeric: cs.fontVariantNumeric,
+        letterSpacing: cs.letterSpacing,
+    });
+    probe.textContent = text;
+    sv.appendChild(probe);
+    let px = max;
+    for (; px > 13; px--) {
+        probe.style.fontSize = `${px}px`;
+        if (probe.getBoundingClientRect().width <= room) break;
+    }
+    probe.remove();
+    btn.style.fontSize = `${px}px`;
 }
 function onSumClick(e) {
     const b = e.target.closest('[data-sum]');
