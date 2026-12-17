@@ -1,5 +1,5 @@
 // 觀察分頁的列表（表格）：欄位、寬度、數字格式、顏色全部照 iKDx 的 WatchList.vue。
-import { esc, t, tn, fmtDay, signalBadgeHtml, logoHtml, nameWrapClass } from './util.js';
+import { esc, t, tn, fmtDay, signalBadgeHtml, logoHtml, nameWrapClass, nameLines } from './util.js';
 import { isUS } from './data.js';
 import { NEAR_YEAR, MEDAL_KEY, DROP_COLOR } from './watch.js';
 
@@ -80,7 +80,9 @@ function cell(k, r, medal, longYear) {
     switch (k) {
         case 'name': {
             const sig = r.s.signalBadge ? signalBadgeHtml(r.s.signalBadge, 'wl-sig', 'data-act="signal"') : '';
-            return `<div class="wl-name">${logoHtml(r.s)}<span class="wl-nmw"><span class="wl-nm${nameWrapClass(tn(r.name))}" style="color:${typeColor(r.type)}">${esc(tn(r.name))}</span>${sig}</span></div>`;
+            // 套用統一的名稱換行規則（stock-name-line-breaks.js）；沒有規則時就只有一行，由 CSS 自動折行
+            const nm = nameLines(r.id, r.name).map((x) => `<span class="wl-ln">${esc(x)}</span>`).join('');
+            return `<div class="wl-name">${logoHtml(r.s)}<span class="wl-nmw"><span class="wl-nm${nameWrapClass(tn(r.name))}" style="color:${typeColor(r.type)}">${nm}</span>${sig}</span></div>`;
         }
         case 'changePercent': {
             const p = r.changePercent;
