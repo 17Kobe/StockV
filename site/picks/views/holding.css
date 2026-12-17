@@ -64,14 +64,14 @@
 
 /* ==================== 波段分析 ==================== */
 .ikx-hold .wave-analysis-section{margin:10px 10px 4px;display:flex;flex-direction:column;gap:8px}
-.ikx-hold .wave-cards{display:flex;flex-direction:column;gap:8px}
+.ikx-hold .wave-cards{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .ikx-hold .wave-section-title{font-size:13px;font-weight:600;color:#888}
 .dark .ikx-hold .wave-section-title{color:#666}
 .ikx-hold .wave-ongoing-tag{font-size:11px;color:#0288d1;font-weight:400}
 .dark .ikx-hold .wave-ongoing-tag{color:#4fc3f7}
-.ikx-hold .wave-card{padding:10px 12px;border-radius:10px;background:#f5f5f5;display:flex;flex-direction:column;gap:4px}
+.ikx-hold .wave-card{padding:8px 10px;border-radius:10px;background:#f5f5f5;display:flex;flex-direction:column;gap:3px;min-width:0}
 .dark .ikx-hold .wave-card{background:#252525}
-.ikx-hold .wave-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ikx-hold .wave-card-top{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
 .ikx-hold .wave-card-label{font-size:12px;color:#999;font-weight:500}
 .dark .ikx-hold .wave-card-label{color:#777}
 .ikx-hold .wave-card-value{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;color:#444}
@@ -170,8 +170,8 @@
 /* ==================== 電腦版（容器 ≥720px） ==================== */
 @container ikx (min-width: 720px){
   .ikx-hold .wave-analysis-section{margin:14px 14px 6px}
-  .ikx-hold .wave-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .ikx-hold .wave-card{padding:12px 14px}
+  .ikx-hold .wave-cards{grid-template-columns:repeat(4,1fr);gap:10px}
+  .ikx-hold .wave-card{padding:10px 12px}
   .ikx-hold .wave-card-label{font-size:13px}
   .ikx-hold .wave-card-value{font-size:16px}
   .ikx-hold .wave-card-sub{font-size:12px}
