@@ -10,7 +10,7 @@ import { actionSheet, confirmBox, useCss } from './views/shell.js';
 import { esc, t, ADD_ICON } from './util.js';
 import * as AK from './asset-keypad.js';
 
-useCss('../budget.css?v=20261216c');
+useCss('../budget.css?v=20261216e');
 
 const fmt = (n) => Math.round(Number(n) || 0).toLocaleString('zh-TW');
 const money = (n) => `$ ${fmt(n)}`;
@@ -18,13 +18,11 @@ export const signed = (v) => (v > 0 ? `$ +${fmt(v)}` : v < 0 ? `$ -${fmt(-v)}` :
 const COLOR = { in: 'rgb(54,162,235)', out: 'rgb(255,99,132)' };
 
 const ACT_ICON = {
-    // 倍數：疊起來的層（原本是「×」，看起來像刪除）
-    mult: '<path d="M12 3 3 8l9 5 9-5-9-5z"/><path d="m3 12.5 9 5 9-5"/><path d="m3 17 9 5 9-5"/>',
     del: '<path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6.5 7l1 13h9l1-13"/><path d="M10 11v6M14 11v6"/>',
 };
-const ACT_LABEL = { mult: '倍數', del: '刪除' };
-// 類型（週期性 / 一次性 / 月薪發薪日）改點列前面的類型標籤，不再放動作按鈕；月薪列沒有倍數也不能刪，所以沒有任何動作
-const acts = (it) => (B.isSalary(it) ? [] : [B.isIncome(it) && 'mult', 'del'].filter(Boolean));
+const ACT_LABEL = { del: '刪除' };
+// 動作按鈕只剩刪除：類型改點列前面的標籤、倍數改點金額左邊的「×倍數」鈕；月薪列不能刪，所以沒有動作
+const acts = (it) => (B.isSalary(it) ? [] : ['del']);
 const actLabel = (k) => t(ACT_LABEL[k]);
 const iconBtn = (k) =>
     `<button class="a-${k}" data-bact="${k}" title="${actLabel(k)}" aria-label="${actLabel(k)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ACT_ICON[k]}</svg></button>`;
@@ -40,7 +38,13 @@ function cardHtml(it) {
     const inc = B.isIncome(it);
     const one = B.isOneTime(it);
     const text = money(it.amount);
-    const mult = it.multiplier > 0 ? `<i class="bg-mx">×${it.multiplier}</i>` : '';
+    // 收入（月薪列除外）都有倍數鈕：設了顯示「×0.5」，沒設顯示虛線的「×」；點了開設定視窗（填 0 = 移除倍數，金額自己填）
+    const mult =
+        inc && !B.isSalary(it)
+            ? it.multiplier > 0
+                ? `<button class="bg-mx" data-bact="mult" title="${t('設定月薪倍數')}" aria-label="${t('設定月薪倍數')}">×${it.multiplier}</button>`
+                : `<button class="bg-mx empty" data-bact="mult" title="${t('設定月薪倍數')}" aria-label="${t('設定月薪倍數')}">×</button>`
+            : '';
     return `<article class="pk-card as-card bg-card${inc ? '' : ' debt'}" data-id="${esc(it.id)}" style="--as-c:${inc ? COLOR.in : COLOR.out}">
       ${acts(it).length ? `<div class="pk-acts as-acts">${acts(it).map((k) => `<button class="a-${k}" data-bact="${k}">${actLabel(k)}</button>`).join('')}</div>` : ''}
       <div class="pk-main as-main">
@@ -240,7 +244,7 @@ function numberDialog({ title, sub = '', value, placeholder, prefix = '', suffix
 function multiplierDialog(it) {
     const s = B.getSalary();
     numberDialog({
-        title: `✖️ ${t('設定月薪倍數')}`,
+        title: `🔢 ${t('設定月薪倍數')}`,
         sub: it.name || t('未命名'),
         value: it.multiplier > 0 ? it.multiplier : '',
         placeholder: t('例: 1.5'),

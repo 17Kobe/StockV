@@ -1198,7 +1198,8 @@ function onPointerMove(e) {
         if (g.card.classList.contains('as-card') && !open && dx < 0) return cleanup();
         g.mode = open ? 'acts' : dx > 0 && ci === 0 ? 'acts' : 'chart';
         g.tm = e.timeStamp; // 手勢開始的時間（用事件的硬體時間戳，主執行緒卡頓不會讓速度算慢），放開時用來算甩動速度
-        g.base = open ? ACT_W : 0;
+        g.aw = g.card.querySelector('.pk-acts')?.offsetWidth || ACT_W; // 動作區寬度依卡片的按鈕數而定（預算列只有一顆刪除，比較窄）
+        g.base = open ? g.aw : 0;
         g.main = g.card.querySelector('.pk-main');
         g.track = g.card.querySelector('.pk-track');
         g.w = g.track?.parentElement.clientWidth || 0; // 資產卡片沒有圖表軌道
@@ -1211,7 +1212,7 @@ function onPointerMove(e) {
     g.dx = dx;
     if (g.mode === 'acts') {
         let x = g.base + dx;
-        if (x > ACT_W) x = ACT_W + (x - ACT_W) * 0.25;
+        if (x > g.aw) x = g.aw + (x - g.aw) * 0.25;
         g.main.style.transform = `translateX(${Math.max(0, x)}px)`;
     } else {
         const ci = chartIdx(g.id);
@@ -1235,8 +1236,8 @@ function onPointerUp(e) {
     }
     if (mode === 'acts') {
         g.main.classList.remove('drag');
-        const open = flick ? dx > 0 : g.base + dx > ACT_W / 2;
-        g.main.style.transform = open ? `translateX(${ACT_W}px)` : '';
+        const open = flick ? dx > 0 : g.base + dx > g.aw / 2;
+        g.main.style.transform = open ? `translateX(${g.aw}px)` : '';
         ui.openId = open ? id : null;
         if (!open) hideActsLater(card);
     } else if (mode === 'chart') {
