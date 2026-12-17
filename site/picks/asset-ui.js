@@ -17,6 +17,8 @@ const money = (n) => `$ ${Math.round(Number(n) || 0).toLocaleString('zh-TW')}`;
 const ICON = {
     undo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>',
     redo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg>',
+    // 新增：粗圓角加號（不加外圈）
+    add: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
 };
 
 // 電腦版列尾的動作改用圖示（手機右滑露出的仍是文字按鈕）。名稱放在 title / aria-label，滑過去會提示
@@ -70,7 +72,7 @@ function sectionHtml(kind, tot, dark) {
       ${!debt && tot.auto.length ? `<div class="as-auto">${tot.auto.map((x) => cardHtml(x, dark)).join('')}</div>` : ''}
       <div class="pk-grid as-grid">${list.map((x) => cardHtml(x, dark)).join('')}</div>
       ${empty ? `<div class="as-empty">${debt ? '💳' : '👛'} ${t(debt ? '尚未添加任何負債' : '尚未添加任何資產')}</div>` : ''}
-      <button class="as-add" data-aact="${addK}" ${hk(addK)} title="${hkTitle(debt ? '新增負債' : '新增資產', addK)}">＋ ${t(debt ? '新增負債' : '新增資產')}</button></section>`;
+      <button class="as-add as-add-i" data-aact="${addK}" ${hk(addK)} title="${hkTitle(debt ? '新增負債' : '新增資產', addK)}">${ICON.add}${t(debt ? '新增負債' : '新增資產')}</button></section>`;
 }
 
 /**

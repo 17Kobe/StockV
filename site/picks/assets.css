@@ -47,6 +47,8 @@
 #picks .as-add{display:block;width:fit-content;min-width:0;max-width:100%;height:34px;margin:2px auto 0 0;padding:0 18px;border-radius:12px;font-size:14px;font-weight:700;color:var(--ink);
   border:1px solid var(--gold-l);background:linear-gradient(180deg,#fff0bf 0%,#f0c75e 50%,#c89533 100%);box-shadow:0 0 0 1px var(--outline),0 2px 6px rgba(0,0,0,.45)}
 #picks .as-add:active{transform:scale(.98)}
+#picks .as-add-i{display:flex;align-items:center;gap:6px;padding:0 16px 0 12px}
+#picks .as-add-i svg{width:16px;height:16px;flex:none;filter:drop-shadow(0 1px 0 rgba(255,255,255,.45))}
 
 /* 資產卡片：沿用個股卡片的金框與左側色帶（色帶改成資產屬性的顏色） */
 .as-grid,.as-auto{display:flex;flex-direction:column;gap:3px;margin-bottom:6px}
