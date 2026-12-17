@@ -25,6 +25,9 @@ export const LS = {
     },
 };
 
+/** 「新增」按鈕（.as-add.as-add-i）用的粗圓角加號：資產 / 負債 / 收入預算 / 支出預算共用 */
+export const ADD_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
+
 export const pickRoot = () => document.getElementById('picks');
 export const isDark = () => pickRoot()?.dataset.theme === 'dark';
 // 和全球市場共用「紅漲綠跌 / 綠漲紅跌」設定（app.js 存在 localStorage 的 redUp）

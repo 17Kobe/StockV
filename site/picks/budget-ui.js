@@ -7,7 +7,7 @@
 import * as B from './budget-store.js';
 import { open } from './profit-dialogs.js';
 import { actionSheet, confirmBox, useCss } from './views/shell.js';
-import { esc, t } from './util.js';
+import { esc, t, ADD_ICON } from './util.js';
 import * as AK from './asset-keypad.js';
 
 useCss('../budget.css?v=20261210b');
@@ -57,7 +57,7 @@ function sectionHtml(kind, d) {
     return `<section class="as-sec bg-sec" data-sec="${kind}"><div class="as-hd"><span class="tt">${inc ? '💰' : '💸'} ${t(inc ? '收入預算' : '支出預算')}</span><span class="tot" title="${t('全年')}">${money(inc ? d.income : d.expense)}</span></div>
       <div class="pk-grid as-grid">${list.map(cardHtml).join('')}</div>
       ${list.length ? '' : `<div class="as-empty">${t('尚未添加任何項目')}</div>`}
-      <button class="as-add" data-bact="${inc ? 'addIn' : 'addOut'}">＋ ${t(inc ? '新增收入預算' : '新增支出預算')}</button></section>`;
+      <button class="as-add as-add-i" data-bact="${inc ? 'addIn' : 'addOut'}">${ADD_ICON}${t(inc ? '新增收入預算' : '新增支出預算')}</button></section>`;
 }
 
 /** 年度預估明細（iKDx Finance.vue onSummaryClick 的內容）：手機在對話框、電腦直接放在右欄 */
@@ -170,8 +170,9 @@ async function typeSheet(it) {
     const one = B.isOneTime(it);
     const pick = await actionSheet(
         [
-            { one: false, name: `🔄 ${t('週期性')}${one ? '' : ' ✓'}`, subname: !one && it.dayOfMonth > 0 ? t('每月重複·已設 {d} 日', { d: it.dayOfMonth }) : t('每月重複的收支（選擇幾號）') },
-            { one: true, name: `📌 ${t('一次性')}${one ? ' ✓' : ''}`, subname: one && it.date ? t('單次日期·已設 {d}', { d: subLabel(it) }) : t('單次日期的收支（選擇月日）') },
+            // 顏色同列表上的類型標籤（週期性綠、一次性橘）；目前選的整列填上同色底
+            { one: false, color: '#27ae60', active: !one, name: `🔄 ${t('週期性')}${one ? '' : ' ✓'}`, subname: !one && it.dayOfMonth > 0 ? t('每月重複·已設 {d} 日', { d: it.dayOfMonth }) : t('每月重複的收支（選擇幾號）') },
+            { one: true, color: '#e67e22', active: one, name: `📌 ${t('一次性')}${one ? ' ✓' : ''}`, subname: one && it.date ? t('單次日期·已設 {d}', { d: subLabel(it) }) : t('單次日期的收支（選擇月日）') },
         ],
         { title: it.name || t('類型'), cancel: t('取消') },
     );
