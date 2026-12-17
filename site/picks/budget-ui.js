@@ -10,7 +10,7 @@ import { actionSheet, confirmBox, useCss } from './views/shell.js';
 import { esc, t, ADD_ICON } from './util.js';
 import * as AK from './asset-keypad.js';
 
-useCss('../budget.css?v=20261216a');
+useCss('../budget.css?v=20261216b');
 
 const fmt = (n) => Math.round(Number(n) || 0).toLocaleString('zh-TW');
 const money = (n) => `$ ${fmt(n)}`;

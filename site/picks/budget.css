@@ -3,6 +3,8 @@
 .pk-sum[data-tab="budget"]{grid-template-columns:auto minmax(0,1fr)}
 .pk-sum[data-tab="budget"] .sr{justify-self:end;max-width:100%}
 #picks .pf-sv.as-sv.bg-neg{background:rgba(255,99,132,.18);color:rgb(255,130,160)}
+/* 摘要金額的正負號縮小，省下寬度 */
+#picks .pf-sv .sg{font-size:.68em;font-weight:800;margin-right:1px;vertical-align:.14em}
 :where(html[data-theme="light"]) #picks .pf-sv.as-sv.bg-neg{background:#fff0f3;color:#e0446a}
 .pf-chip-t .bg-p{color:rgb(100,181,246)}.pf-chip-t .bg-n{color:rgb(255,130,160)}
 @media (min-width:900px){

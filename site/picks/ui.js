@@ -765,10 +765,19 @@ function renderBudget() {
     btn.className = `pf-sv as-sv${value < 0 ? ' bg-neg' : ''}`;
     fitSum(btn, BU.signed(value));
     if (pfShown.k !== 'budget' || pfShown.v !== value) {
-        // 符號依最終值決定，數字跑動畫（同 iKDx formattedAnimatedSummaryValue）
+        // 符號依最終值決定，數字跑動畫（同 iKDx formattedAnimatedSummaryValue）；正負號縮小，手機窄的摘要卡才放得下
         const sign = value > 0 ? '+' : value < 0 ? '-' : '';
-        PD.animateNum(btn, Math.abs(value), (v) => esc(`$ ${sign}${Math.round(v).toLocaleString('zh-TW')}`), pfShown.k === 'budget' ? Math.abs(pfShown.v) : 0);
+        PD.animateNum(
+            btn,
+            Math.abs(value),
+            (v) => `$ ${sign ? `<small class="sg">${sign}</small>` : ''}${esc(Math.round(v).toLocaleString('zh-TW'))}`,
+            pfShown.k === 'budget' ? Math.abs(pfShown.v) : 0,
+        );
         pfShown = { k: 'budget', v: value };
+        // 動畫跑完、字型載入後再量一次：摘要卡的寬度會隨內容變，動畫前量的結果可能不準，會讓金額被截成「…」
+        const refit = () => ui.active && ui.tab === 'budget' && btn.isConnected && fitSum(btn, BU.signed(value));
+        setTimeout(refit, 1250);
+        document.fonts?.ready.then(refit);
     }
 }
 // 摘要卡：價差 = 累計價差 / 報酬率 / 今日價差；股利 = 累積股利 / 今年股利（點金額、點「今」「今年」都會開明細）
