@@ -61,7 +61,7 @@ export function sumDialog(tot) {
             LS.set('assetDetailStockDisplayMode', mode);
             paint();
         });
-    }, '', two ? 900 : 520);
+    }, '', two ? 980 : 520);
     v.el.classList.add('as-sum-dlg');
     return v;
 }
