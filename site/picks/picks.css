@@ -22,8 +22,8 @@
   --pk-panel:#161616;--pk-input:#2a2a2a;--pk-primary:#409eff;--pk-brand:#ffd600;--pk-brand-t:#322b0d;
 }
 /* 卡片工具列 / 卡片底色（亮色：奶油色帶；暗色：全球市場旗幟的深藍漸層） */
-#picks{--cb-bg:linear-gradient(180deg,#fbf6e8 0%,#ece3cb 100%);--cb-hi:rgba(255,255,255,.8);--cb-fg:#4a3a14;--cb-fg-hv:#2a1d07;--cb-dim:#8a7a55;
-  --cb-chip:rgba(255,255,255,.65);--cb-chip-bd:rgba(154,118,48,.5);--cb-chip-hv:rgba(255,226,150,.5);--cb-track:rgba(60,45,15,.1);--cb-ring:rgba(154,118,48,.25);--cb-on-bg:linear-gradient(180deg,#3a5886 0%,#1f3357 100%);--cb-on-fg:#fff4dc;--cb-on-ring:rgba(255,255,255,.18)}
+#picks{--cb-bg:linear-gradient(180deg,#fbf6e8 0%,#ece3cb 100%);--cb-hi:rgba(255,255,255,.8);--cb-fg:#4a3a14;--cb-fg-hv:#2a1d07;--cb-dim:#9a8a66;
+  --cb-chip:rgba(255,255,255,.65);--cb-chip-bd:rgba(154,118,48,.5);--cb-chip-hv:rgba(255,226,150,.5);--cb-track:rgba(60,45,15,.07);--cb-ring:rgba(154,118,48,.2);--cb-on-bg:linear-gradient(180deg,#ffffff 0%,#f4ecd6 100%);--cb-on-fg:#4a3a14;--cb-on-ring:rgba(154,118,48,.5)}
 #picks[data-theme="dark"]{--cb-bg:linear-gradient(180deg,#34507d 0%,#1b2d4d 100%);--cb-hi:rgba(255,255,255,.16);--cb-fg:var(--cream);--cb-fg-hv:#fff;--cb-dim:rgba(255,244,220,.62);
   --cb-chip:rgba(6,11,21,.38);--cb-chip-bd:rgba(212,172,87,.6);--cb-chip-hv:rgba(227,189,92,.22);--cb-track:rgba(4,9,20,.6);--cb-ring:var(--outline);--cb-on-bg:linear-gradient(180deg,rgba(255,244,220,.34) 0%,rgba(255,244,220,.16) 100%);--cb-on-fg:#fff;--cb-on-ring:rgba(255,244,220,.4)}
 /* 綠漲紅跌（設定裡切換，和全球市場共用） */
