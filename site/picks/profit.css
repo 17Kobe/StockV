@@ -435,18 +435,18 @@
 .sg-why small{font-size:11px;color:var(--text-tertiary,#999)}
 .sg-note{margin:12px 2px 0;font-size:11px;line-height:1.5;color:var(--text-tertiary,#999)}
 
-/* 電腦版：視窗加寬，上週 / 本週統計並排，名單用 CSS 多欄由上而下、再由左而右排（欄數與視窗寬度由 signal-review.js 的 layout() 依視窗高度算），
-   欄與欄之間有分隔線；每張卡自帶「上週 / 本週」小標，一個畫面看完 */
+/* 每一欄自帶表頭（股票 / 上週 / 本週），卡片裡就不再重複標「上週 / 本週」 */
+.sg-list{display:flex;align-items:flex-start}
+.sg-col{flex:1 1 0;min-width:0}
+/* 電腦版：視窗加寬，上週 / 本週統計並排；名單分成幾個獨立的欄（欄數由 signal-review.js 的 layout() 在開啟時定案、不會再跳動），欄與欄之間有分隔線 */
 @media (min-width:1000px){
   .sg-body{padding:14px 18px 16px}
   .sg-sum{flex-direction:row;gap:36px;margin-bottom:10px}
   .sg-sl{flex-wrap:nowrap;gap:8px;font-size:13px}
-  .sg-hd{display:none}
-  .sg-list{column-gap:30px;column-rule:2px solid rgba(127,127,127,.45)}
-  .sg-row{grid-template-columns:minmax(0,1fr) 80px 80px;margin-bottom:7px;padding:4px;border:1px solid rgba(127,127,127,.2);border-radius:10px;background:rgba(127,127,127,.06);break-inside:avoid}
+  .sg-col + .sg-col{margin-left:15px;padding-left:15px;border-left:2px solid rgba(127,127,127,.45);align-self:stretch}
+  .sg-hd{grid-template-columns:minmax(0,1fr) 80px 80px;padding:3px 4px 5px;margin-bottom:5px}
+  .sg-row{grid-template-columns:minmax(0,1fr) 80px 80px;height:46px;box-sizing:border-box;margin-bottom:6px;padding:3px 4px;border:1px solid rgba(127,127,127,.2);border-radius:10px;background:rgba(127,127,127,.06)}
   .sg-row:hover,.sg-row:focus-visible{background:rgba(127,127,127,.16)}
-  .sg-c{flex-direction:column;align-items:center;gap:2px}
-  .sg-c::before{content:attr(data-l);font-size:10px;line-height:1;color:var(--text-tertiary,#999)}
-  .sg-list .pf-nodata{column-span:all}
+  .sg-list .pf-nodata{flex:1}
   .sg-note{margin-top:6px}
 }

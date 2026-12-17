@@ -106,7 +106,7 @@ export function signalReviewDialog({ title, stocks, onPick, onBadge }) {
             return `<div class="sg-row" data-id="${esc(it.s.id)}" role="button" tabindex="0">
               <div class="sg-nm"><span class="sg-chip ${nameClass(it.s.type)}"><span class="sg-logo">${logoSvg(it.s.id, it.s.type, tn(it.s.name || '').slice(0, 2))}</span><span class="sg-name">${esc(tn(it.s.name || it.s.id))}</span></span>
                 <span class="sg-id">${esc(it.s.id)}</span></div>
-              <div class="sg-c" data-l="${esc(t('上週'))}">${lastCell}</div><div class="sg-c" data-l="${esc(t('本週'))}">${badgeHtml(it.now, 'now')}</div></div>`;
+              <div class="sg-c">${lastCell}</div><div class="sg-c">${badgeHtml(it.now, 'now')}</div></div>`;
         };
         // 失敗原因相同的併成一行：「原因（名稱、名稱）」
         const byReason = new Map();
@@ -124,43 +124,41 @@ export function signalReviewDialog({ title, stocks, onPick, onBadge }) {
         body.querySelector('.sg-sum-last').innerHTML = countsHtml(items.map((it) => (it.state === 'ok' ? it.last : null)));
         body.querySelector('.sg-sum-now').innerHTML = countsHtml(items.map((it) => it.now));
         body.querySelector('.sg-prog').innerHTML = lines.join('<br>');
-        body.querySelector('.sg-list').innerHTML = shown.length
-            ? shown.map(row).join('')
-            : calc || wait
-              ? ''
-              : `<div class="pf-nodata">${esc(t('上週與本週都沒有買賣訊號'))}</div>`;
-        layout();
+        // 欄數在開啟時定案、之後不變；名單由上而下、再由左而右平均分進各欄，每欄自己帶一個表頭（股票 / 上週 / 本週）
+        const hd = `<div class="sg-hd"><span>${esc(t('股票'))}</span><span>${esc(t('上週'))}</span><span>${esc(t('本週'))}</span></div>`;
+        const per = Math.max(1, Math.ceil(shown.length / cols));
+        const colsHtml = Array.from({ length: cols }, (_, c) => `<div class="sg-col">${hd}${shown.slice(c * per, (c + 1) * per).map(row).join('')}</div>`).join('');
+        const list = body.querySelector('.sg-list');
+        list.style.setProperty('--sg-cols', cols);
+        list.innerHTML = shown.length || calc || wait ? colsHtml : `<div class="pf-nodata">${esc(t('上週與本週都沒有買賣訊號'))}</div>`;
     };
 
-    // 電腦版（≥1000px）：先由「視窗高度能放幾列」決定欄數（列多、欄少），再依欄數決定對話框寬度，名單用 CSS 多欄由上而下、再由左而右排，欄與欄之間有分隔線。
-    // 手機與窄視窗維持單欄（欄數 1、寬度由 profit.css 的 --pf-w 決定）
+    // 電腦版（≥1000px）：欄數只由「總檔數」與「視窗大小」決定，開啟時算一次就不再變（上週訊號陸續回來、進度文字增減都不會讓欄數跳動）；
+    // 視窗縮放才會重算。手機與窄視窗固定單欄。列高與固定區塊高度用常數估算（對照 profit.css 的 .sg-row 實際高度），不去量當下的版面
     const wide = matchMedia('(min-width:1000px)');
     const COL_W = 370, // 一欄（卡片 + 欄間距）的寬度
-        ROW_GAP = 7;
-    function layout() {
-        const list = api?.body.querySelector('.sg-list');
-        const first = list?.querySelector('.sg-row');
-        if (!list) return;
-        if (!wide.matches || !first) {
-            list.style.columnCount = '';
-            api.el.style.removeProperty('--pf-wd');
-            return;
-        }
-        const n = list.querySelectorAll('.sg-row').length;
-        const box = api.el.querySelector('.ikx-box');
-        const sgBody = list.parentElement;
-        list.style.columnCount = '1';
-        // 版面固定高 = 標題列 + 名單以外的內容（統計、進度說明、備註、內距）；名單能用的高度 = 視窗高 92% 扣掉它們
-        const fixed = box.querySelector('.dialog-header').offsetHeight + (sgBody.offsetHeight - list.offsetHeight);
-        const avail = innerHeight * 0.92 - fixed;
-        const rowH = first.offsetHeight + ROW_GAP;
-        const maxRows = Math.max(3, Math.floor(avail / rowH));
+        ROW_H = 52, // 一列卡片高 46 + 間距 6
+        CHROME_H = 200; // 標題列 + 統計 + 進度說明 + 欄表頭 + 備註 + 內距
+    let cols = 1;
+    function calcCols() {
+        if (!wide.matches) return 1;
+        const maxRows = Math.max(3, Math.floor((innerHeight * 0.92 - CHROME_H) / ROW_H));
         const maxCols = Math.max(1, Math.floor((innerWidth * 0.94 - 40) / COL_W));
-        const cols = Math.min(maxCols, Math.max(1, Math.ceil(n / maxRows)));
-        list.style.columnCount = String(cols);
-        api.el.style.setProperty('--pf-wd', `${Math.max(560, cols * COL_W + 40)}px`);
+        return Math.min(maxCols, Math.max(1, Math.ceil(items.length / maxRows)));
     }
-    addEventListener('resize', () => layout());
+    function layout() {
+        const next = calcCols();
+        if (api) {
+            if (next > 1) api.el.style.setProperty('--pf-wd', `${Math.max(560, next * COL_W + 40)}px`);
+            else api.el.style.removeProperty('--pf-wd');
+        }
+        if (next !== cols) {
+            cols = next;
+            draw();
+        }
+    }
+    cols = calcCols();
+    addEventListener('resize', layout);
 
     const fail = (it, reason) => {
         it.state = 'err';
@@ -221,7 +219,6 @@ export function signalReviewDialog({ title, stocks, onPick, onBadge }) {
                 <div class="sg-sl"><b>${esc(t('本週'))}</b><small>${esc(t('{d} 起（目前）', { d: md(wk.thisStart) }))}</small><span class="sg-sum-now"></span></div>
               </div>
               <div class="sg-prog" aria-live="polite"></div>
-              <div class="sg-hd"><span>${esc(t('股票'))}</span><span>${esc(t('上週'))}</span><span>${esc(t('本週'))}</span></div>
               <div class="sg-list"></div>
               <p class="sg-note">${esc(t('上週 = 上週最後一個交易日收盤當下的訊號（美股以台灣週六為最後一天）；本週 = 目前的訊號。不含「取消」。點股票看個股詳情，點徽章看觸發條件。'))}</p>
             </div>`;
@@ -240,12 +237,14 @@ export function signalReviewDialog({ title, stocks, onPick, onBadge }) {
             };
             bodyEl.addEventListener('click', pick);
             bodyEl.addEventListener('keydown', (e) => (e.key === 'Enter' || e.key === ' ') && e.target.closest('.sg-row,[data-sgb]') && (e.preventDefault(), pick(e)));
+            layout();
             draw();
             return store.on(onStore); // 關掉對話框時取消訂閱
         },
         '',
         560, // 電腦版的實際寬度由 layout() 依欄數設定 --pf-wd
     );
+    layout(); // open() 在 render 之後才寫入 --pf-wd，要在它之後再設一次寬度
 
     // 本週立刻看得到；上週逐支從 worker 回推，回來一支就補一支
     items.forEach(compute);
