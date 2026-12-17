@@ -11,7 +11,7 @@ import { esc, t, ADD_ICON } from './util.js';
 import * as AK from './asset-keypad.js';
 import { patchChildren } from './asset-ui.js';
 
-useCss('../budget.css?v=20261216e');
+useCss('../budget.css?v=20261217a');
 
 const fmt = (n) => Math.round(Number(n) || 0).toLocaleString('zh-TW');
 const money = (n) => `$ ${fmt(n)}`;
@@ -94,7 +94,7 @@ export function detailHtml() {
       <div class="bd-sum tot"><span>📊 ${t('全年結餘')}</span>${sg(all.net)}</div>
       <div class="bd-sum tot"><span>📅 ${t('今年餘期')} (${esc(rest.periodLabel)})</span>${sg(rest.net)}</div></div></div>`;
 }
-export const sumDialog = () => open(`📊 ${t('年度預算預估')}`, 460, (body) => (body.innerHTML = `<div class="pf-dbody bd-dlg">${detailHtml()}</div>`), '', 1040);
+export const sumDialog = () => open(`📊 ${t('年度預算預估')}`, 460, (body) => (body.innerHTML = `<div class="pf-dbody bd-dlg">${detailHtml()}</div>`), '', 1100);
 
 let pending = false;
 let lastBody = null;
