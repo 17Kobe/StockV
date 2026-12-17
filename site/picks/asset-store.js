@@ -65,7 +65,7 @@ export function todayManualChanges() {
         if (Math.abs(delta) < 1) continue;
         const it = get(id);
         if (!it || it.isDebt) continue;
-        out.push({ id, name: it.name || t('未命名'), delta: Math.round(delta) });
+        out.push({ id, name: it.name || t('未命名'), type: it.type, delta: Math.round(delta) });
     }
     return out.sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta));
 }

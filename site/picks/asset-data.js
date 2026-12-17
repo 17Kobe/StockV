@@ -50,7 +50,7 @@ export function totals() {
 
 /** 今日資產增減：股票今日價差 + 手動資產今天的變動 */
 export function todayChange() {
-    const stocks = P.todayItems('now').map((r) => ({ id: r.id, name: r.name, type: r.type, todayChange: r.todayChange, changePercent: r.changePercent ?? null })); // 小數（0.0132 = 1.32%），同價差的今日明細
+    const stocks = P.todayItems('now').map((r) => ({ id: r.id, name: r.name, type: r.type, isAutoAdded: true, todayChange: r.todayChange, changePercent: r.changePercent ?? null })); // 小數（0.0132 = 1.32%），同價差的今日明細
     const manual = A.todayManualChanges();
     const st = stocks.reduce((n, x) => n + x.todayChange, 0);
     const mt = manual.reduce((n, x) => n + x.delta, 0);

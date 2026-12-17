@@ -49,6 +49,7 @@ import {
     metricsHtml,
     metricVal,
     redUp,
+    isDark,
     toast,
     pickRoot,
     closeAllDialogs,
@@ -730,7 +731,7 @@ function updAssetSum(tot) {
 function onAssetSumClick(b) {
     if (b.dataset.sum === 'today') {
         const d = AD.todayChange();
-        return PD.todayDialog({ title: `📅 ${t('今日資產增減明細')}`, total: d.total, items: d.stocks, manual: d.manual });
+        return PD.todayDialog({ title: `📅 ${t('今日資產增減明細')}`, total: d.total, items: d.stocks, manual: d.manual, nameColor: (it) => AD.nameColor(it, isDark()) });
     }
     ADlg.sumDialog(AD.totals());
 }

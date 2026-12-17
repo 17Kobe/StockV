@@ -61,6 +61,12 @@ export function todayDialog(o) {
     const items = o.items || [];
     const manual = o.manual || [];
     const chg = (it) => it.todayChange ?? it.change ?? 0;
+    // 沒有商標的股票不畫圖示（留空格子，名稱仍對齊）；資產負債的「今日資產增減明細」會帶 nameColor：名稱依資產屬性上色（同資產清單）
+    const typed = typeof o.nameColor === 'function';
+    // 沒帶 nameColor（價差 / 股利）就和個股頁表格一樣依市場上色：台股藍、美股紅、基金橘…
+    const nameCol = typed ? o.nameColor : (it) => typeColor(it.type);
+    const nmStyle = (it) => ` style="color:${nameCol(it)}"`;
+    const stockLogo = (it) => `<span class="pf-logo" style="width:34px;height:34px">${logoSvg(it.id, it.type, '')}</span>`;
     const any = items.length || manual.length;
     const subtotal = (v) => `<div class="pf-tsub"><span>${t('小計')}</span><span class="${vcls(v)}">${signedMoney(v)}</span></div>`;
     const stockSum = items.reduce((n, it) => n + chg(it), 0);
@@ -70,7 +76,7 @@ export function todayDialog(o) {
         const stockList = items.length
             ? `<div class="pf-stitle pf-wonly">${t('個股明細')}</div><div class="pf-tlist">${items
                   .map(
-                      (it, i) => `<div class="pf-trow">${logoBox(it.id, it.type, it.name, 34, STOCK_COLORS[i % STOCK_COLORS.length])}<div class="nm">${esc(tn(it.name))}</div>${
+                      (it) => `<div class="pf-trow">${stockLogo(it)}<div class="nm"${nmStyle(it)}>${esc(tn(it.name))}</div>${
                           it.changePercent != null ? `<div class="pc">${pctHtml(it.changePercent)}</div>` : ''
                       }<div class="ch"><span class="pf-badge ${vcls(chg(it))}">${signedMoney(chg(it))}</span></div></div>`,
                   )
@@ -78,7 +84,7 @@ export function todayDialog(o) {
             : '';
         const manualList = manual.length
             ? `<div class="pf-stitle">🏦 ${t('手動資產變動')}</div><div class="pf-tlist">${manual
-                  .map((it) => `<div class="pf-trow"><div class="nm">${esc(it.name)}</div><div class="ch ${vcls(it.delta)}">${signedMoney(it.delta)}</div></div>`)
+                  .map((it) => `<div class="pf-trow"><div class="nm"${nmStyle(it)}>${esc(it.name)}</div><div class="ch ${vcls(it.delta)}">${signedMoney(it.delta)}</div></div>`)
                   .join('')}</div>${subtotal(manualSum)}`
             : '';
         body.innerHTML = `<div class="pf-dbody pf-today${any ? '' : ' empty'}${items.length ? '' : ' nobar'}"><div class="t1">
@@ -91,12 +97,12 @@ export function todayDialog(o) {
           }${any ? '' : `<div class="pf-nodata">${t('今日尚無資產變動')}</div>`}</div>
           ${any ? `<div class="t2">${stockList}${manualList}</div>` : ''}</div>`;
         animateNum(body.querySelector('.pf-total .v'), o.total, (v) => `$ ${o.total >= 0 ? '+' : '-'}${fmt(Math.abs(v))}`);
-        if (items.length) drawHBar(body.querySelector('.pf-hbar canvas'), items.slice(0, 10), chg).then((c) => (chart = c));
+        if (items.length) drawHBar(body.querySelector('.pf-hbar canvas'), items.slice(0, 10), chg, nameCol).then((c) => (chart = c));
         return () => chart?.destroy();
     }, '', items.length > 4 ? 900 : any ? 760 : 420);
 }
 const deltaLabel = (v) => `$ ${Number(v) >= 0 ? '+' : '-'}${Math.abs(Number(v) || 0).toLocaleString()}`;
-async function drawHBar(canvas, items, chg) {
+async function drawHBar(canvas, items, chg, nameColorFn) {
     const { Chart, ChartDataLabels } = await loadChart();
     if (!canvas.isConnected) return null;
     const dark = !!canvas.closest('.dark');
@@ -172,7 +178,7 @@ async function drawHBar(canvas, items, chg) {
                         },
                     },
                 },
-                y: { grid: { display: false }, ticks: { color: tick, font: { size: yFont } }, afterFit: (a) => (a.width = yW) },
+                y: { grid: { display: false }, ticks: { color: (c) => nameColorFn(items[c.index]), font: { size: yFont } }, afterFit: (a) => (a.width = yW) },
             },
             plugins: { legend: { display: false }, datalabels: { display: false }, tooltip: { callbacks: { label: (c) => deltaLabel(c.raw) } } },
         },
