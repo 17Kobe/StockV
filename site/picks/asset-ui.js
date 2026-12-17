@@ -11,7 +11,7 @@ import * as AK from './asset-keypad.js';
 import { esc, t, tn, logoSvg, isDark, ADD_ICON } from './util.js';
 import { useCss, actionSheet } from './views/shell.js';
 
-useCss('../assets.css?v=20261216a');
+useCss('../assets.css?v=20261216b');
 
 const money = (n) => `$ ${Math.round(Number(n) || 0).toLocaleString('zh-TW')}`;
 const ICON = {
@@ -21,7 +21,6 @@ const ICON = {
 
 // 電腦版列尾的動作改用圖示（手機右滑露出的仍是文字按鈕）。名稱放在 title / aria-label，滑過去會提示
 const ACT_ICON = {
-    type: '<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/>',
     calc: '<rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M8.5 7h7"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/>',
     hist: '<path d="M8 6h12M8 12h12M8 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/>',
     del: '<path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6.5 7l1 13h9l1-13"/><path d="M10 11v6M14 11v6"/>',
@@ -39,13 +38,13 @@ function amtHtml(it, auto) {
 function cardHtml(it, dark) {
     const auto = !!it.isAutoAdded;
     const color = AD.nameColor(it, dark) || 'var(--pk-text)';
-    const actList = auto ? [] : [!it.isDebt && ['type', '屬性'], ['calc', '計算機'], ['hist', '明細'], ['del', '刪除']].filter(Boolean);
+    const actList = auto ? [] : [['calc', '計算機'], ['hist', '明細'], ['del', '刪除']];
     const acts = actList.map(([k, l]) => `<button class="a-${k}" data-aact="${k}">${t(l)}</button>`).join('');
     const name = auto
         ? `<button class="as-nm ro" data-aact="stock" style="color:${color}">${esc(tn(it.name))}</button>`
         : `<input class="as-nm" value="${esc(it.name || '')}" placeholder="${t('名稱')}" maxlength="20" style="color:${color}" aria-label="${t('名稱')}">`;
     return `<article class="pk-card as-card${auto ? ' auto' : ''}${it.isDebt ? ' debt' : ''}" data-id="${esc(it.id)}" style="--as-c:${color}">
-      ${auto ? '' : `<div class="pk-acts as-acts${it.isDebt ? ' n3' : ''}">${acts}</div>`}
+      ${auto ? '' : `<div class="pk-acts as-acts">${acts}</div>`}
       <div class="pk-main as-main">
         ${auto ? `<span class="pk-logo">${logoSvg(it.stockId, it.stype, '')}</span>` : ''}${name}
         ${!auto && !it.isDebt ? `<button class="as-tp" data-aact="type" title="${t('屬性')}">${esc(t(it.type || '現金'))}</button>` : ''}
@@ -200,7 +199,7 @@ export function onClick(e, h) {
     if (!it) return true;
     if (act === 'more') {
         // 電腦版視窗較窄時，列尾按鈕收成一顆「⋯」選單
-        const list = [!it.isDebt && ['type', '屬性'], ['calc', '計算機'], ['hist', '明細'], ['del', '刪除']].filter(Boolean);
+        const list = [['calc', '計算機'], ['hist', '明細'], ['del', '刪除']];
         actionSheet(list.map(([k, l]) => ({ k, name: t(l), danger: k === 'del' })), { title: it.stockId ? tn(it.name) : it.name || t('未命名'), cancel: t('取消') }).then((p) => p && run(p.k, it));
         return true;
     }
