@@ -92,7 +92,8 @@ function evalExpr(expr) {
     }
 }
 export function calcDialog(item) {
-    let expr = '';
+    // 帶入目前金額（資產、負債共用這個對話框）；金額是 0 就留空白，直接打新算式
+    let expr = item.amount ? String(Math.round(item.amount)) : '';
     const v = open(`🧮 ${t('計算機')}・${item.name || t('未命名')}`, 360, (body, api) => {
         body.innerHTML = `<div class="pf-dbody as-calc"><input class="as-expr" inputmode="none" autocomplete="off" spellcheck="false" aria-label="${t('金額或算式')}">
           <div class="as-res"></div><div class="as-keys">${KEYS.map((k) => `<button data-k="${k}" class="${/[0-9.]/.test(k) ? 'n' : k === 'C' ? 'c' : 'o'}">${k}</button>`).join('')}</div>
