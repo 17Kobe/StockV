@@ -91,7 +91,8 @@ function patch(o, n) {
 }
 // 只更新子元素（根節點本身的屬性不動：呼叫端傳進來的 n 只是個裝新內容的容器）。
 // 用 key（標籤 + data-id，沒有 id 的用 class）對應新舊子元素，所以持股載入後在最上方多出一區、列的順序改變時，原本的列仍是同一個元素，只會被移動
-const keyOf = (e) => `${e.tagName}|${e.dataset.id ?? e.dataset.sec ?? e.dataset.aact ?? e.className}`;
+// data-aact 可能重複（持股列的名稱鈕與金額鈕都是 stock），有 aact 時要再加上 class 才不會 key 撞在一起、造成舊節點沒被對應也沒被移除（列內重複出現多組名稱 / 金額）
+const keyOf = (e) => `${e.tagName}|${e.dataset.id ?? e.dataset.sec ?? (e.dataset.aact ? `${e.dataset.aact}.${e.className}` : e.className)}`;
 export function patchChildren(o, n) {
     const old = new Map([...o.children].map((e) => [keyOf(e), e]));
     let prev = null;
