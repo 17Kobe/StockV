@@ -66,7 +66,7 @@ const ACT_W = 230; // 手機右滑露出的動作區寬度（同 iKDx SwipeCell�
 // 電腦版熱鍵（只用左手一區，上下相鄰）：1 2 3 = 主分頁（左到右）、Q W E = 子篩選（左到右）、A S D = 卡片 / 列表 / 大卡片、R = 更新
 const HK_TABS = ['1', '2', '3'];
 const HK_SUBS = ['Q', 'W', 'E'];
-const HK_VIEW = { card: 'A', list: 'S', big: 'D' };
+const HK_VIEW = { big: 'A', card: 'S', list: 'D' };
 const HK_RELOAD = 'R';
 
 const ui = {
@@ -151,9 +151,9 @@ function build() {
         </div>
         <div class="pk-tools">
           <span class="csep pk-vsep" aria-hidden="true"></span>
+          <button class="chip gbtn" data-view="big" aria-pressed="false" aria-label="${t('大卡片')}" title="${t('大卡片')}"><span class="ci">${ICON.big}</span></button>
           <button class="chip gbtn" data-view="card" aria-pressed="false" aria-label="${t('卡片')}" title="${t('卡片')}"><span class="ci">${ICON.card}</span></button>
           <button class="chip gbtn" data-view="list" aria-pressed="false" aria-label="${t('列表')}" title="${t('列表')}"><span class="ci">${ICON.list}</span></button>
-          <button class="chip gbtn" data-view="big" aria-pressed="false" aria-label="${t('大卡片')}" title="${t('大卡片')}"><span class="ci">${ICON.big}</span></button>
           <span class="csep" aria-hidden="true"></span>
           <button class="chip gbtn" data-act="reload" aria-label="${t('更新')}" title="${t('更新')}"><span class="ci">${ICON.reload}</span></button>
           <span class="pk-status" aria-live="polite"></span>
@@ -642,21 +642,6 @@ function drawAllCharts() {
 }
 
 /* ================= 大卡片（電腦版）：上方資訊列 + K 線（含成交量）/ KD / RSI 三張圖共用時間軸 ================= */
-// 近 52 週區間：最低 ～ 最高，現價落在哪裡；以及這段期間的漲跌幅（週線第一根開盤 → 現價）
-function rangeHtml(s, M) {
-    const rows = M.k;
-    if (rows.length < 2) return '';
-    const lo = Math.min(...rows.map((r) => r[3])),
-        hi = Math.max(...rows.map((r) => r[2]));
-    const cur = num(s.lastPrice) ? s.lastPrice : rows.at(-1)[4];
-    const pos = hi > lo ? Math.max(0, Math.min(100, ((cur - lo) / (hi - lo)) * 100)) : 50;
-    const ret = rows[0][1] ? (cur / rows[0][1] - 1) * 100 : null;
-    const p = (v) => esc(fmtNum(v));
-    return `<div class="bk-range" title="${t('近 {n} 週區間', { n: WIDE_WEEKS })}">
-        <div class="bk-rt"><span>${t('近 {n} 週', { n: WIDE_WEEKS })}</span>${num(ret) ? `<b class="${dirClass(ret)}">${ret >= 0 ? '+' : '-'}${Math.abs(ret).toFixed(1)}%</b>` : ''}</div>
-        <div class="bk-bar"><i style="left:${pos.toFixed(1)}%"></i></div>
-        <div class="bk-rl"><span>${t('低')} ${p(lo)}</span><span>${t('高')} ${p(hi)}</span></div></div>`;
-}
 function bigCardHtml(s) {
     const pct = s.lastPriceChangePercent;
     const dir = num(pct) && pct > 0 ? 'up' : num(pct) && pct < 0 ? 'dn' : '';
@@ -665,7 +650,6 @@ function bigCardHtml(s) {
     const sig = s.signalBadge ? signalBadgeHtml(s.signalBadge, 'pk-sig', 'data-act="signal"') : '';
     const arrow = dir === 'up' ? '▲' : dir === 'dn' ? '▼' : '';
     const big = num(pct) && Math.abs(pct) >= 2 ? ' big' : '';
-    const M = wideModel(s);
     return `<article class="pk-card pk-big ${dir}${s._busy ? ' busy' : ''}${s._err ? ' err' : ''}" data-id="${esc(s.id)}">
       <div class="pk-cardbar"><button class="cb a-trade" data-act="trade" title="${t('交易記錄')}">${ICON.trade}${t('交易')}</button><button class="cb a-policy" data-act="policy" title="${t('策略')}">${ICON.policy}${t('策略')}</button><button class="cb a-del" data-act="del" title="${t('刪除')}" aria-label="${t('刪除')}">${ICON.trash}</button><button class="cb a-more" data-act="more" title="${t('更多')}">⋯</button><span class="sp"></span>
         <span class="bk-cap">${t('週線')}・${t('近 {n} 週', { n: WIDE_WEEKS })}</span></div>
@@ -680,7 +664,6 @@ function bigCardHtml(s) {
               <div class="pk-date" data-fk="${esc(s.id)}|date">${esc(fmtPriceDate(s) || (s._busy ? t('載入中') : ''))}</div></div></div>
             ${profitHtml(s)}</div>
           ${cardMetricsHtml(s)}
-          ${rangeHtml(s, M)}
         </div>
         <div class="bk-charts" data-act="chart">
           <div class="bk-pane bk-k" data-k="k"></div><div class="bk-pane" data-k="kd"></div><div class="bk-pane" data-k="rsi"></div><div class="bk-pane bk-axis" data-k="axis"></div>
