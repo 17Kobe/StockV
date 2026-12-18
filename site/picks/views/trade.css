@@ -652,10 +652,6 @@
     .ikx-trade .trade-date-badge:hover {
         filter: brightness(0.97);
     }
-    .ikx-trade .source-options {
-        max-height: 320px;
-        overflow-y: auto;
-    }
 }
 @container ikx (min-width: 1000px) {
     .ikx-trade .trade-grid {
