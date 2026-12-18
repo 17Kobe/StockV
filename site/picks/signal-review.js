@@ -104,8 +104,7 @@ export function signalReviewDialog({ title, stocks, onPick, onBadge }) {
                       ? `<span class="sg-err" title="${esc(it.lastErr)}">⚠️</span>`
                       : '<span class="sg-wait">…</span>';
             return `<div class="sg-row" data-id="${esc(it.s.id)}" role="button" tabindex="0">
-              <div class="sg-nm"><span class="sg-chip ${nameClass(it.s.type)}"><span class="sg-logo">${logoSvg(it.s.id, it.s.type, tn(it.s.name || '').slice(0, 2))}</span><span class="sg-name">${esc(tn(it.s.name || it.s.id))}</span></span>
-                <span class="sg-id">${esc(it.s.id)}</span></div>
+              <div class="sg-nm" title="${esc(it.s.id)}"><span class="sg-chip ${nameClass(it.s.type)}"><span class="sg-logo">${logoSvg(it.s.id, it.s.type, tn(it.s.name || '').slice(0, 2))}</span><span class="sg-name">${esc(tn(it.s.name || it.s.id))}</span></span></div>
               <div class="sg-c">${lastCell}</div><div class="sg-c">${badgeHtml(it.now, 'now')}</div></div>`;
         };
         // 失敗原因相同的併成一行：「原因（名稱、名稱）」
@@ -137,7 +136,7 @@ export function signalReviewDialog({ title, stocks, onPick, onBadge }) {
     // 視窗縮放才會重算。手機與窄視窗固定單欄。列高與固定區塊高度用常數估算（對照 profit.css 的 .sg-row 實際高度），不去量當下的版面
     const wide = matchMedia('(min-width:1000px)');
     const COL_W = 370, // 一欄（卡片 + 欄間距）的寬度
-        ROW_H = 52, // 一列卡片高 46 + 間距 6
+        ROW_H = 42, // 一列卡片高 36 + 間距 6
         CHROME_H = 200; // 標題列 + 統計 + 進度說明 + 欄表頭 + 備註 + 內距
     let cols = 1;
     function calcCols() {
