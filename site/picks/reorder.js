@@ -163,7 +163,7 @@ function hover() {
     else t.before(card);
 }
 
-/** 靠近捲動區邊緣時自動捲動（電腦版卡片牆橫向、手機版清單直向），手指不動也會持續捲 */
+/** 靠近捲動區邊緣時自動捲動（電腦版卡片牆與手機版清單都是直向），手指不動也會持續捲 */
 function tick() {
     if (!s?.drag) return;
     const { x, y, grid } = s;

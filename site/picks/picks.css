@@ -557,10 +557,11 @@
   .pk-tools{order:5;flex:none;gap:7px}
   .pk-fab{display:none}
   .pk-body{padding:4px 12px 12px;overflow:hidden}
-  /* 橫向捲軸是 .pk-grid 自己的：它要能接收滑鼠才點得到、拖得動，所以這裡改成吃事件；為了不擋住背景地圖的拖曳，
-     格子只長到剛好包住卡片（高度由列數決定、寬度 max-content 但不超過可視區），卡片下方與右邊的空白仍會穿透到地圖 */
-  .pk-grid{pointer-events:auto;width:max-content;max-width:100%;display:grid;grid-auto-flow:column;grid-auto-columns:390px;grid-template-rows:repeat(var(--pk-rows,4),var(--pk-card-h,170px));gap:10px;
-    overflow-x:auto;overflow-y:hidden;align-content:start;justify-content:start;padding:6px 6px 8px}
+  /* 直向捲軸是 .pk-grid 自己的：它要能接收滑鼠才點得到、拖得動，所以這裡改成吃事件；為了不擋住背景地圖的拖曳，
+     格子只長到剛好包住卡片（欄數、寬度由 ui.js layoutGrid 算好，高度最多到可視區），卡片右邊與下方的空白仍會穿透到地圖。
+     卡片由左到右、由上到下排列，超出可視區時往下捲 */
+  .pk-grid{pointer-events:auto;width:max-content;max-width:100%;max-height:100%;display:grid;grid-template-columns:repeat(var(--pk-cols,1),var(--pk-card-w,390px));grid-auto-rows:var(--pk-card-h,118px);gap:10px;
+    overflow-x:hidden;overflow-y:auto;align-content:start;justify-content:start;padding:6px 6px 8px}
   .pk-grid .pk-card,.pk-card.pk-drag-ghost{margin:0;display:flex;flex-direction:column}
   .pk-grid .pk-card{height:100%}
   .pk-acts{display:none}
@@ -661,7 +662,7 @@
 .pk-dlg.xd.xd-busy .xd-list{opacity:.5;pointer-events:none}
 
 /* ---------- 捲軸（個股 / 資產負債頁共用）：加寬到 var(--pk-sb) 好點好拖，配色同全站的金色按鈕 ----------
-   軌道是凹陷的深色槽，滑塊是金屬金漸層，兩端有箭頭鈕可點。適用：電腦版卡片區橫向捲軸（.pk-grid）、
+   軌道是凹陷的深色槽，滑塊是金屬金漸層，兩端有箭頭鈕可點。適用：電腦版卡片區直向捲軸（.pk-grid）、
    資產負債 / 價差 / 股利的整頁垂直捲軸（.pk-body）、電腦版資產負債左側「我的資產 / 我的負債」清單欄（.as-lists）、表格自己的捲軸（.pk-tablewrap）。
    Chrome 121+ 只要設了 scrollbar-width / scrollbar-color 就會忽略 ::-webkit-scrollbar，所以標準屬性只給不支援 ::-webkit-scrollbar 的瀏覽器（Firefox） */
 #picks,.pk-detail,.pk-dlg,.ikx-ov{--pk-sb:22px}
@@ -755,8 +756,6 @@
    手機放不下第三顆檢視按鈕，大卡片只在電腦版提供（手機記著大卡片時以一般卡片顯示，見 ui.js viewNow） */
 @media (max-width:899px){ #picks .pk-tools .chip[data-view="big"]{display:none!important} }
 @media (min-width:900px){
-  /* 寬度 = 資訊列剛好放得下（名稱欄 200 + 四個指標 202 + 間距與邊距）；視窗太窄時縮到放得下 */
-  .pk-grid.big{grid-auto-columns:min(430px,calc(100vw - 150px))}
   .pk-big .pk-main{flex-direction:column;padding-left:6px}
   .bk-cap{font-size:11.5px;font-weight:700;color:var(--cb-dim);letter-spacing:.3px;padding-right:4px;white-space:nowrap}
   /* 資訊列：名稱 / 股價 / 損益（同一般卡片）｜四個指標 */

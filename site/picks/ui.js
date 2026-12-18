@@ -213,18 +213,6 @@ function build() {
             }
         },
     });
-    body.addEventListener(
-        'wheel',
-        (e) => {
-            // 電腦版卡片牆是橫向捲動：滾輪上下改成左右
-            const g = body.querySelector('.pk-grid');
-            if (!desktop.matches || !g || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-            if (g.scrollWidth <= g.clientWidth) return;
-            g.scrollLeft += e.deltaY;
-            e.preventDefault();
-        },
-        { passive: false },
-    );
     initSearch();
     applyTheme();
     desktop.addEventListener?.('change', () => render());
@@ -1007,22 +995,33 @@ async function onProfitClick(e) {
 function layoutGrid() {
     const g = body.querySelector('.pk-grid');
     if (!g || !desktop.matches) return;
-    const gap = 10;
-    const h = body.clientHeight - 14 - 36; // 36：橫向捲軸（--pk-sb 22）與格子上下內距（6 + 8）。格子現在只長到包住卡片，捲軸要算進去才不會擠出畫面
-    let cardH, rows;
-    if (g.classList.contains('big')) {
-        // 大卡片：一欄上下兩張，平分可用高度；太矮（每張不到 BIG_MIN_H）就一欄一張
-        rows = h >= BIG_MIN_H * 2 + gap ? 2 : 1;
-        cardH = Math.max(BIG_MIN_H, Math.floor((h - gap * (rows - 1)) / rows));
-    } else {
-        // 卡片高度 = 工具列 28 + 上下框 2 + 內容 88（與手機版 .pk-main 同高）
-        cardH = 118;
-        rows = Math.max(1, Math.floor((h + gap) / (cardH + gap)));
-    }
-    g.style.setProperty('--pk-rows', rows);
+    const gap = 10,
+        padX = 12, // 格子左右內距 6 + 6
+        padY = 14, // 格子上下內距 6 + 8
+        sb = 22; // 直向捲軸寬（--pk-sb）
+    const availW = body.clientWidth - 24 - padX; // 24：.pk-body 左右內距
+    const availH = body.clientHeight - 16; // 16：.pk-body 上下內距
+    const big = g.classList.contains('big');
+    // 卡片高度：一般卡片 = 工具列 28 + 上下框 2 + 內容 88（與手機版 .pk-main 同高）；大卡片固定高度
+    const cardH = big ? BIG_H : 118;
+    // 卡片寬度：先用最小寬度（一般 390；大卡片 430，剛好放下資訊列，視窗太窄時縮到放得下）算出放得下幾欄，
+    // 再把剩下的空間平均分給每張卡片，右邊就不會留一大塊空白；放大最多 MAX_STRETCH 倍，免得欄數少時卡片變得過寬
+    const minW = big ? Math.min(BIG_W, availW - sb) : 390;
+    // 欄數：預留捲軸寬度，捲軸出現與否才不會讓欄數來回跳
+    const fit = Math.max(1, Math.floor((availW - sb + gap) / (minW + gap)));
+    const cardW = Math.min(Math.floor((availW - sb - gap * (fit - 1)) / fit), Math.floor(minW * MAX_STRETCH));
+    const n = g.children.length;
+    const cols = Math.min(n, fit);
+    const rows = Math.ceil(n / cols);
+    const needScroll = rows * cardH + (rows - 1) * gap + padY > availH;
+    g.style.setProperty('--pk-cols', cols);
+    g.style.setProperty('--pk-card-w', `${cardW}px`);
     g.style.setProperty('--pk-card-h', `${cardH}px`);
+    g.style.width = `${cols * cardW + (cols - 1) * gap + padX + (needScroll ? sb : 0)}px`;
 }
-const BIG_MIN_H = 330;
+const BIG_H = 390;
+const BIG_W = 430;
+const MAX_STRETCH = 1.4;
 function render() {
     if (!el || !ui.active) return;
     applyTheme();
