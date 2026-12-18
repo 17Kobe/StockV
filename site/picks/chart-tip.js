@@ -153,13 +153,15 @@ export function showChartTip(e, svg, s) {
     const rows = rowsOf(s, kind, n);
     const rect = svg.getBoundingClientRect();
     const px = ((e.clientX - rect.left) * w) / rect.width;
-    const i = Math.max(0, Math.min(rows.length - 1, Math.round((px - 6) / ix)));
+    // data-off：大卡片的 KD / RSI 對齊 K 線的時間軸，第一筆資料不一定在最左邊的格位（wide-charts.js）
+    const off = +svg.dataset.off || 0;
+    const i = Math.max(0, Math.min(rows.length - 1, Math.round((px - 6) / ix) - off));
     const r = rows[i];
     if (!r) return;
 
     // 選中那週的垂直虛線
     hideChartTip();
-    const x = 6 + i * ix;
+    const x = 6 + (i + off) * ix;
     line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
     const h = +svg.getAttribute('height');
     line.setAttribute('x1', x.toFixed(1));

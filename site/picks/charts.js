@@ -1,12 +1,12 @@
 // 週線小圖（SVG 字串）：KD、RSI、K 線。配色沿用 iKDx（ChartKdj / ChartRsi / ChartK）
 import { t } from './util.js';
-const KD = { k: '#4286f5', d: '#e75c9a' };
-const RSI_C = '#1abc9c';
-const ZONE = {
+export const KD = { k: '#4286f5', d: '#e75c9a' };
+export const RSI_C = '#1abc9c';
+export const ZONE = {
     light: { over: 'rgba(200,225,30,.8)', under: 'rgba(255,140,110,.8)', axis: '#8a8f98', grid: 'rgba(0,0,0,.08)' },
     dark: { over: 'rgba(52,211,153,.55)', under: 'rgba(255,107,107,.55)', axis: '#9aa0a8', grid: 'rgba(255,255,255,.08)' },
 };
-const CANDLE = { up: '#d41c1c', upB: '#af0b0b', dn: '#65b206', dnB: '#4f9900', flat: '#999' };
+export const CANDLE = { up: '#d41c1c', upB: '#af0b0b', dn: '#65b206', dnB: '#4f9900', flat: '#999' };
 const BUY = '#ee3333',
     SELL = '#01aa00';
 
@@ -69,7 +69,7 @@ function axisLabels(vals, F, w, color) {
 }
 
 // 策略的買賣點（policy.rawHistory）對到週線日期，畫在 K（或 RSI）線上
-function signalDots(s, rows, F, valAt, h) {
+export function signalDots(s, rows, F, valAt, h) {
     const hist = s.policy?.rawHistory;
     if (!Array.isArray(hist) || !rows.length) return '';
     const keys = rows.map((r) => String(r[0]));

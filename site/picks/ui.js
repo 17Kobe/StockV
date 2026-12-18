@@ -7,6 +7,7 @@ import { openDetail, closeDetail } from './detail.js';
 import { openPick } from './views/open.js';
 import { closeAllViews } from './views/shell.js';
 import { kdSvg, rsiSvg, kSvg } from './charts.js';
+import { wideModel, wideKSvg, wideKdSvg, wideRsiSvg, wideAxisSvg, slotAt, WIDE_WEEKS } from './wide-charts.js';
 import { showChartTip, labelHit } from './chart-tip.js';
 import { initReorder, isReordering } from './reorder.js';
 import { fetchAllStocks } from './data.js';
@@ -62,14 +63,14 @@ const desktop = matchMedia('(min-width:900px)');
 const CHARTS = ['kd', 'rsi', 'k'];
 const CHART_LABEL = { kd: 'KD', rsi: 'RSI', k: t('K線') };
 const ACT_W = 230; // 手機右滑露出的動作區寬度（同 iKDx SwipeCell）
-// 電腦版熱鍵（只用左手一區，上下相鄰）：1 2 3 = 主分頁（左到右）、Q W E = 子篩選（左到右）、A S = 卡片 / 列表、R = 更新
+// 電腦版熱鍵（只用左手一區，上下相鄰）：1 2 3 = 主分頁（左到右）、Q W E = 子篩選（左到右）、A S D = 卡片 / 列表 / 大卡片、R = 更新
 const HK_TABS = ['1', '2', '3'];
 const HK_SUBS = ['Q', 'W', 'E'];
-const HK_VIEW = { card: 'A', list: 'S' };
+const HK_VIEW = { card: 'A', list: 'S', big: 'D' };
 const HK_RELOAD = 'R';
 
 const ui = {
-    view: LS.get('picksView', 'card'), // 'card' | 'list'
+    view: LS.get('picksView', 'card'), // 'card' | 'list' | 'big'（大卡片，只有電腦版；手機記著 big 時當成 card 顯示）
     tab: LS.get('picksTab', 'stock'), // 'stock' 個股 | 'diff' 價差 | 'div' 股利（後兩者之後只有列表）
     sub: LS.get('picksSub', {}), // 各分頁目前選的子篩選 { stock: 'all', diff: 'now', ... }
     fab: LS.get('picksFab', null), // 浮動鈕位置 { side: 'l' | 'r', y }
@@ -92,6 +93,8 @@ const SUBS = {
 };
 const SUM_LABEL = { stock: '長期推薦', diff: '累計價差', div: '累積股利' };
 const DEFAULT_SUB = { stock: 'long', diff: 'now', div: 'future' }; // 預設：觀察看長期、價差看目前、股利看未來（同 iKDx）
+// 目前實際用的檢視：大卡片只有電腦版，手機（或視窗縮窄）時改用一般卡片
+const viewNow = () => (ui.view === 'big' && !desktop.matches ? 'card' : ui.view);
 function subKey() {
     const keys = SUBS[ui.tab].map((x) => x[0]);
     return keys.includes(ui.sub[ui.tab]) ? ui.sub[ui.tab] : DEFAULT_SUB[ui.tab] || keys[0];
@@ -106,6 +109,8 @@ const ICON = {
     close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>',
     card: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg>',
     list: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>',
+    // 大卡片：一張卡片裡上 K 線（下方量柱）、下兩條指標線
+    big: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3" width="19" height="18" rx="2"/><path d="M7 6v6M11 7.5v4M15 5.5v5.5"/><path d="M6 8h2v2.5H6zM10 8.5h2v2h-2zM14 6.5h2v3h-2z" fill="currentColor" stroke="none"/><path d="M5 17.5l3.5-2 3 1.5 3.5-2.5 3.5 1.5"/></svg>',
     reload: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><polyline points="20 4 20 11 13 11"/></svg>',
     // 子篩選列最前面的「訊號回顧」：中間一點、左右各兩道電波
     signal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="1.8" fill="currentColor" stroke="none"/><path d="M8.2 8.2a5.4 5.4 0 0 0 0 7.6M15.8 8.2a5.4 5.4 0 0 1 0 7.6M4.6 4.6a10.5 10.5 0 0 0 0 14.8M19.4 4.6a10.5 10.5 0 0 1 0 14.8"/></svg>',
@@ -148,6 +153,7 @@ function build() {
           <span class="csep pk-vsep" aria-hidden="true"></span>
           <button class="chip gbtn" data-view="card" aria-pressed="false" aria-label="${t('卡片')}" title="${t('卡片')}"><span class="ci">${ICON.card}</span></button>
           <button class="chip gbtn" data-view="list" aria-pressed="false" aria-label="${t('列表')}" title="${t('列表')}"><span class="ci">${ICON.list}</span></button>
+          <button class="chip gbtn" data-view="big" aria-pressed="false" aria-label="${t('大卡片')}" title="${t('大卡片')}"><span class="ci">${ICON.big}</span></button>
           <span class="csep" aria-hidden="true"></span>
           <button class="chip gbtn" data-act="reload" aria-label="${t('更新')}" title="${t('更新')}"><span class="ci">${ICON.reload}</span></button>
           <span class="pk-status" aria-live="polite"></span>
@@ -183,10 +189,12 @@ function build() {
     initTabSwipe();
     body.addEventListener('click', onBodyClick);
     body.addEventListener('pointerdown', onPointerDown);
+    body.addEventListener('mousemove', onBigHover);
+    body.addEventListener('mouseout', offBigHover);
     initReorder({
         root: el,
         body,
-        canDrag: () => ui.tab === 'asset' || ui.tab === 'budget' || (ui.view === 'card' && ui.tab === 'stock' && subKey() === 'all'), // 長期 / 左側是依分數排序，不能手動拖
+        canDrag: () => ui.tab === 'asset' || ui.tab === 'budget' || (viewNow() !== 'list' && ui.tab === 'stock' && subKey() === 'all'), // 長期 / 左側是依分數排序，不能手動拖
         onStart: () => {
             cleanup(); // 長按已經成立，放掉進行中的左右滑動手勢
             closeActs();
@@ -462,7 +470,7 @@ function updChips() {
             b.setAttribute('aria-pressed', v);
         });
     mark('[data-tab]', (b) => b.dataset.tab === ui.tab);
-    mark('[data-view]', (b) => b.dataset.view === ui.view);
+    mark('[data-view]', (b) => b.dataset.view === viewNow());
     // 價差、股利、資產只有列表，不顯示卡片 / 列表切換
     const stock = ui.tab === 'stock';
     el.querySelectorAll('[data-view],.pk-vsep').forEach((x) => (x.hidden = !stock));
@@ -613,6 +621,7 @@ function cardHtml(s) {
 }
 function drawCharts(card) {
     const s = store.get(card.dataset.id);
+    if (s && card.classList.contains('pk-big')) return drawBig(card, s);
     const ch = card.querySelector('.pk-chart');
     if (!s || !ch) return;
     const w = Math.floor(ch.clientWidth),
@@ -630,6 +639,81 @@ function drawCharts(card) {
 }
 function drawAllCharts() {
     body.querySelectorAll('.pk-card').forEach(drawCharts);
+}
+
+/* ================= 大卡片（電腦版）：上方資訊列 + K 線（含成交量）/ KD / RSI 三張圖共用時間軸 ================= */
+// 近 52 週區間：最低 ～ 最高，現價落在哪裡；以及這段期間的漲跌幅（週線第一根開盤 → 現價）
+function rangeHtml(s, M) {
+    const rows = M.k;
+    if (rows.length < 2) return '';
+    const lo = Math.min(...rows.map((r) => r[3])),
+        hi = Math.max(...rows.map((r) => r[2]));
+    const cur = num(s.lastPrice) ? s.lastPrice : rows.at(-1)[4];
+    const pos = hi > lo ? Math.max(0, Math.min(100, ((cur - lo) / (hi - lo)) * 100)) : 50;
+    const ret = rows[0][1] ? (cur / rows[0][1] - 1) * 100 : null;
+    const p = (v) => esc(fmtNum(v));
+    return `<div class="bk-range" title="${t('近 {n} 週區間', { n: WIDE_WEEKS })}">
+        <div class="bk-rt"><span>${t('近 {n} 週', { n: WIDE_WEEKS })}</span>${num(ret) ? `<b class="${dirClass(ret)}">${ret >= 0 ? '+' : '-'}${Math.abs(ret).toFixed(1)}%</b>` : ''}</div>
+        <div class="bk-bar"><i style="left:${pos.toFixed(1)}%"></i></div>
+        <div class="bk-rl"><span>${t('低')} ${p(lo)}</span><span>${t('高')} ${p(hi)}</span></div></div>`;
+}
+function bigCardHtml(s) {
+    const pct = s.lastPriceChangePercent;
+    const dir = num(pct) && pct > 0 ? 'up' : num(pct) && pct < 0 ? 'dn' : '';
+    const nm = nameHtml(s);
+    const op = opOf(s);
+    const sig = s.signalBadge ? signalBadgeHtml(s.signalBadge, 'pk-sig', 'data-act="signal"') : '';
+    const arrow = dir === 'up' ? '▲' : dir === 'dn' ? '▼' : '';
+    const big = num(pct) && Math.abs(pct) >= 2 ? ' big' : '';
+    const M = wideModel(s);
+    return `<article class="pk-card pk-big ${dir}${s._busy ? ' busy' : ''}${s._err ? ' err' : ''}" data-id="${esc(s.id)}">
+      <div class="pk-cardbar"><button class="cb a-trade" data-act="trade" title="${t('交易記錄')}">${ICON.trade}${t('交易')}</button><button class="cb a-policy" data-act="policy" title="${t('策略')}">${ICON.policy}${t('策略')}</button><button class="cb a-del" data-act="del" title="${t('刪除')}" aria-label="${t('刪除')}">${ICON.trash}</button><button class="cb a-more" data-act="more" title="${t('更多')}">⋯</button><span class="sp"></span>
+        <span class="bk-cap">${t('週線')}・${t('近 {n} 週', { n: WIDE_WEEKS })}</span></div>
+      <div class="pk-main bk-main">
+        <div class="bk-head">
+          ${medalHtml(s)}
+          <div class="pk-ncol"><div class="pk-nrow">
+            <div class="pk-nl"><div class="pk-nmrow">${logoHtml(s)}<button class="pk-name ${nameClass(s.type)} ${nm.cls}" data-act="detail">${nm.html}${sig}</button></div>
+              <div class="pk-idrow"><span class="pk-id${s.id.length > 6 ? ' long' : ''}">${esc(s.id)}</span><button class="pk-op ${op.cls}" data-act="result" title="${t(op.label)}">${opBadgeText(op)}</button></div></div>
+            <div class="pk-nr"><div class="pk-price ${dirClass(pct)}" data-fk="${esc(s.id)}|price" data-fv="${s.lastPrice ?? ''}" data-fp>${priceHtml(s.lastPrice)}</div>
+              <div class="pk-chg ${dirClass(pct)}${big}" data-fk="${esc(s.id)}|chg" data-fv="${pct ?? ''}" data-fp>${arrow}${num(pct) ? `${Math.abs(pct).toFixed(2)}%` : '-'}</div>
+              <div class="pk-date" data-fk="${esc(s.id)}|date">${esc(fmtPriceDate(s) || (s._busy ? t('載入中') : ''))}</div></div></div>
+            ${profitHtml(s)}</div>
+          ${cardMetricsHtml(s)}
+          ${rangeHtml(s, M)}
+        </div>
+        <div class="bk-charts" data-act="chart">
+          <div class="bk-pane bk-k" data-k="k"></div><div class="bk-pane" data-k="kd"></div><div class="bk-pane" data-k="rsi"></div><div class="bk-pane bk-axis" data-k="axis"></div>
+          <i class="bk-cross" hidden></i>
+        </div>
+      </div></article>`;
+}
+const WIDE_FN = { k: wideKSvg, kd: wideKdSvg, rsi: wideRsiSvg, axis: wideAxisSvg };
+function drawBig(card, s) {
+    const dark = el.dataset.theme === 'dark';
+    const M = wideModel(s);
+    card.querySelectorAll('.bk-pane').forEach((p) => {
+        const w = Math.floor(p.clientWidth),
+            h = Math.floor(p.clientHeight);
+        p.innerHTML = w && h ? WIDE_FN[p.dataset.k](s, w, h, dark, M) : '';
+    });
+}
+// 三張圖共用的十字線：滑鼠在圖上移動時，同一週的位置畫一條貫穿 K 線 / KD / RSI 的垂直線，下方時間軸標出日期
+function onBigHover(e) {
+    const ch = e.target.closest?.('.bk-charts');
+    const cross = ch?.querySelector('.bk-cross');
+    if (!cross) return;
+    const s = store.get(ch.closest('.pk-card')?.dataset.id);
+    const r = ch.getBoundingClientRect();
+    const hit = s && slotAt(wideModel(s), Math.floor(ch.clientWidth), e.clientX - r.left);
+    if (!hit) return void (cross.hidden = true);
+    cross.hidden = false;
+    cross.style.left = `${hit.x}px`;
+    cross.dataset.d = `${hit.date.slice(0, 4)}/${+hit.date.slice(4, 6)}/${+hit.date.slice(6, 8)}`;
+}
+function offBigHover(e) {
+    const ch = e.target.closest?.('.bk-charts');
+    if (ch && !ch.contains(e.relatedTarget)) ch.querySelector('.bk-cross').hidden = true;
 }
 
 /* ================= 觀察分頁：全部 / 長期 / 左側 ================= */
@@ -940,14 +1024,22 @@ async function onProfitClick(e) {
 function layoutGrid() {
     const g = body.querySelector('.pk-grid');
     if (!g || !desktop.matches) return;
-    // 卡片高度 = 工具列 28 + 上下框 2 + 內容 88（與手機版 .pk-main 同高）
-    const cardH = 118,
-        gap = 10;
+    const gap = 10;
     const h = body.clientHeight - 14 - 36; // 36：橫向捲軸（--pk-sb 22）與格子上下內距（6 + 8）。格子現在只長到包住卡片，捲軸要算進去才不會擠出畫面
-    const rows = Math.max(1, Math.floor((h + gap) / (cardH + gap)));
+    let cardH, rows;
+    if (g.classList.contains('big')) {
+        // 大卡片：一欄上下兩張，平分可用高度；太矮（每張不到 BIG_MIN_H）就一欄一張
+        rows = h >= BIG_MIN_H * 2 + gap ? 2 : 1;
+        cardH = Math.max(BIG_MIN_H, Math.floor((h - gap * (rows - 1)) / rows));
+    } else {
+        // 卡片高度 = 工具列 28 + 上下框 2 + 內容 88（與手機版 .pk-main 同高）
+        cardH = 118;
+        rows = Math.max(1, Math.floor((h + gap) / (cardH + gap)));
+    }
     g.style.setProperty('--pk-rows', rows);
     g.style.setProperty('--pk-card-h', `${cardH}px`);
 }
+const BIG_MIN_H = 330;
 function render() {
     if (!el || !ui.active) return;
     applyTheme();
@@ -1000,13 +1092,14 @@ function render() {
     } else {
         // 卡片：全部 = 自選清單的自訂順序（可拖曳排序）；長期 / 左側 = 依該檢視的預設分數排序，前三名卡片上有獎牌
         const ordered = W.sortRows(rows, W.DEFAULT_SORT[mode], -1).map((r) => r.s);
-        body.innerHTML = `<div class="pk-grid">${ordered.map(cardHtml).join('')}</div>`;
+        const big = viewNow() === 'big';
+        body.innerHTML = `<div class="pk-grid${big ? ' big' : ''}">${ordered.map(big ? bigCardHtml : cardHtml).join('')}</div>`;
         layoutGrid();
         drawAllCharts();
     }
     ui.openId = null;
     updStatus();
-    const fc = `${ui.tab}|${ui.view}|${subKey()}`;
+    const fc = `${ui.tab}|${viewNow()}|${subKey()}`;
     if (fc !== flashCtx) (flashCtx = fc), flashReset(); // 換了畫面的第一次只記錄，不閃
     flashScan(body);
 }
@@ -1045,7 +1138,7 @@ function onStoreChange(id) {
     if (s._busy) return old.classList.add('busy');
     if (ui.openId === id) return; // 動作按鈕露出中，先不重畫
     const tmp = document.createElement('div');
-    tmp.innerHTML = cardHtml(s);
+    tmp.innerHTML = (viewNow() === 'big' ? bigCardHtml : cardHtml)(s);
     const card = tmp.firstElementChild;
     old.replaceWith(card);
     drawCharts(card);
@@ -1138,7 +1231,7 @@ function onBodyClick(e) {
             // 點右下角的「K: D:」文字才開大圖對話框；點圖的其它地方是提示框（同 iKDx）
             const svg = e.target.closest('svg.pk-svg');
             if (!svg || svg.classList.contains('empty')) return;
-            if (labelHit(e, svg)) return D.chartDialog(s, CHARTS[chartIdx(s.id)]);
+            if (labelHit(e, svg)) return D.chartDialog(s, svg.classList.contains('kd') ? 'kd' : svg.classList.contains('rsi') ? 'rsi' : 'k');
             return showChartTip(e, svg, s);
         }
     }
@@ -1174,7 +1267,7 @@ function hideActsLater(card) {
 /* ================= 手機手勢：右滑露出動作、左滑換圖 ================= */
 let g = null;
 function onPointerDown(e) {
-    if (desktop.matches || (ui.view !== 'card' && ui.tab !== 'asset' && ui.tab !== 'budget') || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    if (desktop.matches || (viewNow() !== 'card' && ui.tab !== 'asset' && ui.tab !== 'budget') || (e.pointerType === 'mouse' && e.button !== 0)) return;
     const card = e.target.closest('.pk-card');
     if (!card) return;
     if (card.classList.contains('auto')) return; // 持股自動資產沒有動作按鈕

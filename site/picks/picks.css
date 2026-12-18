@@ -750,3 +750,39 @@
 @media (max-width:379px){
   .pk-sub::before{display:none}
 }
+
+/* ---------- 電腦版大卡片（ui.js bigCardHtml）：一欄上下兩張，上方資訊列，下方 K 線（含成交量）/ KD / RSI 共用時間軸 ----------
+   手機放不下第三顆檢視按鈕，大卡片只在電腦版提供（手機記著大卡片時以一般卡片顯示，見 ui.js viewNow） */
+@media (max-width:899px){ #picks .pk-tools .chip[data-view="big"]{display:none!important} }
+@media (min-width:900px){
+  /* 寬度 = 兩欄一般卡片（390 × 2 + 間距 10）；視窗太窄時縮到放得下 */
+  .pk-grid.big{grid-auto-columns:min(790px,calc(100vw - 150px))}
+  .pk-big .pk-main{flex-direction:column;padding-left:6px}
+  .bk-cap{font-size:11.5px;font-weight:700;color:var(--cb-dim);letter-spacing:.3px;padding-right:4px;white-space:nowrap}
+  /* 資訊列：名稱 / 股價 / 損益（同一般卡片）｜四個指標｜近 52 週區間 */
+  .bk-head{flex:none;position:relative;display:flex;align-items:stretch;gap:14px;height:88px;padding-right:12px;border-bottom:1px solid rgba(255,230,170,.14)}
+  .bk-head .pk-ncol{width:200px}
+  .pk-big .pk-medal{left:10px;top:4px}
+  .pk-big .pk-metrics{position:static;flex:none;display:grid;grid-template-columns:repeat(2,auto);gap:6px 6px;align-content:center;pointer-events:auto}
+  .pk-big .pk-mt{width:98px;height:22px;padding:0 8px}
+  .pk-big .pk-mt.slot3{margin-top:0}
+  #picks .pk-big .pk-mt{font-size:13px}
+  .pk-big .pk-mt .l{font-size:10px}
+  .bk-range{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:6px;font-family:var(--num)}
+  .bk-rt{display:flex;align-items:baseline;justify-content:space-between;font-size:12px;font-weight:700;color:var(--pk-text-3)}
+  .bk-rt b{font-size:15px}
+  /* 區間條：低（跌色）→ 高（漲色），白點是現價位置；跟著「紅漲綠跌」設定換色 */
+  .bk-bar{position:relative;height:6px;margin:0 6px;border-radius:3px;background:linear-gradient(90deg,var(--pk-dn),#8a8f98 50%,var(--pk-up));opacity:.9}
+  .bk-bar i{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#fff;border:2px solid var(--gold-l);box-shadow:0 1px 3px rgba(0,0,0,.5)}
+  .bk-rl{display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;color:var(--pk-text-2)}
+  /* 圖表區：K 線佔一半多，KD、RSI 各一份，最下面是共用時間軸；三張圖同寬、同起點，同一週上下對齊 */
+  .bk-charts{flex:1;min-height:0;position:relative;display:flex;flex-direction:column;cursor:crosshair}
+  .bk-pane{flex:1 1 0;min-height:0;position:relative;overflow:hidden}
+  .bk-pane.bk-k{flex-grow:2.2}
+  .bk-pane + .bk-pane{border-top:1px solid rgba(255,230,170,.1)}
+  .bk-pane.bk-axis{flex:0 0 18px;border-top:0}
+  .bk-pane svg{display:block}
+  .bk-pane svg text{font-family:var(--num);font-variant-numeric:tabular-nums}
+  .bk-cross{position:absolute;top:0;bottom:18px;width:0;border-left:1px dashed rgba(227,189,92,.8);pointer-events:none;z-index:2}
+  .bk-cross::after{content:attr(data-d);position:absolute;top:100%;left:0;transform:translateX(-50%);padding:0 6px;border-radius:5px;background:#e3bd5c;color:#1b1b1b;font:700 10.5px/17px var(--num);white-space:nowrap}
+}

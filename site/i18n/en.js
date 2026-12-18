@@ -1563,5 +1563,9 @@ I18n.add('en', {
   "{n} 檔上週訊號失敗": "Last week's signal failed for {n}",
   "已不在自選清單或沒有策略設定": "No longer in the list, or has no strategy",
   "沒有股價資料，這檔目前也沒有在更新（請按更新鈕）": "No price data, and it isn't being updated (press Refresh)",
-  "股價更新失敗：{e}": "Price update failed: {e}"
+  "股價更新失敗：{e}": "Price update failed: {e}",
+  "大卡片": "Large cards",
+  "近 {n} 週": "{n} weeks",
+  "近 {n} 週區間": "{n}-week range",
+  "週線": "Weekly"
 });
