@@ -541,7 +541,8 @@
   #picks .pk-tools .csep,.pk-status{display:none}
   #picks .pk-sub button{height:24px}
   /* 價差、股利沒有卡片 / 列表切換：按鈕仍佔位（只是看不見），子篩選才不會因為右邊空出來而變寬，三個分頁一樣大 */
-  #picks .pk-tools .chip[data-view][hidden]{display:inline-flex!important;visibility:hidden}
+  /* 大卡片鈕手機本來就不顯示（見下方 display:none），不能一起佔位，否則價差 / 股利會多佔一顆的寬度、子篩選比觀察窄 */
+  #picks .pk-tools .chip[data-view]:not([data-view="big"])[hidden]{display:inline-flex!important;visibility:hidden}
 }
 
 /* ---------- 電腦版：左上角搜尋框 + 卡片像監視器牆一樣由上而下、由左而右排列 ---------- */
