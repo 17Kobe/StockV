@@ -229,16 +229,16 @@
   .as-list.s{grid-template-columns:26px minmax(0,1fr) auto auto;column-gap:12px}
   .as-list.m{grid-template-columns:26px minmax(0,1fr) auto;column-gap:12px}
   .as-row{padding:6px 2px}
-  .as-row .nm{font-size:17px}
+  .as-row .nm{font-size:15.5px;font-weight:400}
   .as-row .ic{width:26px;height:26px;border-radius:8px}
   .as-row .ic .pf-logo{border-radius:8px}
-  .as-sum .am{font-size:17px}
+  .as-sum .am{font-size:17px;font-weight:600}
   .as-badge{font-size:14px;min-width:68px;padding:2px 9px}
   .as-sum .as-sh{font-size:14px}
   .as-sum .as-tgl{font-size:13px;padding:3px 10px}
   .as-subt{font-size:15px}
   .as-total{font-size:18px}
-  .as-total .am{font-size:24px}
+  .as-total .am{font-size:24px;font-weight:600}
   /* 累計資產明細：左 = 持有股票，右 = 手動資產 + 總資產 */
   .as-sum.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
   .as-sum.two > div{max-height:var(--pf-colh);overflow:auto;padding-right:4px}
