@@ -1565,6 +1565,7 @@ I18n.add('en', {
   "沒有股價資料，這檔目前也沒有在更新（請按更新鈕）": "No price data, and it isn't being updated (press Refresh)",
   "股價更新失敗：{e}": "Price update failed: {e}",
   "大卡片": "Large cards",
+  "小卡片": "Small cards",
   "近 {n} 週": "{n} weeks",
   "近 {n} 週區間": "{n}-week range",
   "週線": "Weekly"

@@ -152,7 +152,7 @@ function build() {
         <div class="pk-tools">
           <span class="csep pk-vsep" aria-hidden="true"></span>
           <button class="chip gbtn" data-view="big" aria-pressed="false" aria-label="${t('大卡片')}" title="${t('大卡片')}"><span class="ci">${ICON.big}</span></button>
-          <button class="chip gbtn" data-view="card" aria-pressed="false" aria-label="${t('卡片')}" title="${t('卡片')}"><span class="ci">${ICON.card}</span></button>
+          <button class="chip gbtn" data-view="card" aria-pressed="false" aria-label="${t('小卡片')}" title="${t('小卡片')}"><span class="ci">${ICON.card}</span></button>
           <button class="chip gbtn" data-view="list" aria-pressed="false" aria-label="${t('列表')}" title="${t('列表')}"><span class="ci">${ICON.list}</span></button>
           <span class="csep" aria-hidden="true"></span>
           <button class="chip gbtn" data-act="reload" aria-label="${t('更新')}" title="${t('更新')}"><span class="ci">${ICON.reload}</span></button>
