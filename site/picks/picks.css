@@ -118,7 +118,7 @@
 .pk-sempty{padding:18px;text-align:center;color:var(--pk-text-3);font-size:13px}
 
 /* ---------- 內容區 ---------- */
-.pk-body{flex:1;min-height:0;position:relative;z-index:1;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:0 8px calc(90px + env(safe-area-inset-bottom))}
+.pk-body{flex:1;min-height:0;position:relative;z-index:1;overflow:auto;overscroll-behavior-x:contain;overscroll-behavior-y:auto;-webkit-overflow-scrolling:touch;padding:0 8px calc(90px + env(safe-area-inset-bottom))}
 .pk-empty{margin:40px auto;max-width:320px;text-align:center;padding:20px;border-radius:14px}
 .pk-empty p{margin:6px 0;font-size:14px}
 
