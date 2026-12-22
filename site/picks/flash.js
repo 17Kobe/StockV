@@ -21,14 +21,16 @@ function rgb(varName, fallback) {
     return m ? [1, 3, 5].map((i) => parseInt(m[1].slice(i - 1, i + 1), 16)).join(', ') : fallback;
 }
 
-// 發光：外圈柔光 + 內側半透明色塊（不蓋掉元素原本的背景 / 圓角，文字還是在最上層）
+// 發光：外圈柔光 + 內側半透明色塊（不蓋掉元素原本的背景 / 圓角，文字還是在最上層）；表格儲存格整組改畫在內側
 function frames(el, color, primary) {
     const cs = getComputedStyle(el);
     const base = cs.boxShadow && cs.boxShadow !== 'none' ? `, ${cs.boxShadow}` : '';
     const radius = parseFloat(cs.borderTopLeftRadius) > 0 ? {} : { borderRadius: '4px' };
+    // 表格儲存格：外圈會被右邊 / 下一列儲存格的背景和 sticky 欄位蓋住（缺邊），所以改畫在格子內側
+    const ins = el.tagName === 'TD' || el.tagName === 'TH' ? 'inset ' : '';
     const shade = (k, offset) => ({
         boxShadow:
-            `0 0 0 ${primary ? 2 : 1}px rgba(${color}, ${0.85 * k}), 0 0 ${primary ? 12 : 8}px ${primary ? 3 : 2}px rgba(${color}, ${0.55 * k}), ` +
+            `${ins}0 0 0 ${primary ? 2 : 1}px rgba(${color}, ${0.85 * k}), ${ins}0 0 ${primary ? 12 : 8}px ${primary ? 3 : 2}px rgba(${color}, ${0.55 * k}), ` +
             `inset 0 0 0 999px rgba(${color}, ${(primary ? 0.3 : 0.16) * k})${base}`,
         ...radius,
         ...(offset === undefined ? {} : { offset }),
