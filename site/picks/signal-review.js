@@ -6,6 +6,7 @@
 import * as store from './store.js';
 import { open } from './profit-dialogs.js';
 import { useCss } from './views/shell.js';
+import { LOGOS } from './libs/stock-logos.js';
 import { esc, t, tn, logoSvg, nameClass, signalClass, signalText, signalAnim } from './util.js';
 
 useCss('../profit.css');
@@ -104,7 +105,7 @@ export function signalReviewDialog({ title, stocks, onPick, onBadge }) {
                       ? `<span class="sg-err" title="${esc(it.lastErr)}">⚠️</span>`
                       : '<span class="sg-wait">…</span>';
             return `<div class="sg-row" data-id="${esc(it.s.id)}" role="button" tabindex="0">
-              <div class="sg-nm" title="${esc(it.s.id)}"><span class="sg-chip ${nameClass(it.s.type)}"><span class="sg-logo">${logoSvg(it.s.id, it.s.type, tn(it.s.name || '').slice(0, 2))}</span><span class="sg-name">${esc(tn(it.s.name || it.s.id))}</span></span></div>
+              <div class="sg-nm" title="${esc(it.s.id)}"><span class="sg-chip ${nameClass(it.s.type)}"><span class="sg-logo">${Object.hasOwn(LOGOS, it.s.id) ? logoSvg(it.s.id, it.s.type) : ''}</span><span class="sg-name">${esc(tn(it.s.name || it.s.id))}</span></span></div>
               <div class="sg-c">${lastCell}</div><div class="sg-c">${badgeHtml(it.now, 'now')}</div></div>`;
         };
         // 失敗原因相同的併成一行：「原因（名稱、名稱）」
