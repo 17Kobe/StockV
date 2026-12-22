@@ -30,13 +30,58 @@ const nowStamp = (d = new Date()) => `${todayYmd(d)} ${pad(d.getHours())}:${pad(
 const clone = (v) => JSON.parse(JSON.stringify(v));
 const byOrder = (a, b) => (a.order ?? 0) - (b.order ?? 0);
 
+/**
+ * 載入狀態：loading（讀取中）/ ready / error（IndexedDB 讀取失敗）。
+ * 沒有 ready 之前一律不准寫入：記憶體裡的 items 是空的，這時存檔會把 IndexedDB 裡既有的資產 / 負債 / 歷史整份蓋掉。
+ * 讀取失敗不能當成「沒有資料」處理（以前 .catch(() => null) 就是這樣，使用者在空畫面按「新增」就會永久覆蓋）
+ */
+let state = 'loading';
+let loadError = null;
+export const status = () => state;
+export const lastError = () => loadError;
+function assertReady(op) {
+    if (state !== 'ready') throw new Error(`資產資料尚未成功載入（狀態：${state}），已拒絕「${op}」以免覆蓋 IndexedDB 內既有資料；請重新整理頁面後再試`);
+}
+// 讀一筆 meta：沒有這筆（從沒存過）是 undefined，屬正常；讀取本身失敗要丟出來
+// 手機沒有 DevTools：載入的開始 / 成功 / 失敗寫進 dbg.js 的紀錄（網址改成 ?dbg 可看到上一次的紀錄）。沒開頭沒結尾 = 讀取卡住
+const dbg = (msg) => window.Dbg?.ev(`[assets] ${msg}`);
+async function readMeta(key) {
+    try {
+        return await getFromDb('meta', key);
+    } catch (e) {
+        throw new Error(`讀取 IndexedDB meta/${key} 失敗：${e?.message ?? e}`, { cause: e });
+    }
+}
+const checkShape = (rec, key, field, isOk) => {
+    if (rec !== undefined && !isOk(rec?.[field])) throw new Error(`IndexedDB meta/${key} 的資料格式不正確（${field} 應為 ${field === 'map' ? 'object' : 'array'}，收到 ${typeof rec?.[field]}）`);
+};
+
 export function init() {
     if (loaded) return loaded;
+    state = 'loading';
+    loadError = null;
+    const t0 = performance.now();
+    dbg('init 開始讀取');
     loaded = (async () => {
-        const [l, h, ih] = await Promise.all([KEY.list, KEY.history, KEY.items].map((k) => getFromDb('meta', k).catch(() => null)));
-        items = Array.isArray(l?.list) ? l.list : [];
-        history = Array.isArray(h?.list) ? h.list.sort((a, b) => a.date.localeCompare(b.date)) : [];
-        itemHistory = ih?.map && typeof ih.map === 'object' ? ih.map : {};
+        let l, h, ih;
+        try {
+            [l, h, ih] = await Promise.all([KEY.list, KEY.history, KEY.items].map(readMeta));
+            checkShape(l, KEY.list, 'list', Array.isArray);
+            checkShape(h, KEY.history, 'list', Array.isArray);
+            checkShape(ih, KEY.items, 'map', (v) => v && typeof v === 'object');
+        } catch (e) {
+            state = 'error';
+            loadError = e;
+            dbg(`init 失敗（${Math.round(performance.now() - t0)}ms）：${e.message}${e.cause ? ` / cause=${e.cause.name}: ${e.cause.message}` : ''}`);
+            loaded = null; // 讓重新載入可以再呼叫 init()
+            emit();
+            throw e;
+        }
+        items = l?.list ?? [];
+        history = h ? h.list.sort((a, b) => a.date.localeCompare(b.date)) : [];
+        itemHistory = ih?.map ?? {};
+        state = 'ready';
+        dbg(`init 完成（${Math.round(performance.now() - t0)}ms，items=${items.length}）`);
         // 今天還沒有快照就先補一筆，走勢圖的 carry-forward 才接得上
         if (items.length && !history.some((x) => x.date === todayYmd())) recordSnapshot();
         emit();
@@ -131,6 +176,7 @@ function recordChange(id, oldAmount, newAmount, description = '手動修改金�
 
 /* ---------- 修改 ---------- */
 export function add(isDebt) {
+    assertReady('新增');
     snapshot();
     const same = isDebt ? debts() : assets();
     const item = { id: `a${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, name: '', type: isDebt ? '' : '現金', amount: 0, isDebt: !!isDebt, order: (same.at(-1)?.order ?? 0) + 1000, description: '' };
@@ -139,6 +185,7 @@ export function add(isDebt) {
     return item;
 }
 export function update(id, patch) {
+    assertReady('修改');
     const it = get(id);
     if (!it) return;
     const keys = Object.keys(patch).filter((k) => patch[k] !== it[k]);
@@ -149,6 +196,7 @@ export function update(id, patch) {
     save();
 }
 export function remove(id) {
+    assertReady('刪除');
     const i = items.findIndex((x) => String(x.id) === String(id));
     if (i < 0) return;
     snapshot();
@@ -157,6 +205,7 @@ export function remove(id) {
 }
 /** 拖曳排序後：依 ids 的順序重新給 order */
 export function reorder(ids) {
+    assertReady('排序');
     snapshot();
     ids.forEach((id, i) => {
         const it = get(id);
@@ -174,6 +223,7 @@ export function reorder(ids) {
 export async function loadDefault(list, label) {
     if (!Array.isArray(list)) throw new Error(`loadDefault: 資產清單必須是陣列（收到 ${typeof list}）`);
     await init();
+    assertReady('載入預設清單');
     const oldAmount = new Map(items.map((x) => [String(x.id), Number(x.amount) || 0]));
     items = list.map((x, i) => ({ ...x, id: x.id ?? `a${Date.now().toString(36)}${i}` }));
     const stamp = nowStamp();
@@ -194,6 +244,7 @@ export async function loadDefault(list, label) {
     return items.length;
 }
 export function undo() {
+    assertReady('還原');
     if (!undoStack.length) return;
     redoStack.push(clone(items));
     if (redoStack.length > MAX_UNDO) redoStack.shift();
@@ -201,6 +252,7 @@ export function undo() {
     save();
 }
 export function redo() {
+    assertReady('重做');
     if (!redoStack.length) return;
     undoStack.push(clone(items));
     if (undoStack.length > MAX_UNDO) undoStack.shift();

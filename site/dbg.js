@@ -34,22 +34,26 @@
     const vis = () => (document.hidden ? 'H' : 'V') + (document.hasFocus() ? 'F' : '-');
     const heap = () => (performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) + 'MB' : '');
 
-    // 上一次沒有正常結束：保留起來
+    // 網址帶 ?dbg 的這一次只是用來看紀錄的，它自己不算、也不能蓋掉真正要查的那一次
+    const isDbgView = /[?&]dbg(=|&|$)/.test(location.search);
+    // 上一次（不論有沒有正常結束）都保留起來：「開頁就異常、重整後正常」的情況，異常那次通常是正常關掉的，
+    // 只留沒正常結束的那次就會把它漏掉。上一次如果也是 ?dbg 看紀錄用的就不蓋掉。
     try {
-        const meta = JSON.parse(ls.getItem(K_META) || 'null');
-        if (meta && !meta.clean) {
+        const old = JSON.parse(ls.getItem(K_META) || 'null');
+        if (old && !old.dbg) {
             ls.setItem(
                 K_PREV,
                 JSON.stringify({
-                    start: meta.start,
-                    ua: meta.ua,
+                    start: old.start,
+                    ua: old.ua,
+                    clean: !!old.clean,
                     cur: ls.getItem(K_CUR),
                     log: JSON.parse(ls.getItem(K_LOG) || '[]'),
                 }),
             );
         }
     } catch {}
-    const meta = { start: new Date().toLocaleString(), ua: navigator.userAgent, clean: false };
+    const meta = { start: new Date().toLocaleString(), ua: navigator.userAgent, clean: false, dbg: isDbgView };
     const log = [];
     let frame = 0,
         stage = 'boot',
@@ -149,7 +153,16 @@
     const UI_SEL = ['#hud', '#chips', '#picks .pk-top', '#picks .pk-sum', '#rail'];
     function uiSnap() {
         const html = document.documentElement;
-        const out = [`layer=${html.dataset.layer || '?'}`, `vp=${innerWidth}x${innerHeight}`];
+        const vv = window.visualViewport;
+        const pk = document.querySelector('#picks');
+        const out = [
+            `layer=${html.dataset.layer || '?'}`,
+            `vp=${innerWidth}x${innerHeight}`,
+            // 版面視窗 vs 視覺視窗（縮放 / 平移）、各層捲動位置：頂部整塊被推出畫面外時用來分辨是哪一種
+            `layoutVp=${html.clientWidth}x${html.clientHeight}`,
+            vv ? `vv=${vv.width.toFixed(0)}x${vv.height.toFixed(0)} scale${vv.scale.toFixed(2)} off${vv.offsetLeft.toFixed(0)},${vv.offsetTop.toFixed(0)} page${vv.pageLeft.toFixed(0)},${vv.pageTop.toFixed(0)}` : 'vv=無',
+            `scroll=win${Math.round(scrollX)},${Math.round(scrollY)} html${html.scrollTop} body${document.body.scrollTop} picks${pk ? pk.scrollTop : '-'}`,
+        ];
         for (const sel of UI_SEL) {
             const e = document.querySelector(sel);
             if (!e) {
@@ -181,18 +194,24 @@
     window.addEventListener('pageshow', (e) => e.persisted && setTimeout(() => ui('pageshow'), 500));
     window.addEventListener('stockv:layer', (e) => setTimeout(() => ui(`layer→${e.detail && e.detail.layer}`), 500));
     setInterval(() => !document.hidden && ui('60s'), 60000);
+    // 開頁後前幾秒也記（開頁就異常、之後才恢復的情況，抓得到它什麼時候恢復）
+    for (const s of [0.1, 2, 5, 10]) setTimeout(() => ui(`load+${s}s`), s * 1000);
+    let resizeT = 0;
+    const onResize = (tag) => () => (clearTimeout(resizeT), (resizeT = setTimeout(() => ui(tag), 400)));
+    window.addEventListener('resize', onResize('resize'));
+    window.visualViewport && window.visualViewport.addEventListener('resize', onResize('vv-resize'));
 
     window.Dbg = { at, ev, note, ui };
 
     // ?dbg：顯示紀錄
-    if (/[?&]dbg(=|&|$)/.test(location.search)) {
+    if (isDbgView) {
         const show = () => {
             let prev = null;
             try {
                 prev = JSON.parse(ls.getItem(K_PREV) || 'null');
             } catch {}
             const txt = [
-                '=== 上一次沒有正常結束的紀錄 ===',
+                `=== 上一次的紀錄（${prev ? (prev.clean ? '正常結束' : '沒有正常結束') : '無'}）===`,
                 prev ? `開始：${prev.start}\n${prev.ua}\n最後執行到：${prev.cur}\n${prev.log.join('\n')}` : '（沒有）',
                 '',
                 '=== 這一次 ===',

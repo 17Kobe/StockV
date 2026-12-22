@@ -751,11 +751,43 @@ function ensureAssets() {
             .catch((e) => {
                 console.error('[picks] 載入資產失敗', e);
                 toast(t('資產資料載入失敗'));
+                ui.active && ui.tab === 'asset' && render(); // 改畫「載入失敗」面板（不畫清單，避免使用者在空畫面上新增 / 修改而覆蓋 IndexedDB 內既有資料）
             });
     }
     ensureProfit(); // 持股市值、走勢、歷年結算都來自價差的資料
 }
+// 資產 / 預算的資料還沒成功從 IndexedDB 讀進來（讀取中或失敗）：不畫清單與圖表、摘要卡也不顯示數字。
+// 否則畫面會是「只有持股、沒有手動資產負債」的半成品，使用者若在這時新增 / 修改，存檔就會把 IndexedDB 內既有的整份資料蓋掉
+function renderGate(tab, store) {
+    const status = store.status();
+    const key = `${tab}:${status}`;
+    let g = body.querySelector('.as-gate');
+    if (!g || g.dataset.k !== key) {
+        AU.destroy(); // 收數字鍵盤、銷毀圖表
+        const what = t(tab === 'asset' ? '資產負債資料' : '預算資料');
+        const err = store.lastError();
+        body.innerHTML =
+            status === 'error'
+                ? `<div class="pk-empty gpanel as-gate" data-k="${key}"><p>⚠️ ${esc(what)}${t('載入失敗')}</p><p>${t('為避免覆蓋已儲存的資料，已暫停顯示與編輯。')}</p><p style="opacity:.6;font-size:12px;word-break:break-all">${esc(err?.message ?? '')}</p><button class="as-add" data-gate="retry">${t('重新載入')}</button></div>`
+                : `<div class="pk-empty gpanel as-gate" data-k="${key}"><p>⏳ ${t('載入中…')}</p></div>`;
+    }
+    const sum = el.querySelector('.pk-sum');
+    sum.dataset.tab = tab;
+    sum.querySelector('.sl').textContent = t(tab === 'asset' ? '累計資產' : '年度預算預估');
+    clearSumClick(sum.querySelector('.sv'));
+    sum.querySelector('.sv').className = 'sv';
+    sum.querySelector('.sv').textContent = status === 'error' ? '⚠️' : '…';
+    sum.querySelector('.sr').innerHTML = '';
+    el.querySelector('.pk-sub').innerHTML = '';
+    pfShown = { k: '', v: 0 };
+}
+function retryGate() {
+    if (ui.tab === 'asset') asInit = false;
+    else bgInit = false;
+    render();
+}
 function renderAssets() {
+    if (A.status() !== 'ready') return renderGate('asset', A);
     const tot = AU.render(body);
     updAssetSum(tot);
 }
@@ -801,8 +833,10 @@ function renderBudget() {
             .catch((e) => {
                 console.error('[picks] 載入預算失敗', e);
                 toast(t('預算資料載入失敗'));
+                ui.active && ui.tab === 'budget' && render();
             });
     }
+    if (B.status() !== 'ready') return renderGate('budget', B);
     const { all, rest } = BU.render(body);
     const sum = el.querySelector('.pk-sum');
     sum.dataset.tab = 'budget';
@@ -926,8 +960,8 @@ function fitSum(btn, text) {
 function onSumClick(e) {
     const b = e.target.closest('[data-sum]');
     if (!b) return;
-    if (ui.tab === 'asset') return onAssetSumClick(b);
-    if (ui.tab === 'budget') return BU.sumDialog();
+    if (ui.tab === 'asset') return A.status() === 'ready' && onAssetSumClick(b);
+    if (ui.tab === 'budget') return B.status() === 'ready' && BU.sumDialog();
     if (ui.tab === 'stock') {
         if (b.dataset.sum !== 'rec') return;
         // 全部 → 個股詳情；長期 → 個股詳情的「未來展望」分頁；左側只看清單
@@ -1145,6 +1179,7 @@ function onBodyClick(e) {
         e.preventDefault();
         return;
     }
+    if (e.target.closest('[data-gate="retry"]')) return retryGate();
     if (ui.tab === 'asset') {
         // 右滑露出的動作按鈕以外的地方：先收回
         if (ui.openId && !e.target.closest('.pk-acts')) return closeActs();

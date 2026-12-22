@@ -26,11 +26,49 @@ export const isOneTime = (it) => it.category === CAT.OI || it.category === CAT.O
 export const isSalary = (it) => it.id === SALARY_ID;
 const salaryItem = (amount) => ({ id: SALARY_ID, name: t('月薪'), amount, category: CAT.FI, dayOfMonth: 5, startMonth: '', endMonth: '', date: '', order: 0 });
 
+/**
+ * 載入狀態：loading / ready / error（IndexedDB 讀取失敗）。沒有 ready 之前不准寫入——
+ * 以前讀取失敗被 .catch(() => null) 當成「沒有資料」，init 會補一列月薪然後立刻 flush，把既有預算整份蓋成只剩月薪
+ */
+let state = 'loading';
+let loadError = null;
+export const status = () => state;
+export const lastError = () => loadError;
+function assertReady(op) {
+    if (state !== 'ready') throw new Error(`預算資料尚未成功載入（狀態：${state}），已拒絕「${op}」以免覆蓋 IndexedDB 內既有資料；請重新整理頁面後再試`);
+}
+// 手機沒有 DevTools：載入的開始 / 成功 / 失敗寫進 dbg.js 的紀錄（網址改成 ?dbg 可看到上一次的紀錄）。沒開頭沒結尾 = 讀取卡住
+const dbg = (msg) => window.Dbg?.ev(`[budget] ${msg}`);
+async function readMeta(key) {
+    try {
+        return await getFromDb('meta', key);
+    } catch (e) {
+        throw new Error(`讀取 IndexedDB meta/${key} 失敗：${e?.message ?? e}`, { cause: e });
+    }
+}
+
 export function init() {
     if (loaded) return loaded;
+    state = 'loading';
+    loadError = null;
+    const t0 = performance.now();
+    dbg('init 開始讀取');
     loaded = (async () => {
-        const [l, s] = await Promise.all([KEY.list, KEY.salary].map((k) => getFromDb('meta', k).catch(() => null)));
-        items = Array.isArray(l?.list) ? l.list : [];
+        let l, s;
+        try {
+            [l, s] = await Promise.all([KEY.list, KEY.salary].map(readMeta));
+            if (l !== undefined && !Array.isArray(l?.list)) throw new Error(`IndexedDB meta/${KEY.list} 的資料格式不正確（list 應為 array，收到 ${typeof l?.list}）`);
+        } catch (e) {
+            state = 'error';
+            loadError = e;
+            dbg(`init 失敗（${Math.round(performance.now() - t0)}ms）：${e.message}${e.cause ? ` / cause=${e.cause.name}: ${e.cause.message}` : ''}`);
+            loaded = null; // 讓重新載入可以再呼叫 init()
+            emit();
+            throw e;
+        }
+        items = l?.list ?? [];
+        state = 'ready';
+        dbg(`init 完成（${Math.round(performance.now() - t0)}ms，items=${items.length}）`);
         // 月薪列一定要有；舊版獨立的月薪基準（>0）一次性併入月薪列後歸零，倍數項目當時就是用它算的，金額不變
         const legacy = Number(s?.value) || 0;
         const row = get(SALARY_ID);
@@ -116,6 +154,7 @@ document.addEventListener('visibilitychange', () => document.hidden && saveT && 
 /* ---------- 修改 ---------- */
 /** 新增項目：預設為一次性、日期今天（同 iKDx addBudgetItem） */
 export function add(income) {
+    assertReady('新增');
     const d = new Date();
     const same = income ? incomeList() : expenseList();
     const item = {
@@ -139,6 +178,7 @@ function recalcMultiples() {
     for (const it of items) if (it.multiplier > 0) it.amount = Math.round(s * it.multiplier);
 }
 export function update(id, patch) {
+    assertReady('修改');
     const it = get(id);
     if (!it) return;
     if (!Object.keys(patch).some((k) => patch[k] !== it[k])) return;
@@ -152,6 +192,7 @@ export function update(id, patch) {
     save();
 }
 export function remove(id) {
+    assertReady('刪除');
     const i = items.findIndex((x) => String(x.id) === String(id));
     if (i < 0) return;
     if (isSalary(items[i])) throw new Error('remove: 月薪列不能刪除（只能修改金額與每月幾日發）');
@@ -160,6 +201,7 @@ export function remove(id) {
 }
 /** 拖曳排序後：依 ids 的順序重新給 order（收入、支出各自一組） */
 export function reorder(ids) {
+    assertReady('排序');
     ids.forEach((id, i) => {
         const it = get(id);
         if (it) it.order = (i + 1) * 1000;
@@ -174,6 +216,7 @@ export function reorder(ids) {
 export async function loadDefault(data) {
     if (!data || typeof data !== 'object') throw new Error(`loadDefault: 預算清單格式錯誤（收到 ${typeof data}）`);
     await init();
+    assertReady('載入預設預算');
     const base = Number(data.monthlyIncome) || 0;
     const md = (x) => `${pad(x.month || 1)}-${pad(x.day || 1)}`;
     let order = 1000;
