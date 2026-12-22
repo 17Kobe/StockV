@@ -30,6 +30,13 @@
     font-style: italic;
 }
 
+/* 本益比的數值一律不用粗體（base 的 .highlight 預設 600，這裡蓋掉） */
+.ikx .ikx-pe .stats-value,
+.ikx .ikx-pe .stats-value.highlight,
+.ikx .ikx-pe .date-value {
+    font-weight: 400;
+}
+
 /* 四欄統計在 361px 寬的手機對話框裡放不下 label 的 90px 最小寬度，放寬讓數值不被擠出右邊 */
 .ikx .ikx-pe .stats-label.left,
 .ikx .ikx-pe .stats-value {
@@ -75,7 +82,7 @@
 }
 
 .ikx .ikx-pe .eps-pe {
-    font-weight: 700;
+    font-weight: 400;
     font-size: 12px;
 }
 
@@ -89,7 +96,7 @@
 
 .ikx .ikx-pe .eps-price {
     font-size: 14px;
-    font-weight: 600;
+    font-weight: 400;
     font-variant-numeric: tabular-nums;
 }
 
