@@ -187,6 +187,7 @@ function build() {
     B.on(() => ui.active && ui.tab === 'budget' && scheduleRender());
     initFab();
     initTabSwipe();
+    initPullRefresh();
     body.addEventListener('click', onBodyClick);
     body.addEventListener('pointerdown', onPointerDown);
     body.addEventListener('mousemove', onBigHover);
@@ -356,6 +357,78 @@ function initTabSwipe() {
         },
         true,
     );
+}
+// 手機：捲到最上面再往下拉 → 重新整理整個網頁（等同瀏覽器的下拉重新整理）。
+// iPhone 的 Chrome 要靠「網頁本身能被橡皮筋拉動」才有原生下拉重新整理，但這個站 body 是 overflow:hidden 鎖滿螢幕，所以自己偵測手勢。
+// 只在手機、個股 / 資產負債圖層（#picks 顯示時）有效；對話框 / 詳情頁開著、拖曳排序中、手指起點在捲動中的區塊或不可平移的區塊（圖表拖曳等）時不啟動；
+// 橫向滑動（切分頁、卡片左右滑）超過縱向就放棄
+function initPullRefresh() {
+    const START = 10; // 縱向位移超過這個才算開始下拉
+    const READY = 50; // 指示器拉到這個高度（已套用阻尼）放開才會重新整理
+    const MAX = 70;
+    const tip = document.createElement('div');
+    tip.style.cssText =
+        'position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 4px);z-index:80;padding:6px 14px;border-radius:16px;font-size:13px;font-weight:700;' +
+        'background:rgba(20,32,56,.92);color:#fff4dc;box-shadow:0 0 0 1px #d4ac57;pointer-events:none;white-space:nowrap;opacity:0;transform:translate(-50%,-60px)';
+    el.appendChild(tip);
+    let st = null;
+    const hide = () => {
+        st = null;
+        tip.style.transition = 'opacity .15s,transform .15s';
+        tip.style.opacity = '0';
+        tip.style.transform = 'translate(-50%,-60px)';
+    };
+    // 起點往上走到 #picks，只要有一層是「已經往下捲過」的捲動區，或是 touch-action:none，就不啟動
+    const canStart = (target) => {
+        if (document.querySelector('.pk-dlg,.ikx-ov,.pk-detail,#sheet:not([hidden])')) return false;
+        if (target.closest('input,textarea,select,[contenteditable]')) return false;
+        for (let n = target; n && n !== el; n = n.parentElement) {
+            if (n.scrollTop > 0) return false;
+            if (getComputedStyle(n).touchAction === 'none') return false;
+        }
+        return true;
+    };
+    el.addEventListener(
+        'touchstart',
+        (e) => {
+            st = null;
+            if (desktop.matches || e.touches.length !== 1 || isReordering() || !canStart(e.target)) return;
+            st = { x: e.touches[0].clientX, y: e.touches[0].clientY, pulling: false, d: 0 };
+        },
+        { passive: true },
+    );
+    el.addEventListener(
+        'touchmove',
+        (e) => {
+            if (!st) return;
+            if (e.touches.length !== 1 || isReordering()) return hide();
+            const dx = e.touches[0].clientX - st.x,
+                dy = e.touches[0].clientY - st.y;
+            if (!st.pulling) {
+                if (Math.abs(dx) > START && Math.abs(dx) >= Math.abs(dy)) return (st = null); // 橫向滑動
+                if (dy < -START) return (st = null); // 往上滑
+                if (dy < START) return;
+                st.pulling = true;
+            }
+            if (dy <= 0) return hide();
+            st.d = Math.min(MAX, dy * 0.6);
+            tip.style.transition = 'none';
+            tip.style.opacity = String(Math.min(1, st.d / READY));
+            tip.style.transform = `translate(-50%,${st.d - 60}px)`;
+            tip.textContent = st.d >= READY ? t('放開重新整理') : t('下拉重新整理');
+        },
+        { passive: true },
+    );
+    el.addEventListener('touchend', () => {
+        if (st?.pulling && st.d >= READY) {
+            tip.textContent = t('重新整理中…');
+            st = null;
+            location.reload();
+            return;
+        }
+        hide();
+    });
+    el.addEventListener('touchcancel', hide);
 }
 function onChips(e) {
     const b = e.target.closest('button');
