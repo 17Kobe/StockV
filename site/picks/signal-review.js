@@ -66,6 +66,80 @@ function countsHtml(badges) {
 
 const anyBusy = () => store.list().some((s) => s._busy);
 
+/* ---------- 近期交易：有買訊就看近期有沒有買過，有賣訊就看近期有沒有賣過（提醒自己不用重複操作） ---------- */
+const RECENT_DAYS = 30; // 最近一筆同方向交易在幾天內才列出
+const NEAR_DAYS = 14; // 幾天內用醒目色標示
+const dayNum = (s) => {
+    const d = String(s ?? '').replace(/-/g, '');
+    return /^\d{8}$/.test(d) ? Date.UTC(+d.slice(0, 4), +d.slice(4, 6) - 1, +d.slice(6, 8)) / 864e5 : null;
+};
+const today = () => {
+    const n = new Date();
+    return Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) / 864e5;
+};
+const fmtPrice = (n) => n.toLocaleString('en-US', { maximumFractionDigits: 2 });
+
+/**
+ * 這檔所有的買進 / 賣出記錄（只留日期、價格、股數都正常的）。
+ * 買進 = 目前持有的批次（trade.holding）＋已賣出批次的來源（priceDiffHistory[].sources）；賣出 = priceDiffHistory
+ */
+function tradeLots(s) {
+    const buys = [];
+    const sells = [];
+    const add = (list, date, price, shares, from) => {
+        const day = dayNum(date);
+        if (day === null) return console.warn('[picks] 訊號回顧：交易記錄日期格式不正確，已略過', s.id, from, date);
+        const p = Number(price);
+        const n = Number(shares);
+        if (p > 0 && n > 0) list.push({ day, price: p, shares: n });
+    };
+    (s.trade?.holding || []).forEach((r) => add(r.type === 'sell' ? sells : buys, r.date, r.price, r.shares, 'holding'));
+    (s.trade?.priceDiffHistory || []).forEach((r) => {
+        if (r.type !== 'sell') return;
+        add(sells, r.date, r.price, r.shares, 'sell');
+        (Array.isArray(r.sources) ? r.sources : []).forEach((raw) => {
+            const src = raw?._custom?.value ?? raw;
+            add(buys, src?.buyDate, src?.buyPrice, src?.soldShares, 'source');
+        });
+    });
+    return { buys, sells };
+}
+const hasTrades = (s) => {
+    const { buys, sells } = tradeLots(s);
+    return buys.length + sells.length > 0;
+};
+
+/** 最近一天的同方向交易（同一天多筆合併：股數加總、價格以股數加權平均）；超過 RECENT_DAYS 天回傳 null */
+function recentTrade(lots) {
+    if (!lots.length) return null;
+    const day = Math.max(...lots.map((l) => l.day));
+    const days = today() - day;
+    if (days > RECENT_DAYS) return null;
+    const same = lots.filter((l) => l.day === day);
+    const shares = same.reduce((a, l) => a + l.shares, 0);
+    return { day, days, shares, price: same.reduce((a, l) => a + l.price * l.shares, 0) / shares };
+}
+
+/** 近期交易欄：只看跟訊號同方向的交易（買訊看買進、賣訊看賣出） */
+function tradeCell(it) {
+    const dirs = new Set();
+    [it.now, it.state === 'ok' ? it.last : null].filter(isSignal).forEach((b) => dirs.add(b.includes('買') ? 'buy' : 'sell'));
+    const lots = tradeLots(it.s);
+    const last = Number(it.s.lastPrice);
+    const parts = ['buy', 'sell'].filter((d) => dirs.has(d)).flatMap((d) => {
+        const r = recentTrade(d === 'buy' ? lots.buys : lots.sells);
+        if (!r) return [];
+        const dt = new Date(r.day * 864e5);
+        const date = `${pad2(dt.getUTCMonth() + 1)}/${pad2(dt.getUTCDate())}`;
+        const pct = last > 0 ? `${last >= r.price ? '+' : '-'}${(Math.abs(last / r.price - 1) * 100).toFixed(1)}%` : '';
+        const act = t(d === 'buy' ? '買' : '賣');
+        const tip = t('{d} {act} {n} 股 @{p}・{days} 天前・現價 {pct}', { d: date, act: t(d === 'buy' ? '買進' : '賣出'), n: +r.shares.toFixed(4), p: fmtPrice(r.price), days: r.days, pct: pct || '—' });
+        return [{ head: `✓${act} ${date}`, sub: `@${fmtPrice(r.price)}${pct ? ` ${pct}` : ''}`, tip, near: r.days <= NEAR_DAYS }];
+    });
+    if (!parts.length) return '<div class="sg-tr none"><span class="sg-none">—</span></div>';
+    return `<div class="sg-tr${parts.some((p) => p.near) ? ' near' : ''}" title="${esc(parts.map((p) => p.tip).join('\n'))}">${parts.map((p) => `<b>${esc(p.head)}</b>`).join('')}${parts.length === 1 ? `<small>${esc(parts[0].sub)}</small>` : ''}</div>`;
+}
+
 /**
  * @param {object} o
  * @param {string} o.title 對話框標題
@@ -86,6 +160,8 @@ export function signalReviewDialog({ title, stocks, onPick, onBadge }) {
         .filter((s) => s?.policy?.settings)
         .map((s) => ({ s, now: s.signalBadge || null, nowReasons: s.signalBadgeReason || [], state: 'calc', last: undefined, lastReasons: [], lastErr: null }));
     const byId = new Map(items.map((it) => [it.s.id, it]));
+    // 有任何一檔有交易記錄才多一欄「近期交易」（觀察清單沒買過任何東西時不必佔位置）
+    const showTr = items.some((it) => hasTrades(it.s));
     let api = null;
 
     const draw = () => {
@@ -106,7 +182,7 @@ export function signalReviewDialog({ title, stocks, onPick, onBadge }) {
                       : '<span class="sg-wait">…</span>';
             return `<div class="sg-row" data-id="${esc(it.s.id)}" role="button" tabindex="0">
               <div class="sg-nm" title="${esc(it.s.id)}"><span class="sg-chip ${nameClass(it.s.type)}"><span class="sg-logo">${Object.hasOwn(LOGOS, it.s.id) ? logoSvg(it.s.id, it.s.type) : ''}</span><span class="sg-name">${esc(tn(it.s.name || it.s.id))}</span></span></div>
-              <div class="sg-c">${lastCell}</div><div class="sg-c">${badgeHtml(it.now, 'now')}</div></div>`;
+              <div class="sg-c">${lastCell}</div><div class="sg-c">${badgeHtml(it.now, 'now')}</div>${showTr ? tradeCell(it) : ''}</div>`;
         };
         // 失敗原因相同的併成一行：「原因（名稱、名稱）」
         const byReason = new Map();
@@ -125,18 +201,19 @@ export function signalReviewDialog({ title, stocks, onPick, onBadge }) {
         body.querySelector('.sg-sum-now').innerHTML = countsHtml(items.map((it) => it.now));
         body.querySelector('.sg-prog').innerHTML = lines.join('<br>');
         // 欄數在開啟時定案、之後不變；名單由上而下、再由左而右平均分進各欄，每欄自己帶一個表頭（股票 / 上週 / 本週）
-        const hd = `<div class="sg-hd"><span>${esc(t('股票'))}</span><span>${esc(t('上週'))}</span><span>${esc(t('本週'))}</span></div>`;
+        const hd = `<div class="sg-hd"><span>${esc(t('股票'))}</span><span>${esc(t('上週'))}</span><span>${esc(t('本週'))}</span>${showTr ? `<span class="sg-h-tr">${esc(t('近期交易'))}</span>` : ''}</div>`;
         const per = Math.max(1, Math.ceil(shown.length / cols));
         const colsHtml = Array.from({ length: cols }, (_, c) => `<div class="sg-col">${hd}${shown.slice(c * per, (c + 1) * per).map(row).join('')}</div>`).join('');
         const list = body.querySelector('.sg-list');
         list.style.setProperty('--sg-cols', cols);
+        list.classList.toggle('has-tr', showTr);
         list.innerHTML = shown.length || calc || wait ? colsHtml : `<div class="pf-nodata">${esc(t('上週與本週都沒有買賣訊號'))}</div>`;
     };
 
     // 電腦版（≥1000px）：欄數只由「總檔數」與「視窗大小」決定，開啟時算一次就不再變（上週訊號陸續回來、進度文字增減都不會讓欄數跳動）；
     // 視窗縮放才會重算。手機與窄視窗固定單欄。列高與固定區塊高度用常數估算（對照 profit.css 的 .sg-row 實際高度），不去量當下的版面
     const wide = matchMedia('(min-width:1000px)');
-    const COL_W = 370, // 一欄（卡片 + 欄間距）的寬度
+    const COL_W = showTr ? 456 : 370, // 一欄（卡片 + 欄間距）的寬度；多一欄「近期交易」要加寬
         ROW_H = 42, // 一列卡片高 36 + 間距 6
         CHROME_H = 200; // 標題列 + 統計 + 進度說明 + 欄表頭 + 備註 + 內距
     let cols = 1;
@@ -221,6 +298,7 @@ export function signalReviewDialog({ title, stocks, onPick, onBadge }) {
               <div class="sg-prog" aria-live="polite"></div>
               <div class="sg-list"></div>
               <p class="sg-note">${esc(t('上週 = 上週最後一個交易日收盤當下的訊號（美股以台灣週六為最後一天）；本週 = 目前的訊號。不含「取消」。點股票看個股詳情，點徽章看觸發條件。'))}</p>
+              ${showTr ? `<p class="sg-note">${esc(t('近期交易 = 與訊號同方向（買訊看買進、賣訊看賣出）、最近 {n} 天內的最近一筆交易記錄，下方為成交價與現價的差距；{m} 天內以橘色標示。滑過可看股數與天數。', { n: RECENT_DAYS, m: NEAR_DAYS }))}</p>` : ''}
             </div>`;
             const pick = (e) => {
                 const rowEl = e.target.closest('.sg-row');

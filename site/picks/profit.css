@@ -436,6 +436,14 @@
 .sg-err{font-size:14px}
 .sg-why{display:block;margin:2px 0 0 4px;color:var(--text-secondary,#666)}
 .sg-why small{font-size:11px;color:var(--text-tertiary,#999)}
+/* 近期交易欄：電腦版是第 4 欄（兩行：✓買 12/18 / @成交價 現價差距）；手機版放在名稱下面獨立一行，沒有交易就整行不顯示 */
+.sg-h-tr{display:none}
+.sg-tr{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px;padding:1px 4px 0;font-size:11px;color:var(--text-tertiary,#999);cursor:pointer}
+.sg-tr.none{display:none}
+.sg-tr b{font-size:12px;color:var(--text-secondary,#666);white-space:nowrap}
+.sg-tr small{font-size:11px;white-space:nowrap}
+.sg-tr.near b{color:#d98200}
+.dark .sg-tr.near b{color:#ffb74d}
 .sg-note{margin:12px 2px 0;font-size:11px;line-height:1.5;color:var(--text-tertiary,#999)}
 
 /* 每一欄自帶表頭（股票 / 上週 / 本週），卡片裡就不再重複標「上週 / 本週」 */
@@ -451,5 +459,9 @@
   .sg-row{grid-template-columns:minmax(0,1fr) 80px 80px;height:36px;box-sizing:border-box;margin-bottom:6px;padding:2px 4px;border:1px solid rgba(127,127,127,.2);border-radius:10px;background:rgba(127,127,127,.06)}
   .sg-row:hover,.sg-row:focus-visible{background:rgba(127,127,127,.16)}
   .sg-list .pf-nodata{flex:1}
+  .sg-list.has-tr .sg-hd,.sg-list.has-tr .sg-row{grid-template-columns:minmax(0,1fr) 80px 80px 80px}
+  .sg-list.has-tr .sg-h-tr{display:block}
+  .sg-list.has-tr .sg-tr,.sg-list.has-tr .sg-tr.none{grid-column:auto;display:flex;flex-direction:column;flex-wrap:nowrap;align-items:center;justify-content:center;gap:1px;min-width:0;padding:0;line-height:1.1}
+  .sg-list.has-tr .sg-tr b,.sg-list.has-tr .sg-tr small{max-width:100%;overflow:hidden;text-overflow:ellipsis}
   .sg-note{margin-top:6px}
 }
