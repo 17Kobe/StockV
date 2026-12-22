@@ -645,12 +645,15 @@
 /* ---------- 週線小圖點擊提示框（chart-tip.js；照 iKDx：白底、掛在 body、蓋過卡片與對話框） ---------- */
 .pk-ctip{position:fixed;left:0;top:0;z-index:99999;max-width:min(260px,calc(100vw - 20px));padding:8px 10px;border-radius:8px;border:1px solid #e0e0e0;background:rgba(255,255,255,.95);color:#222;
   font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans TC','Noto Sans SC',sans-serif;font-weight:400;font-size:13px;line-height:1.5;font-variant-numeric:tabular-nums;box-shadow:0 2px 8px rgba(0,0,0,.18);pointer-events:none;opacity:0;visibility:hidden;transition:opacity .1s ease}
+.pk-ctip{--ct-px:#834beb;--ct-norm:#666;--ct-nt:#999}
+/* 深色主題：tooltip 掛在 body，不在 #picks 底下，所以看 html[data-theme] */
+html[data-theme="dark"] .pk-ctip{border:1.5px solid #e3bd5c;background:#2e4263;color:#f2f5fb;box-shadow:0 0 0 1px rgba(0,0,0,.7),0 8px 22px rgba(0,0,0,.75),0 0 14px rgba(227,189,92,.28);--ct-px:#c4adff;--ct-norm:#c3cddc;--ct-nt:#a3afc4}
 .pk-ctip.on{opacity:1;visibility:visible}
 .pk-ctip .dt{font-weight:600;margin-bottom:2px}
 .pk-ctip b{font-weight:600}
 .pk-ctip .rs{margin-top:4px}
 .pk-ctip .tg{display:inline-block;padding:0 4px;border-radius:5px;font-weight:600;font-size:11px;color:#fff;line-height:1.5}
-.pk-ctip .nt{margin-top:2px;color:#999;font-size:11px}
+.pk-ctip .nt{margin-top:2px;color:var(--ct-nt);font-size:11px}
 .pk-ctip .bb{margin-top:2px}
 .pk-svg{cursor:pointer}
 

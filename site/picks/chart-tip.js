@@ -80,13 +80,13 @@ function contentHtml(s, kind, r) {
     if (kind === 'kd') {
         const px = closeOf(s, ymd);
         return `${head}<div><b style="color:${KD.k}">K: ${f2(r[1])}</b><b style="color:${KD.d};margin-left:8px">D: ${f2(r[2])}</b></div>${
-            num(px) ? `<div>${t('股價')}: <b style="color:#834beb">${fmtP(px)}</b></div>` : ''
+            num(px) ? `<div>${t('股價')}: <b style="color:var(--ct-px)">${fmtP(px)}</b></div>` : ''
         }${reasonHtml(s, ymd)}`;
     }
     if (kind === 'rsi') {
         const hi = limitOf(s.policy?.settings?.sell, 'rsi_over_bought', 70);
         const lo = limitOf(s.policy?.settings?.buy, 'rsi_over_sold', 30);
-        const [st, c] = r[1] > hi ? [t('超買'), '#e74c3c'] : r[1] < lo ? [t('超賣'), '#27ae60'] : [t('正常'), '#666'];
+        const [st, c] = r[1] > hi ? [t('超買'), '#e74c3c'] : r[1] < lo ? [t('超賣'), '#27ae60'] : [t('正常'), 'var(--ct-norm)'];
         return `${head}<div><b style="color:#1abc9c">RSI: ${f2(r[1])}</b></div><div>${t('狀態')}: <b style="color:${c}">${st}</b></div>${reasonHtml(s, ymd)}`;
     }
     const all = s.data?.weekly || [];
