@@ -359,24 +359,49 @@ function initTabSwipe() {
     );
 }
 // 手機：捲到最上面再往下拉 → 重新整理整個網頁（等同瀏覽器的下拉重新整理）。
-// iPhone 的 Chrome 要靠「網頁本身能被橡皮筋拉動」才有原生下拉重新整理，但這個站 body 是 overflow:hidden 鎖滿螢幕，所以自己偵測手勢。
+// iPhone 的 Chrome 要靠「網頁本身能被橡皮筋拉動」才有原生下拉重新整理，但這個站 body 是 overflow:hidden 鎖滿螢幕，所以自己偵測手勢，
+// 外觀仿原生：整個頁面（body）跟著手指往下位移，上方露出淺灰底、圓形重新載入圖示和文字。
 // 只在手機、個股 / 資產負債圖層（#picks 顯示時）有效；對話框 / 詳情頁開著、拖曳排序中、手指起點在捲動中的區塊或不可平移的區塊（圖表拖曳等）時不啟動；
 // 橫向滑動（切分頁、卡片左右滑）超過縱向就放棄
 function initPullRefresh() {
     const START = 10; // 縱向位移超過這個才算開始下拉
-    const READY = 50; // 指示器拉到這個高度（已套用阻尼）放開才會重新整理
-    const MAX = 70;
-    const tip = document.createElement('div');
-    tip.style.cssText =
-        'position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 4px);z-index:80;padding:6px 14px;border-radius:16px;font-size:13px;font-weight:700;' +
-        'background:rgba(20,32,56,.92);color:#fff4dc;box-shadow:0 0 0 1px #d4ac57;pointer-events:none;white-space:nowrap;opacity:0;transform:translate(-50%,-60px)';
-    el.appendChild(tip);
+    const READY = 72; // 頁面位移（已套用阻尼）到這個距離放開才會重新整理
+    const MAX = 110;
+    const body = document.body;
+    // 放在 body 外面（html 底下）、z-index:-1：body 位移後露出來的區域看到的就是這一塊；放在 body 裡面的話會跟著一起位移
+    const bg = document.createElement('div');
+    bg.style.cssText =
+        'position:fixed;left:0;right:0;top:0;height:0;z-index:-1;background:#f2f3f5;color:#444;display:none;overflow:hidden;pointer-events:none;' +
+        'font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-size:12px;text-align:center';
+    bg.innerHTML =
+        '<div data-ptr="box" style="position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 18px)">' +
+        '<div data-ptr="ic" style="width:48px;height:48px;margin:0 auto 6px;border-radius:50%;background:#e1e3e7;display:grid;place-items:center">' +
+        '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg>' +
+        '</div><div>' +
+        t('重新載入') +
+        '</div></div>';
+    document.documentElement.appendChild(bg);
+    const ic = bg.querySelector('[data-ptr="ic"]');
     let st = null;
+    const setD = (d, anim) => {
+        const tr = anim ? 'transform .2s ease' : 'none';
+        body.style.transition = tr;
+        body.style.transform = d ? `translateY(${d}px)` : '';
+        bg.style.height = d + 'px';
+        // 圖示隨拉的距離淡入、轉動；放開時才會真的重新整理
+        const p = Math.min(1, d / READY);
+        ic.style.opacity = String(p);
+        ic.style.transform = `rotate(${p * 270}deg)`;
+    };
     const hide = () => {
         st = null;
-        tip.style.transition = 'opacity .15s,transform .15s';
-        tip.style.opacity = '0';
-        tip.style.transform = 'translate(-50%,-60px)';
+        setD(0, true);
+        setTimeout(() => {
+            if (!st) {
+                bg.style.display = 'none';
+                body.style.transition = '';
+            }
+        }, 220);
     };
     // 起點往上走到 #picks，只要有一層是「已經往下捲過」的捲動區，或是 touch-action:none，就不啟動
     const canStart = (target) => {
@@ -409,26 +434,26 @@ function initPullRefresh() {
                 if (dy < -START) return (st = null); // 往上滑
                 if (dy < START) return;
                 st.pulling = true;
+                bg.style.display = 'block';
             }
             if (dy <= 0) return hide();
-            st.d = Math.min(MAX, dy * 0.6);
-            tip.style.transition = 'none';
-            tip.style.opacity = String(Math.min(1, st.d / READY));
-            tip.style.transform = `translate(-50%,${st.d - 60}px)`;
-            tip.textContent = st.d >= READY ? t('放開重新整理') : t('下拉重新整理');
+            st.d = Math.min(MAX, dy * 0.5);
+            setD(st.d, false);
         },
         { passive: true },
     );
     el.addEventListener('touchend', () => {
         if (st?.pulling && st.d >= READY) {
-            tip.textContent = t('重新整理中…');
             st = null;
+            setD(READY, true);
+            ic.style.animation = 'ptr-spin .8s linear infinite';
             location.reload();
             return;
         }
-        hide();
+        if (st?.pulling) hide();
+        else st = null;
     });
-    el.addEventListener('touchcancel', hide);
+    el.addEventListener('touchcancel', () => st?.pulling && hide());
 }
 function onChips(e) {
     const b = e.target.closest('button');
