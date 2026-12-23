@@ -10,7 +10,7 @@ import * as store from './store.js';
 import { esc, t, tn, nameLines, logoSvg, themeStyle, redUp } from './util.js';
 import { dec, pctHtml, typeColor, ymdW } from './profit-table.js';
 
-useCss('../profit.css');
+useCss('../profit.css?v=20261222b');
 
 const STOCK_COLORS = ['#FFD700', '#FF6B6B', '#4ECDC4', '#A78BFA', '#F97316', '#06B6D4', '#84CC16', '#FB923C'];
 const DIVIDEND_COLORS = ['#3b82f6', '#f97316', '#22c55e', '#a855f7', '#ef4444', '#06b6d4', '#eab308', '#ec4899'];

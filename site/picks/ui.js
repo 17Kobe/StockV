@@ -57,7 +57,7 @@ import {
     confirmDialog,
 } from './util.js';
 
-useCss('../profit.css');
+useCss('../profit.css?v=20261222b');
 
 const desktop = matchMedia('(min-width:900px)');
 const CHARTS = ['kd', 'rsi', 'k'];
@@ -1182,17 +1182,21 @@ function layoutGrid() {
         padX = 12, // 格子左右內距 6 + 6
         padY = 14, // 格子上下內距 6 + 8
         sb = 22; // 直向捲軸寬（--pk-sb）
-    const availW = body.clientWidth - 24 - padX; // 24：.pk-body 左右內距
+    const bcs = getComputedStyle(body);
+    const innerW = body.clientWidth - parseFloat(bcs.paddingLeft) - parseFloat(bcs.paddingRight);
+    const availW = innerW - padX; // .pk-body 左右內距（自選 12 + 12；價差 / 股利右邊是 0，見 profit.css）
     const availH = body.clientHeight - 16; // 16：.pk-body 上下內距
     const big = g.classList.contains('big');
+    // 價差的卡片牆沒有自己的捲軸（整個內容區捲動，捲軸在 .pk-body 上，clientWidth 已經扣掉了），所以不能再預留一份，不然右邊會多出一條空白、卡片比自選窄
+    const sbw = g.closest('.pf-tbl') ? 0 : sb;
     // 卡片高度：一般卡片 = 工具列 28 + 上下框 2 + 內容 88（與手機版 .pk-main 同高）；大卡片固定高度
     const cardH = big ? BIG_H : 118;
     // 卡片寬度：先用最小寬度（一般 390；大卡片 430，剛好放下資訊列，視窗太窄時縮到放得下）算出放得下幾欄，
     // 再把剩下的空間平均分給每張卡片，右邊就不會留一大塊空白；放大最多 MAX_STRETCH 倍，免得欄數少時卡片變得過寬
-    const minW = big ? Math.min(BIG_W, availW - sb) : 390;
+    const minW = big ? Math.min(BIG_W, availW - sbw) : 390;
     // 欄數：預留捲軸寬度，捲軸出現與否才不會讓欄數來回跳
-    const fit = Math.max(1, Math.floor((availW - sb + gap) / (minW + gap)));
-    const cardW = Math.min(Math.floor((availW - sb - gap * (fit - 1)) / fit), Math.floor(minW * MAX_STRETCH));
+    const fit = Math.max(1, Math.floor((availW - sbw + gap) / (minW + gap)));
+    const cardW = Math.min(Math.floor((availW - sbw - gap * (fit - 1)) / fit), Math.floor(minW * MAX_STRETCH));
     const n = g.children.length;
     const cols = Math.min(n, fit);
     const rows = Math.ceil(n / cols);
@@ -1201,7 +1205,8 @@ function layoutGrid() {
     g.style.setProperty('--pk-cols', cols);
     g.style.setProperty('--pk-card-w', `${cardW}px`);
     g.style.setProperty('--pk-card-h', `${cardH}px`);
-    g.style.width = `${cols * cardW + (cols - 1) * gap + padX + (needScroll ? sb : 0)}px`;
+    // 有自己的捲軸時，格子填滿整個內容區寬度（欄寬無條件捨去的零頭留在卡片和捲軸之間），捲軸才會和價差頁（捲軸在 .pk-body 邊緣）在同一條線上
+    g.style.width = needScroll ? `${innerW}px` : `${cols * cardW + (cols - 1) * gap + padX}px`;
 }
 const BIG_H = 390;
 const BIG_W = 430;

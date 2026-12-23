@@ -36,6 +36,9 @@
   .pk-sum[data-tab="diff"] button.pf-chip-t{grid-column:2;grid-row:2;justify-self:end;align-self:start;margin-top:calc(-1px - var(--sum-row1-up));margin-right:-6px;z-index:1;background:rgba(0,0,0,.1);border-color:rgba(255,255,255,.12)}
 }
 @media (min-width:900px){
+  /* 價差 / 股利整頁由 .pk-body 捲動，捲軸在 .pk-body 的邊緣；自選的捲軸在卡片牆內（離內容區右緣 12px、上緣 4px、下緣 12px）。
+     把 .pk-body 的右 / 上 / 下內距改成外距（內容位置不變），捲軸的位置和長度就和自選一樣（layoutGrid 以實際內距計算欄寬） */
+  .pk-body.pf:not(.as){margin:4px 12px 12px 0;padding-top:0;padding-right:0;padding-bottom:0}
   .pk-sum[data-tab="diff"] .sl,.pk-sum[data-tab="div"] .sl{flex:none}
   .pk-sum .sr:has(.pf-chip-t){order:3;flex:none}
   .pk-sum .sv.pf{order:2;flex:1 1 auto;margin-left:0;justify-content:flex-end;align-items:center}

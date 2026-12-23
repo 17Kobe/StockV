@@ -9,7 +9,7 @@ import { useCss } from './views/shell.js';
 import { LOGOS } from './libs/stock-logos.js';
 import { esc, t, tn, logoSvg, nameClass, signalClass, signalText, signalAnim } from './util.js';
 
-useCss('../profit.css');
+useCss('../profit.css?v=20261222b');
 
 const pad2 = (n) => String(n).padStart(2, '0');
 const ymd8 = (d) => `${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}`;

@@ -9,7 +9,7 @@ import { isUS } from './data.js';
 import { recommendList, LONG_TERM_YEARS_AHEAD } from './watch.js';
 import { dec } from './profit-table.js';
 
-useCss('../profit.css');
+useCss('../profit.css?v=20261222b');
 
 const TITLE = { all: '📊 今日漲跌幅排行', left: '📈 左側交易推薦（低點買入）', long: '🔭 長期展望推薦（目標價漲幅）' };
 const EMPTY = { all: '今日自選清單無漲跌異動', left: '目前無符合低點條件的股票', long: '自選清單中暫無可評估的長期展望股票' };
