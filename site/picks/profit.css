@@ -36,7 +36,6 @@
   .pk-sum[data-tab="diff"] button.pf-chip-t{grid-column:2;grid-row:2;justify-self:end;align-self:start;margin-top:calc(-1px - var(--sum-row1-up));margin-right:-6px;z-index:1;background:rgba(0,0,0,.1);border-color:rgba(255,255,255,.12)}
 }
 @media (min-width:900px){
-  .pk-sum[data-tab="diff"],.pk-sum[data-tab="div"]{width:370px}
   .pk-sum[data-tab="diff"] .sl,.pk-sum[data-tab="div"] .sl{flex:none}
   .pk-sum .sr:has(.pf-chip-t){order:3;flex:none}
   .pk-sum .sv.pf{order:2;flex:1 1 auto;margin-left:0;justify-content:flex-end;align-items:center}

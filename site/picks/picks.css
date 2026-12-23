@@ -550,7 +550,8 @@
   .pk-top{display:flex;flex-wrap:wrap;gap:8px 10px;padding:12px 12px 8px}
   .pk-search{order:1;display:block;position:relative;flex:none;width:260px}
   .pk-results{right:auto;width:max(100%,336px)}
-  .pk-sum{order:2;flex:none;width:340px;height:46px;display:flex;align-items:center;gap:8px;padding:0 14px}
+  /* 摘要卡（紅框那塊）全部分頁同一個寬度：寬度隨分頁不同的話，右邊的自選 / 價差 / 股利按鈕會跟著左右跳 */
+  .pk-sum{order:2;flex:none;width:370px;height:46px;display:flex;align-items:center;gap:8px;padding:0 14px}
   .pk-sum .sv{margin-left:auto;font-size:18px}
   .pk-tabs{order:3;flex:none;gap:7px}
   .pk-sub{order:4;flex:none;width:210px;padding:3px 3px 3px 10px}

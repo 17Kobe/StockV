@@ -7,7 +7,6 @@
 #picks .pf-sv.as-sv{background:rgba(64,158,255,.2);color:#66b1ff}
 :where(html[data-theme="light"]) #picks .pf-sv.as-sv{background:#ecf5ff;color:#409eff}
 @media (min-width:900px){
-  .pk-sum[data-tab="asset"]{width:370px}
   .pk-sum[data-tab="asset"] .sl{flex:none}
 }
 /* 主篩選：資產 / 預算（預算還沒做，顯示「即將」） */

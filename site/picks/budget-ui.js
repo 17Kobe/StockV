@@ -11,7 +11,7 @@ import { esc, t, ADD_ICON } from './util.js';
 import * as AK from './asset-keypad.js';
 import { patchChildren } from './asset-ui.js';
 
-useCss('../budget.css?v=20261217a');
+useCss('../budget.css?v=20261222a');
 
 const fmt = (n) => Math.round(Number(n) || 0).toLocaleString('zh-TW');
 const money = (n) => `$ ${fmt(n)}`;
