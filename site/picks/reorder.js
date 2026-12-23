@@ -2,6 +2,7 @@
 //  - 觸控：按住 300 ms 才開始拖（按下後手指移動超過 10px 就視為捲動 / 滑動，不拖）；滑鼠：按住移動超過 8px 就開始拖
 //  - 跟著手指 / 滑鼠的是卡片的複製品（ghost），帶 5° 傾斜與黃色半透明；原本那張卡片留在清單裡當「目標位置」，顯示黃色虛線框
 //  - 拖到別張卡片上就和它交換位置；靠近捲動區邊緣會自動捲動；按 Esc 或被系統中斷會還原
+// 卡片牆（.pk-grid .pk-card）和自選列表（.pk-table tbody tr）都能拖：列表拖的是整列，ghost 是可視範圍內那一段（不傾斜、不橫向捲動）。
 // 這個模組只管 DOM 上的拖曳，不碰資料：放開後把新順序（id 陣列）交給 onDrop 去存。
 
 const TOUCH_DELAY = 300; // 觸控長按時間
@@ -10,6 +11,8 @@ const MOUSE_TOL = 8; // 滑鼠移動超過這個距離才算開始拖
 const EDGE = 56; // 離捲動區邊緣多近開始自動捲動
 const MAX_SPEED = 18; // 自動捲動每幀最大像素
 const TILT = 5; // 拖曳中卡片的傾斜角度（同 iKDx）
+const ITEM = '.pk-grid .pk-card, .pk-table tbody tr[data-id]'; // 可以被拖的項目
+const ROW = '.pk-table tbody tr[data-id]';
 
 let s = null; // 目前這次按下 / 拖曳的狀態；null = 沒有在處理
 
@@ -30,7 +33,7 @@ export function initReorder(opt) {
     body.addEventListener('pointerdown', (e) => {
         if (s) return;
         if (e.pointerType === 'mouse' && e.button !== 0) return;
-        const card = e.target.closest('.pk-grid .pk-card');
+        const card = e.target.closest(ITEM);
         // 輸入框（資產名稱）裡按住拖是選字，不是排序
         if (!card || e.target.closest('.pk-acts,input,textarea') || !opt.canDrag()) return;
         const touch = e.pointerType !== 'mouse';
@@ -42,11 +45,11 @@ export function initReorder(opt) {
     });
     // 圖示 / 圖片會觸發瀏覽器原生拖放，原生拖放一開始就會中斷 pointer 事件
     body.addEventListener('dragstart', (e) => {
-        if (e.target.closest?.('.pk-card')) e.preventDefault();
+        if (e.target.closest?.('.pk-card, .pk-table tbody tr')) e.preventDefault();
     });
     // 手機長按會跳出選單 / 選取文字；拖曳（或長按等待）期間一律擋掉
     body.addEventListener('contextmenu', (e) => {
-        if (s && e.target.closest('.pk-card')) e.preventDefault();
+        if (s && e.target.closest('.pk-card, .pk-table tbody tr')) e.preventDefault();
     });
 }
 
@@ -58,20 +61,52 @@ function start() {
     const grid = card.parentElement;
     opt.onStart();
 
-    const r = card.getBoundingClientRect();
+    const isRow = card.matches(ROW);
+    let r = card.getBoundingClientRect();
     const pr = opt.root.getBoundingClientRect();
-    const ghost = card.cloneNode(true);
-    ghost.removeAttribute('data-id'); // 避免 [data-id] 選擇器抓到複製品
-    ghost.classList.remove('busy', 'err');
-    ghost.classList.add('pk-drag-ghost');
-    ghost.style.width = `${r.width}px`;
-    ghost.style.height = `${r.height}px`;
+    let ghost;
+    if (isRow) {
+        // 整列可能比畫面寬很多（欄位多、橫向捲動）：ghost 只取表格目前看得到的那一段，裡面放一份欄寬固定的複製列
+        const wrap = card.closest('.pk-tablewrap');
+        const wr = wrap.getBoundingClientRect();
+        const vis = { left: wr.left + wrap.clientLeft, top: r.top, width: wrap.clientWidth, height: r.height };
+        const table = document.createElement('table');
+        table.className = 'pk-table';
+        table.style.cssText = `table-layout:fixed;width:${r.width}px;margin-left:${r.left - vis.left}px`;
+        const tr = card.cloneNode(true);
+        tr.removeAttribute('data-id');
+        tr.classList.remove('busy', 'err');
+        [...card.children].forEach((td, i) => (tr.children[i].style.width = `${td.getBoundingClientRect().width}px`));
+        const tb = document.createElement('tbody');
+        tb.appendChild(tr);
+        table.appendChild(tb);
+        ghost = document.createElement('div');
+        ghost.className = 'pk-drag-ghost pk-row-ghost';
+        ghost.style.width = `${vis.width}px`;
+        ghost.style.height = `${vis.height}px`;
+        ghost.appendChild(table);
+        r = vis;
+    } else {
+        ghost = card.cloneNode(true);
+        ghost.removeAttribute('data-id'); // 避免 [data-id] 選擇器抓到複製品
+        ghost.classList.remove('busy', 'err');
+        ghost.classList.add('pk-drag-ghost');
+        ghost.style.width = `${r.width}px`;
+        ghost.style.height = `${r.height}px`;
+    }
     opt.root.appendChild(ghost);
+    const scrollers = []; // 從格子往上到內容區：靠近邊緣時自動捲動的對象
+    for (let e = grid; e; e = e.parentElement) {
+        scrollers.push(e);
+        if (e === opt.body) break;
+    }
 
     Object.assign(s, {
         drag: true,
         grid,
         ghost,
+        isRow,
+        scrollers,
         gx: r.left - pr.left, // ghost 起始位置（相對 #picks）
         gy: r.top - pr.top,
         origNext: card.nextElementSibling, // 取消時要放回去的位置
@@ -137,14 +172,14 @@ function revert() {
 
 /** ghost 跟著指標：位置 = 起始位置 + 指標位移，再加傾斜 */
 function place() {
-    const { ghost, gx, gy, x, y, x0, y0 } = s;
-    ghost.style.transform = `translate3d(${gx + x - x0}px,${gy + y - y0}px,0) rotate(${TILT}deg)`;
+    const { ghost, gx, gy, x, y, x0, y0, isRow } = s;
+    ghost.style.transform = `translate3d(${gx + x - x0}px,${gy + y - y0}px,0)${isRow ? '' : ` rotate(${TILT}deg)`}`;
 }
 
 /** 指標底下是別張卡片就交換位置（要越過對方中線才換，避免來回跳） */
 function hover() {
     const { card, grid, x, y } = s;
-    const t = document.elementFromPoint(x, y)?.closest('.pk-grid .pk-card');
+    const t = document.elementFromPoint(x, y)?.closest(s.isRow ? ROW : '.pk-grid .pk-card');
     if (!t || t === card || t.parentElement !== grid) return;
     const kids = [...grid.children];
     const fwd = kids.indexOf(card) < kids.indexOf(t); // 往後（下 / 右）拖
@@ -166,13 +201,12 @@ function hover() {
 /** 靠近捲動區邊緣時自動捲動（電腦版卡片牆與手機版清單都是直向），手指不動也會持續捲 */
 function tick() {
     if (!s?.drag) return;
-    const { x, y, grid } = s;
-    const body = grid.parentElement;
+    const { x, y, scrollers, isRow } = s;
     let moved = false;
-    for (const sc of [grid, body]) {
+    for (const sc of scrollers) {
         const cs = getComputedStyle(sc);
         const r = sc.getBoundingClientRect();
-        if (/auto|scroll/.test(cs.overflowX) && sc.scrollWidth > sc.clientWidth + 1) {
+        if (!isRow && /auto|scroll/.test(cs.overflowX) && sc.scrollWidth > sc.clientWidth + 1) {
             const d = edgeSpeed(x, r.left, r.right);
             if (d) {
                 const before = sc.scrollLeft;

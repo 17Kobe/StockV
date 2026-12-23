@@ -143,6 +143,10 @@
 .pk-card.pk-ph{opacity:.6;background:rgba(253,229,0,.12);box-shadow:none}
 .pk-card.pk-ph .pk-main,.pk-card.pk-ph .pk-cardbar{background:transparent}
 .pk-card.pk-ph::after{content:'';position:absolute;inset:0;z-index:9;border-radius:inherit;border:2px dashed rgba(253,229,0,.85);pointer-events:none}
+/* 列表拖曳：ghost = 可視範圍內的那一段整列（不傾斜），原本那一列變成黃色虛線佔位 */
+.pk-row-ghost{position:absolute;left:0;top:0;z-index:25;overflow:hidden;border-radius:8px;opacity:.92;pointer-events:none!important;will-change:transform;background:var(--pk-card);box-shadow:0 0 0 1px var(--outline),0 10px 24px rgba(0,0,0,.5)}
+.pk-row-ghost table{border-collapse:collapse}
+.pk-table tbody tr.pk-ph td{opacity:.55;background:rgba(253,229,0,.14)!important;border-bottom-color:rgba(253,229,0,.85);box-shadow:none}
 #picks.pk-dragging,#picks.pk-dragging *{-webkit-user-select:none;user-select:none;cursor:grabbing!important}
 /* 更新中：卡片頂端有一條金色光帶掃過，價格稍微變淡；更新完有變動的數字會發光（flash.js） */
 .pk-card.busy .pk-price{opacity:.65}
@@ -581,7 +585,11 @@
   .cb-grip{display:none;width:12px;height:15px;opacity:.55;cursor:grab;background:radial-gradient(circle,var(--cb-dim) 1.3px,transparent 1.8px) 0 0/6px 5px;
     transition:opacity .15s,transform .15s}
   .pk-body.can-sort .cb-grip{display:block}
-  .pk-body.can-sort .pk-grid:not(.as-grid) .pk-card{cursor:grab}
+  .pk-body.can-sort .pk-grid:not(.as-grid) .pk-card,.pk-body.can-sort .pk-table tbody tr{cursor:grab}
+  /* 列表：名稱格左緣的六點握把（表格沒有工具列）；ghost（整列複製品）與佔位列的樣式見下方 */
+  .pk-body.can-sort .pk-table td.nm::before{content:'';position:absolute;left:1px;top:50%;width:6px;height:15px;transform:translateY(-50%);opacity:.4;pointer-events:none;
+    background:radial-gradient(circle,var(--pk-text-3) 1px,transparent 1.6px) 0 0/6px 5px}
+  .pk-body.can-sort .pk-table tbody tr:hover td.nm::before{opacity:1}
   .pk-body.can-sort .pk-card:hover .cb-grip,.pk-body.can-sort .cb-grip:hover{opacity:1;transform:scale(1.12)}
   /* 交易 / 策略：金框小膠囊（和上方篩選列的 .chip 同一家族）；刪除 / 更多：只有圖示的幽靈按鈕，平常淡淡的，滑過去才顯現 */
   #picks .pk-cardbar .cb.a-trade,#picks .pk-cardbar .cb.a-policy{padding:0 9px 0 6px;color:var(--cb-fg);background:var(--cb-chip);

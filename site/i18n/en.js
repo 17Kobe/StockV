@@ -19,7 +19,7 @@ I18n.add('en', {
   "個股": "Stocks",
   "自選": "Watch",
   "拖曳排序：按住卡片空白處拖曳，可以調整自選股的順序。": "Drag to reorder: press and hold the card (not a button) and drag to change the order of your watchlist.",
-  "依你自己排的順序顯示。卡片檢視下，按住卡片拖曳就能調整順序。": "Shown in your own order. In card view, press and hold a card and drag to reorder.",
+  "依你自己排的順序顯示。卡片或列表檢視下，按住卡片 / 整列拖曳就能調整順序（列表套用欄位排序時不能拖）。": "Shown in your own order. In card or list view, press and hold a card / row and drag to reorder (not available while a column sort is applied to the list).",
   "依推薦分數排序，不能手動拖曳。想自己排順序請切回「全部」。": "Sorted by recommendation score, so manual dragging is off. Switch back to \"All\" to arrange your own order.",
   "自選清單裡的全部股票（持有或只追蹤都算）。看即時報價、漲跌、KD / RSI / K 線與買賣訊號；子篩選可看全部、長期展望推薦、左側低點推薦。": "Every stock on your watchlist, held or just tracked. Shows live quotes, price changes, KD / RSI / candlesticks and buy/sell signals. Sub-filters: All, Long-term picks, and Left-side (low-point) picks.",
   "持股的買賣價差損益，依交易記錄計算。「目前」是仍持有部位的未實現損益，「歷史」是已賣出結算的已實現損益。": "Gain or loss from your buying and selling, based on your trade records. \"Current\" is the unrealized gain on positions you still hold; \"History\" is the realized gain on positions already sold.",

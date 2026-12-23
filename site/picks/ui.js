@@ -9,7 +9,7 @@ import { closeAllViews } from './views/shell.js';
 import { kdSvg, rsiSvg, kSvg } from './charts.js';
 import { wideModel, wideKSvg, wideKdSvg, wideRsiSvg, wideAxisSvg, slotAt, WIDE_WEEKS } from './wide-charts.js';
 import { showChartTip, labelHit } from './chart-tip.js';
-import { initReorder, isReordering } from './reorder.js';
+import { initReorder, isReordering } from './reorder.js?v=20261222a';
 import { fetchAllStocks } from './data.js';
 import * as W from './watch.js';
 import { flashScan, flashReset } from './flash.js';
@@ -72,7 +72,7 @@ const HK_RELOAD = 'R';
 // 自選的子篩選說明：只有「全部」能手動拖曳排序，長期 / 左側是依分數排的（價差、股利的子篩選不加說明）
 const SUB_TIP = {
     stock: {
-        all: '依你自己排的順序顯示。卡片檢視下，按住卡片拖曳就能調整順序。',
+        all: '依你自己排的順序顯示。卡片或列表檢視下，按住卡片 / 整列拖曳就能調整順序（列表套用欄位排序時不能拖）。',
         long: '依推薦分數排序，不能手動拖曳。想自己排順序請切回「全部」。',
         left: '依推薦分數排序，不能手動拖曳。想自己排順序請切回「全部」。',
     },
@@ -113,8 +113,9 @@ const viewNow = () => (ui.view === 'big' && !desktop.matches ? 'card' : ui.view)
 const hasCards = () => ui.tab === 'stock' || ui.tab === 'diff';
 // 價差分頁目前是卡片檢視（大 / 小）
 const diffCards = () => ui.tab === 'diff' && viewNow() !== 'list';
-// 自選的卡片能不能手動拖曳排序：只有「全部」的卡片檢視（長期 / 左側是依分數排序，列表有自己的欄位排序）
-const stockSortable = () => ui.tab === 'stock' && viewNow() !== 'list' && subKey() === 'all';
+// 自選能不能手動拖曳排序：只有「全部」（長期 / 左側是依分數排序）；卡片檢視、或列表沒套用欄位排序時
+// 列表檢視要沒有套用欄位排序才能拖（排序後畫面順序不是自選清單的順序，拖完存下去會把順序弄亂）
+const stockSortable = () => ui.tab === 'stock' && subKey() === 'all' && (ui.view === 'list' ? !ui.sort.key : true);
 function subKey() {
     const keys = SUBS[ui.tab].map((x) => x[0]);
     return keys.includes(ui.sub[ui.tab]) ? ui.sub[ui.tab] : DEFAULT_SUB[ui.tab] || keys[0];
