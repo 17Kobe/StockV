@@ -49,6 +49,8 @@
 .pf-wrap{display:flex;flex-direction:column;gap:8px;padding-bottom:6px}
 .pf-tbl{min-width:0}
 .pf-tbl .pk-tablewrap{max-height:none}
+/* 價差的卡片檢視：卡片牆和下方圖表一起由 .pk-body 捲動，不像觀察分頁的卡片牆自己有直向捲軸 */
+@media (min-width:900px){.pf-tbl .pk-grid{max-height:none;overflow:visible}}
 .pf-table td.ac{text-align:center}
 .pf-table tr.pf-emptyrow td{color:var(--pk-text-3);text-align:left;font-family:var(--font);font-size:13px;cursor:default}
 .pf-table tbody tr{cursor:default}

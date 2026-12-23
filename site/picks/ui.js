@@ -70,8 +70,8 @@ const HK_VIEW = { big: 'A', card: 'S', list: 'D' };
 const HK_RELOAD = 'R';
 
 const ui = {
-    view: LS.get('picksView', 'card'), // 'card' | 'list' | 'big'（大卡片，只有電腦版；手機記著 big 時當成 card 顯示）
-    tab: LS.get('picksTab', 'stock'), // 'stock' 個股 | 'diff' 價差 | 'div' 股利（後兩者之後只有列表）
+    view: LS.get('picksView', 'card'), // 'card' | 'list' | 'big'（大卡片，只有電腦版；手機記著 big 時當成 card 顯示）。觀察與價差共用，股利只有列表
+    tab: LS.get('picksTab', 'stock'), // 'stock' 個股 | 'diff' 價差 | 'div' 股利（只有列表）
     sub: LS.get('picksSub', {}), // 各分頁目前選的子篩選 { stock: 'all', diff: 'now', ... }
     fab: LS.get('picksFab', null), // 浮動鈕位置 { side: 'l' | 'r', y }
     chartIdx: LS.get('picksChartIdx', {}),
@@ -95,6 +95,10 @@ const SUM_LABEL = { stock: '長期推薦', diff: '累計價差', div: '累積股
 const DEFAULT_SUB = { stock: 'long', diff: 'now', div: 'future' }; // 預設：觀察看長期、價差看目前、股利看未來（同 iKDx）
 // 目前實際用的檢視：大卡片只有電腦版，手機（或視窗縮窄）時改用一般卡片
 const viewNow = () => (ui.view === 'big' && !desktop.matches ? 'card' : ui.view);
+// 觀察、價差可切換大卡片 / 小卡片 / 列表（共用同一個 ui.view）；股利只有列表
+const hasCards = () => ui.tab === 'stock' || ui.tab === 'diff';
+// 價差分頁目前是卡片檢視（大 / 小）
+const diffCards = () => ui.tab === 'diff' && viewNow() !== 'list';
 function subKey() {
     const keys = SUBS[ui.tab].map((x) => x[0]);
     return keys.includes(ui.sub[ui.tab]) ? ui.sub[ui.tab] : DEFAULT_SUB[ui.tab] || keys[0];
@@ -557,9 +561,8 @@ function updChips() {
         });
     mark('[data-tab]', (b) => b.dataset.tab === ui.tab);
     mark('[data-view]', (b) => b.dataset.view === viewNow());
-    // 價差、股利、資產只有列表，不顯示卡片 / 列表切換
-    const stock = ui.tab === 'stock';
-    el.querySelectorAll('[data-view],.pk-vsep').forEach((x) => (x.hidden = !stock));
+    // 股利、資產只有列表，不顯示卡片 / 列表切換
+    el.querySelectorAll('[data-view],.pk-vsep').forEach((x) => (x.hidden = !hasCards()));
     // 訊號回顧：觀察 / 價差 / 股利都有，資產負債沒有
     el.querySelector('.pk-sg').hidden = !['stock', 'diff', 'div'].includes(ui.tab);
     // 個股：觀察 / 價差 / 股利；資產負債：資產 / 預算
@@ -633,14 +636,26 @@ function setChartIdx(id, i) {
     LS.set('picksChartIdx', ui.chartIdx);
 }
 let rateRange = { min: 0, max: 0 };
+// 價差分頁卡片：stockId → { profit, principal, rate(%) }，依列表目前的排序；同一檔股票有多筆賣出記錄（歷史）時合併成一張卡片
+let pfCardVals = new Map();
 function profitHtml(s) {
-    const h = s.trade?.holdingStats;
-    if (!h?.totalShares) return '';
-    const rr = h.returnRate || 0;
+    let profit, rr;
+    if (ui.tab === 'diff') {
+        // 價差分頁的卡片：損益用列表那一列的數字（目前 / 全部 / 歷史模式各自的價差與報酬率），不是目前持股的損益
+        const v = pfCardVals.get(s.id);
+        if (!v || (!v.principal && !v.profit)) return '';
+        profit = v.profit;
+        rr = v.rate;
+    } else {
+        const h = s.trade?.holdingStats;
+        if (!h?.totalShares) return '';
+        profit = h.profit;
+        rr = h.returnRate || 0;
+    }
     const absMax = Math.max(Math.abs(rateRange.min), Math.abs(rateRange.max), 0.01);
     const w = Math.min((Math.abs(rr) / absMax) * 50, 50);
     const style = rr >= 0 ? `left:50%;width:${w}%` : `right:50%;width:${w}%`;
-    return `<button class="pk-profit" data-act="holding"><i class="${rr >= 0 ? 'pos' : 'neg'}" style="${style}"></i><span>${t('損益')}</span><b class="${dirClass(h.profit)}" data-fk="${esc(s.id)}|pnl" data-fv="${h.profit}">${fmtMoney(h.profit)}</b><em class="${dirClass(rr)}" data-fk="${esc(s.id)}|rr" data-fv="${rr}">${rr < 0 ? '-' : ''}${Math.abs(rr).toFixed(1)}%</em></button>`;
+    return `<button class="pk-profit" data-act="holding"><i class="${rr >= 0 ? 'pos' : 'neg'}" style="${style}"></i><span>${t('損益')}</span><b class="${dirClass(profit)}" data-fk="${esc(s.id)}|pnl" data-fv="${profit}">${fmtMoney(profit)}</b><em class="${dirClass(rr)}" data-fk="${esc(s.id)}|rr" data-fv="${rr}">${rr < 0 ? '-' : ''}${Math.abs(rr).toFixed(1)}%</em></button>`;
 }
 // 獎牌：前三名的卡片左上角（名稱 / 代號正上方的空位）
 const MEDAL_TIP = { all: '今日漲幅', long: '長期預期漲幅', left: '左側分數' };
@@ -792,7 +807,7 @@ function wSort(mode) {
     return ui.sort.key ? ui.sort : { key: W.DEFAULT_SORT[mode], dir: -1 };
 }
 
-/* ================= 價差 / 股利分頁（移植 iKDx 的 PriceDiff.vue / Dividend.vue，只有列表 + 下方圖表） ================= */
+/* ================= 價差 / 股利分頁（移植 iKDx 的 PriceDiff.vue / Dividend.vue；價差可切換大卡片 / 小卡片 / 列表，股利只有列表；都有下方圖表） ================= */
 let pfRows = new Map(); // 目前列表的列（id → row），點擊時用
 const pfKey = () => `${ui.tab}-${subKey()}`;
 const pfSortNow = () => (pfKey() in ui.pfSort ? ui.pfSort[pfKey()] : PT.DEFAULT_SORT[ui.tab][subKey()]);
@@ -815,11 +830,39 @@ function renderProfit() {
     pfRows = new Map(rows.map((r) => [String(r.id), r]));
     const sort = pfSortNow();
     const box = wrap.querySelector('.pf-tbl');
-    const sl = box.querySelector('.pk-tablewrap')?.scrollLeft || 0;
-    box.innerHTML = PT.tableHtml(tab, mode, PT.sortRows(tab, rows, sort), sort);
-    if (sl) box.querySelector('.pk-tablewrap').scrollLeft = sl;
+    if (diffCards()) renderDiffCards(box, mode, rows, sort);
+    else {
+        const sl = box.querySelector('.pk-tablewrap')?.scrollLeft || 0;
+        box.innerHTML = PT.tableHtml(tab, mode, PT.sortRows(tab, rows, sort), sort);
+        if (sl) box.querySelector('.pk-tablewrap').scrollLeft = sl;
+    }
     updProfitSum(rows);
     PC.updateCharts(wrap.querySelector('.pf-charts'), pfChartOpts(rows));
+}
+// 價差卡片：和觀察「全部」同樣的大 / 小卡片，一檔股票一張，順序照列表目前的排序（沒選排序時依自選清單順序）
+function renderDiffCards(box, mode, rows, sort) {
+    pfCardVals = new Map();
+    for (const r of PT.sortRows('diff', rows, sort)) {
+        const id = r.stockId || r.id;
+        const v = pfCardVals.get(id);
+        if (!v) pfCardVals.set(id, { profit: r.priceDiff || 0, principal: r.principal || 0, rate: (r.returnRate || 0) * 100 });
+        else {
+            v.profit += r.priceDiff || 0;
+            v.principal += r.principal || 0;
+            v.rate = v.principal > 0 ? (v.profit / v.principal) * 100 : 0;
+        }
+    }
+    const vals = [...pfCardVals.values()];
+    rateRange = { min: Math.min(0, ...vals.map((v) => v.rate)), max: Math.max(0, ...vals.map((v) => v.rate)) };
+    if (!pfCardVals.size) {
+        box.innerHTML = `<div class="pk-empty gpanel"><p>📭 ${t(mode === 'hist' ? '還沒有賣出記錄' : '還沒有持股，可在卡片的「交易記錄」設定')}</p></div>`;
+        return;
+    }
+    const big = viewNow() === 'big';
+    const stocks = [...pfCardVals.keys()].map((id) => store.get(id));
+    box.innerHTML = `<div class="pk-grid${big ? ' big' : ''}">${stocks.map(big ? bigCardHtml : cardHtml).join('')}</div>`;
+    layoutGrid();
+    drawAllCharts();
 }
 // 匯率、配息資料、圖表快取：第一次進價差 / 股利分頁時載入，到了再重畫
 let pfInit = false;
@@ -1145,7 +1188,8 @@ function layoutGrid() {
     const n = g.children.length;
     const cols = Math.min(n, fit);
     const rows = Math.ceil(n / cols);
-    const needScroll = rows * cardH + (rows - 1) * gap + padY > availH;
+    // 價差分頁的卡片牆和下方圖表一起放在 .pf-wrap 裡，由整個內容區捲動，卡片牆自己不捲
+    const needScroll = !g.closest('.pf-tbl') && rows * cardH + (rows - 1) * gap + padY > availH;
     g.style.setProperty('--pk-cols', cols);
     g.style.setProperty('--pk-card-w', `${cardW}px`);
     g.style.setProperty('--pk-card-h', `${cardH}px`);
@@ -1287,7 +1331,11 @@ function onBodyClick(e) {
         if (ui.openId && !e.target.closest('.pk-acts')) return closeActs();
         return BU.onClick(e, { closeActs });
     }
-    if (ui.tab !== 'stock') return onProfitClick(e);
+    if (ui.tab !== 'stock') {
+        if (!diffCards()) return onProfitClick(e);
+        // 價差的卡片檢視：圖表區的說明鈕自己處理，其餘照觀察卡片的點擊
+        if (PC.onHelp(e.target.closest('[data-pfhelp]'))) return;
+    }
     const th = e.target.closest('th[data-sort]');
     if (th) {
         const k = th.dataset.sort;
