@@ -34,7 +34,7 @@
 
 /* ---------- 頂部：搜尋（電腦版，仿 Google 地圖左上角）+ 篩選列（沿用全球市場的膠囊按鈕） ---------- */
 /* 電腦、手機共用同一份 DOM（.pk-chips 只是分組用，版面上不存在）
-   手機（搜尋改用右下角浮動鈕）：摘要卡跨兩列在左；右邊第一列 = 主篩選（觀察 價差 股利），第二列 = 子篩選 + 檢視 / 更新按鈕
+   手機（搜尋改用右下角浮動鈕）：摘要卡跨兩列在左；右邊第一列 = 主篩選（自選 價差 股利），第二列 = 子篩選 + 檢視 / 更新按鈕
    電腦：全部排同一列「搜尋 | 摘要卡 | 主篩選 | 子篩選 | 檢視 / 更新」，視窗不夠寬時子篩選與按鈕自動換到下一列（見最下面的 min-width:900px） */
 .pk-top{flex:none;position:relative;z-index:3;display:grid;column-gap:8px;row-gap:4px;align-items:center;
   grid-template-columns:minmax(0,48%) minmax(0,1fr) auto;grid-template-areas:"sum tabs tabs" "sum sub tools";
@@ -48,7 +48,7 @@
 .pk-tools{grid-area:tools;display:flex;align-items:center;gap:7px}
 /* 卡片 / 列表 / 更新是純圖示按鈕：.chip 預設左 10 右 14 的內距是給「圖示 + 文字」用的，圖示會偏左，這裡改成正圓形、圖示置中 */
 .pk-tools .chip{width:34px;padding:0;justify-content:center}
-/* 摘要卡：觀察 = 長期推薦、價差 = 累計價差、股利 = 累積股利，數值隨子篩選變（資料之後再接） */
+/* 摘要卡：自選 = 長期推薦、價差 = 累計價差、股利 = 累積股利，數值隨子篩選變（資料之後再接） */
 .pk-sum{align-self:stretch;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:center;gap:2px 6px;padding:5px 9px;border-radius:12px;
   background:var(--pk-sum-bg,var(--panel));color:var(--gold-l);border:1px solid var(--gold);
   box-shadow:0 0 0 1px var(--outline),inset 0 0 0 1px rgba(6,11,21,.55),0 3px 5px rgba(0,0,0,.5);text-shadow:0 1px 1px rgba(0,0,0,.5)}
@@ -58,7 +58,7 @@
 /* 子篩選：比主篩選小一號的分段膠囊，前面的「↳」表示它是上面那個分頁的子項；三個分頁共用（選項由 ui.js 的 SUBS 決定） */
 .pk-sub{display:flex;align-items:center;min-width:0;padding:2px 2px 2px 8px;gap:1px;border-radius:999px;background:var(--pk-card);box-shadow:0 2px 6px rgba(0,0,0,.35),0 0 0 1px rgba(0,0,0,.1)}
 .pk-sub::before{content:"↳";flex:none;margin-right:2px;font-size:12px;font-weight:700;color:var(--pk-text-3)}
-/* 訊號回顧鈕（觀察 / 價差 / 股利）：在最右側。和旁邊的卡片 / 列表 / 更新（.chip，選中會變金色實心）有點區別：
+/* 訊號回顧鈕（自選 / 價差 / 股利）：在最右側。和旁邊的卡片 / 列表 / 更新（.chip，選中會變金色實心）有點區別：
    它是「點了就跳出對話框」的動作鈕，沒有選中狀態，所以只用金色細框 + 金色圖示、淡金底，不會有實心的選中樣子；按下去會縮一下 */
 #picks .pk-sg{position:relative;flex:none;width:34px;height:34px;padding:0;display:grid;place-items:center;border-radius:50%;border:1px solid var(--gold);
   background:rgba(227,189,92,.16);color:var(--gold-l,#f0c75e);box-shadow:0 2px 5px rgba(0,0,0,.35);transition:transform .08s,background .15s}
@@ -264,14 +264,14 @@
 #picks[data-theme="dark"] .pk-mt.dividendYield{background:rgba(45,57,72,.94);color:#93c5fd;box-shadow:inset 0 0 0 1px rgba(147,197,253,.28),0 1px 4px rgba(0,0,0,.35)}
 #picks[data-theme="dark"] .pk-mt .l{color:inherit;opacity:.72}
 .pk-mt.slot3{margin-top:63px}
-/* 觀察「長期」卡片：平均年漲幅 / 目標價 / 目標漲幅（殖利率沿用 .dividendYield） */
+/* 自選「長期」卡片：平均年漲幅 / 目標價 / 目標漲幅（殖利率沿用 .dividendYield） */
 .pk-mt.lt-avg{background:rgba(255,236,236,.9);color:rgb(229,72,77)}
 .pk-mt.lt-tgt{background:rgba(243,236,255,.9);color:rgb(124,77,214)}
 .pk-mt.lt-up{background:rgba(255,241,228,.9);color:rgb(226,110,30)}
 #picks[data-theme="dark"] .pk-mt.lt-avg{background:rgba(72,42,46,.94);color:#fca5a5;box-shadow:inset 0 0 0 1px rgba(252,165,165,.28),0 1px 4px rgba(0,0,0,.35)}
 #picks[data-theme="dark"] .pk-mt.lt-tgt{background:rgba(56,46,78,.94);color:#c4b5fd;box-shadow:inset 0 0 0 1px rgba(196,181,253,.28),0 1px 4px rgba(0,0,0,.35)}
 #picks[data-theme="dark"] .pk-mt.lt-up{background:rgba(72,52,36,.94);color:#fdba74;box-shadow:inset 0 0 0 1px rgba(253,186,116,.28),0 1px 4px rgba(0,0,0,.35)}
-/* 觀察「左側」卡片：左側分數 / 跌勢（文字顏色依跌勢，inline）/ 週 K / 20 週高點回落 */
+/* 自選「左側」卡片：左側分數 / 跌勢（文字顏色依跌勢，inline）/ 週 K / 20 週高點回落 */
 .pk-mt.lf-score{background:rgba(255,241,208,.9);color:rgb(237,140,15)}
 .pk-mt.lf-drop{background:rgba(245,245,247,.92);color:#8a8f98}
 .pk-mt.lf-drop.solo{justify-content:center}
@@ -541,7 +541,7 @@
   #picks .pk-tools .csep,.pk-status{display:none}
   #picks .pk-sub button{height:24px}
   /* 價差、股利沒有卡片 / 列表切換：按鈕仍佔位（只是看不見），子篩選才不會因為右邊空出來而變寬，三個分頁一樣大 */
-  /* 大卡片鈕手機本來就不顯示（見下方 display:none），不能一起佔位，否則價差 / 股利會多佔一顆的寬度、子篩選比觀察窄 */
+  /* 大卡片鈕手機本來就不顯示（見下方 display:none），不能一起佔位，否則價差 / 股利會多佔一顆的寬度、子篩選比自選窄 */
   #picks .pk-tools .chip[data-view]:not([data-view="big"])[hidden]{display:inline-flex!important;visibility:hidden}
 }
 
@@ -603,10 +603,10 @@
   .pk-toast{bottom:40px}
 }
 
-/* ---------- 卡片獎牌（觀察分頁前三名）：卡片左上角，名稱 / 代號正上方的空位 ---------- */
+/* ---------- 卡片獎牌（自選分頁前三名）：卡片左上角，名稱 / 代號正上方的空位 ---------- */
 .pk-medal{position:absolute;left:9px;top:3px;z-index:3;font-size:16px;line-height:1;pointer-events:none}
 
-/* ---------- 觀察分頁上方摘要卡的推薦內容（全 = 漲跌焦點、長期 = 長期展望推薦、左側 = 左側交易推薦） ---------- */
+/* ---------- 自選分頁上方摘要卡的推薦內容（全 = 漲跌焦點、長期 = 長期展望推薦、左側 = 左側交易推薦） ---------- */
 .pk-sum .sv.rec{display:flex;align-items:center;justify-content:center;min-width:0;overflow:visible;font-size:12px;font-weight:700;line-height:1.25;text-shadow:none}
 .pk-sum .rn{font-family:var(--font-cjk);flex:0 1 auto;max-width:100%;min-width:0;padding:2px 8px;border-radius:10px;background:rgb(64,158,255);color:#fff;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pk-sum .rn.us{background:#f56c6c}.pk-sum .rn.fund{background:#e6a23c}.pk-sum .rn.idx{background:#919191}.pk-sum .rn.crypto{background:#f3c60d}

@@ -70,7 +70,7 @@ const HK_VIEW = { big: 'A', card: 'S', list: 'D' };
 const HK_RELOAD = 'R';
 
 const ui = {
-    view: LS.get('picksView', 'card'), // 'card' | 'list' | 'big'（大卡片，只有電腦版；手機記著 big 時當成 card 顯示）。觀察與價差共用，股利只有列表
+    view: LS.get('picksView', 'card'), // 'card' | 'list' | 'big'（大卡片，只有電腦版；手機記著 big 時當成 card 顯示）。自選與價差共用，股利只有列表
     tab: LS.get('picksTab', 'stock'), // 'stock' 個股 | 'diff' 價差 | 'div' 股利（只有列表）
     sub: LS.get('picksSub', {}), // 各分頁目前選的子篩選 { stock: 'all', diff: 'now', ... }
     fab: LS.get('picksFab', null), // 浮動鈕位置 { side: 'l' | 'r', y }
@@ -92,10 +92,10 @@ const SUBS = {
     div: [['all', '全部'], ['future', '未來'], ['hist', '歷史']],
 };
 const SUM_LABEL = { stock: '長期推薦', diff: '累計價差', div: '累積股利' };
-const DEFAULT_SUB = { stock: 'long', diff: 'now', div: 'future' }; // 預設：觀察看長期、價差看目前、股利看未來（同 iKDx）
+const DEFAULT_SUB = { stock: 'long', diff: 'now', div: 'future' }; // 預設：自選看長期、價差看目前、股利看未來（同 iKDx）
 // 目前實際用的檢視：大卡片只有電腦版，手機（或視窗縮窄）時改用一般卡片
 const viewNow = () => (ui.view === 'big' && !desktop.matches ? 'card' : ui.view);
-// 觀察、價差可切換大卡片 / 小卡片 / 列表（共用同一個 ui.view）；股利只有列表
+// 自選、價差可切換大卡片 / 小卡片 / 列表（共用同一個 ui.view）；股利只有列表
 const hasCards = () => ui.tab === 'stock' || ui.tab === 'diff';
 // 價差分頁目前是卡片檢視（大 / 小）
 const diffCards = () => ui.tab === 'diff' && viewNow() !== 'list';
@@ -118,7 +118,7 @@ const ICON = {
     reload: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><polyline points="20 4 20 11 13 11"/></svg>',
     // 子篩選列最前面的「訊號回顧」：中間一點、左右各兩道電波
     signal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="1.8" fill="currentColor" stroke="none"/><path d="M8.2 8.2a5.4 5.4 0 0 0 0 7.6M15.8 8.2a5.4 5.4 0 0 1 0 7.6M4.6 4.6a10.5 10.5 0 0 0 0 14.8M19.4 4.6a10.5 10.5 0 0 1 0 14.8"/></svg>',
-    // 上方分頁「觀察」：放大鏡看著一段上漲走勢
+    // 上方分頁「自選」：放大鏡看著一段上漲走勢
     tabStock: '<svg viewBox="0 0 24 24"><path d="M15.2 15.2 21 21" stroke="#7a4a1c" stroke-width="4.2" stroke-linecap="round"/><path d="M15.2 15.2 21 21" stroke="#c98a3a" stroke-width="2.2" stroke-linecap="round"/><circle cx="10" cy="10" r="7.3" fill="#e9f6ff" stroke="#f2b632" stroke-width="2.2"/><path d="M5.6 12.6 8.4 9.8 10.6 11.6 14.4 7.4" fill="none" stroke="#e5413a" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 7.2h2.6v2.6" fill="none" stroke="#e5413a" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.2 6.6a5 5 0 0 1 2.6-1.8" stroke="#fff" stroke-width="1.3" stroke-linecap="round" fill="none"/></svg>',
     // 上方分頁「價差」：低點的綠 K 買進、高點的紅 K 賣出，加一支上升箭頭
     tabDiff: '<svg viewBox="0 0 24 24"><rect x="2.5" y="2.5" width="19" height="19" rx="4.5" fill="#f4fbf6" stroke="#2f9e5b" stroke-width="1.6"/><path d="M7.5 10.5v8" stroke="#2f9e5b" stroke-width="1.4" stroke-linecap="round"/><rect x="5.6" y="12.5" width="3.8" height="4.5" rx=".8" fill="#2f9e5b"/><path d="M16.5 5v9" stroke="#e5413a" stroke-width="1.4" stroke-linecap="round"/><rect x="14.6" y="6.5" width="3.8" height="6" rx=".8" fill="#e5413a"/><path d="M6.5 8.6 11.8 5.2" stroke="#f2a71b" stroke-width="1.8" stroke-linecap="round"/><path d="M9.6 4.6l2.4.5-.9 2.2" fill="none" stroke="#f2a71b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -147,7 +147,7 @@ function build() {
       </div>
       <nav class="pk-chips" aria-label="${t('個股篩選')}">
         <div class="pk-tabs">
-          <button class="chip gbtn" data-tab="stock" aria-pressed="false"><span class="ci">${ICON.tabStock}</span>${t('觀察')}</button>
+          <button class="chip gbtn" data-tab="stock" aria-pressed="false"><span class="ci">${ICON.tabStock}</span>${t('自選')}</button>
           <button class="chip gbtn" data-tab="diff" aria-pressed="false"><span class="ci">${ICON.tabDiff}</span>${t('價差')}</button>
           <button class="chip gbtn" data-tab="div" aria-pressed="false"><span class="ci">💰</span>${t('股利')}</button>
           <button class="chip gbtn" data-tab="asset" aria-pressed="false" hidden><span class="ci">💼</span>${t('資產')}</button>
@@ -500,13 +500,13 @@ function updSub() {
     sum.querySelector('.sv').className = 'sv';
     sum.querySelector('.sv').textContent = '—';
 }
-// 訊號回顧：觀察 = 自選清單全部、價差 = 價差「目前」列表裡的股票（有買進記錄，含 0 股）
+// 訊號回顧：自選 = 自選清單全部、價差 = 價差「目前」列表裡的股票（有買進記錄，含 0 股）
 function openSignalReview() {
     const tab = ui.tab;
     const stocks = tab === 'diff' ? P.diffStocks() : tab === 'div' ? P.divStocks() : store.list();
     if (!stocks.length) return toast(t({ stock: '自選清單是空的', diff: '價差列表沒有股票', div: '股利列表沒有股票' }[tab]));
     signalReviewDialog({
-        title: `📡 ${t({ stock: '觀察清單・上週 / 本週訊號', diff: '價差持股・上週 / 本週訊號', div: '股利持股・上週 / 本週訊號' }[tab])}`,
+        title: `📡 ${t({ stock: '自選清單・上週 / 本週訊號', diff: '價差持股・上週 / 本週訊號', div: '股利持股・上週 / 本週訊號' }[tab])}`,
         stocks,
         onPick: (s) => openDetail(s),
         onBadge: (s, badge, reasons, isLast) => {
@@ -516,7 +516,7 @@ function openSignalReview() {
         },
     });
 }
-// 觀察分頁的摘要卡：全 = 今日漲跌焦點、長期 = 長期展望推薦、左側 = 左側交易推薦（內容見 watch.js panelOf）
+// 自選分頁的摘要卡：全 = 今日漲跌焦點、長期 = 長期展望推薦、左側 = 左側交易推薦（內容見 watch.js panelOf）
 function updSum(rows, list) {
     const mode = subKey();
     const p = W.panelOf(rows, mode);
@@ -563,9 +563,9 @@ function updChips() {
     mark('[data-view]', (b) => b.dataset.view === viewNow());
     // 股利、資產只有列表，不顯示卡片 / 列表切換
     el.querySelectorAll('[data-view],.pk-vsep').forEach((x) => (x.hidden = !hasCards()));
-    // 訊號回顧：觀察 / 價差 / 股利都有，資產負債沒有
+    // 訊號回顧：自選 / 價差 / 股利都有，資產負債沒有
     el.querySelector('.pk-sg').hidden = !['stock', 'diff', 'div'].includes(ui.tab);
-    // 個股：觀察 / 價差 / 股利；資產負債：資產 / 預算
+    // 個股：自選 / 價差 / 股利；資產負債：資產 / 預算
     const bal = ui.layer === 'balance';
     el.querySelectorAll('.pk-tabs [data-tab]').forEach((x) => (x.hidden = (x.dataset.tab === 'asset' || x.dataset.tab === 'budget') !== bal));
     el.classList.toggle('bal', bal);
@@ -800,7 +800,7 @@ function offBigHover(e) {
     if (ch && !ch.contains(e.relatedTarget)) ch.querySelector('.bk-cross').hidden = true;
 }
 
-/* ================= 觀察分頁：全部 / 長期 / 左側 ================= */
+/* ================= 自選分頁：全部 / 長期 / 左側 ================= */
 let wMedals = new Map(); // id → 🥇🥈🥉（只有前三名）；卡片和列表共用
 // 列表目前實際生效的排序：使用者點過表頭就用那個，沒有就用該檢視的預設排序
 function wSort(mode) {
@@ -839,7 +839,7 @@ function renderProfit() {
     updProfitSum(rows);
     PC.updateCharts(wrap.querySelector('.pf-charts'), pfChartOpts(rows));
 }
-// 價差卡片：和觀察「全部」同樣的大 / 小卡片，一檔股票一張，順序照列表目前的排序（沒選排序時依自選清單順序）
+// 價差卡片：和自選「全部」同樣的大 / 小卡片，一檔股票一張，順序照列表目前的排序（沒選排序時依自選清單順序）
 function renderDiffCards(box, mode, rows, sort) {
     pfCardVals = new Map();
     for (const r of PT.sortRows('diff', rows, sort)) {
@@ -1029,7 +1029,7 @@ function updProfitSum(rows) {
     if (!sv.querySelector('.pf-sv')) {
         sv.className = 'sv pf';
         sv.innerHTML = '<button class="pf-sv" data-sum="total"></button>';
-        pfShown = { k: '', v: 0 }; // 按鈕是剛重建的（例如從觀察切過來），是空的；不清掉記錄的話下面會當成「數值沒變」而不填數字
+        pfShown = { k: '', v: 0 }; // 按鈕是剛重建的（例如從自選切過來），是空的；不清掉記錄的話下面會當成「數值沒變」而不填數字
     }
     const btn = sv.querySelector('.pf-sv');
     // 第一列右側的小標籤：價差 = 報酬率 + 今日價差，股利 = 今年股利（都和資產的「今」同款）
@@ -1334,7 +1334,7 @@ function onBodyClick(e) {
     }
     if (ui.tab !== 'stock') {
         if (!diffCards()) return onProfitClick(e);
-        // 價差的卡片檢視：圖表區的說明鈕自己處理，其餘照觀察卡片的點擊
+        // 價差的卡片檢視：圖表區的說明鈕自己處理，其餘照自選卡片的點擊
         if (PC.onHelp(e.target.closest('[data-pfhelp]'))) return;
     }
     const th = e.target.closest('th[data-sort]');

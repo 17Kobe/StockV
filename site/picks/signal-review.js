@@ -1,4 +1,4 @@
-// 訊號回顧：觀察 / 價差分頁子篩選列最前面的訊號按鈕點開的對話框，一次看「上週」與「本週」哪些股票有買賣訊號（買 / 賣 / 準買 / 準賣…）。
+// 訊號回顧：自選 / 價差分頁子篩選列最前面的訊號按鈕點開的對話框，一次看「上週」與「本週」哪些股票有買賣訊號（買 / 賣 / 準買 / 準賣…）。
 //  - 本週 = 目前的即時訊號（stock.signalBadge，卡片上看到的那個）
 //  - 上週 = 上週最後一個交易日收盤當下的訊號：交給 calc-weekly-policy-worker 的 calcSignalAsOf，
 //    把日線與週線指標切到上週日為止再算一次（美股的週五收盤記在台灣週六，仍落在同一週，所以週一～週日整週算）
@@ -160,7 +160,7 @@ export function signalReviewDialog({ title, stocks, onPick, onBadge }) {
         .filter((s) => s?.policy?.settings)
         .map((s) => ({ s, now: s.signalBadge || null, nowReasons: s.signalBadgeReason || [], state: 'calc', last: undefined, lastReasons: [], lastErr: null }));
     const byId = new Map(items.map((it) => [it.s.id, it]));
-    // 有任何一檔有交易記錄才多一欄「近期交易」（觀察清單沒買過任何東西時不必佔位置）
+    // 有任何一檔有交易記錄才多一欄「近期交易」（自選清單沒買過任何東西時不必佔位置）
     const showTr = items.some((it) => hasTrades(it.s));
     let api = null;
 

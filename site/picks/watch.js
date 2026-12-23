@@ -1,4 +1,4 @@
-// 觀察分頁的「全部 / 長期 / 左側」資料：移植自 iKDx（pages/Profit.vue 的 leftCandidates、longTermAll、watchTableRows，
+// 自選分頁的「全部 / 長期 / 左側」資料：移植自 iKDx（pages/Profit.vue 的 leftCandidates、longTermAll、watchTableRows，
 // composables/useOutlookLoader.js 的 getLongTermTarget、getYearTarget、parseOutlookPrice，components/profit/WatchList.vue 的獎牌規則）。
 // 這裡只算資料、不碰 DOM：ui.js 用它排序卡片、畫列表欄位、填上方摘要卡。
 import { num, metricVal } from './util.js';
@@ -15,7 +15,7 @@ export const NEAR_YEAR = new Date().getMonth() + 1 <= 6 ? THIS_YEAR : THIS_YEAR 
 /* ---------- 未來展望（outlook.json） ---------- */
 const outlooks = new Map(); // id → outlook | null（有 key 代表已經載入過，不論有沒有檔案）
 
-/** 把觀察清單裡支援展望的股票的 outlook.json 載進來；回傳這次有沒有載到新的 */
+/** 把自選清單裡支援展望的股票的 outlook.json 載進來；回傳這次有沒有載到新的 */
 export async function loadOutlooks(list) {
     const todo = list.filter((s) => OUTLOOK_IDS.includes(s.id) && !outlooks.has(s.id));
     if (!todo.length) return false;
@@ -242,5 +242,5 @@ export function recommendList(rows, mode) {
         .slice(0, 10);
 }
 export { LONG_TERM_YEARS_AHEAD };
-/** 觀察清單裡還有支援展望、但 outlook.json 尚未載完的股票（載完前上方摘要卡先不顯示「無推薦」） */
+/** 自選清單裡還有支援展望、但 outlook.json 尚未載完的股票（載完前上方摘要卡先不顯示「無推薦」） */
 export const outlookPending = (list) => list.some((s) => OUTLOOK_IDS.includes(s.id) && !outlooks.has(s.id));

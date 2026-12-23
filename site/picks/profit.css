@@ -19,7 +19,7 @@
 .pk-sum[data-tab="diff"],.pk-sum[data-tab="div"]{grid-template-columns:auto minmax(0,1fr)}
 .pk-sum[data-tab="diff"] .sr,.pk-sum[data-tab="div"] .sr{justify-self:end;max-width:100%}
 .pf-chip-t b{font-family:var(--num);font-weight:700}
-/* 摘要卡在深藍底上：漲跌色用亮一點的版本（同觀察分頁） */
+/* 摘要卡在深藍底上：漲跌色用亮一點的版本（同自選分頁） */
 .pk-sum .sv.pf .pk-up,.pk-sum .pf-chip-t .pk-up{color:#ff7a7a!important}.pk-sum .sv.pf .pk-dn,.pk-sum .pf-chip-t .pk-dn{color:#3ee07a!important}
 #picks.greenup .pk-sum .sv.pf .pk-up,#picks.greenup .pk-sum .pf-chip-t .pk-up{color:#3ee07a!important}
 #picks.greenup .pk-sum .sv.pf .pk-dn,#picks.greenup .pk-sum .pf-chip-t .pk-dn{color:#ff7a7a!important}
@@ -49,7 +49,7 @@
 .pf-wrap{display:flex;flex-direction:column;gap:8px;padding-bottom:6px}
 .pf-tbl{min-width:0}
 .pf-tbl .pk-tablewrap{max-height:none}
-/* 價差的卡片檢視：卡片牆和下方圖表一起由 .pk-body 捲動，不像觀察分頁的卡片牆自己有直向捲軸 */
+/* 價差的卡片檢視：卡片牆和下方圖表一起由 .pk-body 捲動，不像自選分頁的卡片牆自己有直向捲軸 */
 @media (min-width:900px){.pf-tbl .pk-grid{max-height:none;overflow:visible}}
 .pf-table td.ac{text-align:center}
 .pf-table tr.pf-emptyrow td{color:var(--pk-text-3);text-align:left;font-family:var(--font);font-size:13px;cursor:default}
@@ -272,7 +272,7 @@
   .pf-scard .pf-logo{width:38px!important;height:38px!important}
 }
 
-/* ================= 觀察分頁推薦對話框（iKDx Profit.vue .rec-*） ================= */
+/* ================= 自選分頁推薦對話框（iKDx Profit.vue .rec-*） ================= */
 .rec-body{padding-top:6px}
 .rec-card{display:flex;align-items:center;gap:10px;padding:5px 2px;border-bottom:1px solid rgba(0,0,0,.06)}
 .dark .rec-card{border-bottom-color:rgba(255,255,255,.07)}
@@ -333,7 +333,7 @@
 .dark .rec-kd-formula-body{color:#aaa}
 .formula-note{font-size:10px;color:#e67e22;font-weight:700;vertical-align:top;margin-left:-2px}
 .formula-remark{display:block;font-size:11px;color:#888;margin-top:6px;line-height:1.4;font-style:italic}
-/* 觀察分頁摘要卡：股票名稱可點，開推薦對話框 */
+/* 自選分頁摘要卡：股票名稱可點，開推薦對話框 */
 .pk-sum .sv.rec.click{cursor:pointer}
 .pk-sum .sv.rec.click .rn{text-decoration:underline;text-decoration-color:rgba(255,255,255,.45);text-underline-offset:3px}
 
@@ -369,7 +369,7 @@
   .pf-sum .pf-crow{margin-bottom:0}
   .pf-sum .pf-kpis .v{font-size:24px}
 
-  /* 觀察推薦：清單排兩欄，說明放右側 */
+  /* 自選推薦：清單排兩欄，說明放右側 */
   .rec-body{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
   .rec-l{max-height:var(--pf-colh);overflow:auto;padding-right:4px}
   .rec-list-scroll{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}
@@ -398,7 +398,7 @@
   .formula-remark{font-size:13px}
 }
 
-/* ================= 訊號回顧（觀察 / 價差：上週 vs 本週的買賣訊號） ================= */
+/* ================= 訊號回顧（自選 / 價差：上週 vs 本週的買賣訊號） ================= */
 .sg-body{padding:10px 14px 18px;font-variant-numeric:tabular-nums}
 .sg-sum{display:flex;flex-direction:column;gap:5px;margin-bottom:8px}
 .sg-sl{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;font-size:12px;color:var(--text-secondary,#666)}
