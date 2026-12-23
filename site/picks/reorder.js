@@ -47,6 +47,10 @@ export function initReorder(opt) {
     body.addEventListener('dragstart', (e) => {
         if (e.target.closest?.('.pk-card, .pk-table tbody tr')) e.preventDefault();
     });
+    // 長按會開始選字（放大鏡、放開後的全選選單）：觸控按住期間不准開始選取（CSS 的 user-select 是第一道，這裡是保險）
+    body.addEventListener('selectstart', (e) => {
+        if (s?.touch) e.preventDefault();
+    });
     // 手機長按會跳出選單 / 選取文字；拖曳（或長按等待）期間一律擋掉
     body.addEventListener('contextmenu', (e) => {
         if (s && e.target.closest('.pk-card, .pk-table tbody tr')) e.preventDefault();

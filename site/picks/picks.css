@@ -147,6 +147,10 @@
 .pk-row-ghost{position:absolute;left:0;top:0;z-index:25;overflow:hidden;border-radius:8px;opacity:.92;pointer-events:none!important;will-change:transform;background:var(--pk-card);box-shadow:0 0 0 1px var(--outline),0 10px 24px rgba(0,0,0,.5)}
 .pk-row-ghost table{border-collapse:collapse}
 .pk-table tbody tr.pk-ph td{opacity:.55;background:rgba(253,229,0,.14)!important;border-bottom-color:rgba(253,229,0,.85);box-shadow:none}
+/* 觸控裝置：列表的列不能選字。長按拖曳排序時瀏覽器會把按住的字選起來、跳出放大鏡，放開後還會出現「全選 / 複製」選單（卡片沒這問題是因為幾乎都是按鈕） */
+@media (hover:none),(pointer:coarse){
+  #picks .pk-table tbody,#picks .pk-table tbody *,.pk-row-ghost,.pk-row-ghost *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+}
 #picks.pk-dragging,#picks.pk-dragging *{-webkit-user-select:none;user-select:none;cursor:grabbing!important}
 /* 更新中：卡片頂端有一條金色光帶掃過，價格稍微變淡；更新完有變動的數字會發光（flash.js） */
 .pk-card.busy .pk-price{opacity:.65}

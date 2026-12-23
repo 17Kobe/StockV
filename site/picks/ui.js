@@ -9,7 +9,7 @@ import { closeAllViews } from './views/shell.js';
 import { kdSvg, rsiSvg, kSvg } from './charts.js';
 import { wideModel, wideKSvg, wideKdSvg, wideRsiSvg, wideAxisSvg, slotAt, WIDE_WEEKS } from './wide-charts.js';
 import { showChartTip, labelHit } from './chart-tip.js';
-import { initReorder, isReordering } from './reorder.js?v=20261222a';
+import { initReorder, isReordering } from './reorder.js?v=20261222b';
 import { fetchAllStocks } from './data.js';
 import * as W from './watch.js';
 import { flashScan, flashReset } from './flash.js';
