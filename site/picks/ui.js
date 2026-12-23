@@ -68,6 +68,12 @@ const HK_TABS = ['1', '2', '3'];
 const HK_SUBS = ['Q', 'W', 'E'];
 const HK_VIEW = { big: 'A', card: 'S', list: 'D' };
 const HK_RELOAD = 'R';
+// 主分頁 hover 說明（資產 / 預算沒寫，維持只有名稱 + 熱鍵）
+const TAB_TIP = {
+    stock: '自選清單裡的全部股票（持有或只追蹤都算）。看即時報價、漲跌、KD / RSI / K 線與買賣訊號；子篩選可看全部、長期展望推薦、左側低點推薦。',
+    diff: '持股的買賣價差損益，依交易記錄計算。「目前」是仍持有部位的未實現損益，「歷史」是已賣出結算的已實現損益。',
+    div: '股利收入統計。「未來」是持有中、已除息但還沒發放的預計配息，「歷史」是已入帳的股利。',
+};
 
 const ui = {
     view: LS.get('picksView', 'card'), // 'card' | 'list' | 'big'（大卡片，只有電腦版；手機記著 big 時當成 card 顯示）。自選與價差共用，股利只有列表
@@ -582,11 +588,12 @@ function applyHotkeys() {
             .map((n) => n.textContent)
             .join('')
             .trim();
-    const set = (b, k) => {
+    const set = (b, k, desc) => {
         if (k) b.dataset.hk = k;
         else delete b.dataset.hk;
         if (k && on) {
-            b.title = `${label(b)}（${k}）`;
+            // 有說明的按鈕（主分頁）：第一行名稱、下面是說明，熱鍵放最後（格式見 tip-ui.js）
+            b.title = desc ? `${label(b)}\n${t(desc)}（${k}）` : `${label(b)}（${k}）`;
             b.setAttribute('aria-keyshortcuts', k);
             return;
         }
@@ -596,7 +603,7 @@ function applyHotkeys() {
     };
     // 主分頁依「目前看得到的」順序編號（個股 1 2 3、資產負債 1 2）
     let i = 0;
-    el.querySelectorAll('.pk-tabs [data-tab]').forEach((b) => set(b, b.hidden ? '' : HK_TABS[i++]));
+    el.querySelectorAll('.pk-tabs [data-tab]').forEach((b) => set(b, b.hidden ? '' : HK_TABS[i++], TAB_TIP[b.dataset.tab]));
     el.querySelectorAll('.pk-sub [data-sub]').forEach((b, j) => set(b, HK_SUBS[j]));
     el.querySelectorAll('[data-view]').forEach((b) => set(b, HK_VIEW[b.dataset.view]));
     set(el.querySelector('[data-act="reload"]'), HK_RELOAD);
