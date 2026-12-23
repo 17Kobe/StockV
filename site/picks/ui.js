@@ -1168,7 +1168,8 @@ async function onProfitClick(e) {
 
 /* ================= 版面 ================= */
 function layoutGrid() {
-    const g = body.querySelector('.pk-grid');
+    // 資產 / 預算列表的 .as-grid 也掛 .pk-grid class，但它不是卡片牆（寬度由 assets.css 的 width:auto 決定），不能在這裡被設 inline width / 欄數
+    const g = body.querySelector('.pk-grid:not(.as-grid)');
     if (!g || !desktop.matches) return;
     const gap = 10,
         padX = 12, // 格子左右內距 6 + 6
