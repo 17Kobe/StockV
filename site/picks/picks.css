@@ -576,7 +576,13 @@
   #picks .pk-cardbar .cb{font-size:12.5px;font-weight:700}
   .pk-cardbar .cb svg{width:15px;height:15px;display:block;flex:none}
   .pk-cardbar .cb:active{transform:translateY(1px)}
-  .pk-cardbar .sp{flex:1}
+  .pk-cardbar .sp{flex:1;display:flex;justify-content:center;align-items:center;min-width:0}
+  /* 拖曳排序握把（六個點）：只有「自選 → 全部」的卡片檢視才顯示（body.can-sort，見 ui.js）。卡片上除了按鈕和輸入框，按住都能拖 */
+  .cb-grip{display:none;width:12px;height:15px;opacity:.55;cursor:grab;background:radial-gradient(circle,var(--cb-dim) 1.3px,transparent 1.8px) 0 0/6px 5px;
+    transition:opacity .15s,transform .15s}
+  .pk-body.can-sort .cb-grip{display:block}
+  .pk-body.can-sort .pk-grid:not(.as-grid) .pk-card{cursor:grab}
+  .pk-body.can-sort .pk-card:hover .cb-grip,.pk-body.can-sort .cb-grip:hover{opacity:1;transform:scale(1.12)}
   /* 交易 / 策略：金框小膠囊（和上方篩選列的 .chip 同一家族）；刪除 / 更多：只有圖示的幽靈按鈕，平常淡淡的，滑過去才顯現 */
   #picks .pk-cardbar .cb.a-trade,#picks .pk-cardbar .cb.a-policy{padding:0 9px 0 6px;color:var(--cb-fg);background:var(--cb-chip);
     border-color:var(--cb-chip-bd);box-shadow:inset 0 1px 0 var(--cb-hi)}

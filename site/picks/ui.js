@@ -69,6 +69,14 @@ const HK_SUBS = ['Q', 'W', 'E'];
 const HK_VIEW = { big: 'A', card: 'S', list: 'D' };
 const HK_RELOAD = 'R';
 // 主分頁 hover 說明（資產 / 預算沒寫，維持只有名稱 + 熱鍵）
+// 自選的子篩選說明：只有「全部」能手動拖曳排序，長期 / 左側是依分數排的（價差、股利的子篩選不加說明）
+const SUB_TIP = {
+    stock: {
+        all: '依你自己排的順序顯示。卡片檢視下，按住卡片拖曳就能調整順序。',
+        long: '依推薦分數排序，不能手動拖曳。想自己排順序請切回「全部」。',
+        left: '依推薦分數排序，不能手動拖曳。想自己排順序請切回「全部」。',
+    },
+};
 const TAB_TIP = {
     stock: '自選清單裡的全部股票（持有或只追蹤都算）。看即時報價、漲跌、KD / RSI / K 線與買賣訊號；子篩選可看全部、長期展望推薦、左側低點推薦。',
     diff: '持股的買賣價差損益，依交易記錄計算。「目前」是仍持有部位的未實現損益，「歷史」是已賣出結算的已實現損益。',
@@ -105,6 +113,8 @@ const viewNow = () => (ui.view === 'big' && !desktop.matches ? 'card' : ui.view)
 const hasCards = () => ui.tab === 'stock' || ui.tab === 'diff';
 // 價差分頁目前是卡片檢視（大 / 小）
 const diffCards = () => ui.tab === 'diff' && viewNow() !== 'list';
+// 自選的卡片能不能手動拖曳排序：只有「全部」的卡片檢視（長期 / 左側是依分數排序，列表有自己的欄位排序）
+const stockSortable = () => ui.tab === 'stock' && viewNow() !== 'list' && subKey() === 'all';
 function subKey() {
     const keys = SUBS[ui.tab].map((x) => x[0]);
     return keys.includes(ui.sub[ui.tab]) ? ui.sub[ui.tab] : DEFAULT_SUB[ui.tab] || keys[0];
@@ -205,7 +215,7 @@ function build() {
     initReorder({
         root: el,
         body,
-        canDrag: () => ui.tab === 'asset' || ui.tab === 'budget' || (viewNow() !== 'list' && ui.tab === 'stock' && subKey() === 'all'), // 長期 / 左側是依分數排序，不能手動拖
+        canDrag: () => ui.tab === 'asset' || ui.tab === 'budget' || stockSortable(),
         onStart: () => {
             cleanup(); // 長按已經成立，放掉進行中的左右滑動手勢
             closeActs();
@@ -604,7 +614,7 @@ function applyHotkeys() {
     // 主分頁依「目前看得到的」順序編號（個股 1 2 3、資產負債 1 2）
     let i = 0;
     el.querySelectorAll('.pk-tabs [data-tab]').forEach((b) => set(b, b.hidden ? '' : HK_TABS[i++], TAB_TIP[b.dataset.tab]));
-    el.querySelectorAll('.pk-sub [data-sub]').forEach((b, j) => set(b, HK_SUBS[j]));
+    el.querySelectorAll('.pk-sub [data-sub]').forEach((b, j) => set(b, HK_SUBS[j], SUB_TIP[ui.tab]?.[b.dataset.sub]));
     el.querySelectorAll('[data-view]').forEach((b) => set(b, HK_VIEW[b.dataset.view]));
     set(el.querySelector('[data-act="reload"]'), HK_RELOAD);
 }
@@ -712,7 +722,7 @@ function cardHtml(s) {
     const big = num(pct) && Math.abs(pct) >= 2 ? ' big' : '';
     return `<article class="pk-card ${dir}${s._busy ? ' busy' : ''}${s._err ? ' err' : ''}" data-id="${esc(s.id)}">
       <div class="pk-acts"><button class="a-trade" data-act="trade">${t('交易')}<br>${t('記錄')}</button><button class="a-policy" data-act="policy">${t('策略')}</button><button class="a-del" data-act="del">${t('刪除')}</button><button class="a-more" data-act="more">${t('更多')}</button></div>
-      <div class="pk-cardbar"><button class="cb a-trade" data-act="trade" title="${t('交易記錄')}">${ICON.trade}${t('交易')}</button><button class="cb a-policy" data-act="policy" title="${t('策略')}">${ICON.policy}${t('策略')}</button><button class="cb a-del" data-act="del" title="${t('刪除')}" aria-label="${t('刪除')}">${ICON.trash}</button><button class="cb a-more" data-act="more" title="${t('更多')}">⋯</button><span class="sp"></span>
+      <div class="pk-cardbar"><button class="cb a-trade" data-act="trade" title="${t('交易記錄')}">${ICON.trade}${t('交易')}</button><button class="cb a-policy" data-act="policy" title="${t('策略')}">${ICON.policy}${t('策略')}</button><button class="cb a-del" data-act="del" title="${t('刪除')}" aria-label="${t('刪除')}">${ICON.trash}</button><button class="cb a-more" data-act="more" title="${t('更多')}">⋯</button><span class="sp"><i class="cb-grip" title="${t('拖曳排序：按住卡片空白處拖曳，可以調整自選股的順序。')}" aria-hidden="true"></i></span>
         <span class="cbtabs">${CHARTS.map((k, i) => `<button class="cb${i === ci ? ' on' : ''}" data-act="tab" data-i="${i}">${CHART_LABEL[k]}</button>`).join('')}</span></div>
       <div class="pk-main">
         ${medalHtml(s)}
@@ -759,7 +769,7 @@ function bigCardHtml(s) {
     const arrow = dir === 'up' ? '▲' : dir === 'dn' ? '▼' : '';
     const big = num(pct) && Math.abs(pct) >= 2 ? ' big' : '';
     return `<article class="pk-card pk-big ${dir}${s._busy ? ' busy' : ''}${s._err ? ' err' : ''}" data-id="${esc(s.id)}">
-      <div class="pk-cardbar"><button class="cb a-trade" data-act="trade" title="${t('交易記錄')}">${ICON.trade}${t('交易')}</button><button class="cb a-policy" data-act="policy" title="${t('策略')}">${ICON.policy}${t('策略')}</button><button class="cb a-del" data-act="del" title="${t('刪除')}" aria-label="${t('刪除')}">${ICON.trash}</button><button class="cb a-more" data-act="more" title="${t('更多')}">⋯</button><span class="sp"></span>
+      <div class="pk-cardbar"><button class="cb a-trade" data-act="trade" title="${t('交易記錄')}">${ICON.trade}${t('交易')}</button><button class="cb a-policy" data-act="policy" title="${t('策略')}">${ICON.policy}${t('策略')}</button><button class="cb a-del" data-act="del" title="${t('刪除')}" aria-label="${t('刪除')}">${ICON.trash}</button><button class="cb a-more" data-act="more" title="${t('更多')}">⋯</button><span class="sp"><i class="cb-grip" title="${t('拖曳排序：按住卡片空白處拖曳，可以調整自選股的順序。')}" aria-hidden="true"></i></span>
         <span class="bk-cap">${t('週線')}・${t('近 {n} 週', { n: WIDE_WEEKS })}</span></div>
       <div class="pk-main bk-main">
         <div class="bk-head">
@@ -1215,6 +1225,7 @@ function render() {
     if (!el || !ui.active) return;
     applyTheme();
     updChips();
+    body.classList.toggle('can-sort', stockSortable()); // 可拖曳時卡片顯示抓取游標與握把（picks.css 的 .cb-grip）
     if (ui.tab === 'asset' || ui.tab === 'budget') {
         const bg = ui.tab === 'budget';
         // 資產 ↔ 預算：內容區整個換掉（圖表、鍵盤先收）
