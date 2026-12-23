@@ -34,9 +34,12 @@ export function initReorder(opt) {
         if (s) return;
         if (e.pointerType === 'mouse' && e.button !== 0) return;
         const card = e.target.closest(ITEM);
-        // 輸入框（資產名稱）裡按住拖是選字，不是排序
-        if (!card || e.target.closest('.pk-acts,input,textarea') || !opt.canDrag()) return;
+        if (!card || e.target.closest('.pk-acts') || !opt.canDrag()) return;
         const touch = e.pointerType !== 'mouse';
+        // 輸入框（資產名稱 / 金額）：滑鼠在裡面按住拖是選字，不是排序；觸控且還沒聚焦時，長按算拖曳（點一下仍是編輯、已經在編輯就照常選字），
+        // 不然卡片上大半都是輸入框，長按只會跳出放大鏡
+        const field = e.target.closest('input,textarea');
+        if (field && !(touch && !field.matches(':focus'))) return;
         s = { opt, card, pid: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, touch, timer: 0, drag: false };
         window.addEventListener('pointermove', onMove);
         window.addEventListener('pointerup', onUp);
@@ -236,6 +239,17 @@ function edgeSpeed(p, lo, hi) {
     return 0;
 }
 
+/** 手指放開後瀏覽器會補發 mousedown / mouseup / click：按在輸入框上拖完不能讓它順便聚焦（會跳出鍵盤），所以短時間內全部吃掉 */
+function swallowMouse() {
+    const names = ['mousedown', 'mouseup', 'click'];
+    const swallow = (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+    };
+    names.forEach((n) => window.addEventListener(n, swallow, true));
+    setTimeout(() => names.forEach((n) => window.removeEventListener(n, swallow, true)), 500);
+}
+
 /** 收尾：移除 ghost、事件，並通知呼叫端（只有真的進入過拖曳才通知） */
 function finish() {
     if (!s) return;
@@ -252,6 +266,8 @@ function finish() {
         card.classList.remove('pk-ph');
         opt.root.classList.remove('pk-dragging');
     }
+    const touch = s.touch;
     s = null;
+    if (drag && touch) swallowMouse();
     if (drag) opt.onEnd();
 }

@@ -151,6 +151,11 @@
 @media (hover:none),(pointer:coarse){
   #picks .pk-table tbody,#picks .pk-table tbody *,.pk-row-ghost,.pk-row-ghost *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 }
+/* 資產負債 / 預算的列：同上，長按拖曳不能跳放大鏡 / 全選。輸入框要保留可選字（iOS 的 user-select:none 會讓輸入框打不了字） */
+@media (hover:none),(pointer:coarse){
+  #picks .as-card,#picks .as-card *,#picks .bg-card,#picks .bg-card *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  #picks .as-card input,#picks .bg-card input{-webkit-user-select:text;user-select:text}
+}
 #picks.pk-dragging,#picks.pk-dragging *{-webkit-user-select:none;user-select:none;cursor:grabbing!important}
 /* 更新中：卡片頂端有一條金色光帶掃過，價格稍微變淡；更新完有變動的數字會發光（flash.js） */
 .pk-card.busy .pk-price{opacity:.65}
