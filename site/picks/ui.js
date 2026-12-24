@@ -15,7 +15,7 @@ import * as W from './watch.js';
 import { flashScan, flashReset } from './flash.js';
 import { tableHtml as watchTable, colInfo } from './watch-table.js';
 import * as P from './profit-data.js';
-import * as PT from './profit-table.js';
+import * as PT from './profit-table.js?v=20261222a';
 import * as PC from './profit-charts.js';
 import * as PD from './profit-dialogs.js';
 import { recommendDialog } from './watch-dialog.js';
@@ -820,9 +820,11 @@ function offBigHover(e) {
 
 /* ================= 自選分頁：全部 / 長期 / 左側 ================= */
 let wMedals = new Map(); // id → 🥇🥈🥉（只有前三名）；卡片和列表共用
-// 列表目前實際生效的排序：使用者點過表頭就用那個，沒有就用該檢視的預設排序
+// 列表目前實際生效的排序：使用者點過表頭就用那個，沒有就用該檢視的預設排序（長期 = 平均年漲幅、左側 = 左側分數）。
+// ui.sort.none = 使用者在表頭第三次點擊「取消排序」：長期 / 左側也不套預設排序，回到自選清單的原順序
 function wSort(mode) {
-    return ui.sort.key ? ui.sort : { key: W.DEFAULT_SORT[mode], dir: -1 };
+    if (ui.sort.key) return ui.sort;
+    return { key: ui.sort.none ? null : W.DEFAULT_SORT[mode], dir: -1 };
 }
 
 /* ================= 價差 / 股利分頁（移植 iKDx 的 PriceDiff.vue / Dividend.vue；價差可切換大卡片 / 小卡片 / 列表，股利只有列表；都有下方圖表） ================= */
@@ -1365,10 +1367,12 @@ function onBodyClick(e) {
     if (th) {
         const k = th.dataset.sort;
         // 每個欄位：第一次點 = 降冪（名稱為升冪）、第二次 = 反向、第三次 = 取消排序（回到自選清單的原順序）
+        // 以「目前實際生效的排序」為起點（長期 / 左側沒點過表頭時，生效的是預設排序欄位），取消要記成 none，不然會又退回預設排序而看不出取消
         const first = colInfo(k).text ? 1 : -1;
-        if (ui.sort.key !== k) ui.sort = { key: k, dir: first };
-        else if (ui.sort.dir === first) ui.sort = { key: k, dir: -first };
-        else ui.sort = { key: null, dir: -1 };
+        const cur = wSort(subKey());
+        if (cur.key !== k) ui.sort = { key: k, dir: first };
+        else if (cur.dir === first) ui.sort = { key: k, dir: -first };
+        else ui.sort = { key: null, dir: -1, none: true };
         LS.set('picksSort', ui.sort);
         return render();
     }

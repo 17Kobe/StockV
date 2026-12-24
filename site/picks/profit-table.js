@@ -117,10 +117,12 @@ const colsOf = (tab, mode) => (tab === 'diff' ? DIFF_COLS[mode] : DIV_COLS[mode]
 
 /* ---------- 排序 ---------- */
 export const DEFAULT_SORT = { diff: { now: null, all: null, hist: { key: 'sellDate', dir: -1 } }, div: { all: { key: 'paymentDate', dir: -1 }, future: { key: 'paymentDate', dir: -1 }, hist: { key: 'paymentDate', dir: -1 } } };
-/** 表頭點擊：同欄位反向，換欄位時價差先降冪、股利先升冪（同 iKDx） */
+/** 表頭點擊：換欄位時價差先降冪、股利先升冪（同 iKDx）→ 再點同欄位反向 → 再點取消排序（null = 不排序，回到自選清單的原順序；同自選列表的三段式） */
 export function nextSort(tab, cur, key) {
-    if (cur?.key === key) return { key, dir: -cur.dir };
-    return { key, dir: tab === 'div' ? 1 : -1 };
+    const first = tab === 'div' ? 1 : -1;
+    if (cur?.key !== key) return { key, dir: first };
+    if (cur.dir === first) return { key, dir: -first };
+    return null;
 }
 export function sortRows(tab, rows, sort) {
     if (!sort?.key) return [...rows].sort((a, b) => (a.order ?? 1e12) - (b.order ?? 1e12));
