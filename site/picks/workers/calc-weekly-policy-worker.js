@@ -2640,8 +2640,13 @@ const workerMethods = {
                     });
                     console.log(`[${stockId}] 即時模式合併後日線資料筆數:`, allDailyData.length);
                 } else {
-                    // 一般模式：直接合併
-                    allDailyData = [...allDailyData, ...newDailyData];
+                    // 一般模式：合併，但同一天（含已存在的）以新資料取代，不能重複附加
+                    // （重複日期會讓最後兩筆同日 → 漲跌幅 0%）
+                    const byDate = new Map(allDailyData.map(row => [String(row[0]).substring(0, 8), row]));
+                    newDailyData.forEach(row => byDate.set(String(row[0]).substring(0, 8), row));
+                    allDailyData = [...byDate.values()].sort((a, b) =>
+                        String(a[0]).substring(0, 8).localeCompare(String(b[0]).substring(0, 8))
+                    );
                     console.log(`[${stockId}] 合併後總日線資料筆數:`, allDailyData.length);
                 }
             }

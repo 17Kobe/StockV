@@ -339,7 +339,20 @@ function applyPolicyResult(s, r, rtTime, rtTs = null) {
  * 更新一支股票：抓新日線 → worker 算週線 KD/RSI/策略 → 疊上即時價 → 持股損益 → 基本面指標
  * force：策略設定改了，沒有新資料也要重算
  */
-export async function refreshOne(id, { force = false } = {}) {
+// 同一檔同時只能跑一次：兩個 refreshOne 同時讀到同樣的 lastDate、各自抓到同一天的新日線，
+// worker 會把同一天附加兩次進 IndexedDB（最後兩筆同日 → 漲跌幅 0%）。所以同一檔排隊依序執行
+const refreshQueue = new Map();
+export function refreshOne(id, opts = {}) {
+    const prev = refreshQueue.get(id) ?? Promise.resolve();
+    const p = prev.then(() => refreshOneNow(id, opts));
+    refreshQueue.set(id, p);
+    p.finally(() => {
+        if (refreshQueue.get(id) === p) refreshQueue.delete(id);
+    });
+    return p;
+}
+
+async function refreshOneNow(id, { force = false } = {}) {
     const s = stocks.get(id);
     if (!s) return;
     s._busy = true;
@@ -347,6 +360,12 @@ export async function refreshOne(id, { force = false } = {}) {
     emit(id);
     try {
         let rec = await getFromDb('stock-data', id).catch(() => null);
+        // 修復已經被寫壞的快取：日線有重複日期（舊版競態造成）→ 整份丟掉重抓，週線與 KD 狀態一併重算
+        if (rec?.daily?.length && new Set(rec.daily.map((r) => String(r[0]).slice(0, 8))).size !== rec.daily.length) {
+            console.warn('[picks] 日線有重複日期，清除快取重抓', id);
+            await deleteFromDb('stock-data', id);
+            rec = null;
+        }
         const lastDate = rec?.daily?.length ? String(rec.daily.at(-1)[0]) : '';
         // 加密貨幣直接向 Binance 取日 K（一次同時拿到已收的日線與還在走的那根）；其他走 iKDx-realtime
         const crypto = s.type === 'crypto' ? await fetchCrypto(id, lastDate) : null;
