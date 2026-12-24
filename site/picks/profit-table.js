@@ -229,7 +229,7 @@ export function tableHtml(tab, mode, rows, sort) {
     const cell = tab === 'diff' ? diffCell : divCell;
     const body = rows.length
         ? rows
-              .map((r) => `<tr data-pfid="${esc(r.id)}" data-sid="${esc(r.stockId || r.id)}">${keys.map((k) => `<td class="${k === 'name' ? 'nm' : ''}${['detail', 'actions', 'action'].includes(k) ? ' ac' : ''}">${cell(k, r)}</td>`).join('')}<td class="pf-pad"></td></tr>`)
+              .map((r) => `<tr data-pfid="${esc(r.id)}" data-sid="${esc(r.stockId || r.id)}"${tab === 'diff' ? ` data-id="${esc(r.id)}"` : ''}>${keys.map((k) => `<td class="${k === 'name' ? 'nm' : ''}${['detail', 'actions', 'action'].includes(k) ? ' ac' : ''}">${cell(k, r)}</td>`).join('')}<td class="pf-pad"></td></tr>`)
               .join('')
         : `<tr class="pf-emptyrow"><td class="nm"></td><td colspan="${keys.length}">${t(tab === 'diff' ? (mode === 'hist' ? '還沒有賣出記錄' : '還沒有持股，可在卡片的「交易記錄」設定') : '目前沒有股利資料')}</td><td class="pf-pad"></td></tr>`;
     return `<div class="pk-tablewrap pf-tablewrap"><table class="pk-table pf-table" style="width:${total}px"><colgroup>${keys.map((k) => `<col style="width:${width(k)}px">`).join('')}<col style="width:${PAD}px"></colgroup><thead><tr>${keys

@@ -15,7 +15,7 @@ import * as W from './watch.js';
 import { flashScan, flashReset } from './flash.js';
 import { tableHtml as watchTable, colInfo } from './watch-table.js';
 import * as P from './profit-data.js';
-import * as PT from './profit-table.js?v=20261222a';
+import * as PT from './profit-table.js?v=20261224a';
 import * as PC from './profit-charts.js';
 import * as PD from './profit-dialogs.js';
 import { recommendDialog } from './watch-dialog.js';
@@ -116,6 +116,19 @@ const diffCards = () => ui.tab === 'diff' && viewNow() !== 'list';
 // 自選能不能手動拖曳排序：只有「全部」（長期 / 左側是依分數排序）；卡片檢視、或列表沒套用欄位排序時
 // 列表檢視要沒有套用欄位排序才能拖（排序後畫面順序不是自選清單的順序，拖完存下去會把順序弄亂）
 const stockSortable = () => ui.tab === 'stock' && subKey() === 'all' && (ui.view === 'list' ? !ui.sort.key : true);
+// 價差能不能手動拖曳排序：「目前」「全部」（歷史是賣出記錄，不是自選清單的股票）；列表要沒套用欄位排序（理由同自選）。
+// 排序和自選清單是同一份：拖完會寫回自選的順序（見 mergeDiffOrder）
+const diffSortable = () => ui.tab === 'diff' && subKey() !== 'hist' && (viewNow() === 'list' ? !pfSortNow()?.key : true);
+const sortableNow = () => stockSortable() || diffSortable();
+// 價差列表裡的股票只是自選清單的一部分（有交易記錄的）：拖完得到的是這一部分的新順序，
+// 把它們原本佔的位置依新順序重新填回自選清單的完整順序，沒出現在價差的股票留在原位
+function mergeDiffOrder(ids) {
+    const full = store.list().map((s) => s.id);
+    const moved = ids.filter((id) => full.includes(id)); // 已隱藏（封存）的股票不在自選清單裡
+    const slot = new Set(moved);
+    let k = 0;
+    return full.map((id) => (slot.has(id) ? moved[k++] : id));
+}
 function subKey() {
     const keys = SUBS[ui.tab].map((x) => x[0]);
     return keys.includes(ui.sub[ui.tab]) ? ui.sub[ui.tab] : DEFAULT_SUB[ui.tab] || keys[0];
@@ -216,13 +229,13 @@ function build() {
     initReorder({
         root: el,
         body,
-        canDrag: () => ui.tab === 'asset' || ui.tab === 'budget' || stockSortable(),
+        canDrag: () => ui.tab === 'asset' || ui.tab === 'budget' || sortableNow(),
         onStart: () => {
             cleanup(); // 長按已經成立，放掉進行中的左右滑動手勢
             closeActs();
         },
         onDrop: (ids) =>
-            ui.tab === 'asset' ? A.reorder(ids) : ui.tab === 'budget' ? B.reorder(ids) : store.reorder(ids).catch((e) => {
+            ui.tab === 'asset' ? A.reorder(ids) : ui.tab === 'budget' ? B.reorder(ids) : store.reorder(ui.tab === 'diff' ? mergeDiffOrder(ids) : ids).catch((e) => {
                 console.error('[picks] 儲存排序失敗', e);
                 toast(t('排序儲存失敗，請重新整理後再試'));
             }),
@@ -850,6 +863,7 @@ function renderProfit() {
     pfRows = new Map(rows.map((r) => [String(r.id), r]));
     const sort = pfSortNow();
     const box = wrap.querySelector('.pf-tbl');
+    body.classList.toggle('can-sort', sortableNow()); // 點表頭換排序不會走 render()，這裡也要更新
     if (diffCards()) renderDiffCards(box, mode, rows, sort);
     else {
         const sl = box.querySelector('.pk-tablewrap')?.scrollLeft || 0;
@@ -859,10 +873,11 @@ function renderProfit() {
     updProfitSum(rows);
     PC.updateCharts(wrap.querySelector('.pf-charts'), pfChartOpts(rows));
 }
-// 價差卡片：和自選「全部」同樣的大 / 小卡片，一檔股票一張，順序照列表目前的排序（沒選排序時依自選清單順序）
+// 價差卡片：和自選「全部」同樣的大 / 小卡片，一檔股票一張。
+// 目前 / 全部：順序就是自選清單的順序（和自選「全部」的卡片一樣不受列表表頭排序影響，可拖曳，拖了自選也跟著動）；歷史：照列表的排序
 function renderDiffCards(box, mode, rows, sort) {
     pfCardVals = new Map();
-    for (const r of PT.sortRows('diff', rows, sort)) {
+    for (const r of PT.sortRows('diff', rows, mode === 'hist' ? sort : null)) {
         const id = r.stockId || r.id;
         const v = pfCardVals.get(id);
         if (!v) pfCardVals.set(id, { profit: r.priceDiff || 0, principal: r.principal || 0, rate: (r.returnRate || 0) * 100 });
@@ -1228,7 +1243,7 @@ function render() {
     if (!el || !ui.active) return;
     applyTheme();
     updChips();
-    body.classList.toggle('can-sort', stockSortable()); // 可拖曳時卡片顯示抓取游標與握把（picks.css 的 .cb-grip）
+    body.classList.toggle('can-sort', sortableNow()); // 可拖曳時卡片顯示抓取游標與握把（picks.css 的 .cb-grip）
     if (ui.tab === 'asset' || ui.tab === 'budget') {
         const bg = ui.tab === 'budget';
         // 資產 ↔ 預算：內容區整個換掉（圖表、鍵盤先收）
