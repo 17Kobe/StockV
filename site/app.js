@@ -2341,7 +2341,7 @@
             sea: true,
             deco: true,
             landmark: true,
-        }, // 中國：杭州西湖三潭印月（isoK 0.7 縮小）
+        }, // 中國：杭州西湖（改畫雷峰塔、斷橋與白堤，不畫三潭印月；檔名沿用）
         {
             src: 'critters/three-gorges-dam.svg',
             lon: 111.0,
