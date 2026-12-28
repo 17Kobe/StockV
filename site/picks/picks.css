@@ -229,6 +229,75 @@
 #picks[data-theme="dark"] .pk-chg.big.pk-up{color:#ffd6d6!important}
 #picks[data-theme="dark"] .pk-chg.big.pk-dn{color:#d6ffd6!important}
 .pk-date{font-size:13px;color:var(--pk-text-3);white-space:nowrap}
+/* ---------- 牛熊（beasts.js）：漲跌幅 ≥ 2% 時站在日期左邊；data-act 由排程器不定時切換（左右跑一趟 / 衝刺 / 踢腿 / 站立吼叫） ----------
+   .bx-mv 管水平移動，.bx-hop 管跳躍弧線與身體翻轉，.bx-flip 管轉身；影子留在 .bx-mv 貼著地面 */
+.pk-date{position:relative}
+.pk-beast{position:absolute;right:calc(100% + 2px);bottom:-1px;width:28px;height:21px;z-index:4;pointer-events:none;
+  --bx-run:-78px;--bx-rt:3.4s;--bx-step:.3s}
+.pk-beast.bear{--bx-rt:4.2s;--bx-step:.42s}
+/* 手機的名稱欄較擠：縮小一點 */
+@media (max-width:899px){.pk-beast{width:22px;height:16.5px;--bx-run:-70px}}
+.pk-beast span,.pk-beast i{position:absolute;inset:0;display:block}
+.pk-beast .bx-shadow{inset:auto 3px -1px 3px;height:4px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.4),rgba(0,0,0,0))}
+.bx-svg{display:block;width:100%;height:100%;overflow:visible}
+.bx-svg *{transform-box:fill-box}
+.bx-lg{transform-origin:50% 0}
+.bx-body{transform-origin:50% 100%;animation:bx-breath 1.9s ease-in-out infinite var(--bx-d,0s)}
+.bx-head{transform-origin:100% 80%;animation:bx-nod 7s ease-in-out infinite var(--bx-d,0s)}
+.bx-tail{transform-origin:0 0;animation:bx-tail 1.3s ease-in-out infinite var(--bx-d,0s)}
+.bear .bx-body{animation-duration:2.6s}
+.bear .bx-head{animation:bx-sway 5s ease-in-out infinite var(--bx-d,0s)}
+.bear .bx-tail{animation-duration:2.2s}
+.bx-steam,.bx-dust,.bx-roar{opacity:0}
+.bx-steam{fill:#fff}
+.bx-dust{fill:#efe2c8}
+.bx-dust circle,.bx-steam circle{transform-origin:50% 50%}
+@keyframes bx-breath{50%{transform:translateY(-.4px) scaleY(1.04)}}
+@keyframes bx-nod{0%,82%,100%{transform:none}86%{transform:rotate(-9deg)}90%{transform:rotate(2deg)}94%{transform:rotate(-6deg)}}
+@keyframes bx-sway{0%,100%{transform:none}50%{transform:rotate(-5deg)}}
+@keyframes bx-tail{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(16deg)}}
+/* 左右跑一趟：往左跑 → 轉身 → 跑回日期左邊 → 轉回原方向 */
+.pk-beast[data-act="run"] .bx-mv{animation:bx-run-mv var(--bx-rt) ease-in-out}
+.pk-beast[data-act="run"] .bx-flip{animation:bx-run-turn var(--bx-rt) linear}
+.pk-beast[data-act="run"] .bx-svg{animation:bx-bob var(--bx-step) ease-in-out infinite}
+.pk-beast[data-act="run"] :is(.bx-nf,.bx-fb){animation:bx-leg var(--bx-step) linear infinite}
+.pk-beast[data-act="run"] :is(.bx-nb,.bx-ff){animation:bx-leg var(--bx-step) linear infinite calc(var(--bx-step) / -2)}
+.pk-beast:is([data-act="run"],[data-act="charge"]) .bx-dust circle{animation:bx-dust .5s ease-out infinite}
+.pk-beast .bx-dust circle:nth-child(2){animation-delay:-.17s}
+.pk-beast .bx-dust circle:nth-child(3){animation-delay:-.34s}
+.pk-beast[data-act="run"] .bx-dust{animation:bx-run-dust var(--bx-rt) linear}
+@keyframes bx-run-mv{0%,100%{transform:none}44%,52%{transform:translateX(var(--bx-run))}}
+@keyframes bx-run-turn{0%,44%,98%,100%{transform:none}50%,92%{transform:scaleX(-1)}}
+@keyframes bx-run-dust{0%,44%,52%,96%,100%{opacity:0}4%,40%,56%,92%{opacity:1}}
+@keyframes bx-bob{50%{transform:translateY(-1.2px)}}
+@keyframes bx-leg{0%,100%{transform:rotate(30deg)}50%{transform:rotate(-30deg)}}
+@keyframes bx-dust{from{opacity:.85;transform:scale(.5)}to{opacity:0;transform:translate(4px,-2.5px) scale(1.5)}}
+/* 牛：低頭刨地、鼻孔噴氣，往前衝一小段再退回 */
+.pk-beast[data-act="charge"] .bx-mv{animation:bx-charge 2.4s ease-in-out}
+.pk-beast[data-act="charge"] .bx-head{animation:bx-headdown 2.4s ease-in-out}
+.pk-beast[data-act="charge"] .bx-nf{animation:bx-scrape .4s ease-in-out 3}
+.pk-beast[data-act="charge"] .bx-steam{animation:bx-steam 2.4s ease-out}
+.pk-beast[data-act="charge"] .bx-dust{animation:bx-charge-dust 2.4s linear}
+@keyframes bx-charge{0%,40%{transform:none}48%{transform:translateX(3px)}62%,74%{transform:translateX(-16px)}100%{transform:none}}
+@keyframes bx-headdown{0%,100%{transform:none}12%,74%{transform:rotate(-16deg) translateY(.6px)}}
+@keyframes bx-scrape{0%,100%{transform:none}40%{transform:rotate(-28deg)}70%{transform:rotate(12deg)}}
+@keyframes bx-steam{0%,14%,40%,100%{opacity:0;transform:none}20%{opacity:.9;transform:translateX(-1px) scale(.6)}38%{opacity:0;transform:translate(-5px,-2px) scale(1.6)}}
+@keyframes bx-charge-dust{0%,46%,76%,100%{opacity:0}50%,72%{opacity:1}}
+/* 牛：蹲低後跳起、後腿往後踢 */
+.pk-beast[data-act="buck"] .bx-hop{transform-origin:38% 100%;animation:bx-buck 1.6s ease-in-out}
+.pk-beast[data-act="buck"] .bx-shadow{animation:bx-shadow 1.6s ease-in-out}
+.pk-beast[data-act="buck"] :is(.bx-nb,.bx-fb){animation:bx-kick 1.6s ease-in-out}
+@keyframes bx-buck{0%,88%,100%{transform:none}14%{transform:scale(1.04,.9)}32%{transform:translateY(-9px) rotate(-20deg)}46%{transform:translateY(-6px) rotate(-26deg)}66%{transform:none}76%{transform:scale(1.04,.92)}}
+@keyframes bx-shadow{0%,14%,66%,100%{transform:none;opacity:1}32%,46%{transform:scaleX(.6);opacity:.45}}
+@keyframes bx-kick{0%,24%,62%,100%{transform:none}36%,48%{transform:rotate(-55deg)}}
+/* 熊：用後腿站起來、前掌舉高吼叫 */
+.pk-beast[data-act="roar"] .bx-hop{transform-origin:86% 100%;animation:bx-roar 2.8s ease-in-out}
+.pk-beast[data-act="roar"] :is(.bx-nf,.bx-ff){animation:bx-paws 2.8s ease-in-out}
+.pk-beast[data-act="roar"] .bx-roar{animation:bx-roar-fx 2.8s ease-out}
+@keyframes bx-roar{0%,94%,100%{transform:none}10%{transform:scale(1.03,.92)}24%,64%{transform:rotate(30deg)}30%,38%{transform:rotate(27deg)}34%,42%{transform:rotate(31deg)}80%{transform:none}86%{transform:scale(1.04,.92)}}
+@keyframes bx-paws{0%,20%,68%,100%{transform:none}30%,60%{transform:rotate(50deg)}}
+@keyframes bx-roar-fx{0%,26%,44%,48%,62%,100%{opacity:0;transform:none}32%,52%{opacity:1;transform:none}42%,60%{opacity:.2;transform:translateX(-2px)}}
+@media (prefers-reduced-motion:reduce){.pk-beast *{animation:none!important}}
 /* 損益條：以 0 為中心，正報酬往右（金）、負報酬往左（藍灰） */
 .pk-profit{position:relative;flex:none;height:14px;margin:2px 0 3px;border:0;border-radius:3px;background:rgba(0,0,0,.08);display:flex;align-items:center;gap:4px;padding:0 4px;font-size:11px;overflow:hidden;width:100%}
 #picks[data-theme="dark"] .pk-profit{background:rgba(255,255,255,.1)}

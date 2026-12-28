@@ -29,6 +29,7 @@ import * as AD from './asset-data.js';
 import * as ADlg from './asset-dialogs.js';
 import { openXd, XD_HASH } from './xd.js';
 import { initRailHide, railReserve, showRail } from './rail-hide.js';
+import { beastHtml, initBeasts } from './beasts.js?v=20261228b';
 import {
     t,
     esc,
@@ -251,6 +252,7 @@ function build() {
         },
     });
     initSearch();
+    initBeasts(body);
     applyTheme();
     desktop.addEventListener?.('change', () => render());
     let rt = 0;
@@ -747,7 +749,7 @@ function cardHtml(s) {
             <div class="pk-idrow"><span class="pk-id${s.id.length > 6 ? ' long' : ''}">${esc(s.id)}</span><button class="pk-op ${op.cls}" data-act="result" title="${t(op.label)}">${opBadgeText(op)}</button></div></div>
           <div class="pk-nr"><div class="pk-price ${dirClass(pct)}" data-fk="${esc(s.id)}|price" data-fv="${s.lastPrice ?? ''}" data-fp>${priceHtml(s.lastPrice)}</div>
             <div class="pk-chg ${dirClass(pct)}${big}" data-fk="${esc(s.id)}|chg" data-fv="${pct ?? ''}" data-fp>${arrow}${num(pct) ? `${Math.abs(pct).toFixed(2)}%` : '-'}</div>
-            <div class="pk-date" data-fk="${esc(s.id)}|date">${esc(fmtPriceDate(s) || (s._busy ? t('載入中') : ''))}</div></div></div>
+            <div class="pk-date" data-fk="${esc(s.id)}|date">${esc(fmtPriceDate(s) || (s._busy ? t('載入中') : ''))}${beastHtml(pct, s.id)}</div></div></div>
           ${profitHtml(s)}</div>
         <div class="pk-ccol"><div class="pk-chart" data-act="chart"><div class="pk-track" style="transform:translateX(${-ci * 100}%)">${CHARTS.map((k) => `<div class="pk-pane" data-k="${k}"></div>`).join('')}</div>
           ${cardMetricsHtml(s)}<div class="pk-dots">${CHARTS.map((k, i) => `<i class="${i === ci ? 'on' : ''}"></i>`).join('')}</div></div></div>
@@ -795,7 +797,7 @@ function bigCardHtml(s) {
               <div class="pk-idrow"><span class="pk-id${s.id.length > 6 ? ' long' : ''}">${esc(s.id)}</span><button class="pk-op ${op.cls}" data-act="result" title="${t(op.label)}">${opBadgeText(op)}</button></div></div>
             <div class="pk-nr"><div class="pk-price ${dirClass(pct)}" data-fk="${esc(s.id)}|price" data-fv="${s.lastPrice ?? ''}" data-fp>${priceHtml(s.lastPrice)}</div>
               <div class="pk-chg ${dirClass(pct)}${big}" data-fk="${esc(s.id)}|chg" data-fv="${pct ?? ''}" data-fp>${arrow}${num(pct) ? `${Math.abs(pct).toFixed(2)}%` : '-'}</div>
-              <div class="pk-date" data-fk="${esc(s.id)}|date">${esc(fmtPriceDate(s) || (s._busy ? t('載入中') : ''))}</div></div></div>
+              <div class="pk-date" data-fk="${esc(s.id)}|date">${esc(fmtPriceDate(s) || (s._busy ? t('載入中') : ''))}${beastHtml(pct, s.id)}</div></div></div>
             ${profitHtml(s)}</div>
           ${cardMetricsHtml(s)}
         </div>
