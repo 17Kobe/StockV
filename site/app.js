@@ -10281,8 +10281,8 @@
     <h4 class="set-h">🎨 ${$t('外觀')}</h4>
     <div class="set-card">
       ${row('🌓', $t('亮暗模式'), seg('theme', themePref(), [['light', '☀️ ' + esc($t('亮'))], ['dark', '🌙 ' + esc($t('暗'))]]))}
-      ${row('📈', $t('漲跌顏色'), seg('color', state.redUp ? 'red' : 'green', [['red', updn('#f2453d', '#1fae5f') + esc($t('紅漲綠跌'))], ['green', updn('#1fae5f', '#f2453d') + esc($t('綠漲紅跌'))]]))}
-      ${row('🎬', $t('動畫'), seg('anim', state.anim ? 'on' : 'off', [['on', esc($t('啟用'))], ['off', esc($t('停用'))]]))}
+      ${row('📈', $t('漲跌顏色'), seg('color', state.redUp ? 'red' : 'green', [['green', updn('#1fae5f', '#f2453d') + esc($t('綠漲紅跌'))], ['red', updn('#f2453d', '#1fae5f') + esc($t('紅漲綠跌'))]]))}
+      ${row('🎬', $t('動畫'), seg('anim', state.anim ? 'on' : 'off', [['off', esc($t('停用'))], ['on', esc($t('啟用'))]]))}
     </div>
     <h4 class="set-h">🌐 ${$t('語言')}</h4>
     <div class="gtabs langs">${langBtn('auto', $t('自動'))}${I18n.LANGS.map((l) => langBtn(l.code, l.name)).join('')}</div>

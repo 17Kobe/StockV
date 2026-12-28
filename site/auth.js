@@ -175,8 +175,10 @@
      * 在 el 裡畫出 Google 登入按鈕。opts：{ theme: 'dark' | 'light', width, onStart(), onDone(user), onError(err) }
      * 回傳 Promise（GIS 載入失敗會 reject）
      */
+    var renderSeq = 0;
     function renderButton(el, opts) {
         opts = opts || {};
+        var seq = ++renderSeq;
         return loadGis().then(function () {
             onCredential = function (resp) {
                 if (opts.onStart) opts.onStart();
@@ -201,9 +203,13 @@
                 });
                 inited = true;
             }
-            if (!el.isConnected) return;
+            if (!el.isConnected || seq !== renderSeq) return; // 已經有更新的一次重畫，這次不畫
+            // GIS 是非同步把按鈕塞進容器的：同一個容器連續畫兩次會出現兩顆。每次都換一個新的子容器，
+            // 舊的子容器被移除後，GIS 晚到的內容塞進去也不會顯示
             el.innerHTML = '';
-            google.accounts.id.renderButton(el, {
+            var box = document.createElement('div');
+            el.appendChild(box);
+            google.accounts.id.renderButton(box, {
                 theme: opts.theme === 'light' ? 'outline' : 'filled_black',
                 size: 'large',
                 shape: 'pill',
