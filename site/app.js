@@ -10112,6 +10112,71 @@
         window.dispatchEvent(new Event('stockv:prefs'));
     }
     applyTheme();
+    /* ---------- 身份切換（site/profiles.js）：設定面板最上方，每個身份各自一套自選股 / 交易 / 資產負債 / 預算 ---------- */
+    let profUi = {}; // 目前的行內編輯：{ mode: 'add' | 'rename' | 'del', id }
+    function profileHtml() {
+        const P = window.Profiles;
+        if (!P) return '';
+        const input = (v, ok) =>
+            `<div class="prof-edit"><input class="prof-in" maxlength="20" value="${esc(v)}" placeholder="${$t('請輸入身份名稱')}" aria-label="${$t('身份名稱')}"><button class="gbtn" data-act="${ok}">${$t('確定')}</button><button class="gbtn" data-act="prof-cancel">${$t('取消')}</button></div>`;
+        const rows = P.list().map((p) => {
+            const on = p.id === P.current;
+            const name = esc(P.label(p));
+            if (profUi.id === p.id && profUi.mode === 'rename') return input(P.label(p), 'prof-rename-ok');
+            if (profUi.id === p.id && profUi.mode === 'del')
+                return `<div class="prof-confirm"><p>${$t('確定刪除「{name}」？這個身份的自選股、交易記錄、資產負債與預算都會一起刪除，無法復原。', { name })}</p><div class="prof-edit"><button class="gbtn warn" data-act="prof-del-ok">${$t('刪除')}</button><button class="gbtn" data-act="prof-cancel">${$t('取消')}</button></div></div>`;
+            return `<div class="prof-row"><button class="prof gbtn${on ? ' on' : ''}" data-act="prof-switch" data-id="${esc(p.id)}" aria-pressed="${on}"><span class="pi">${esc(p.icon || '👤')}</span><b>${name}</b>${on ? `<span class="badge">${$t('使用中')}</span>` : ''}</button><button class="gbtn prof-ic" data-act="prof-rename" data-id="${esc(p.id)}" title="${$t('改名')}" aria-label="${$t('改名')}">✏️</button>${on ? '' : `<button class="gbtn prof-ic" data-act="prof-del" data-id="${esc(p.id)}" title="${$t('刪除')}" aria-label="${$t('刪除')}">✕</button>`}</div>`;
+        });
+        const add = profUi.mode === 'add' ? input('', 'prof-add-ok') : `<button class="big-btn gbtn" data-act="prof-add">＋ ${$t('新增身份')}</button>`;
+        return `<h3 style="margin-top:14px">👥 ${$t('身份切換')}</h3><div class="profs">${rows.join('')}</div>${add}
+    <p class="small">${$t('每個身份各自保存自選股、交易記錄、資產負債與預算。切換時會先把還沒寫入的資料存好，再重新載入頁面。')}</p>`;
+    }
+    function onProfileAct(a) {
+        const P = window.Profiles;
+        const act = a.dataset.act;
+        const val = () => $('#sheet .prof-in')?.value || '';
+        try {
+            if (act === 'prof-switch') {
+                if (a.dataset.id !== P.current) switchProfile(a.dataset.id);
+                return;
+            }
+            if (act === 'prof-add') profUi = { mode: 'add' };
+            else if (act === 'prof-rename') profUi = { mode: 'rename', id: a.dataset.id };
+            else if (act === 'prof-del') profUi = { mode: 'del', id: a.dataset.id };
+            else if (act === 'prof-cancel') profUi = {};
+            else if (act === 'prof-add-ok' || act === 'prof-rename-ok') {
+                if (!val().trim()) return toast($t('請輸入身份名稱'));
+                const p = act === 'prof-add-ok' ? P.create(val()) : P.rename(profUi.id, val());
+                profUi = {};
+                if (act === 'prof-add-ok') toast($t('已新增身份「{name}」，點一下就能切換過去', { name: P.label(p) }));
+            } else if (act === 'prof-del-ok') {
+                const p = P.get(profUi.id);
+                profUi = {};
+                if (p)
+                    P.remove(p.id).then(
+                        () => toast($t('已刪除身份「{name}」', { name: P.label(p) })),
+                        (e) => toast($t('刪除身份失敗：{msg}', { msg: e?.message ?? e })),
+                    );
+            }
+        } catch (e) {
+            toast($t('操作失敗：{msg}', { msg: e?.message ?? e }));
+        }
+        openSettings();
+    }
+    // 全螢幕遮罩擋住所有操作：寫入在切換途中會被鎖住，這時再改資料就存不進去了
+    function switchProfile(id) {
+        const P = window.Profiles;
+        if (P.isSwitching()) return;
+        const ov = document.createElement('div');
+        ov.id = 'profSwitching';
+        ov.setAttribute('role', 'status');
+        ov.innerHTML = `<div class="spin">${esc(P.get(id)?.icon || '👤')}</div><div>${esc($t('正在切換至「{name}」…', { name: P.label(P.get(id)) }))}</div>`;
+        document.body.appendChild(ov);
+        P.switchTo(id).catch((e) => {
+            ov.remove();
+            toast($t('切換身份失敗：{msg}', { msg: e?.message ?? e }));
+        });
+    }
     function openSettings() {
         const pref = I18n.pref();
         const cur = I18n.LANGS.find((l) => l.code === I18n.lang);
@@ -10123,6 +10188,7 @@
             `<button class="gtab gbtn${pref === v ? ' on' : ''}" data-act="lang" data-lang="${v}" aria-pressed="${pref === v}"><b>${esc(label)}</b></button>`;
         showSheet(`
     <h3>⚙️ ${$t('設定')}</h3>
+    ${profileHtml()}
     <button class="big-btn gbtn" data-act="color">${state.redUp ? '🔴 ' + $t('紅漲綠跌（點我切換）') : '🟢 ' + $t('綠漲紅跌（點我切換）')}</button>
     <button class="big-btn gbtn" data-act="anim">${state.anim ? '🎬 ' + $t('動畫：開（點我關閉）') : '⏸️ ' + $t('動畫：關（點我開啟）')}</button>
     <h3 style="margin-top:16px">🌓 ${$t('亮暗模式')}</h3>
@@ -10141,6 +10207,21 @@
     <p class="small">${$t('時間以你所在的時區顯示：{tz}。', { tz })}</p>
     <p class="small">${$t('資料來自 Yahoo Finance，定時更新，通常延遲 15 分鐘以上，僅供娛樂參考，不構成投資建議。開盤狀態按各交易所常規時段推算，遇到假日會在資料停止更新後自動變為休市。')}</p>
     <p class="small">${$t('遊戲風地形由程式即時繪製：高度資料來自 AWS Terrain Tiles（Mapzen / SRTM 等），地貌判斷參考 Esri World Imagery（Esri、Maxar、Earthstar Geographics）。3D 動物與小角色圖示來自 Microsoft Fluent Emoji（MIT 授權），國旗圖來自 flagcdn.com。')}</p>`, 'page');
+        // 身份的新增 / 改名輸入框：Enter 確定、Esc 取消（不要讓 Esc 冒泡到 document 把整個設定關掉）
+        const inp = $('#sheet .prof-in');
+        if (inp) {
+            inp.focus();
+            inp.select();
+            inp.addEventListener('keydown', (e) => {
+                if (e.isComposing) return;
+                if (e.key === 'Enter') inp.parentElement.querySelector('[data-act$="-ok"]').click();
+                else if (e.key === 'Escape') {
+                    e.stopPropagation();
+                    profUi = {};
+                    openSettings();
+                }
+            });
+        }
     }
     function onSheetClick(e) {
         const s = $('#sheet');
@@ -10151,6 +10232,7 @@
         }
         const a = e.target.closest('[data-act]');
         if (!a) return;
+        if (a.dataset.act.startsWith('prof-')) return onProfileAct(a);
         if (a.dataset.act === 'lang') {
             // 換語言：存起來再重新載入（旗幟、卡片的文字都是載入時建好的）。網址上的 ?lang= 要拿掉，不然會蓋過剛選的語言
             I18n.setPref(a.dataset.lang);
@@ -10291,6 +10373,8 @@
         initDice();
         initGeoScenes();
         $('#loading').classList.add('gone');
+        const switched = window.Profiles?.takeSwitched();
+        if (switched) toast($t('已切換至「{name}」', { name: Profiles.label(switched) }));
         // 載入完成後才顯示手機版設定按鈕（避免在載入動畫下方露出）
         $('#btnSet').style.display = 'flex';
         startWalk();
@@ -10310,7 +10394,12 @@
         };
         new MutationObserver(syncRailOn).observe($('#sheet'), { attributes: true, attributeFilter: ['hidden', 'class'] });
         desktopMQ.addEventListener('change', syncRailOn);
-        $('#btnSet').addEventListener('click', () => navTransition('settings', openSettings));
+        $('#btnSet').addEventListener('click', () =>
+            navTransition('settings', () => {
+                profUi = {}; // 上次沒按確定 / 取消就關掉的行內編輯不要留著
+                openSettings();
+            }),
+        );
         // 全球市場（電腦版）熱鍵：直接點篩選列上有 data-hk 的按鈕，行為與滑鼠點擊相同。用 e.code，不受輸入法 / 大小寫影響
         document.addEventListener('keydown', (e) => {
             if (state.layer !== 'stocks' || !desktopMQ.matches || e.defaultPrevented || e.isComposing || e.repeat) return;

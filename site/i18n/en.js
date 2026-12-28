@@ -1577,5 +1577,21 @@ I18n.add('en', {
   "小卡片": "Small cards",
   "近 {n} 週": "{n} weeks",
   "近 {n} 週區間": "{n}-week range",
-  "週線": "Weekly"
+  "週線": "Weekly",
+  "身份切換": "Profiles",
+  "身份名稱": "Profile name",
+  "請輸入身份名稱": "Enter a profile name",
+  "我的投資": "My Portfolio",
+  "使用中": "Active",
+  "改名": "Rename",
+  "新增身份": "Add profile",
+  "確定刪除「{name}」？這個身份的自選股、交易記錄、資產負債與預算都會一起刪除，無法復原。": "Delete \"{name}\"? Its watchlist, trade records, assets & liabilities and budget will all be deleted. This cannot be undone.",
+  "每個身份各自保存自選股、交易記錄、資產負債與預算。切換時會先把還沒寫入的資料存好，再重新載入頁面。": "Each profile keeps its own watchlist, trade records, assets & liabilities and budget. Switching saves any pending changes first, then reloads the page.",
+  "已新增身份「{name}」，點一下就能切換過去": "Added profile \"{name}\". Tap it to switch.",
+  "已刪除身份「{name}」": "Deleted profile \"{name}\"",
+  "刪除身份失敗：{msg}": "Could not delete profile: {msg}",
+  "操作失敗：{msg}": "Something went wrong: {msg}",
+  "正在切換至「{name}」…": "Switching to \"{name}\"…",
+  "切換身份失敗：{msg}": "Could not switch profile: {msg}",
+  "已切換至「{name}」": "Switched to \"{name}\""
 });

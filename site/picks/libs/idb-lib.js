@@ -2,14 +2,22 @@
 // 與 iKDx 的 ikdx-db 分開，避免兩個網站同網域時互相升級版本
 // - stock-info：自選股清單（id、名稱、類型、排序、策略設定、交易記錄、備註、最後報價與計算結果）
 // - stock-data：股價歷史與週線指標（calc-weekly-policy-worker 讀寫 daily / weekly / weeklyKdj / weeklyRsi…）
-// - meta：其它快取（全部股票清單、資料索引）
-const DB_NAME = 'stockv-picks';
+// - meta：其它快取（全部股票清單、資料索引）與資產負債 / 預算
+// 每個身份一個資料庫（見 site/profiles.js）：主執行緒用 Profiles.dbName()，Worker 沒有 localStorage，
+// 由 store.js 建立 Worker 時把資料庫名稱放在 Worker 的 name（self.name）帶進來
+const inWorker = typeof window === 'undefined';
+export const DB_NAME = inWorker ? self.name || 'stockv-picks' : window.Profiles?.dbName() || 'stockv-picks';
 const DB_VERSION = 1;
 
 let dbPromise = null;
+const pending = new Set(); // 還沒完成的寫入（切換身份前要等它們寫完）
+let locked = false;
 
 export function openDb() {
     if (dbPromise) return dbPromise;
+    // 這個身份在其它分頁被刪掉了：不要再開（開了會建出一個同名的空資料庫）
+    if (!inWorker && window.Profiles && !Profiles.exists(Profiles.current))
+        return Promise.reject(new Error('這個身份已在其它分頁被刪除，請重新整理頁面'));
     dbPromise = new Promise((resolve, reject) => {
         const req = indexedDB.open(DB_NAME, DB_VERSION);
         req.onupgradeneeded = () => {
@@ -37,7 +45,8 @@ export function openDb() {
 }
 
 function run(storeName, mode, fn) {
-    return openDb().then(
+    if (mode === 'readwrite' && locked) return Promise.reject(new Error('正在切換身份，已停止寫入'));
+    const p = openDb().then(
         (db) =>
             new Promise((resolve, reject) => {
                 const tx = db.transaction(storeName, mode);
@@ -50,7 +59,31 @@ function run(storeName, mode, fn) {
                 tx.onabort = () => reject(tx.error);
             }),
     );
+    if (mode === 'readwrite') {
+        pending.add(p);
+        const done = () => pending.delete(p);
+        p.then(done, done);
+    }
+    return p;
 }
+
+/**
+ * 切換身份前呼叫：停止接受新的寫入，等已經送出的寫入全部完成。
+ * 有寫入失敗就解除鎖定並丟出錯誤（取消切換，使用者還能留在原身份重試）
+ */
+export async function quiesce() {
+    locked = true;
+    const failed = [];
+    while (pending.size) {
+        const batch = [...pending];
+        (await Promise.allSettled(batch)).forEach((r) => r.status === 'rejected' && failed.push(r.reason));
+    }
+    if (failed.length) {
+        locked = false;
+        throw new Error(`有 ${failed.length} 筆資料沒有寫入成功（${failed[0]?.message ?? failed[0]}），已取消切換`);
+    }
+}
+if (!inWorker) window.Profiles?.beforeSwitch(quiesce, 1);
 
 export function getFromDb(storeName, id) {
     return run(storeName, 'readonly', (s) => s.get(id));

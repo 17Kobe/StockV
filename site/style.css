@@ -734,6 +734,27 @@ html.embed #rail,html.embed #hud{display:none}
 /* 設定面板的語言選單：3 欄 */
 .gtabs.langs{grid-template-columns:repeat(3,minmax(0,1fr))}
 .gtabs.langs .gtab{padding:8px 2px}
+/* 設定面板的身份切換（app.js profileHtml） */
+.profs{display:flex;flex-direction:column;gap:7px;margin:10px 0 0}
+.prof-row,.prof-edit{display:flex;gap:6px;align-items:stretch}
+.prof{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:10px;text-align:left}
+.prof .pi{flex:none;font-size:22px;line-height:1;font-family:var(--emoji)}
+.prof b{flex:1;min-width:0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prof .badge{flex:none;font-size:11px;font-weight:700;padding:1px 8px;border-radius:99px;background:var(--gold);color:var(--ink);text-shadow:none}
+.prof.on{border-color:var(--gold-l);background:linear-gradient(180deg,#43669b 0%,#27436f 100%);box-shadow:0 0 0 1px var(--outline),inset 0 0 0 1px rgba(255,240,190,.35),0 0 9px rgba(255,210,100,.45)}
+.prof.on b{color:var(--gold-l)}
+.prof-ic{flex:none;width:40px;padding:0;border-radius:10px;font-size:14px;font-family:var(--emoji)}
+.prof-edit .gbtn{flex:none;padding:0 14px;border-radius:10px;font-weight:700}
+.prof-edit .gbtn.warn{background:linear-gradient(180deg,#c0473f 0%,#8e2a24 100%);color:#fff}
+.prof-in{flex:1;min-width:0;padding:8px 12px;border-radius:10px;border:1px solid var(--rim);background:rgba(0,0,0,.28);color:var(--cream);font:inherit;font-size:14px}
+.prof-in:focus{outline:2px solid var(--gold-l);outline-offset:1px}
+.prof-confirm{padding:8px 10px;border-radius:10px;border:1px solid #c0473f;background:rgba(192,71,63,.12)}
+.prof-confirm p{margin:0 0 8px;font-size:13px;line-height:1.6}
+.prof-confirm .prof-edit{justify-content:flex-end}
+.prof-confirm .prof-edit .gbtn{padding:6px 14px}
+/* 切換身份中：蓋住整個畫面（含導覽列與設定），寫入鎖住後不能再操作 */
+#profSwitching{position:fixed;inset:0;z-index:200000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(5,10,20,.8);color:var(--gold-l);font-weight:700;font-size:16px}
+#profSwitching .spin{font-size:52px;line-height:1;font-family:var(--emoji);animation:bob 1s ease-in-out infinite}
 /* 分隔標題的字距是為中日文設計的（4px）；英文、韓文字母本身就比較寬，字距縮小 */
 html[lang="en"] .bubble .rn.sec{letter-spacing:.6px}
 html[lang="ko"] .bubble .rn.sec{letter-spacing:1.6px}
@@ -802,6 +823,14 @@ html[lang="ko"] .bubble .rn.sec{letter-spacing:1.6px}
 /* 提示訊息 */
 :where(html[data-theme="light"]) #toast{box-shadow:0 0 0 1px var(--outline),0 6px 16px rgba(31,45,69,.35)}
 :where(html[data-theme="light"]) .logo b{background:linear-gradient(180deg,#c89a2c 0%,#8a6410 100%);-webkit-background-clip:text;background-clip:text;filter:none}
+/* 設定面板的身份切換 */
+:where(html[data-theme="light"]) .prof.on{
+  background:linear-gradient(180deg,#fff0bf 0%,#f0c75e 50%,#c89533 100%);border-color:var(--rim);color:var(--ink);
+  box-shadow:0 0 0 1px var(--outline),inset 0 0 0 1px rgba(255,250,225,.6),0 0 8px rgba(255,210,100,.4);
+}
+:where(html[data-theme="light"]) .prof.on b{color:var(--ink)}
+:where(html[data-theme="light"]) .prof .badge{background:var(--ink);color:#fff0bf}
+:where(html[data-theme="light"]) .prof-in{background:#fff}
 
 /* ---------- 亮色模式：地圖上的國家旗幟 / 主題卡片（.bubble）----------
    底板漸層的色票在 app.js 的 <defs>（#bannerBg 營業中、#bannerOff 休市），用 CSS 的 stop-color 直接蓋掉；

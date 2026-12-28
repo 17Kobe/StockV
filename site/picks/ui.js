@@ -1671,4 +1671,12 @@ window.addEventListener('stockv:layer', (e) => onLayer(e.detail?.layer));
 window.addEventListener('stockv:prefs', () => ui.active && render());
 window.addEventListener('storage', (e) => e.key === 'redUp' && ui.active && render());
 if (document.documentElement.dataset.layer) onLayer(document.documentElement.dataset.layer);
+// 切換身份（site/profiles.js）前先關掉所有對話框 / 分頁：嵌在詳情頁的策略編輯等會在關閉時把還沒存的修改送出，
+// 之後各 store 才把延遲存檔寫完、idb-lib 等全部寫入完成，最後重新載入
+window.Profiles?.beforeSwitch(() => {
+    AU.closeKeypad();
+    closeAllDialogs();
+    closeAllViews();
+    closeDetail();
+}, -1);
 window.StockVPicks = { refresh: () => store.refresh(), store, assets: A };

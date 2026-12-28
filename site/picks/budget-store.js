@@ -3,7 +3,7 @@
 //    category：fixedIncome 週期性收入 / oneTimeIncome 一次性收入 / fixedExpense 週期性支出 / oneTimeExpense 一次性支出
 //  - 月薪列（id = SALARY_ID）：永遠存在的週期性收入，不能刪除 / 改名 / 換類型 / 設倍數，只能改金額與每月幾日發。
 //    收入項目設了倍數（multiplier）時，金額 = 月薪列的金額 × 倍數，月薪列一改就跟著重算
-// 存在 stockv-picks 的 meta store（key：budget；budgetSalary 是舊版獨立的月薪基準，init 時一次性併入月薪列），不用升級 IndexedDB 版本。
+// 存在目前身份資料庫（預設 stockv-picks，見 site/profiles.js）的 meta store（key：budget；budgetSalary 是舊版獨立的月薪基準，init 時一次性併入月薪列），不用升級 IndexedDB 版本。
 import { getFromDb, putToDb } from './libs/idb-lib.js';
 import { t } from './util.js';
 
@@ -150,6 +150,16 @@ export function flush() {
 }
 addEventListener('pagehide', () => saveT && flush());
 document.addEventListener('visibilitychange', () => document.hidden && saveT && flush());
+// 切換身份前：等延遲存檔寫完，失敗就丟出錯誤取消切換（並重新排回延遲存檔）
+window.Profiles?.beforeSwitch(() => {
+    if (!saveT) return;
+    clearTimeout(saveT);
+    saveT = 0;
+    return putToDb('meta', { key: KEY.list, list: clone(items) }).catch((e) => {
+        saveT = setTimeout(flush, 300);
+        throw e;
+    });
+});
 
 /* ---------- 修改 ---------- */
 /** 新增項目：預設為一次性、日期今天（同 iKDx addBudgetItem） */

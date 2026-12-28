@@ -3,7 +3,7 @@
 // 交易損益、基本面指標分別交給 calc-trade-worker、calc-stats-worker 計算
 import { workerPoolManager } from './workers/worker-pool.js';
 import { calcPeriodReturns } from './period-returns.js';
-import { getAllFromDb, getFromDb, putToDb, deleteFromDb, clearDb, replaceAllInDb } from './libs/idb-lib.js';
+import { getAllFromDb, getFromDb, putToDb, deleteFromDb, clearDb, replaceAllInDb, DB_NAME } from './libs/idb-lib.js';
 import {
     fetchNewDaily,
     fetchRealtime,
@@ -20,7 +20,8 @@ import {
 } from './data.js';
 
 const hc = navigator.hardwareConcurrency || 4;
-const mk = (file) => () => new Worker(new URL(`./workers/${file}`, import.meta.url), { type: 'module' });
+// Worker 的 name 帶目前身份的資料庫名稱（Worker 裡沒有 localStorage，idb-lib.js 從 self.name 讀）
+const mk = (file) => () => new Worker(new URL(`./workers/${file}`, import.meta.url), { type: 'module', name: DB_NAME });
 const policyPool = workerPoolManager.getPool('policy', mk('calc-weekly-policy-worker.js'), Math.max(2, Math.min(4, hc - 1)));
 const tradePool = workerPoolManager.getPool('trade', mk('calc-trade-worker.js'), 2);
 const statsPool = workerPoolManager.getPool('stats', mk('calc-stats-worker.js'), 2);

@@ -2,7 +2,7 @@
 //  - 手動資產與負債清單：{ id, name, type, amount, isDebt, order, description }
 //  - assetHistory：每天一筆手動資產 / 負債合計快照 [{ date, manualAssetTotal, liabilityTotal }]（走勢圖、歷年結算用）
 //  - assetItemHistory：單一項目的金額變動記錄 { [id]: [{ id, timestamp, type, oldAmount, newAmount, delta, description }] }
-// 都存在 stockv-picks 的 meta store（key：assets / assetHistory / assetItemHistory），不用升級 IndexedDB 版本。
+// 都存在目前身份資料庫（預設 stockv-picks，見 site/profiles.js）的 meta store（key：assets / assetHistory / assetItemHistory），不用升級 IndexedDB 版本。
 // 持股市值不存在這裡：由 profit-data.js 的目前持股即時算出，畫面上當成「自動資產」顯示。
 import { getFromDb, putToDb } from './libs/idb-lib.js';
 import { t } from './util.js';
@@ -132,14 +132,17 @@ function save() {
     emit();
 }
 let snapT = 0;
-function recordSnapshot() {
+function writeSnapshot() {
     const date = todayYmd();
     const entry = { date, manualAssetTotal: sum(assets()), liabilityTotal: sum(debts()) };
     const i = history.findIndex((h) => h.date === date);
     if (i >= 0) history[i] = entry;
     else history.push(entry);
     history.sort((a, b) => a.date.localeCompare(b.date));
-    putToDb('meta', { key: KEY.history, list: history }).catch((e) => console.error('[assets] 快照存檔失敗', e));
+    return putToDb('meta', { key: KEY.history, list: history });
+}
+function recordSnapshot() {
+    writeSnapshot().catch((e) => console.error('[assets] 快照存檔失敗', e));
 }
 export function flush() {
     clearTimeout(saveT);
@@ -159,6 +162,30 @@ function flushAll() {
 }
 addEventListener('pagehide', flushAll);
 document.addEventListener('visibilitychange', () => document.hidden && flushAll());
+// 切換身份前：同 flushAll，但要等寫完、失敗要丟出錯誤取消切換（並重新排回延遲存檔，留在原身份時還會再存一次）
+window.Profiles?.beforeSwitch(() => {
+    const jobs = [];
+    const retry = (fn) => (e) => {
+        fn();
+        throw e;
+    };
+    if (saveT) {
+        clearTimeout(saveT);
+        saveT = 0;
+        jobs.push(putToDb('meta', { key: KEY.list, list: clone(items) }).catch(retry(() => (saveT = setTimeout(flush, 300)))));
+    }
+    if (snapT) {
+        clearTimeout(snapT);
+        snapT = 0;
+        jobs.push(writeSnapshot().catch(retry(() => (snapT = setTimeout(recordSnapshot, 1500)))));
+    }
+    if (ihT) {
+        clearTimeout(ihT);
+        ihT = 0;
+        jobs.push(putToDb('meta', { key: KEY.items, map: itemHistory }).catch(retry(saveItemHistory)));
+    }
+    return Promise.all(jobs);
+});
 
 function snapshot() {
     undoStack.push(clone(items));
