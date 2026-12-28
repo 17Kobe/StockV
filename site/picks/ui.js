@@ -20,7 +20,7 @@ import * as PC from './profit-charts.js';
 import * as PD from './profit-dialogs.js';
 import { recommendDialog } from './watch-dialog.js';
 import { signalReviewDialog } from './signal-review.js';
-import { useCss } from './views/shell.js';
+import { useCss, preloadViewCss } from './views/shell.js';
 import * as A from './asset-store.js';
 import * as AU from './asset-ui.js';
 import * as BU from './budget-ui.js';
@@ -58,6 +58,8 @@ import {
 } from './util.js';
 
 useCss('../profit.css?v=20261222b');
+// 頁面閒置時先把各對話框 / 分頁的樣式表抓好，第一次點開就不用等
+(window.requestIdleCallback || ((f) => setTimeout(f, 2000)))(preloadViewCss);
 
 const desktop = matchMedia('(min-width:900px)');
 const CHARTS = ['kd', 'rsi', 'k'];

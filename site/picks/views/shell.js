@@ -5,6 +5,7 @@
 // 內容區是 CSS container（container-name: ikx），各畫面用 @container ikx (min-width: …) 隨寬度改排版，
 // 不管在手機、電腦視窗或詳情頁分頁都用同一份程式。
 import { isDark, esc, t } from '../util.js';
+import { trackStylesheet, hideUntilCssReady } from '../css-ready.js';
 
 const desktop = matchMedia('(min-width:900px)');
 const cssLoaded = new Set();
@@ -16,10 +17,16 @@ export function useCss(file) {
     const l = document.createElement('link');
     l.rel = 'stylesheet';
     l.href = href;
+    trackStylesheet(l); // 對話框會等到所有動態樣式表載入完才顯示，避免先看到沒有風格的純文字
     document.head.appendChild(l);
 }
 useCss('./ikdx-base.css');
 useCss('./shell.css');
+
+/** 預先載入所有移植畫面的樣式表（第一次點開才下載會讓對話框晚幾百毫秒才顯示）；在頁面閒置時呼叫 */
+export function preloadViewCss() {
+    ['trade', 'policy', 'policy-result', 'holding', 'eps', 'pe', 'roe', 'dividend'].forEach((n) => useCss(`./${n}.css`));
+}
 
 const SIZES = { sm: 480, md: 640, lg: 860, xl: 1120 };
 const stack = [];
@@ -46,6 +53,7 @@ export function openView(o) {
         <div class="ikx-body"></div>
         ${variant === 'sheet' ? `<button class="ikx-cancel" type="button">${esc(t('關閉'))}</button><span class="dialog-close ikx-xfloat" role="button" tabindex="0" aria-label="${esc(t('關閉'))}">✕</span>` : ''}
       </div>`;
+    hideUntilCssReady(wrap);
     document.body.appendChild(wrap);
     const body = wrap.querySelector('.ikx-body');
     let cleanup = null;
@@ -88,6 +96,7 @@ export function embedView(container, o) {
     const root = document.createElement('div');
     root.className = `ikx ikx-embed${isDark() ? ' dark' : ''}`;
     root.innerHTML = '<div class="ikx-body"></div>';
+    hideUntilCssReady(root);
     container.appendChild(root);
     const body = root.querySelector('.ikx-body');
     let cleanup = null;

@@ -2,6 +2,7 @@
 import { getStockLogoSvg } from './libs/stock-logos.js';
 import { stockNameLineBreaks } from './libs/stock-name-line-breaks.js';
 import { isUS, isSettlementTime } from './data.js';
+import { hideUntilCssReady } from './css-ready.js';
 
 export const t = (s, p) => (window.I18n ? I18n.t(s, p) : s);
 // 股票 / ETF / 基金名稱 → 目前語言（字典見 i18n/names-*.js；繁體中文原樣、簡體逐字轉換）
@@ -200,6 +201,7 @@ export function openDialog({ title = '', html = '', foot = '', cls = '', onClose
     // 對話框掛在 body，配色變數要從 #picks 複製過來
     wrap.style.cssText = themeStyle();
     wrap.innerHTML = `<div class="bk"></div><div class="bx" role="dialog" aria-modal="true"><div class="pk-hd"><h3>${title}</h3></div><button class="xx" aria-label="${t('關閉')}">✕</button><div class="ct">${html}</div>${foot ? `<div class="ft">${foot}</div>` : ''}</div>`;
+    hideUntilCssReady(wrap);
     document.body.appendChild(wrap);
     const d = {
         el: wrap,

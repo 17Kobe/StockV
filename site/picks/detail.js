@@ -7,6 +7,7 @@ import * as D from './dialogs.js';
 import * as A from './analysis.js';
 import { fetchOutlook } from './data.js';
 import { openPick } from './views/open.js';
+import { hideUntilCssReady } from './css-ready.js';
 import {
     t,
     esc,
@@ -70,6 +71,7 @@ export async function openDetail(s, tab) {
     wrap.dataset.theme = isDark() ? 'dark' : 'light';
     wrap.style.cssText = themeStyle();
     wrap.innerHTML = `<div class="pd-bk"></div><div class="pd-win" role="dialog" aria-modal="true"><div class="pd-loading">${t('載入中…')}</div></div>`;
+    hideUntilCssReady(wrap);
     document.body.appendChild(wrap);
     const st = {
         s,
