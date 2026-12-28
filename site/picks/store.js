@@ -93,6 +93,9 @@ async function seedDefaults() {
 export async function add(stock) {
     const ex = stocks.get(stock.id);
     if (ex && !ex.hidden) return { ok: false, msg: '已在自選清單中' };
+    // 免費版 / 訪客最多 Auth.FREE_STOCK_LIMIT 檔（只算清單上看得到的，隱藏的系統股票 USD / TAIEX… 不算），Pro 不限
+    const limit = window.Auth ? Auth.stockLimit() : Infinity;
+    if (list().length >= limit) return { ok: false, limitReached: true, msg: '免費版最多 {n} 檔自選股，升級 Pro 可無限新增', n: limit };
     const order = Math.max(0, ...[...stocks.values()].map((s) => s.order || 0)) + 1000;
     const item = ex
         ? { ...ex, hidden: false, order }

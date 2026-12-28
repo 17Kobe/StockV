@@ -10128,7 +10128,7 @@
             return `<div class="prof-row"><button class="prof gbtn${on ? ' on' : ''}" data-act="prof-switch" data-id="${esc(p.id)}" aria-pressed="${on}"><span class="pi">${esc(p.icon || '👤')}</span><b>${name}</b>${on ? `<span class="badge">${$t('使用中')}</span>` : ''}</button><button class="gbtn prof-ic" data-act="prof-rename" data-id="${esc(p.id)}" title="${$t('改名')}" aria-label="${$t('改名')}">✏️</button>${on ? '' : `<button class="gbtn prof-ic" data-act="prof-del" data-id="${esc(p.id)}" title="${$t('刪除')}" aria-label="${$t('刪除')}">✕</button>`}</div>`;
         });
         const add = profUi.mode === 'add' ? input('', 'prof-add-ok') : `<button class="big-btn gbtn" data-act="prof-add">＋ ${$t('新增身份')}</button>`;
-        return `<h3 style="margin-top:14px">👥 ${$t('身份切換')}</h3><div class="profs">${rows.join('')}</div>${add}
+        return `<h4 class="set-h">👥 ${$t('身份切換')}</h4><div class="profs">${rows.join('')}</div>${add}
     <p class="small">${$t('每個身份各自保存自選股、交易記錄、資產負債與預算。切換時會先把還沒寫入的資料存好，再重新載入頁面。')}</p>`;
     }
     function onProfileAct(a) {
@@ -10177,6 +10177,82 @@
             toast($t('切換身份失敗：{msg}', { msg: e?.message ?? e }));
         });
     }
+    /* ---------- 帳號與會員（site/auth.js）：設定面板最上方的會員卡 ---------- */
+    let acctUi = {}; // { plans: 展開方案比較, switching: 正在切換帳號（顯示 Google 按鈕）, busy: 登入中 }
+    const PLAN_ROWS = [
+        ['自選股數量', '{n} 檔', '無限'],
+        ['身份切換、交易記錄、資產負債', '✓', '✓'],
+        ['雲端同步（即將推出）', '—', '✓'],
+        ['最佳策略計算（即將推出）', '—', '✓'],
+    ];
+    function plansHtml() {
+        const n = window.Auth?.FREE_STOCK_LIMIT ?? 3;
+        return `<div class="plans"><div class="pl-r pl-h"><span></span><span>${$t('免費版')}</span><span class="pro">⭐ Pro</span></div>${PLAN_ROWS.map(
+            ([f, a, b]) => `<div class="pl-r"><span>${$t(f)}</span><span>${$t(a, { n })}</span><span class="pro">${$t(b)}</span></div>`,
+        ).join('')}</div><p class="small">${$t('付費方式即將開放，目前 Pro 會員由管理員開通。')}</p>`;
+    }
+    function accountHtml() {
+        const A = window.Auth;
+        if (!A) return '';
+        const u = A.user();
+        const gsi = `<div class="acct-gsi"${acctUi.busy ? ' hidden' : ''}><span class="acct-wait">${$t('載入 Google 登入…')}</span></div>${acctUi.busy ? `<div class="acct-busy">${$t('登入中…')}</div>` : ''}`;
+        const plansBtn = `<button class="gbtn acct-btn${acctUi.plans ? ' on' : ''}" data-act="acct-plans" aria-expanded="${!!acctUi.plans}">${$t('方案比較')}</button>`;
+        const plans = acctUi.plans ? plansHtml() : '';
+        if (!A.isLoggedIn()) {
+            return `<div class="acct"><div class="acct-top"><div class="acct-av">👤</div><div class="acct-info"><b>${$t('登入股市村')}</b><span>${$t('免費版最多 {n} 檔自選股；用 Google 登入後可升級 Pro，無限新增。', { n: A.FREE_STOCK_LIMIT })}</span></div></div>
+      ${gsi}<div class="acct-acts">${plansBtn}</div>${plans}</div>`;
+        }
+        const pro = A.isPro();
+        const name = esc(u.name || u.email || '');
+        const av = u.avatar
+            ? `<img class="acct-av" src="${esc(u.avatar)}" alt="" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'acct-av',textContent:'👤'}))">`
+            : '<div class="acct-av">👤</div>';
+        const exp = pro && u.expiresAt ? `<span class="acct-exp">${$t('到期日：{d}', { d: new Date(u.expiresAt * 1000).toLocaleDateString(I18n.intl) })}</span>` : '';
+        const quota = pro ? $t('自選股無上限') : $t('自選股最多 {n} 檔', { n: A.FREE_STOCK_LIMIT });
+        const admin = A.isAdmin() ? `<a class="gbtn acct-btn" href="admin.html" target="_blank" rel="noopener">🛠️ ${$t('管理後台')}</a>` : '';
+        return `<div class="acct${pro ? ' is-pro' : ''}"><div class="acct-top">${av}<div class="acct-info"><b><span class="acct-nm">${name}</span><span class="tier${pro ? ' pro' : ''}">${pro ? '⭐ ' + $t('Pro 會員') : $t('免費版')}</span></b><span>${esc(u.email || '')}</span><span class="acct-q">${quota}</span>${exp}</div></div>
+      <div class="acct-acts">${plansBtn}<button class="gbtn acct-btn${acctUi.switching ? ' on' : ''}" data-act="acct-switch">${$t('切換帳號')}</button><button class="gbtn acct-btn warn" data-act="acct-logout">${$t('登出')}</button>${admin}</div>
+      ${acctUi.switching ? gsi : ''}${plans}</div>`;
+    }
+    // 會員卡裡的 Google 登入按鈕（GIS 是 iframe，每次重畫設定都要重新畫一次）
+    function mountGsi() {
+        const el = $('#sheet .acct-gsi');
+        if (!el || el.hidden) return;
+        const w = Math.max(200, Math.min(320, Math.round(el.clientWidth || 280)));
+        Auth.renderButton(el, {
+            theme: themePref(),
+            width: w,
+            onStart: () => {
+                acctUi.busy = true;
+                if (settingsOpen()) openSettings();
+            },
+            onDone: (u) => {
+                acctUi = { plans: acctUi.plans };
+                toast($t('已登入：{name}', { name: u.name || u.email }));
+                if (settingsOpen()) openSettings();
+            },
+            onError: (e) => {
+                acctUi.busy = false;
+                toast($t('登入失敗：{msg}', { msg: e?.message ?? e }));
+                if (settingsOpen()) openSettings();
+            },
+        }).catch((e) => {
+            el.innerHTML = `<span class="acct-wait err">${esc($t('無法載入 Google 登入服務，請檢查網路後重新開啟設定。'))}</span>`;
+            console.error('[auth]', e);
+        });
+    }
+    function onAccountAct(a) {
+        const act = a.dataset.act;
+        if (act === 'acct-plans') acctUi.plans = !acctUi.plans;
+        else if (act === 'acct-switch') acctUi.switching = !acctUi.switching;
+        else if (act === 'acct-logout') {
+            Auth.logout();
+            acctUi = {};
+            toast($t('已登出'));
+        }
+        openSettings();
+    }
+    const settingsOpen = () => !$('#sheet').hidden && !!$('#sheet .set-root');
     function openSettings() {
         const pref = I18n.pref();
         const cur = I18n.LANGS.find((l) => l.code === I18n.lang);
@@ -10186,27 +10262,38 @@
         } catch (e) {}
         const langBtn = (v, label) =>
             `<button class="gtab gbtn${pref === v ? ' on' : ''}" data-act="lang" data-lang="${v}" aria-pressed="${pref === v}"><b>${esc(label)}</b></button>`;
-        showSheet(`
+        // 外觀的每一列：左邊標題、右邊二選一的分段按鈕
+        const seg = (act, cur, opts) =>
+            `<div class="gtabs seg">${opts
+                .map(
+                    ([v, l]) =>
+                        `<button class="gtab gbtn${cur === v ? ' on' : ''}" data-act="${act}" data-v="${v}" aria-pressed="${cur === v}"><b>${l}</b></button>`,
+                )
+                .join('')}</div>`;
+        const row = (icon, label, ctl) => `<div class="set-row"><span class="set-lb"><i>${icon}</i>${esc(label)}</span>${ctl}</div>`;
+        const updn = (up, dn) => `<span class="updn"><i style="color:${up}">▲</i><i style="color:${dn}">▼</i></span>`;
+        // 設定開著時點選項會整個重畫：保留捲動位置，不要每點一下就跳回最上面
+        const keepScroll = settingsOpen() ? $('#sheet .box').scrollTop : 0;
+        showSheet(`<div class="set-root">
     <h3>⚙️ ${$t('設定')}</h3>
+    ${accountHtml()}
     ${profileHtml()}
-    <button class="big-btn gbtn" data-act="color">${state.redUp ? '🔴 ' + $t('紅漲綠跌（點我切換）') : '🟢 ' + $t('綠漲紅跌（點我切換）')}</button>
-    <button class="big-btn gbtn" data-act="anim">${state.anim ? '🎬 ' + $t('動畫：開（點我關閉）') : '⏸️ ' + $t('動畫：關（點我開啟）')}</button>
-    <h3 style="margin-top:16px">🌓 ${$t('亮暗模式')}</h3>
-    <div class="gtabs langs" style="grid-template-columns:repeat(2,minmax(0,1fr))">${[
-        ['light', '☀️ ' + $t('亮')],
-        ['dark', '🌙 ' + $t('暗')],
-    ]
-        .map(
-            ([v, l]) =>
-                `<button class="gtab gbtn${themePref() === v ? ' on' : ''}" data-act="theme" data-v="${v}" aria-pressed="${themePref() === v}"><b>${esc(l)}</b></button>`,
-        )
-        .join('')}</div>
-    <h3 style="margin-top:16px">🌐 ${$t('語言')}</h3>
+    <h4 class="set-h">🎨 ${$t('外觀')}</h4>
+    <div class="set-card">
+      ${row('🌓', $t('亮暗模式'), seg('theme', themePref(), [['light', '☀️ ' + esc($t('亮'))], ['dark', '🌙 ' + esc($t('暗'))]]))}
+      ${row('📈', $t('漲跌顏色'), seg('color', state.redUp ? 'red' : 'green', [['red', updn('#f2453d', '#1fae5f') + esc($t('紅漲綠跌'))], ['green', updn('#1fae5f', '#f2453d') + esc($t('綠漲紅跌'))]]))}
+      ${row('🎬', $t('動畫'), seg('anim', state.anim ? 'on' : 'off', [['on', esc($t('啟用'))], ['off', esc($t('停用'))]]))}
+    </div>
+    <h4 class="set-h">🌐 ${$t('語言')}</h4>
     <div class="gtabs langs">${langBtn('auto', $t('自動'))}${I18n.LANGS.map((l) => langBtn(l.code, l.name)).join('')}</div>
     <p class="small">${$t('目前顯示：{name}。「自動」會跟著瀏覽器的語言；如果偵測錯了，直接點選要用的語言，之後會記住你的選擇。', { name: cur.name })}${I18n.source === 'url' ? ' ' + $t('（這次由網址的 lang 參數指定）') : ''}</p>
+    <h4 class="set-h">ℹ️ ${$t('關於')}</h4>
     <p class="small">${$t('時間以你所在的時區顯示：{tz}。', { tz })}</p>
     <p class="small">${$t('資料來自 Yahoo Finance，定時更新，通常延遲 15 分鐘以上，僅供娛樂參考，不構成投資建議。開盤狀態按各交易所常規時段推算，遇到假日會在資料停止更新後自動變為休市。')}</p>
-    <p class="small">${$t('遊戲風地形由程式即時繪製：高度資料來自 AWS Terrain Tiles（Mapzen / SRTM 等），地貌判斷參考 Esri World Imagery（Esri、Maxar、Earthstar Geographics）。3D 動物與小角色圖示來自 Microsoft Fluent Emoji（MIT 授權），國旗圖來自 flagcdn.com。')}</p>`, 'page');
+    <p class="small">${$t('遊戲風地形由程式即時繪製：高度資料來自 AWS Terrain Tiles（Mapzen / SRTM 等），地貌判斷參考 Esri World Imagery（Esri、Maxar、Earthstar Geographics）。3D 動物與小角色圖示來自 Microsoft Fluent Emoji（MIT 授權），國旗圖來自 flagcdn.com。')}</p>
+    </div>`, 'page');
+        if (keepScroll) $('#sheet .box').scrollTop = keepScroll;
+        mountGsi();
         // 身份的新增 / 改名輸入框：Enter 確定、Esc 取消（不要讓 Esc 冒泡到 document 把整個設定關掉）
         const inp = $('#sheet .prof-in');
         if (inp) {
@@ -10233,6 +10320,7 @@
         const a = e.target.closest('[data-act]');
         if (!a) return;
         if (a.dataset.act.startsWith('prof-')) return onProfileAct(a);
+        if (a.dataset.act.startsWith('acct-')) return onAccountAct(a);
         if (a.dataset.act === 'lang') {
             // 換語言：存起來再重新載入（旗幟、卡片的文字都是載入時建好的）。網址上的 ?lang= 要拿掉，不然會蓋過剛選的語言
             I18n.setPref(a.dataset.lang);
@@ -10244,7 +10332,7 @@
             return;
         }
         if (a.dataset.act === 'color') {
-            state.redUp = !state.redUp;
+            state.redUp = a.dataset.v === 'red';
             store.set('redUp', state.redUp);
             window.dispatchEvent(new Event('stockv:prefs')); // 個股圖層（site/picks）跟著換漲跌顏色
             refreshView();
@@ -10255,7 +10343,7 @@
             refreshView(); // 旗幟 / 卡片上的漲跌色跟著主題換
         }
         if (a.dataset.act === 'anim') {
-            state.anim = !state.anim;
+            state.anim = a.dataset.v === 'on';
             store.set('anim', state.anim);
             document.body.classList.toggle('noanim', !state.anim);
             applyStill();
@@ -10397,9 +10485,16 @@
         $('#btnSet').addEventListener('click', () =>
             navTransition('settings', () => {
                 profUi = {}; // 上次沒按確定 / 取消就關掉的行內編輯不要留著
+                acctUi = {};
                 openSettings();
             }),
         );
+        // 登入 / 登出 / 會員等級變了（含其它分頁）：設定開著就重畫會員卡
+        window.addEventListener('stockv:auth', () => {
+            if (!settingsOpen()) return;
+            if (!Auth.isLoggedIn()) acctUi.switching = false;
+            openSettings();
+        });
         // 全球市場（電腦版）熱鍵：直接點篩選列上有 data-hk 的按鈕，行為與滑鼠點擊相同。用 e.code，不受輸入法 / 大小寫影響
         document.addEventListener('keydown', (e) => {
             if (state.layer !== 'stocks' || !desktopMQ.matches || e.defaultPrevented || e.isComposing || e.repeat) return;

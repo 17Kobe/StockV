@@ -755,6 +755,50 @@ html.embed #rail,html.embed #hud{display:none}
 /* 切換身份中：蓋住整個畫面（含導覽列與設定），寫入鎖住後不能再操作 */
 #profSwitching{position:fixed;inset:0;z-index:200000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(5,10,20,.8);color:var(--gold-l);font-weight:700;font-size:16px}
 #profSwitching .spin{font-size:52px;line-height:1;font-family:var(--emoji);animation:bob 1s ease-in-out infinite}
+/* ---------- 設定面板（app.js openSettings）：每段一個小標題（右邊拉一條漸隱金線），外觀選項是「標題 + 分段按鈕」的列 ---------- */
+.set-root .set-h{display:flex;align-items:center;gap:8px;margin:22px 0 10px;font-size:15px;font-weight:700;color:var(--gold-l);letter-spacing:.3px}
+.set-root .set-h::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(227,189,92,.65),rgba(227,189,92,0))}
+.set-card{border:1px solid rgba(212,172,87,.45);border-radius:12px;background:rgba(6,11,21,.28);box-shadow:inset 0 0 0 1px rgba(255,230,170,.06);padding:2px 12px}
+.set-row{display:flex;align-items:center;gap:10px;padding:10px 0}
+.set-row+.set-row{border-top:1px solid rgba(212,172,87,.22)}
+.set-lb{flex:1;min-width:0;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700}
+.set-lb i{flex:none;width:22px;text-align:center;font-style:normal;font-size:17px;font-family:var(--emoji)}
+.gtabs.seg{flex:none;width:min(230px,62%);margin:0;grid-template-columns:repeat(2,minmax(0,1fr))}
+.gtabs.seg .gtab{flex-direction:row;justify-content:center;padding:7px 4px}
+.gtabs.seg .gtab b{display:inline-flex;align-items:center;gap:5px;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.updn{flex:none;display:inline-flex;flex-direction:column;font-size:7px;line-height:.95;text-shadow:none}
+.updn i{font-style:normal}
+/* 會員卡：未登入顯示 Google 登入按鈕；登入後顯示頭像、名稱、等級徽章、上限與到期日 */
+.acct{margin:12px 0 0;padding:14px;border-radius:14px;border:1px solid var(--rim);
+  background:radial-gradient(130% 150% at 0% 0%,rgba(255,231,163,.13) 0%,rgba(255,231,163,0) 55%),rgba(6,11,21,.32);
+  box-shadow:0 0 0 1px var(--outline),inset 0 0 0 1px rgba(255,230,170,.1)}
+.acct.is-pro{border-color:var(--gold-l);background:radial-gradient(130% 150% at 0% 0%,rgba(255,210,100,.26) 0%,rgba(255,210,100,0) 60%),rgba(6,11,21,.32);
+  box-shadow:0 0 0 1px var(--outline),inset 0 0 0 1px rgba(255,230,170,.18),0 0 14px rgba(255,210,100,.18)}
+.acct-top{display:flex;align-items:center;gap:12px}
+.acct-av{flex:none;width:52px;height:52px;border-radius:50%;object-fit:cover;display:flex;align-items:center;justify-content:center;font-size:28px;font-family:var(--emoji);
+  background:radial-gradient(circle at 35% 30%,#3b5d90 0%,#16294a 100%);box-shadow:0 0 0 2px var(--rim),0 0 0 3px var(--outline)}
+.acct.is-pro .acct-av{box-shadow:0 0 0 2px var(--gold-l),0 0 0 3px var(--outline),0 0 12px rgba(255,210,100,.55)}
+.acct-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:12.5px;line-height:1.45}
+.acct-info b{display:flex;align-items:center;gap:8px;min-width:0;font-size:16px;color:var(--gold-l)}
+.acct-nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acct-info>span{opacity:.8;overflow:hidden;text-overflow:ellipsis}
+.acct .tier{flex:none;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;border:1px solid rgba(255,244,220,.35);background:rgba(255,255,255,.08);color:var(--cream);text-shadow:none}
+.acct .tier.pro{background:linear-gradient(180deg,#fff0bf 0%,#f0c75e 50%,#c89533 100%);border-color:var(--rim);color:var(--ink)}
+.acct-gsi{display:flex;align-items:center;justify-content:center;min-height:44px;margin-top:12px;color-scheme:normal}
+.acct-wait{font-size:12px;opacity:.7;text-align:center}
+.acct-wait.err{opacity:1;color:#ff9a8f}
+.acct-busy{display:flex;align-items:center;justify-content:center;min-height:44px;margin-top:12px;font-weight:700;color:var(--gold-l)}
+.acct-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.acct-btn{flex:1 1 0;min-width:max-content;padding:7px 10px;border-radius:10px;font-size:13px;font-weight:700;text-align:center;text-decoration:none}
+.acct-btn.on{border-color:var(--gold-l);background:linear-gradient(180deg,#43669b 0%,#27436f 100%);color:var(--gold-l)}
+.acct-btn.warn{color:#ffb0a8}
+.acct .plans{margin-top:12px;border:1px solid rgba(212,172,87,.4);border-radius:10px;overflow:hidden;font-size:12.5px}
+.acct .pl-r{display:grid;grid-template-columns:minmax(0,1fr) 72px 72px;align-items:stretch}
+.acct .pl-r span{padding:7px 8px;line-height:1.4}
+.acct .pl-r span:not(:first-child){display:flex;align-items:center;justify-content:center;text-align:center}
+.acct .pl-r+.pl-r{border-top:1px solid rgba(212,172,87,.2)}
+.acct .pl-h{font-weight:700;background:rgba(255,231,163,.08)}
+.acct .pl-r .pro{color:var(--gold-l);font-weight:700;background:rgba(255,231,163,.07)}
 /* 分隔標題的字距是為中日文設計的（4px）；英文、韓文字母本身就比較寬，字距縮小 */
 html[lang="en"] .bubble .rn.sec{letter-spacing:.6px}
 html[lang="ko"] .bubble .rn.sec{letter-spacing:1.6px}
@@ -831,6 +875,25 @@ html[lang="ko"] .bubble .rn.sec{letter-spacing:1.6px}
 :where(html[data-theme="light"]) .prof.on b{color:var(--ink)}
 :where(html[data-theme="light"]) .prof .badge{background:var(--ink);color:#fff0bf}
 :where(html[data-theme="light"]) .prof-in{background:#fff}
+/* 設定面板：外觀卡、會員卡 */
+:where(html[data-theme="light"]) .set-card{background:rgba(255,255,255,.65);box-shadow:inset 0 0 0 1px rgba(255,255,255,.8)}
+:where(html[data-theme="light"]) .acct{
+  background:radial-gradient(130% 150% at 0% 0%,rgba(240,199,94,.22) 0%,rgba(240,199,94,0) 55%),#fff;
+  box-shadow:0 0 0 1px var(--outline),inset 0 0 0 1px rgba(255,255,255,.9),0 2px 8px rgba(31,45,69,.12);
+}
+:where(html[data-theme="light"]) .acct.is-pro{
+  background:radial-gradient(130% 150% at 0% 0%,rgba(240,199,94,.4) 0%,rgba(240,199,94,0) 60%),#fffaf0;
+  box-shadow:0 0 0 1px var(--outline),inset 0 0 0 1px rgba(255,255,255,.9),0 0 12px rgba(240,199,94,.35);
+}
+:where(html[data-theme="light"]) .acct-av{background:radial-gradient(circle at 35% 30%,#ffffff 0%,#dfe7f2 100%)}
+:where(html[data-theme="light"]) .acct .tier{background:rgba(31,45,69,.06);border-color:rgba(31,45,69,.2)}
+:where(html[data-theme="light"]) .acct-btn.on{
+  background:linear-gradient(180deg,#fff0bf 0%,#f0c75e 50%,#c89533 100%);border-color:var(--rim);color:var(--ink);
+}
+:where(html[data-theme="light"]) .acct-btn.warn{color:#c0392b}
+:where(html[data-theme="light"]) .acct-wait.err{color:#c0392b}
+:where(html[data-theme="light"]) .acct .pl-h{background:rgba(196,162,78,.14)}
+:where(html[data-theme="light"]) .acct .pl-r .pro{background:rgba(240,199,94,.14)}
 
 /* ---------- 亮色模式：地圖上的國家旗幟 / 主題卡片（.bubble）----------
    底板漸層的色票在 app.js 的 <defs>（#bannerBg 營業中、#bannerOff 休市），用 CSS 的 stop-color 直接蓋掉；

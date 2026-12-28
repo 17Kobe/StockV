@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-TW" data-theme="dark">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+        <meta name="robots" content="noindex,nofollow" />
+        <title>股市村 管理後台</title>
+        <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+        <script>
+            // 跟著主站的亮暗設定（localStorage 的 theme）
+            try {
+                if (JSON.parse(localStorage.getItem('theme')) === 'light') document.documentElement.dataset.theme = 'light';
+            } catch (e) {}
+        </script>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet" />
+        <link rel="stylesheet" href="style.css?v=20261228b" />
+        <link rel="stylesheet" href="admin.css?v=20261228a" />
+    </head>
+    <body class="adm">
+        <!-- 管理後台（帳密登入，對應 iKDx 的 #/admin）：使用者 / Pro 會員管理、意見回饋。程式在 admin.js -->
+        <main id="adm" aria-live="polite"></main>
+        <div id="admToast" role="status"></div>
+        <script src="admin.js?v=20261228a"></script>
+    </body>
+</html>

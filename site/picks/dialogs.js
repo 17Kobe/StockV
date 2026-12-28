@@ -5,7 +5,7 @@ import { kdSvg, rsiSvg, kSvg } from './charts.js';
 import { showChartTip, hideChartTip } from './chart-tip.js';
 import { fetchAllStocks, isUS } from './data.js';
 import { calcWeeklyKdCrossPrice, calcWeeklyKValueTargetPrice, calcWeeklyRsiTargetPrice } from './libs/kd-cross-price.js';
-import { t, tn, esc, fmtNum, fmtYmd, signalClass, signalText, signalAnim, logoSvg, isDark, toast, openDialog, confirmDialog } from './util.js';
+import { t, tn, esc, fmtNum, fmtYmd, signalClass, signalText, signalAnim, logoSvg, isDark, toast, openDialog, confirmDialog, closeAllDialogs } from './util.js';
 
 /* ================= 策略選項（同 iKDx SheetStockPolicy） ================= */
 export const BUY_OPTS = [
@@ -249,6 +249,23 @@ export function openInfo(title, html) {
     return openDialog({ title: esc(title), html: `<p style="margin:4px 0 8px;font-size:14px;line-height:1.7">${html}</p>` });
 }
 /* ================= 搜尋 / 新增股票 ================= */
+// 免費版自選股滿了：說明 Pro 並帶去設定（登入 / 會員卡在設定最上方）
+function upgradeDialog(n) {
+    const logged = window.Auth?.isLoggedIn();
+    const d = openDialog({
+        title: `⭐ ${t('升級 Pro')}`,
+        html: `<p style="margin:4px 0 8px;font-size:15px;line-height:1.7">${esc(t('免費版最多 {n} 檔自選股，升級 Pro 可無限新增', { n }))}</p><p style="margin:0 0 4px;font-size:13px;line-height:1.6;opacity:.75">${esc(t(logged ? '到設定查看會員方案與狀態。' : '先到設定用 Google 登入，再升級 Pro。'))}</p>`,
+        foot: `<button class="pk-btn" data-x="0">${t('取消')}</button><button class="pk-btn pri" data-x="1">${t(logged ? '查看方案' : '前往登入')}</button>`,
+    });
+    d.foot.onclick = (e) => {
+        const b = e.target.closest('[data-x]');
+        if (!b) return;
+        d.close();
+        if (b.dataset.x !== '1') return;
+        closeAllDialogs();
+        document.getElementById('btnSet')?.click();
+    };
+}
 const TABS = [
     ['all', '全部'],
     ['tw', '台股'],
@@ -313,6 +330,7 @@ export function mountSearch(container, { onAdded } = {}) {
         if (!li || li.classList.contains('added')) return;
         const x = all.find((y) => y.id === li.dataset.id);
         const r = await store.add(x);
+        if (r.limitReached) return upgradeDialog(r.n);
         toast(`${r.ok ? '✅' : 'ℹ️'} ${tn(x.name)} ${t(r.msg)}`);
         draw();
         r.ok && onAdded && onAdded(x);
