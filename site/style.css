@@ -784,7 +784,10 @@ html.embed #rail,html.embed #hud{display:none}
 .acct-info>span{opacity:.8;overflow:hidden;text-overflow:ellipsis}
 .acct .tier{flex:none;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;border:1px solid rgba(255,244,220,.35);background:rgba(255,255,255,.08);color:var(--cream);text-shadow:none}
 .acct .tier.pro{background:linear-gradient(180deg,#fff0bf 0%,#f0c75e 50%,#c89533 100%);border-color:var(--rim);color:var(--ink)}
-.acct-gsi{display:flex;align-items:center;justify-content:center;min-height:44px;margin-top:12px;color-scheme:normal}
+/* Google 按鈕的位置固定高度：GIS 換成 iframe 版的過程中不會把卡片撐高再縮回（auth.js 的 renderButton 等按鈕好了才淡入） */
+.acct-gsi{position:relative;display:flex;align-items:center;justify-content:center;height:44px;overflow:hidden;margin-top:12px;color-scheme:normal}
+.acct-gsi .gsi-box{position:absolute;top:0;left:50%;transform:translateX(-50%);opacity:0;transition:opacity .2s}
+.acct-gsi .gsi-box.ready{opacity:1}
 .acct-wait{font-size:12px;opacity:.7;text-align:center}
 .acct-wait.err{opacity:1;color:#ff9a8f}
 .acct-busy{display:flex;align-items:center;justify-content:center;min-height:44px;margin-top:12px;font-weight:700;color:var(--gold-l)}

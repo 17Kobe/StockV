@@ -206,9 +206,25 @@
             if (!el.isConnected || seq !== renderSeq) return; // 已經有更新的一次重畫，這次不畫
             // GIS 是非同步把按鈕塞進容器的：同一個容器連續畫兩次會出現兩顆。每次都換一個新的子容器，
             // 舊的子容器被移除後，GIS 晚到的內容塞進去也不會顯示
-            el.innerHTML = '';
+            [].slice.call(el.querySelectorAll('.gsi-box')).forEach(function (b) {
+                b.remove();
+            });
             var box = document.createElement('div');
+            box.className = 'gsi-box';
             el.appendChild(box);
+            // GIS 會先畫一顆 HTML 的備用按鈕，iframe 版載入後才把它收起來：中間有一小段時間兩顆疊在一起（手機上看得到、版面會跳）。
+            // 先藏起來（容器裡原本的「載入中」文字留著），等 iframe 有高度（真正的按鈕好了）再顯示；iframe 一直沒好（被擋、網路慢）就 3 秒後照樣顯示備用按鈕
+            var t0 = Date.now();
+            (function reveal() {
+                if (!box.isConnected) return;
+                var f = box.querySelector('iframe');
+                if ((f && f.offsetHeight > 0) || Date.now() - t0 > 3000) {
+                    box.classList.add('ready');
+                    [].slice.call(el.children).forEach(function (c) {
+                        if (c !== box) c.remove();
+                    });
+                } else setTimeout(reveal, 60);
+            })();
             google.accounts.id.renderButton(box, {
                 theme: opts.theme === 'light' ? 'outline' : 'filled_black',
                 size: 'large',
