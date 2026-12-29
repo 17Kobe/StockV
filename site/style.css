@@ -586,10 +586,10 @@ body.noanim .corps .bk,body.noanim .corps .flame{animation:none}
 .adv-card,.adv-pin{cursor:pointer;outline:none}
 .adv-card{filter:drop-shadow(0 3px 3px rgba(0,0,0,.55))}
 .adv-card .bg{fill:url(#bannerBg);stroke:var(--outline);stroke-width:3}
-.adv-card .rim{fill:none;stroke:var(--rim);stroke-width:1.1}
+.adv-card .rim{fill:none;stroke:var(--rim);stroke-width:2}
 .adv-card .inner{fill:none;stroke:rgba(255,231,163,.16);stroke-width:1}
-.adv-card .tail-o{fill:none;stroke:var(--outline);stroke-width:3.2;stroke-linejoin:round}
-.adv-card .tail{fill:#15243e;stroke:var(--rim);stroke-width:1.1;stroke-linejoin:round}
+.adv-card .tail-o{fill:none;stroke:var(--outline);stroke-width:4;stroke-linejoin:round}
+.adv-card .tail{fill:#15243e;stroke:var(--rim);stroke-width:2;stroke-linejoin:round}
 .adv-card .flag-b{fill:none;stroke:var(--gold-l);stroke-width:1;stroke-opacity:.85}
 .adv-card .pc-rim{fill:none;stroke:#fbf3df;stroke-width:1.6}
 .adv-card:is(:hover,:focus-visible) .rim{stroke:var(--gold-l);stroke-width:2.2}
