@@ -136,6 +136,80 @@
         return { w, h: py + ph + pad, band, pad, pw, ph, py };
     }
 
+    /* ---------- hover 提示：滑鼠移到國家（圖釘 / 卡片）上，顯示該國的小圖 + 簡單說明 ---------- */
+    // 只在有滑鼠的裝置啟用（手機沒有 hover）。內容：小圖、國旗 + 國名、景點名稱、已過關數與明信片收集數
+    const hoverOk = window.matchMedia('(hover:hover) and (pointer:fine)');
+    const TIP_GAP = 12,
+        TIP_EDGE = 8;
+    let tipEl = null,
+        tipFor = null,
+        tipTimer = 0;
+    function tipHtml(c) {
+        const p = progress(),
+            got = collected(p, c).length,
+            cleared = Math.max(0, Math.min(c.spots.length, +p.stage[c.id] || 0));
+        const img = c.art ? `<img src="${PC_DIR}${c.art}-s.webp" alt="" decoding="async">` : backHtml(c, 'tip', '插畫繪製中');
+        return (
+            `<div class="at-img">${img}</div>` +
+            `<div class="at-hd"><img class="adv-flag" src="${flagSrc(c.id)}" alt=""><b>${esc($t(c.zh))}</b></div>` +
+            `<div class="at-sp">${esc(c.spots.map(spotName).join('・'))}</div>` +
+            `<div class="at-st"><span>${esc($t('{n} 處景點', { n: c.spots.length }))}</span><span>${esc($t('已過 {n} 關', { n: cleared }))}</span><span>🎴 ${got}/${c.spots.length}</span></div>`
+        );
+    }
+    function placeTip(target) {
+        tipEl.style.left = '0px';
+        tipEl.style.top = '0px';
+        const r = target.getBoundingClientRect(),
+            w = tipEl.offsetWidth,
+            h = tipEl.offsetHeight,
+            vw = document.documentElement.clientWidth,
+            vh = document.documentElement.clientHeight;
+        let top = r.top - TIP_GAP - h; // 優先放在上方，放不下才翻到下方
+        if (top < TIP_EDGE) top = r.bottom + TIP_GAP;
+        const left = Math.max(TIP_EDGE, Math.min(r.left + r.width / 2 - w / 2, vw - w - TIP_EDGE));
+        tipEl.style.left = `${Math.round(left)}px`;
+        tipEl.style.top = `${Math.round(Math.max(TIP_EDGE, Math.min(top, vh - h - TIP_EDGE)))}px`;
+    }
+    function showTip(target) {
+        const c = byId[target.dataset.adv];
+        if (!c) return;
+        if (!tipEl) {
+            tipEl = document.createElement('div');
+            tipEl.id = 'advtip';
+            tipEl.setAttribute('role', 'tooltip');
+            document.body.appendChild(tipEl);
+        }
+        tipEl.innerHTML = tipHtml(c);
+        tipEl.style.setProperty('--band', c.band);
+        placeTip(target);
+        tipEl.classList.add('show');
+    }
+    function hideTip() {
+        clearTimeout(tipTimer);
+        tipTimer = 0;
+        tipFor = null;
+        if (tipEl) tipEl.classList.remove('show');
+    }
+    function initHoverTip() {
+        const pick = (e) => (e.target instanceof Element ? e.target.closest('[data-adv]') : null);
+        root.addEventListener('mouseover', (e) => {
+            if (!hoverOk.matches) return;
+            const t = pick(e);
+            if (!t || t === tipFor) return;
+            hideTip();
+            tipFor = t;
+            tipTimer = setTimeout(() => {
+                tipTimer = 0;
+                if (tipFor && tipFor.isConnected) showTip(tipFor);
+            }, 150);
+        });
+        root.addEventListener('mouseout', (e) => {
+            if (tipFor && !tipFor.contains(e.relatedTarget)) hideTip();
+        });
+        // 點擊（會開對話框）、拖曳 / 縮放地圖、按鍵、視窗失焦：提示都收起來
+        ['pointerdown', 'wheel', 'keydown', 'blur'].forEach((n) => window.addEventListener(n, hideTip, true));
+    }
+
     function init(opts) {
         host = opts;
         root = opts.layer;
@@ -145,6 +219,7 @@
         gPins = el('g', { class: 'adv-pins' }, root);
         gCards = el('g', { class: 'adv-cards' }, root);
         for (const c of COUNTRIES) buildCard(c);
+        initHoverTip();
         const pick = (e) => e.target.closest('[data-adv]');
         root.addEventListener('click', (e) => {
             const t = pick(e);
