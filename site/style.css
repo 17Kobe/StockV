@@ -438,7 +438,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .cr .wake{fill:url(#softWake);transform-box:fill-box;transform-origin:center}
 .cr .hullsh{fill:url(#softShadowSea);opacity:.68;transform-box:fill-box;transform-origin:center}
 /* 小人找不到國家附近的空位時，用虛線連回國家的位置（和主題卡片的引線同一個風格） */
-.folk-lead{pointer-events:none}
+.folk-lead{pointer-events:none;display:none!important} /* 目前不顯示小人連回國家的虛線；要恢復把 display:none!important 拿掉 */
 .folk-lead line{stroke:var(--gold-l);stroke-width:1.2;stroke-opacity:.85;stroke-dasharray:3 3}
 .folk-lead circle{fill:var(--gold-l);stroke:var(--outline);stroke-width:1.5}
 /* 原住民小人：漲跌超過 2% 才顯示的彩帶（歡呼）和閃電（沮喪） */

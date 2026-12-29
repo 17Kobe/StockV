@@ -16,6 +16,8 @@
     const NS = 'http://www.w3.org/2000/svg';
     const PC_DIR = 'assets/postcards/';
     const PROGRESS_KEY = 'stockv.adv';
+    // 地圖上是否顯示國家小卡片：false 時所有國家只留圓形國旗圖釘（點圖釘一樣開國家對話框）；卡片程式碼保留，改回 true 即恢復
+    const SHOW_CARDS = false;
     // 色帶顏色依地區分，明度和全球市場的漲跌色帶相近；避開紅綠，免得和漲跌混淆
     const BAND = { asia: 'hsl(265,42%,40%)', oce: 'hsl(190,58%,30%)', eu: '#34568a', am: 'hsl(28,58%,34%)', mea: 'hsl(45,55%,30%)' };
 
@@ -369,7 +371,7 @@
             let r = null,
                 base = false;
             const [ax, ay] = pt || [0, 0];
-            if (pt) {
+            if (pt && SHOW_CARDS) {
                 const bx = ax - d.w / 2,
                     by = ay - d.h - 9;
                 const at = (o) => ({ x: bx + o[0], y: by + o[1], w: d.w, h: d.h });
