@@ -4,6 +4,7 @@
 import { workerPoolManager } from './workers/worker-pool.js';
 import { calcPeriodReturns } from './period-returns.js';
 import { getAllFromDb, getFromDb, putToDb, deleteFromDb, clearDb, replaceAllInDb, DB_NAME } from './libs/idb-lib.js';
+import * as T from './sync-track.js';
 import {
     fetchNewDaily,
     fetchRealtime,
@@ -56,7 +57,25 @@ export const on = (fn) => (listeners.add(fn), () => listeners.delete(fn));
 const emit = (id) => listeners.forEach((fn) => fn(id));
 
 const plain = (s) => JSON.parse(JSON.stringify(s, (k, v) => (k.startsWith('_') ? undefined : v)));
-const save = (s) => putToDb('stock-info', plain(s)).catch((e) => console.warn('[picks] 儲存失敗', s.id, e));
+// 跨裝置同步只送使用者自己填的資料（清單、排序、備註、策略設定、交易記錄）；股價、指標、策略歷史都是算出來的，不同步（同 iKDx）
+const projectStock = (s) => ({
+    name: s.name,
+    type: s.type,
+    currency: s.currency,
+    industryCategory: s.industryCategory,
+    addedAt: s.addedAt,
+    order: s.order,
+    hidden: s.hidden,
+    note: s.note,
+    policy: s.policy?.settings,
+    holding: s.trade?.holding,
+    priceDiffHistory: s.trade?.priceDiffHistory,
+    dividendHistory: s.trade?.dividendHistory,
+});
+const save = (s) => {
+    T.detectOne('stock', s, projectStock); // 同步用的欄位有變就蓋 syncAt（更新股價這類存檔不會變）
+    return putToDb('stock-info', plain(s)).catch((e) => console.warn('[picks] 儲存失敗', s.id, e));
+};
 
 export const get = (id) => stocks.get(id);
 export const list = () => [...stocks.values()].filter((s) => !s.hidden).sort((a, b) => (a.order || 0) - (b.order || 0));
@@ -64,9 +83,22 @@ export const has = (id) => stocks.has(id) && !stocks.get(id).hidden;
 /** 含已隱藏（封存）的股票：價差歷史要連已移出清單的賣出記錄一起算（同 iKDx） */
 export const all = () => [...stocks.values()];
 
-export async function init() {
+// 同一個頁面只載入一次：跨裝置同步（sync.js）與個股圖層都會呼叫
+let initP = null;
+export function init() {
+    if (!initP) {
+        initP = initNow().catch((e) => {
+            initP = null; // 讓下次可以重試
+            throw e;
+        });
+    }
+    return initP;
+}
+async function initNow() {
+    await T.load();
     const rows = await getAllFromDb('stock-info');
     rows.forEach((s) => stocks.set(s.id, s));
+    T.prime('stock', rows, projectStock);
     if (!rows.length) {
         const seeded = await getFromDb('meta', 'seeded').catch(() => null);
         if (!seeded) await seedDefaults();
@@ -80,8 +112,10 @@ async function seedDefaults() {
         const r = await fetch(new URL('./default_stock_list.json', import.meta.url));
         const obj = await r.json();
         for (const s of Object.values(obj)) {
-            const item = { ...s, policy: { settings: s.policy?.settings || DEFAULT_POLICY() }, addedAt: new Date().toISOString() };
+            // syncAt 0 = 預設資料，沒被改過就不同步（新裝置自動建立的範例股票不會推上雲端，也會被雲端的清單取代）
+            const item = { ...s, policy: { settings: s.policy?.settings || DEFAULT_POLICY() }, addedAt: new Date().toISOString(), syncAt: 0 };
             stocks.set(item.id, item);
+            T.markApplied('stock', item, projectStock);
             await save(item);
         }
     } catch (e) {
@@ -118,6 +152,7 @@ export async function add(stock) {
 
 export async function remove(id) {
     stocks.delete(id);
+    T.forget('stock', id);
     await deleteFromDb('stock-info', id).catch(() => {});
     await deleteFromDb('stock-data', id).catch(() => {});
     emit();
@@ -195,11 +230,14 @@ export async function replaceAll(entries) {
     const next = new Map();
     for (const e of entries) {
         const s = { ...e, policy: { settings: e.policy?.settings || DEFAULT_POLICY() }, addedAt: now };
+        if (stocks.get(s.id)?.syncAt !== undefined) s.syncAt = stocks.get(s.id).syncAt; // 內容沒變的股票保留原本的同步時間
+        T.detectOne('stock', s, projectStock);
         const hist = s.trade?.priceDiffHistory;
         if (Array.isArray(hist) && hist.length && !s.trade.priceDiffHistoryStats) s.trade = { ...s.trade, priceDiffHistoryStats: diffStats(hist) };
         if (s.trade && Object.keys(s.trade).length) withTrade++;
         next.set(s.id, s);
     }
+    for (const id of stocks.keys()) if (!next.has(id)) T.forget('stock', id);
     await replaceAllInDb('stock-info', [...next.values()].map(plain)); // 寫入成功才換記憶體裡的清單
     stocks.clear();
     next.forEach((s, id) => stocks.set(id, s));
@@ -474,6 +512,63 @@ export function anyMarketOpen() {
 // 給詳情對話框用：完整的 stock-data（日線、週線、指標）
 export const getStockData = (id) => getFromDb('stock-data', id).catch(() => null);
 export { fetchFundamentals };
+
+/**
+ * 跨裝置同步的轉接器（sync-track.js 的 applyRemote / collect 用）：
+ * 遠端資料只覆蓋使用者填的欄位，本機的價格、指標快取保留；新股票套完後在背景抓價格，策略設定變了就重算訊號
+ */
+export const syncAdapter = {
+    kind: 'stock',
+    project: projectStock,
+    items: () => [...stocks.values()],
+    get: (id) => stocks.get(id),
+    upsert(id, d, syncAt) {
+        const cur = stocks.get(id);
+        const s = {
+            ...(cur || {}),
+            id,
+            name: d.name,
+            type: d.type,
+            currency: d.currency,
+            industryCategory: d.industryCategory,
+            addedAt: d.addedAt,
+            order: d.order,
+            hidden: d.hidden,
+            note: d.note,
+            syncAt,
+        };
+        s.policy = { ...(cur?.policy || {}), settings: d.policy || cur?.policy?.settings || DEFAULT_POLICY() };
+        const trade = Object.fromEntries(Object.entries({ holding: d.holding, priceDiffHistory: d.priceDiffHistory, dividendHistory: d.dividendHistory }).filter(([, v]) => v !== undefined));
+        if (Object.keys(trade).length) {
+            s.trade = { ...(cur?.trade || {}), ...trade };
+            if (trade.priceDiffHistory === undefined) delete s.trade.priceDiffHistory;
+            if (trade.holding === undefined) delete s.trade.holding;
+            if (trade.dividendHistory === undefined) delete s.trade.dividendHistory;
+            if (s.trade.priceDiffHistory) s.trade.priceDiffHistoryStats = diffStats(s.trade.priceDiffHistory);
+            else delete s.trade.priceDiffHistoryStats;
+        } else delete s.trade;
+        s._syncNew = !cur;
+        s._syncPolicy = !!cur && JSON.stringify(cur.policy?.settings) !== JSON.stringify(s.policy.settings);
+        stocks.set(id, s);
+        return s;
+    },
+    async persist(s) {
+        const isNew = s._syncNew;
+        const policyChanged = s._syncPolicy;
+        delete s._syncNew;
+        delete s._syncPolicy;
+        await calcHolding(s);
+        await save(s);
+        if (isNew) refresh([s.id]);
+        else if (policyChanged) refreshOne(s.id, { force: true });
+    },
+    async remove(id) {
+        stocks.delete(id);
+        await deleteFromDb('stock-info', id);
+        await deleteFromDb('stock-data', id);
+    },
+    commit: () => emit(),
+};
 
 /** 直接叫 Worker（移植 iKDx 對話框用）：pool = 'policy' | 'trade' | 'stats' */
 export function runTask(pool, method, params, timeout) {

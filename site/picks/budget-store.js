@@ -6,10 +6,13 @@
 // 存在目前身份資料庫（預設 stockv-picks，見 site/profiles.js）的 meta store（key：budget；budgetSalary 是舊版獨立的月薪基準，init 時一次性併入月薪列），不用升級 IndexedDB 版本。
 import { getFromDb, putToDb } from './libs/idb-lib.js';
 import { t } from './util.js';
+import * as T from './sync-track.js';
 
 export const CAT = { FI: 'fixedIncome', FE: 'fixedExpense', OI: 'oneTimeIncome', OE: 'oneTimeExpense' };
 const KEY = { list: 'budget', salary: 'budgetSalary' };
 export const SALARY_ID = 'default::fixed_income_salary';
+// 跨裝置同步的欄位：整個項目（id 在同步的 key 裡，syncAt 是同步用的時間戳）
+const syncProject = ({ id, syncAt, ...rest }) => rest;
 
 let items = [];
 let loaded = null;
@@ -24,7 +27,8 @@ const pad = (n) => String(n).padStart(2, '0');
 export const isIncome = (it) => it.category === CAT.FI || it.category === CAT.OI;
 export const isOneTime = (it) => it.category === CAT.OI || it.category === CAT.OE;
 export const isSalary = (it) => it.id === SALARY_ID;
-const salaryItem = (amount) => ({ id: SALARY_ID, name: t('月薪'), amount, category: CAT.FI, dayOfMonth: 5, startMonth: '', endMonth: '', date: '', order: 0 });
+// syncAt 0 = 預設資料：沒被改過就不同步，會被雲端的月薪取代
+const salaryItem = (amount) => ({ id: SALARY_ID, syncAt: 0, name: t('月薪'), amount, category: CAT.FI, dayOfMonth: 5, startMonth: '', endMonth: '', date: '', order: 0 });
 
 /**
  * 載入狀態：loading / ready / error（IndexedDB 讀取失敗）。沒有 ready 之前不准寫入——
@@ -56,6 +60,7 @@ export function init() {
     loaded = (async () => {
         let l, s;
         try {
+            await T.load();
             [l, s] = await Promise.all([KEY.list, KEY.salary].map(readMeta));
             if (l !== undefined && !Array.isArray(l?.list)) throw new Error(`IndexedDB meta/${KEY.list} 的資料格式不正確（list 應為 array，收到 ${typeof l?.list}）`);
         } catch (e) {
@@ -74,6 +79,7 @@ export function init() {
         const row = get(SALARY_ID);
         if (!row) items.push(salaryItem(legacy));
         else if (legacy > 0) row.amount = legacy;
+        T.prime('budget', items, syncProject); // 要在下面第一個 await 之前：之後的 save() 才有基準可比
         if (!row || legacy > 0) {
             await Promise.all([flush(), putToDb('meta', { key: KEY.salary, value: 0 }).catch((e) => console.error('[budget] 舊月薪基準歸零失敗', e))]);
         }
@@ -139,6 +145,7 @@ export function detail(rest = false) {
 /* ---------- 存檔 ---------- */
 let saveT = 0;
 function save() {
+    T.detectAll('budget', items, syncProject); // 新增 / 修改 / 刪除都在這裡蓋 syncAt 或記墓碑
     clearTimeout(saveT);
     saveT = setTimeout(flush, 300);
     emit();
@@ -238,9 +245,32 @@ export async function loadDefault(data) {
     (data.monthlyExpenses || []).forEach((x, i) => list.push(mk({ id: x.id || `bd_fe${i}`, name: x.name, amount: x.amount || 0, category: CAT.FE, dayOfMonth: 5 })));
     (data.oneTimeExpenses || []).forEach((x, i) => list.push(mk({ id: x.id || `bd_oe${i}`, name: x.name, amount: x.amount || 0, category: CAT.OE, date: md(x) })));
     items = list;
+    T.detectAll('budget', items, syncProject);
     clearTimeout(saveT);
     saveT = 0;
     await putToDb('meta', { key: KEY.list, list: clone(items) });
     emit();
     return items.length;
 }
+
+/** 跨裝置同步的轉接器（sync-track.js 的 applyRemote / collect 用）：遠端資料直接取代本機同 id 的項目，全部套完後走一次 save() 存檔並通知畫面 */
+export const syncAdapter = {
+    kind: 'budget',
+    project: syncProject,
+    items: () => items,
+    get: (id) => get(id),
+    upsert(id, d, syncAt) {
+        const next = { ...d, id, syncAt };
+        const i = items.findIndex((x) => String(x.id) === String(id));
+        if (i >= 0) items[i] = next;
+        else items.push(next);
+        return next;
+    },
+    persist: async () => {},
+    remove(id) {
+        items = items.filter((x) => String(x.id) !== String(id));
+    },
+    commit() {
+        save();
+    },
+};

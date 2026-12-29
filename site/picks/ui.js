@@ -28,6 +28,7 @@ import * as B from './budget-store.js';
 import * as AD from './asset-data.js';
 import * as ADlg from './asset-dialogs.js';
 import { openXd, XD_HASH } from './xd.js';
+import './sync.js?v=20261229a'; // 跨裝置同步（設定面板的開關在 app.js，透過 window.Sync 操作）
 import { initRailHide, railReserve, showRail } from './rail-hide.js';
 import { beastHtml, initBeasts } from './beasts.js?v=20261228b';
 import {

@@ -15,6 +15,7 @@
     var LIST_KEY = 'stockv.profiles';
     var ACTIVE_KEY = 'stockv.profile';
     var SWITCHED_KEY = 'stockv.profileSwitched'; // sessionStorage：重新載入後顯示「已切換至…」
+    var DEL_KEY = 'stockv.profiles.deleted'; // 跨裝置同步用的墓碑：{ 身份 id: 刪除時間 }，推送成功後清掉
     var DEFAULT_ID = 'default';
     var DB_BASE = 'stockv-picks';
     var ICONS = ['👤', '👩', '👴', '👶', '💼', '🏠', '🎯', '📊'];
@@ -102,6 +103,7 @@
                 name: cleanName(name),
                 icon: ICONS[l.length % ICONS.length],
                 createdAt: Date.now(),
+                updatedAt: Date.now(),
             };
             l.push(p);
             write(LIST_KEY, l);
@@ -114,6 +116,7 @@
             })[0];
             if (!p) throw new Error('找不到身份 ' + id);
             p.name = cleanName(name);
+            p.updatedAt = Date.now();
             write(LIST_KEY, l);
             return p;
         },
@@ -129,6 +132,9 @@
             });
             if (rest.length === l.length) return Promise.reject(new Error('找不到身份 ' + id));
             try {
+                var del = read(DEL_KEY) || {};
+                del[id] = Date.now();
+                write(DEL_KEY, del);
                 write(LIST_KEY, rest);
             } catch (e) {
                 return Promise.reject(e);
@@ -198,6 +204,78 @@
                     throw e;
                 },
             );
+        },
+        /** 跨裝置同步：since 之後有變動的身份（含刪除）。沒有 updatedAt 的舊資料視為 1 */
+        syncCollect: function (since) {
+            var out = [];
+            list().forEach(function (p) {
+                var at = p.updatedAt || 1;
+                if (at > since)
+                    out.push({ id: p.id, data: { name: p.name, icon: p.icon, createdAt: p.createdAt }, updated_at: at, deleted: 0 });
+            });
+            var del = read(DEL_KEY) || {};
+            Object.keys(del).forEach(function (id) {
+                if (del[id] > since) out.push({ id: id, data: {}, updated_at: del[id], deleted: 1 });
+            });
+            return out;
+        },
+        /** 跨裝置同步：刪除墓碑已推送成功，清掉（推送後又被改過的不動） */
+        syncPruned: function (pushed) {
+            var del = read(DEL_KEY) || {};
+            var n = 0;
+            pushed.forEach(function (e) {
+                if (e.deleted && del[e.id] === e.updated_at) {
+                    delete del[e.id];
+                    n++;
+                }
+            });
+            if (n) write(DEL_KEY, del);
+        },
+        /**
+         * 跨裝置同步：套用遠端的身份清單（遠端比本機新才寫入，last-write-wins）。
+         * 使用中的身份不會被遠端刪除（頁面正在用它）。回傳 Promise<有沒有變動>，有變動時發出 'stockv:profiles'
+         */
+        syncApply: function (entries) {
+            var l = list();
+            var del = read(DEL_KEY) || {};
+            var changed = false;
+            var dbs = [];
+            entries.forEach(function (e) {
+                var i = -1;
+                l.forEach(function (p, k) {
+                    if (p.id === e.id) i = k;
+                });
+                var local = i >= 0 ? l[i] : null;
+                var localAt = local ? local.updatedAt || 1 : -1;
+                if (e.deleted) {
+                    if (!local || e.updated_at <= localAt) return;
+                    if (e.id === current) {
+                        console.warn('[profiles] 其它裝置刪除了使用中的身份 ' + e.id + '，本機保留');
+                        return;
+                    }
+                    l.splice(i, 1);
+                    dbs.push(dbName(e.id));
+                    changed = true;
+                } else {
+                    if ((del[e.id] || 0) >= e.updated_at || e.updated_at <= localAt) return;
+                    var p = {
+                        id: e.id,
+                        name: String(e.data.name == null ? '' : e.data.name),
+                        icon: e.data.icon || ICONS[0],
+                        createdAt: e.data.createdAt || 0,
+                        updatedAt: e.updated_at,
+                    };
+                    if (local) l[i] = p;
+                    else l.push(p);
+                    changed = true;
+                }
+            });
+            if (!changed) return Promise.resolve(false);
+            write(LIST_KEY, l);
+            return Promise.all(dbs.map(deleteDb)).then(function () {
+                window.dispatchEvent(new Event('stockv:profiles'));
+                return true;
+            });
         },
         /** 重新載入後取一次「剛剛切換過來」的身份（顯示提示用），沒有就回傳 null */
         takeSwitched: function () {

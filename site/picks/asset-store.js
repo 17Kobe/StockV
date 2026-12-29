@@ -6,10 +6,13 @@
 // 持股市值不存在這裡：由 profit-data.js 的目前持股即時算出，畫面上當成「自動資產」顯示。
 import { getFromDb, putToDb } from './libs/idb-lib.js';
 import { t } from './util.js';
+import * as T from './sync-track.js';
 
 const KEY = { list: 'assets', history: 'assetHistory', items: 'assetItemHistory' };
 const MAX_ITEM_HISTORY = 200; // 每個項目最多保留的變動記錄（同 iKDx）
 const MAX_UNDO = 10;
+// 跨裝置同步的欄位：整個項目（id 在同步的 key 裡，syncAt 是同步用的時間戳）。assetHistory / assetItemHistory 是本機算出來的歷史，不同步（同 iKDx）
+const syncProject = ({ id, syncAt, ...rest }) => rest;
 
 let items = [];
 let history = [];
@@ -65,6 +68,7 @@ export function init() {
     loaded = (async () => {
         let l, h, ih;
         try {
+            await T.load();
             [l, h, ih] = await Promise.all([KEY.list, KEY.history, KEY.items].map(readMeta));
             checkShape(l, KEY.list, 'list', Array.isArray);
             checkShape(h, KEY.history, 'list', Array.isArray);
@@ -78,6 +82,7 @@ export function init() {
             throw e;
         }
         items = l?.list ?? [];
+        T.prime('asset', items, syncProject);
         history = h ? h.list.sort((a, b) => a.date.localeCompare(b.date)) : [];
         itemHistory = ih?.map ?? {};
         state = 'ready';
@@ -125,6 +130,7 @@ export function yearlySnapshots() {
 /* ---------- 存檔 ---------- */
 let saveT = 0;
 function save() {
+    T.detectAll('asset', items, syncProject); // 新增 / 修改 / 刪除（含復原、重做）都在這裡蓋 syncAt 或記墓碑
     clearTimeout(saveT);
     saveT = setTimeout(flush, 300);
     clearTimeout(snapT);
@@ -253,6 +259,7 @@ export async function loadDefault(list, label) {
     assertReady('載入預設清單');
     const oldAmount = new Map(items.map((x) => [String(x.id), Number(x.amount) || 0]));
     items = list.map((x, i) => ({ ...x, id: x.id ?? `a${Date.now().toString(36)}${i}` }));
+    T.detectAll('asset', items, syncProject);
     const stamp = nowStamp();
     for (const it of items) {
         const newAmount = Number(it.amount) || 0;
@@ -286,3 +293,25 @@ export function redo() {
     items = redoStack.pop();
     save();
 }
+
+/** 跨裝置同步的轉接器（sync-track.js 的 applyRemote / collect 用）：遠端資料直接取代本機同 id 的項目，全部套完後走一次 save() 存檔並通知畫面 */
+export const syncAdapter = {
+    kind: 'asset',
+    project: syncProject,
+    items: () => items,
+    get: (id) => get(id),
+    upsert(id, d, syncAt) {
+        const next = { ...d, id, syncAt };
+        const i = items.findIndex((x) => String(x.id) === String(id));
+        if (i >= 0) items[i] = next;
+        else items.push(next);
+        return next;
+    },
+    persist: async () => {},
+    remove(id) {
+        items = items.filter((x) => String(x.id) !== String(id));
+    },
+    commit() {
+        save();
+    },
+};

@@ -10182,7 +10182,7 @@
     const PLAN_ROWS = [
         ['自選股數量', '{n} 檔', '無限'],
         ['身份切換、交易記錄、資產負債', '✓', '✓'],
-        ['雲端同步（即將推出）', '—', '✓'],
+        ['跨裝置同步', '—', '✓'],
         ['最佳策略計算（即將推出）', '—', '✓'],
     ];
     function plansHtml() {
@@ -10252,6 +10252,56 @@
         }
         openSettings();
     }
+    /* ---------- 跨裝置同步（site/picks/sync.js 的 window.Sync）：登入的 Pro 會員可開啟 ---------- */
+    function syncCardHtml() {
+        const S = window.Sync;
+        const A = window.Auth;
+        if (!S || !A) return '';
+        const st = S.status();
+        const usable = A.isLoggedIn() && A.isPro();
+        const on = usable && S.enabled();
+        const sub = !A.isLoggedIn()
+            ? $t('登入後才能使用跨裝置同步')
+            : !A.isPro()
+              ? $t('僅 Pro 會員可使用跨裝置同步')
+              : on
+                ? $t('開啟，資料自動同步至所有裝置')
+                : $t('關閉，資料僅保存在本機');
+        const fmt = (ts) => new Date(ts).toLocaleString(I18n.intl, { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+        const last = st.syncing
+            ? $t('同步中…')
+            : st.error
+              ? $t('上次同步失敗：{msg}', { msg: st.error })
+              : st.lastSyncAt
+                ? $t('上次同步：{time}', { time: fmt(st.lastSyncAt) })
+                : $t('尚未同步，點擊立即同步');
+        const sw = `<button class="sw${on ? ' on' : ''}" data-act="sync-toggle" role="switch" aria-checked="${on}" aria-label="${$t('跨裝置同步')}"></button>`;
+        const now = on
+            ? `<div class="set-row"><span class="set-lb"><i>🔄</i><span class="set-tx">${$t('立即同步')}<small>${esc(last)}</small></span></span><button class="gbtn acct-btn sync-now" data-act="sync-now"${st.syncing ? ' disabled' : ''}>${$t('立即同步')}</button></div>`
+            : '';
+        return `<div class="set-card"><div class="set-row"><span class="set-lb"><i>☁️</i><span class="set-tx">${$t('跨裝置同步')}<small>${esc(sub)}</small></span></span>${sw}</div>${now}</div>`;
+    }
+    const refreshSyncBox = () => {
+        const b = $('#sheet .sync-box');
+        if (b) b.innerHTML = syncCardHtml();
+    };
+    function onSyncAct(a) {
+        const S = window.Sync;
+        if (a.dataset.act === 'sync-toggle') {
+            if (!Auth.isLoggedIn()) return toast($t('請先用 Google 登入，再開啟跨裝置同步'));
+            if (!Auth.isPro()) return toast($t('跨裝置同步是 Pro 會員功能'));
+            S.setEnabled(!S.enabled());
+        } else if (a.dataset.act === 'sync-now') {
+            S.sync(true).then(() => {
+                const e = S.status().error;
+                toast(e ? $t('同步失敗：{msg}', { msg: e }) : $t('同步完成'));
+            });
+        }
+        refreshSyncBox();
+    }
+    window.addEventListener('stockv:sync', () => settingsOpen() && refreshSyncBox());
+    // 其它裝置改了身份清單：設定開著、而且沒有正在編輯身份名稱時重畫
+    window.addEventListener('stockv:profiles', () => settingsOpen() && !profUi.mode && openSettings());
     const settingsOpen = () => !$('#sheet').hidden && !!$('#sheet .set-root');
     function openSettings() {
         const pref = I18n.pref();
@@ -10286,6 +10336,8 @@
     <h3>⚙️ ${$t('設定')}</h3>
     ${accountHtml()}
     ${profileHtml()}
+    <h4 class="set-h">☁️ ${$t('雲端同步')}</h4>
+    <div class="sync-box">${syncCardHtml()}</div>
     <h4 class="set-h">🎨 ${$t('外觀')}</h4>
     <div class="set-card">
       ${row('🌓', $t('亮暗模式'), seg('theme', themePref(), [['light', ic('☀️') + esc($t('亮'))], ['dark', ic('🌙') + esc($t('暗'))]]))}
@@ -10329,6 +10381,7 @@
         if (!a) return;
         if (a.dataset.act.startsWith('prof-')) return onProfileAct(a);
         if (a.dataset.act.startsWith('acct-')) return onAccountAct(a);
+        if (a.dataset.act.startsWith('sync-')) return onSyncAct(a);
         if (a.dataset.act === 'lang') {
             // 換語言：存起來再重新載入（旗幟、卡片的文字都是載入時建好的）。網址上的 ?lang= 要拿掉，不然會蓋過剛選的語言
             I18n.setPref(a.dataset.lang);
