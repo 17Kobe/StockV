@@ -10127,7 +10127,7 @@
                 return `<div class="prof-confirm"><p>${$t('確定刪除「{name}」？這個身份的自選股、交易記錄、資產負債與預算都會一起刪除，無法復原。', { name })}</p><div class="prof-edit"><button class="gbtn warn" data-act="prof-del-ok">${$t('刪除')}</button><button class="gbtn" data-act="prof-cancel">${$t('取消')}</button></div></div>`;
             return `<div class="prof-row"><button class="prof gbtn${on ? ' on' : ''}" data-act="prof-switch" data-id="${esc(p.id)}" aria-pressed="${on}"><span class="pi">${esc(p.icon || '👤')}</span><b>${name}</b>${on ? `<span class="badge">${$t('使用中')}</span>` : ''}</button><button class="gbtn prof-ic" data-act="prof-rename" data-id="${esc(p.id)}" title="${$t('改名')}" aria-label="${$t('改名')}">✏️</button>${on ? '' : `<button class="gbtn prof-ic" data-act="prof-del" data-id="${esc(p.id)}" title="${$t('刪除')}" aria-label="${$t('刪除')}">✕</button>`}</div>`;
         });
-        const add = profUi.mode === 'add' ? input('', 'prof-add-ok') : `<button class="big-btn gbtn" data-act="prof-add">＋ ${$t('新增身份')}</button>`;
+        const add = profUi.mode === 'add' ? input('', 'prof-add-ok') : `<button class="gbtn prof-add" data-act="prof-add">＋ ${$t('新增身份')}</button>`;
         return `<h4 class="set-h">👥 ${$t('身份切換')}</h4><div class="profs">${rows.join('')}</div>${add}
     <p class="small">${$t('每個身份各自保存自選股、交易記錄、資產負債與預算。切換時會先把還沒寫入的資料存好，再重新載入頁面。')}</p>`;
     }
@@ -10272,6 +10272,14 @@
                 .join('')}</div>`;
         const row = (icon, label, ctl) => `<div class="set-row"><span class="set-lb"><i>${icon}</i>${esc(label)}</span>${ctl}</div>`;
         const updn = (up, dn) => `<span class="updn"><i style="color:${up}">▲</i><i style="color:${dn}">▼</i></span>`;
+        // 亮 / 暗的圖示放在深藍小圓底上：月亮、太陽是淡黃色，直接放在金色（選中）或白色（亮模式）按鈕上會看不清楚
+        const ic = (g) => `<span class="seg-ic">${g}</span>`;
+        // 動畫的圖示用內嵌 SVG（fill 用 currentColor，顏色跟著按鈕文字走，亮暗模式、選中與否都清楚）
+        const SEG_SVG = {
+            pause: '<rect x="5.5" y="4" width="4.2" height="16" rx="1.6"/><rect x="14.3" y="4" width="4.2" height="16" rx="1.6"/>',
+            play: '<path d="M7.5 4.6a1.4 1.4 0 0 1 2.1-1.2l11 7.4a1.4 1.4 0 0 1 0 2.4l-11 7.4a1.4 1.4 0 0 1-2.1-1.2z" transform="translate(-1.5 0)"/>',
+        };
+        const glyph = (k) => `<svg class="seg-gl" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">${SEG_SVG[k]}</svg>`;
         // 設定開著時點選項會整個重畫：保留捲動位置，不要每點一下就跳回最上面
         const keepScroll = settingsOpen() ? $('#sheet .box').scrollTop : 0;
         showSheet(`<div class="set-root">
@@ -10280,9 +10288,9 @@
     ${profileHtml()}
     <h4 class="set-h">🎨 ${$t('外觀')}</h4>
     <div class="set-card">
-      ${row('🌓', $t('亮暗模式'), seg('theme', themePref(), [['light', '☀️ ' + esc($t('亮'))], ['dark', '🌙 ' + esc($t('暗'))]]))}
+      ${row('🌓', $t('亮暗模式'), seg('theme', themePref(), [['light', ic('☀️') + esc($t('亮'))], ['dark', ic('🌙') + esc($t('暗'))]]))}
       ${row('📈', $t('漲跌顏色'), seg('color', state.redUp ? 'red' : 'green', [['green', updn('#1fae5f', '#f2453d') + esc($t('綠漲紅跌'))], ['red', updn('#f2453d', '#1fae5f') + esc($t('紅漲綠跌'))]]))}
-      ${row('🎬', $t('動畫'), seg('anim', state.anim ? 'on' : 'off', [['off', esc($t('停用'))], ['on', esc($t('啟用'))]]))}
+      ${row('🎬', $t('動畫'), seg('anim', state.anim ? 'on' : 'off', [['off', glyph('pause') + esc($t('停用'))], ['on', glyph('play') + esc($t('啟用'))]]))}
     </div>
     <h4 class="set-h">🌐 ${$t('語言')}</h4>
     <div class="gtabs langs">${langBtn('auto', $t('自動'))}${I18n.LANGS.map((l) => langBtn(l.code, l.name)).join('')}</div>

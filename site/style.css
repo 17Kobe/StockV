@@ -642,6 +642,10 @@ body.noanim .corps .bk,body.noanim .corps .flame{animation:none}
 .meta{font-size:13px;line-height:1.7}
 .meta b{font-weight:700;color:var(--gold-l)}
 .big-btn{display:block;width:100%;margin-top:10px;border-radius:12px;padding:9px;font-weight:700}
+/* 身份列表底下的「＋ 新增身份」：次要動作，用虛線透明底，圓角 / 間距與上面的身份列一致，不跟「使用中」的實心金色搶焦點 */
+.gbtn.prof-add{display:block;width:100%;margin-top:7px;padding:7px 12px;border-radius:10px;font-size:13px;font-weight:600;
+  background:transparent;border:1px dashed var(--rim);box-shadow:none;text-shadow:none;opacity:.85}
+.gbtn.prof-add:hover{opacity:1;background:rgba(227,189,92,.12)}
 #sheet h3{margin:0 0 6px;font-size:19px;color:var(--gold-l)}
 #sheet p.small{font-size:12px;opacity:.75;line-height:1.6;margin:10px 0 0}
 
@@ -737,6 +741,7 @@ html.embed #rail,html.embed #hud{display:none}
 /* 設定面板的身份切換（app.js profileHtml） */
 .profs{display:flex;flex-direction:column;gap:7px;margin:10px 0 0}
 .prof-row,.prof-edit{display:flex;gap:6px;align-items:stretch}
+.profs+.prof-edit{margin-top:7px} /* 新增身份的輸入列接在 .profs 後面，間距與列表內一致（原本靠 .big-btn 的 margin-top 撐開） */
 .prof{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:10px;text-align:left}
 .prof .pi{flex:none;font-size:22px;line-height:1;font-family:var(--emoji)}
 .prof b{flex:1;min-width:0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -769,6 +774,10 @@ html.embed #rail,html.embed #hud{display:none}
 .gtabs.seg .gtab b{display:inline-flex;align-items:center;gap:5px;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .updn{flex:none;display:inline-flex;flex-direction:column;font-size:7px;line-height:.95;text-shadow:none}
 .updn i{font-style:normal}
+.seg-ic{flex:none;display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;font-size:11px;line-height:1;font-family:var(--emoji);
+  background:#1b2f50;box-shadow:0 0 0 1px rgba(6,11,21,.55)}
+.seg-gl{flex:none;width:16px;height:16px;filter:drop-shadow(0 1px 0 rgba(0,0,0,.35))}
+.gtabs.seg .gtab.on .seg-gl{filter:none}
 /* 會員卡：未登入顯示 Google 登入按鈕；登入後顯示頭像、名稱、等級徽章、上限與到期日 */
 .acct{margin:12px 0 0;padding:14px;border-radius:14px;border:1px solid var(--rim);
   background:radial-gradient(130% 150% at 0% 0%,rgba(255,231,163,.13) 0%,rgba(255,231,163,0) 55%),rgba(6,11,21,.32);
