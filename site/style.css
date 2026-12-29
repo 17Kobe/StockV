@@ -581,6 +581,91 @@ body.noanim .corps .bk,body.noanim .corps .flame{animation:none}
 .bubble .flag-b{fill:none;stroke:var(--gold-l);stroke-width:1;stroke-opacity:.85}
 #sheet p.desc{font-size:14px;line-height:1.6;margin:12px 0 8px}
 
+/* ---------- 冒險：各國風景明信片卡片（adventure.js，畫在 #map 的 g.advcards）：外框同城市旗幟 ---------- */
+#stage:not(.layer-adventure) #map > g.advcards{display:none}
+.adv-card,.adv-pin{cursor:pointer;outline:none}
+.adv-card{filter:drop-shadow(0 3px 3px rgba(0,0,0,.55))}
+.adv-card .bg{fill:url(#bannerBg);stroke:var(--outline);stroke-width:3}
+.adv-card .rim{fill:none;stroke:var(--rim);stroke-width:1.1}
+.adv-card .inner{fill:none;stroke:rgba(255,231,163,.16);stroke-width:1}
+.adv-card .tail-o{fill:none;stroke:var(--outline);stroke-width:3.2;stroke-linejoin:round}
+.adv-card .tail{fill:#15243e;stroke:var(--rim);stroke-width:1.1;stroke-linejoin:round}
+.adv-card .flag-b{fill:none;stroke:var(--gold-l);stroke-width:1;stroke-opacity:.85}
+.adv-card .pc-rim{fill:none;stroke:#fbf3df;stroke-width:1.6}
+.adv-card:is(:hover,:focus-visible) .rim{stroke:var(--gold-l);stroke-width:2.2}
+.adv-card text{font-family:var(--font);font-weight:700;pointer-events:none;paint-order:stroke}
+/* 國名：金色漸層字 + 深色描邊（同城市旗幟） */
+.adv-card .cn{text-anchor:middle;fill:url(#nameGold);stroke:rgba(5,10,22,.78);stroke-width:3px;stroke-linejoin:round}
+.adv-card .cnt-b{fill:rgba(8,14,28,.55);stroke:rgba(255,231,163,.35);stroke-width:.6}
+.adv-card .cnt{font-size:10.5px;text-anchor:middle;fill:var(--gold-l);font-family:var(--num)}
+/* 還沒畫的插畫：明信片背面（郵票是國旗、紅色郵戳、地址虛線） */
+.adv-card .paper{fill:#f6ecd5}
+.adv-card .div{stroke:#cbb28a;stroke-width:1}
+.adv-card .pen{text-anchor:middle;font-family:var(--emoji);stroke:none}
+.adv-card .wip{text-anchor:middle;fill:#7a5a30;stroke:none}
+.adv-card .stamp{fill:#fff;stroke:#c9b48c;stroke-width:1.4;stroke-dasharray:1.6 1.4}
+.adv-card .mark{fill:none;stroke:#b0483a;stroke-width:1.1;stroke-opacity:.6}
+.adv-card .addr{stroke:#cfb68c;stroke-width:1;stroke-dasharray:3 2}
+/* 卡片不在國家正上方時，連回國家的線（深色描邊 + 金線），國家那端是國旗圖釘 */
+.adv-lead{pointer-events:none}
+.adv-lead line{stroke:var(--gold-l);stroke-width:2;stroke-linecap:round}
+.adv-lead line.o{stroke:var(--outline);stroke-width:4.4;stroke-opacity:.8}
+/* 圓形國旗圖釘：放不下卡片的國家，或卡片拉線過來的國家（linked：金框發光） */
+.adv-pin .ring{fill:#15243e;stroke:var(--rim);stroke-width:1.6;filter:drop-shadow(0 2px 2px rgba(0,0,0,.6))}
+.adv-pin.linked .ring{stroke:var(--gold-l);stroke-width:2.4}
+.adv-pin .gloss{fill:none;stroke:rgba(255,255,255,.35);stroke-width:1}
+.adv-pin:is(:hover,:focus-visible) .ring{stroke:var(--gold-l);stroke-width:2.4}
+@keyframes advFade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.adv-hero .adv-art{animation:none}}
+
+/* 國家對話框：國家插畫（點明信片可預覽）+ 拼拼看關卡 + 過關獎勵的明信片 */
+#sheet .box.adv{width:min(560px,100%)}
+.adv-flag{flex:none;width:42px;height:28px;object-fit:cover;border-radius:4px;box-shadow:0 0 0 1px var(--gold-l),0 2px 4px rgba(0,0,0,.5)}
+.adv-coins{margin-left:auto;flex:none;display:flex;align-items:center;gap:5px;padding:3px 10px 3px 4px;border-radius:999px;background:rgba(6,11,21,.5);border:1px solid rgba(227,189,92,.45);font-size:12px;font-weight:700;white-space:nowrap}
+.adv-coins b{color:var(--gold-l);font-family:var(--num);font-size:16px}
+.adv-coins .coin{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6cf 0%,#f0c75e 45%,#b07c22 100%);box-shadow:0 0 0 1px #6e5120,inset 0 0 0 3px rgba(255,240,190,.5)}
+.adv-hero{position:relative;margin:14px 2px 4px;aspect-ratio:3/2;border:5px solid #fbf3df;border-radius:6px;background:#f6ecd5;overflow:hidden;box-shadow:0 0 0 1px var(--outline),0 6px 14px rgba(0,0,0,.5)}
+.adv-hero .adv-art{display:block;width:100%;height:100%;object-fit:cover;animation:advFade .35s ease-out}
+.adv-hero-cap{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:baseline;gap:10px;padding:16px 12px 7px;background:linear-gradient(rgba(6,11,21,0),rgba(6,11,21,.8));color:#fff;font-size:16px;text-shadow:0 1px 2px #000}
+.adv-hero-cap b{flex:none}
+.adv-hero-cap span{min-width:0;font-size:12px;opacity:.88;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.adv-back{position:absolute;inset:0;display:flex;background:#f6ecd5;color:#7a5a30;font-size:16px}
+.adv-back.mini{font-size:8px}
+.adv-back .l{flex:1.15;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3em;margin:7% 0 20%;border-right:1px solid #cbb28a}
+.adv-back .pen{font-family:var(--emoji);font-size:2.2em;line-height:1}
+.adv-back .wip{font-weight:700}
+.adv-back .r{flex:1;position:relative}
+.adv-back .stamp{position:absolute;right:9%;top:9%;width:36%;aspect-ratio:5/4;padding:2px;background:#fff;outline:1.5px dashed #c9b48c;outline-offset:-1px}
+.adv-back .stamp img{display:block;width:100%;height:100%;object-fit:cover}
+.adv-back .mark{position:absolute;right:34%;top:22%;width:28%;aspect-ratio:1;border-radius:50%;border:1.5px solid rgba(176,72,58,.6)}
+.adv-back .ln{position:absolute;left:14%;right:9%;border-top:1.5px dashed #cfb68c}
+.adv-back .ln:nth-of-type(2){top:52%}
+.adv-back .ln:nth-of-type(3){top:64%}
+.adv-back .ln:nth-of-type(4){top:76%}
+.adv-sec{display:flex;justify-content:space-between;align-items:baseline;margin:16px 0 8px;font-size:15px;font-weight:700;color:var(--gold-l)}
+.adv-sec em{font-style:normal;font-size:12px;font-weight:700;color:var(--cream);opacity:.75}
+.adv-album{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px}
+.adv-slot{display:flex;flex-direction:column;gap:4px;min-width:0;padding:0;border:0;background:none;text-align:center}
+.adv-slot .th{position:relative;display:block;aspect-ratio:3/2;border:3px solid #fbf3df;border-radius:4px;overflow:hidden;background:#f6ecd5;box-shadow:0 0 0 1px var(--outline),0 2px 5px rgba(0,0,0,.45);transition:box-shadow .15s,transform .15s}
+.adv-slot .th img{display:block;width:100%;height:100%;object-fit:cover}
+.adv-slot:not(.got) .th img{filter:grayscale(.7) brightness(.85)}
+.adv-slot .lock{position:absolute;right:2px;bottom:1px;font-style:normal;font-size:12px;font-family:var(--emoji);filter:drop-shadow(0 1px 1px rgba(0,0,0,.6))}
+.adv-slot .sn{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.adv-slot:hover .th{transform:translateY(-1px)}
+.adv-slot.on .th{box-shadow:0 0 0 2px var(--gold-l),0 0 10px rgba(255,210,100,.6)}
+.adv-slot.on .sn{color:var(--gold-l)}
+.adv-slot:focus-visible{outline:2px solid var(--gold-l);outline-offset:2px;border-radius:4px}
+.adv-stages{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.adv-stage{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;padding:6px 0 4px;border-radius:10px;border:1px solid rgba(227,189,92,.35);background:rgba(6,11,21,.35)}
+.adv-stage b{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;font-size:14px;background:#2a3d5e;border:1px solid var(--rim)}
+.adv-stage small{font-size:11px;font-weight:700;color:var(--gold-l);font-family:var(--num)}
+.adv-stage.open{border-color:var(--gold-l);box-shadow:0 0 8px rgba(255,210,100,.45)}
+.adv-stage.open b{background:linear-gradient(180deg,#fff0bf 0%,#f0c75e 50%,#c89533 100%);color:var(--ink)}
+.adv-stage.done b{background:var(--band);color:#fff}
+.adv-stage.locked{opacity:.55}
+.adv-stage.locked b{font-family:var(--emoji);font-size:12px}
+.adv-go{margin-top:12px;font-size:16px}
+
 /* HTML 裡的國旗圖（詳情卡標題、其它指數面板） */
 .flg{display:inline-block;height:.9em;width:auto;vertical-align:-.08em;border-radius:2px;box-shadow:0 0 0 1px rgba(255,231,163,.7),0 1px 2px rgba(0,0,0,.5)}
 .beast3d{width:56px;height:56px;object-fit:contain;filter:drop-shadow(2px 3px 3px rgba(0,0,0,.45))}
@@ -836,8 +921,8 @@ html[lang="ko"] .bubble .rn.sec{letter-spacing:1.6px}
 /* ---------- 切換篩選的飛行動畫 ----------
    飛行中（app.js 的 animateTo 會在 #map 加上 .flying）：動物、小角色、旗幟、卡片先淡出，飛行過程只畫地形與國界，才順；
    它們的位置要等停下來才排得準，停下後排一次再淡入。 */
-#map > g.decor,#map > g.folk-layer,#map > g.geo-layer,#map > g.landmarks,#map > g.markers,#map > g.bubbles,#map > g.topics{transition:opacity .22s ease}
-#map.flying > g.decor,#map.flying > g.folk-layer,#map.flying > g.geo-layer,#map.flying > g.landmarks,#map.flying > g.markers,#map.flying > g.bubbles,#map.flying > g.topics{opacity:0;transition-duration:.1s}
+#map > g.decor,#map > g.folk-layer,#map > g.geo-layer,#map > g.landmarks,#map > g.markers,#map > g.bubbles,#map > g.topics,#map > g.advcards{transition:opacity .22s ease}
+#map.flying > g.decor,#map.flying > g.folk-layer,#map.flying > g.geo-layer,#map.flying > g.landmarks,#map.flying > g.markers,#map.flying > g.bubbles,#map.flying > g.topics,#map.flying > g.advcards{opacity:0;transition-duration:.1s}
 
 /* ---------- 亮色模式（<html data-theme="light">，設定裡切換；預設是上面的暗色）----------
    圖層列、概況卡、金框按鈕、彈窗、提示框、骰子 / 災難選單換成淺色面板，保留金色框線。

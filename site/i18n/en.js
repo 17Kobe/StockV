@@ -1641,5 +1641,17 @@ I18n.add('en', {
   "到設定查看會員方案與狀態。": "See your plan and status in Settings.",
   "先到設定用 Google 登入，再升級 Pro。": "Sign in with Google in Settings first, then upgrade to Pro.",
   "查看方案": "View plans",
-  "前往登入": "Sign in"
+  "前往登入": "Sign in",
+  "插畫繪製中": "Illustration coming soon",
+  "明信片繪製中": "Postcard coming soon",
+  "{n} 處景點": "{n} sights",
+  "村幣": "Village Coins",
+  "拼拼看關卡": "Jigsaw stages",
+  "已過 {n} 關": "{n} cleared",
+  "開始挑戰 第 {n} 關": "Play stage {n}",
+  "第 {n} 關": "Stage {n}",
+  "第 {n} 關獎勵": "Stage {n} reward",
+  "過關獎勵：明信片收集": "Rewards: postcard collection",
+  "每過一關可得村幣與一張該國的景點明信片，已過的關卡可以重複挑戰賺村幣；村幣之後可以在全球市場與個股買股票。": "Each stage you clear earns Village Coins and a postcard of one of this country's sights. Cleared stages can be replayed for more coins, and coins will later buy stocks in Global Markets and Stocks.",
+  "拼拼看小遊戲即將推出": "The jigsaw mini-game is coming soon"
 });

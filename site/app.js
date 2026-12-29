@@ -56,6 +56,10 @@
     // 商品 / 債券 / 利率 / 匯率 / 地緣 / 經濟數據是另一組篩選，只顯示 markets.json 的 topics（股票動物與旗幟都收起來）。
     // mlon：手機版地圖的中心經度（手機上卡片排成左右兩欄，地圖只當背景）
     const GLOBAL_LON = 196; // 手機版全球檢視（和大部分主題篩選）的中心經度：太平洋
+    // 手機版冒險的視角：放大 ADV_K 倍、置中在台灣附近，一打開就看得到東亞幾國的國家卡片
+    const ADV_LON = 122,
+        ADV_LAT = 27,
+        ADV_K = 1.8;
     const GLOBAL_LEFT_LON = -155; // 桌機版全球檢視的左邊界經度
     const TOPICS = {
         // 物件的順序就是篩選列的順序：商品、匯率、經濟數據、債券、利率、地緣
@@ -6125,6 +6129,8 @@
         gBub = svg.append('g').attr('class', 'bubbles');
         // 商品 / 債券 / 利率 / 匯率 / 地緣 / 經濟數據的卡片
         gTopic = svg.append('g').attr('class', 'topics').style('display', 'none');
+        // 冒險的各國風景明信片卡片（adventure.js），畫在最上層
+        if (window.Adventure) Adventure.init({ layer: svg.append('g').node(), showSheet, toast });
 
         buildCritters();
         buildClouds();
@@ -6257,7 +6263,7 @@
         // 個股圖層的卡片、列表、篩選列都是 #picks 底下的實體元素，滾輪 / 觸控落在它們身上不會傳到地圖，只有落在空白處才會縮放地圖。
         // （手機的雙擊放大是 d3-zoom 自己在 touchend 偵測兩次輕點後呼叫 dblclick 處理，不經過 dblclick 事件，所以以前手機就有、電腦沒有）
         zoomB.filter((e) => {
-            if (e.type === 'dblclick' && e.target.closest?.('.mk')) return false;
+            if (e.type === 'dblclick' && e.target.closest?.('.mk,.adv-card,.adv-pin')) return false;
             return (!e.ctrlKey || e.type === 'wheel') && !e.button;
         });
         svg.call(zoomB);
@@ -6910,9 +6916,21 @@
                 ],
                 panExtent(),
             );
-        // 冒險（key === 'game'）的視角和全球市場的「全球」篩選一致，直接共用下面 'all' 的算法
+        // 冒險（key === 'game'）的視角和全球市場的「全球」篩選一致，直接共用下面 'all' 的算法；
+        // 手機版冒險例外：國家卡片很大，世界縮到最小時東亞幾國擠在一起，卡片會離自己的國家很遠，所以放大一點、置中在台灣附近
+        if (key === 'game' && !desktopMQ.matches) {
+            const p = projection([ADV_LON, ADV_LAT]);
+            return zoomB.constrain()(
+                d3.zoomIdentity.translate(W / 2 - ADV_K * p[0], H * 0.52 - ADV_K * p[1]).scale(ADV_K),
+                [
+                    [0, 0],
+                    [W, HM],
+                ],
+                panExtent(),
+            );
+        }
         // 手機版全球：縮到最小，經度置中在太平洋（日本到美國西部）；下方兩欄旗幟列十大市值
-        if ((key === 'all' || key === 'game') && !desktopMQ.matches)
+        if (key === 'all' && !desktopMQ.matches)
             return zoomB.constrain()(
                 d3.zoomIdentity.translate(W / 2 - projection([GLOBAL_LON, 0])[0], 0),
                 [
@@ -9154,6 +9172,18 @@
         // 地標（央行、白宮、地緣動畫）和主題卡片：卡片要避開地標
         layoutLandmarks(rects, ui);
         layoutTopics(rects);
+        // 冒險的風景明信片卡片：卡片與圖釘佔的位置加進 rects，後面的小人、裝飾圖示會避開
+        if (window.Adventure)
+            rects.push(
+                ...Adventure.layout({
+                    W,
+                    H,
+                    xy: screenXY,
+                    avoid: uiRects(['#hud', '#diceBtn']),
+                    visible: state.layer === 'adventure',
+                    mobile: !desktopMQ.matches,
+                }),
+            );
 
         // 小角色：活動範圍不壓住市場標記才顯示；放大到街道等級就收起來
         // 小角色比市場動物大一點，世界視角也看得出在做什麼
@@ -9805,6 +9835,7 @@
         if (!sel) throw new Error(`navNodes: unknown nav ${nav} (expected one of ${NAV_ORDER.join(', ')})`);
         const nodes = [...document.querySelectorAll(sel)];
         if (nav === 'stocks') nodes.push(...document.querySelectorAll('#map > g.bubbles, #map > g.topics'));
+        if (nav === 'adventure') nodes.push(...document.querySelectorAll('#map > g.advcards'));
         return nodes.filter((n) => !n.closest('[data-nav-clone]')); // 動畫期間的複製品（id 相同）不算
     }
     // 複製一份目前的畫面：canvas 內容要另外畫過去，捲動位置要另外設
