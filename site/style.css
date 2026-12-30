@@ -120,21 +120,26 @@ button{font:inherit;color:inherit;cursor:pointer}
   border:2px solid var(--outline);box-shadow:0 0 0 1px var(--fc),0 0 8px color-mix(in srgb,var(--fc) 70%,transparent),inset 0 1px 1px rgba(255,255,255,.5);
   transition:background .6s,box-shadow .6s;
 }
+/* 軌道是純深藍（不透出漸層，避免暗掉的橘紅變成髒髒的咖啡色）；亮起的部分才是漸層。
+   漸層中間多放幾個淡色停靠點，藍 → 金之間不會混成灰綠 */
 .bar.fng{
-  position:relative;overflow:visible;height:20px;
-  --fng:linear-gradient(90deg,#2f6fed 0%,#5aa0ff 22%,#f0c75e 50%,#fb923c 78%,#ef4444 100%);
-  background:linear-gradient(rgba(12,22,40,.6),rgba(12,22,40,.6)),var(--fng);
+  position:relative;overflow:visible;height:20px;--fc:#ffd76a;
+  --fng:linear-gradient(90deg,#3d5afe 0%,#3aa0ff 18%,#7fdcf0 36%,#ffe08a 50%,#ffc061 64%,#ff8a4c 82%,#ff4d6a 100%);
+  background:linear-gradient(180deg,#0b1428 0%,#16233f 100%);
 }
 .bar.fng i{
-  position:absolute;inset:0;width:auto;border-radius:99px;background:var(--fng);
+  position:absolute;inset:0;width:auto;border-radius:99px;
   clip-path:inset(0 50% 0 0 round 99px);transition:clip-path .8s;
-  box-shadow:none;background-image:linear-gradient(rgba(255,255,255,.28),rgba(255,255,255,0) 55%),var(--fng);
+  box-shadow:none;
+  /* 上緣高光、下緣微暗，做出立體的玻璃管感 */
+  background:linear-gradient(180deg,rgba(255,255,255,.42) 0%,rgba(255,255,255,0) 50%,rgba(0,0,0,.16) 100%),var(--fng);
 }
+.bar.fng b,.bar.fng .fngt{z-index:1}
 .bar.fng b{
   position:absolute;top:50%;left:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;
-  background:radial-gradient(circle at 35% 30%,#fff 0%,#ffe7a3 60%,#d4ac57 100%);
-  border:1px solid var(--outline);box-shadow:0 0 0 1px var(--rim),0 0 6px rgba(255,231,163,.8);
-  transition:left .8s;
+  background:radial-gradient(circle at 35% 30%,#fff 0%,color-mix(in srgb,var(--fc) 35%,#fff) 55%,var(--fc) 100%);
+  border:1px solid var(--outline);box-shadow:0 0 0 1px var(--rim),0 0 8px color-mix(in srgb,var(--fc) 80%,transparent),inset 0 -2px 3px rgba(0,0,0,.18);
+  transition:left .8s,background .6s,box-shadow .6s;
 }
 /* 分數與等級緊貼在亮點旁（左或右由 app.js 依剩餘空間決定，left 由 app.js 設定）。
    不加底色，改用白字 + 深色外框描邊，不管底下是藍、金或橘紅的漸層都看得清楚 */

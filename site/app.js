@@ -9999,11 +9999,11 @@
     // CNN 貪婪與恐慌指數的分級（0～24 極度恐慌、25～44 恐慌、45～55 中立、56～75 貪婪、76～100 極度貪婪）
     // 顏色：恐慌藍 → 中立金黃 → 貪婪橘紅；不用紅綠，避免和「紅漲綠跌」設定混淆
     function fngLevel(score) {
-        if (score < 25) return { icon: '😱', label: '極度恐慌', color: '#2f6fed' };
-        if (score < 45) return { icon: '😨', label: '恐慌', color: '#5aa0ff' };
-        if (score <= 55) return { icon: '😐', label: '中立', color: '#f0c75e' };
-        if (score <= 75) return { icon: '😏', label: '貪婪', color: '#fb923c' };
-        return { icon: '🤑', label: '極度貪婪', color: '#ef4444' };
+        if (score < 25) return { icon: '😱', label: '極度恐慌', color: '#3d5afe' };
+        if (score < 45) return { icon: '😨', label: '恐慌', color: '#3aa0ff' };
+        if (score <= 55) return { icon: '😐', label: '中立', color: '#ffd76a' };
+        if (score <= 75) return { icon: '😏', label: '貪婪', color: '#ff9a4c' };
+        return { icon: '🤑', label: '極度貪婪', color: '#ff4d6a' };
     }
     function renderFng() {
         const f = state.fng;
@@ -10013,6 +10013,7 @@
             fill.style.clipPath = `inset(0 ${100 - pct}% 0 0 round 99px)`;
             $('#hpKnob').style.left = pct + '%';
             hp.querySelector('.fngi').style.setProperty('--fc', color);
+            fill.parentElement.style.setProperty('--fc', color); // 亮點的光暈顏色跟著等級走
             // 文字膠囊緊貼亮點：右邊放得下就放右邊，放不下（分數很高）就放左邊
             const t = $('#hpText');
             const gap = 14; // 亮點半徑 10px + 間距
