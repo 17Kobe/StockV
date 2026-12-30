@@ -32,7 +32,7 @@
             ['墾丁鵝鑾鼻燈塔', 'Eluanbi Lighthouse', 'tw/eluanbi'],
             ['高雄流行音樂中心', 'Kaohsiung Pop Music Center', 'tw/kaohsiung-music-center'],
         ]],
-        ['jp', '日本', 138.7, 36.0, 'asia', 'jp/country', [['富士山', 'Mount Fuji'], ['京都伏見稻荷', 'Fushimi Inari'], ['東京晴空塔', 'Tokyo Skytree'], ['奈良公園', 'Nara Park'], ['北海道富良野', 'Furano, Hokkaido']]],
+        ['jp', '日本', 138.7, 36.0, 'asia', 'jp/country', [['富士山', 'Mount Fuji', 'jp/fuji'], ['京都伏見稻荷', 'Fushimi Inari', 'jp/fushimi'], ['東京晴空塔', 'Tokyo Skytree', 'jp/skytree'], ['奈良公園', 'Nara Park', 'jp/nara'], ['北海道富良野', 'Furano, Hokkaido', 'jp/furano']]],
         ['us', '美國', -98, 39, 'am', 'us/country', [['自由女神像', 'Statue of Liberty'], ['大峽谷', 'Grand Canyon'], ['金門大橋', 'Golden Gate Bridge'], ['黃石公園', 'Yellowstone']]],
         ['fr', '法國', 2.4, 46.6, 'eu', 'fr/country', [['艾菲爾鐵塔', 'Eiffel Tower'], ['凱旋門', 'Arc de Triomphe'], ['聖米歇爾山', 'Mont-Saint-Michel'], ['普羅旺斯薰衣草田', 'Provence Lavender']]],
         ['kr', '南韓', 127.8, 36.4, 'asia', 'kr/country', [['景福宮', 'Gyeongbokgung'], ['首爾N塔', 'N Seoul Tower'], ['濟州島', 'Jeju Island'], ['釜山甘川洞', 'Gamcheon Village']]],
