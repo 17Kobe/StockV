@@ -100,6 +100,15 @@
     const byId = Object.fromEntries(COUNTRIES.map((c) => [c.id, c]));
 
     const esc = (s) => String(s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
+    // 鎖頭：自己畫的 SVG（不用 🔒 emoji：iPhone 是灰色金屬鎖、Windows 是橘色鎖，各平台長得不一樣）。橘金漸層，和 GO 按鈕同色系
+    const LOCK_SVG =
+        '<svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lkB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset=".55" stop-color="#f5a623"/><stop offset="1" stop-color="#d4700f"/></linearGradient>' +
+        '<linearGradient id="lkS" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f4f1ea"/><stop offset=".5" stop-color="#b9b4a8"/><stop offset="1" stop-color="#8d887c"/></linearGradient></defs>' +
+        '<path d="M14.5 22v-6.5a9.5 9.5 0 0 1 19 0V22" fill="none" stroke="#5b3a0a" stroke-width="7.6" stroke-linecap="round"/>' +
+        '<path d="M14.5 22v-6.5a9.5 9.5 0 0 1 19 0V22" fill="none" stroke="url(#lkS)" stroke-width="4.4" stroke-linecap="round"/>' +
+        '<rect x="8" y="21" width="32" height="22" rx="5.5" fill="url(#lkB)" stroke="#6a3a06" stroke-width="2.4"/>' +
+        '<path d="M10.5 24.5a3 3 0 0 1 3-2.5h21a3 3 0 0 1 3 2.5v3.5H10.5z" fill="#fff" opacity=".28"/>' +
+        '<circle cx="24" cy="31" r="3.6" fill="#5b3206"/><rect x="22.4" y="31" width="3.2" height="6.6" rx="1.4" fill="#5b3206"/></svg>';
     const flagSrc = (id) => `assets/flags/${id}.png`;
     // 景點名稱：中文介面直接用原文（簡體由 I18n 自動轉換）；其他語言字典沒有就用英文名
     function spotName(s) {
@@ -547,7 +556,7 @@
             : `<b>${esc($t(c.zh))}</b><span>${esc(c.spots.map(spotName).join('・'))}</span>`;
         // 預覽明信片時，左上角給一顆「‹ 國名」按鈕回到國家插畫（原本只能再點一次同一張縮圖，沒有人看得出來）
         const back = s ? `<button class="adv-hero-back" data-adv-act="back" aria-label="${esc($t(c.zh))}">‹ ${esc($t(c.zh))}</button>` : '';
-        return `${face}${locked ? '<i class="adv-lock" aria-hidden="true">🔒</i>' : ''}${back}<div class="adv-hero-cap">${cap}</div>`;
+        return `${face}${locked ? `<i class="adv-lock" aria-hidden="true">${LOCK_SVG}</i>` : ''}${back}<div class="adv-hero-cap">${cap}</div>`;
     }
     function backHtml(c, size, wip) {
         return (
@@ -566,7 +575,7 @@
                 const thumb = s.img ? `<img src="${PC_DIR}${s.img}-s.webp" alt="" loading="lazy">` : backHtml(c, 'mini', '明信片繪製中');
                 return (
                     `<button class="adv-slot${have ? ' got' : ''}" data-adv-act="spot" data-i="${i}" aria-pressed="false">` +
-                    `<span class="th">${thumb}${have ? '' : `<i class="lock">🔒</i>`}</span><span class="sn">${esc(spotName(s))}</span></button>`
+                    `<span class="th">${thumb}${have ? '' : `<i class="lock">${LOCK_SVG}</i>`}</span><span class="sn">${esc(spotName(s))}</span></button>`
                 );
             })
             .join('');
