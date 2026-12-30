@@ -10013,19 +10013,25 @@
             fill.style.clipPath = `inset(0 ${100 - pct}% 0 0 round 99px)`;
             $('#hpKnob').style.left = pct + '%';
             hp.querySelector('.fngi').style.setProperty('--fc', color);
+            // 文字膠囊緊貼亮點：右邊放得下就放右邊，放不下（分數很高）就放左邊
+            const t = $('#hpText');
+            const gap = 14; // 亮點半徑 10px + 間距
+            const barW = fill.parentElement.clientWidth;
+            const fitsRight = (pct / 100) * barW + gap + t.offsetWidth <= barW;
+            t.style.left = fitsRight ? `calc(${pct}% + ${gap}px)` : `calc(${pct}% - ${gap + t.offsetWidth}px)`;
         };
         if (!f) {
+            $('#hpText').textContent = '--';
             setBar(0, '#8a94a6');
             $('#hpIcon').textContent = '😐';
-            $('#hpText').textContent = '--';
             hp.title = $t('CNN 貪婪與恐慌指數');
             return;
         }
         const score = Math.round(f.score);
         const lv = fngLevel(f.score);
+        $('#hpText').textContent = `${score} ${$t(lv.label)}`; // 先寫文字，setBar 才量得到正確寬度
         setBar(score, lv.color);
         $('#hpIcon').textContent = lv.icon;
-        $('#hpText').textContent = `${score} ${$t(lv.label)}`;
         const p = f.prev || {};
         const fmt = (v) => (typeof v === 'number' ? Math.round(v) : '--');
         hp.title =
@@ -10038,6 +10044,11 @@
                 d: fmt(p.year),
             });
     }
+
+    // 視窗寬度變了，進度條長度跟著變，文字膠囊放左或放右要重算
+    window.addEventListener('resize', () => {
+        if (state.layer !== 'adventure') renderFng();
+    });
 
     // 冒險的概況卡：資金 / 目標資金，進度條是達成比例
     function renderAdv() {
