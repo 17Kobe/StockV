@@ -25,11 +25,12 @@
     const COUNTRIES = [
         ['tw', '台灣', 120.96, 23.7, 'asia', 'tw/country', [
             ['日月潭', 'Sun Moon Lake', 'tw/sunmoonlake'],
-            ['阿里山', 'Alishan'],
-            ['台北101', 'Taipei 101'],
-            ['太魯閣', 'Taroko Gorge'],
-            ['九份老街', 'Jiufen Old Street'],
-            ['墾丁鵝鑾鼻燈塔', 'Eluanbi Lighthouse'],
+            ['阿里山', 'Alishan', 'tw/alishan'],
+            ['台北101', 'Taipei 101', 'tw/taipei101'],
+            ['太魯閣', 'Taroko Gorge', 'tw/taroko'],
+            ['九份老街', 'Jiufen Old Street', 'tw/jiufen'],
+            ['墾丁鵝鑾鼻燈塔', 'Eluanbi Lighthouse', 'tw/eluanbi'],
+            ['高雄流行音樂中心', 'Kaohsiung Pop Music Center', 'tw/kaohsiung-music-center'],
         ]],
         ['jp', '日本', 138.7, 36.0, 'asia', 'jp/country', [['富士山', 'Mount Fuji'], ['京都伏見稻荷', 'Fushimi Inari'], ['東京晴空塔', 'Tokyo Skytree'], ['奈良公園', 'Nara Park'], ['北海道富良野', 'Furano, Hokkaido']]],
         ['us', '美國', -98, 39, 'am', 'us/country', [['自由女神像', 'Statue of Liberty'], ['大峽谷', 'Grand Canyon'], ['金門大橋', 'Golden Gate Bridge'], ['黃石公園', 'Yellowstone']]],
@@ -538,11 +539,15 @@
     function heroHtml(c, i) {
         const s = i >= 0 ? c.spots[i] : null,
             src = s ? s.img : c.art;
-        const face = src ? `<img class="adv-art" src="${PC_DIR}${src}.webp" alt="" decoding="async">` : backHtml(c, 'big', s ? '明信片繪製中' : '插畫繪製中');
+        // 還沒拿到的明信片：大圖和下方縮圖一樣去色變暗，中間蓋一顆大鎖（國家插畫本身沒有鎖）
+        const locked = !!s && !collected(progress(), c).includes(i);
+        const face = src ? `<img class="adv-art${locked ? ' lk' : ''}" src="${PC_DIR}${src}.webp" alt="" decoding="async">` : backHtml(c, 'big', s ? '明信片繪製中' : '插畫繪製中');
         const cap = s
             ? `<b>🎴 ${esc(spotName(s))}</b><span>${esc($t('第 {n} 關獎勵', { n: i + 1 }))}</span>`
             : `<b>${esc($t(c.zh))}</b><span>${esc(c.spots.map(spotName).join('・'))}</span>`;
-        return `${face}<div class="adv-hero-cap">${cap}</div>`;
+        // 預覽明信片時，左上角給一顆「‹ 國名」按鈕回到國家插畫（原本只能再點一次同一張縮圖，沒有人看得出來）
+        const back = s ? `<button class="adv-hero-back" data-adv-act="back" aria-label="${esc($t(c.zh))}">‹ ${esc($t(c.zh))}</button>` : '';
+        return `${face}${locked ? '<i class="adv-lock" aria-hidden="true">🔒</i>' : ''}${back}<div class="adv-hero-cap">${cap}</div>`;
     }
     function backHtml(c, size, wip) {
         return (
@@ -565,16 +570,6 @@
                 );
             })
             .join('');
-        const stages = c.spots
-            .map((s, i) => {
-                const n = i + 1,
-                    st = n <= cleared ? 'done' : n === next ? 'open' : 'locked';
-                return (
-                    `<div class="adv-stage ${st}" title="${esc($t('第 {n} 關', { n }))}：🪙 +${stageReward(n)} · 🎴 ${esc(spotName(s))}">` +
-                    `<b>${st === 'done' ? '★' : st === 'locked' ? '🔒' : n}</b><small>🪙${stageReward(n)}</small></div>`
-                );
-            })
-            .join('');
         return (
             `<div class="adv-dlg" style="--band:${c.band}">` +
             `<div class="hd"><img class="adv-flag" src="${flagSrc(c.id)}" alt=""><div><div class="nm">${esc($t(c.zh))}</div>` +
@@ -582,8 +577,7 @@
             `<div class="adv-coins" title="${esc($t('村幣'))}"><i class="coin"></i><span>${esc($t('村幣'))}</span><b>${p.coins.toLocaleString(I18n.intl)}</b></div></div>` +
             `<div class="adv-hero">${heroHtml(c, cur.i)}</div>` +
             `<div class="adv-sec"><span>🧩 ${esc($t('拼拼看關卡'))}</span><em>${esc($t('已過 {n} 關', { n: cleared }))}</em></div>` +
-            `<div class="adv-stages">${stages}</div>` +
-            `<button class="gbtn big-btn adv-go" data-adv-act="go">🧩 ${esc($t('開始挑戰 第 {n} 關', { n: next }))}</button>` +
+            `<button class="gbtn big-btn adv-go" data-adv-act="go">🧩 ${esc($t('開始挑戰 第 {n} 關', { n: next }))}<span class="adv-rw"><i class="coin"></i>+${stageReward(next).toLocaleString(I18n.intl)}</span></button>` +
             `<div class="adv-sec"><span>🎴 ${esc($t('過關獎勵：明信片收集'))}</span><em>${got.length} / ${c.spots.length}</em></div>` +
             `<div class="adv-album">${album}</div>` +
             `<p class="small">${esc($t('每過一關可得村幣與一張該國的景點明信片，已過的關卡可以重複挑戰賺村幣；村幣之後可以在全球市場與個股買股票。'))}</p>` +
@@ -616,6 +610,7 @@
         if (!a || !cur) return;
         const act = a.dataset.advAct;
         if (act === 'spot') showSpot(+a.dataset.i);
+        else if (act === 'back') showSpot(cur.i); // 目前預覽的那張再切一次 = 回到國家插畫
         else if (act === 'go') host.toast(`🧩 ${$t('拼拼看小遊戲即將推出')}`);
     }
 
