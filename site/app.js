@@ -9179,7 +9179,7 @@
                     W,
                     H,
                     xy: screenXY,
-                    avoid: uiRects(['#hud', '#diceBtn']),
+                    avoid: uiRects(['#hud', '#diceBtn', '#goBtn']),
                     visible: state.layer === 'adventure',
                     mobile: !desktopMQ.matches,
                 }),
@@ -9817,7 +9817,7 @@
     const NAV_MS = 300;
     const NAV_EASE = 'cubic-bezier(.25,.8,.25,1)';
     const NAV_NODES = {
-        adventure: '#hud, #diceBtn',
+        adventure: '#hud, #diceBtn, #goBtn',
         stocks: '#hud, #chips',
         picks: '#picks',
         balance: '#picks',
@@ -10365,10 +10365,12 @@
         const keepScroll = settingsOpen() ? $('#sheet .box').scrollTop : 0;
         showSheet(`<div class="set-root">
     <h3>⚙️ ${$t('設定')}</h3>
+    <div class="set-cols"><div class="set-col">
     ${accountHtml()}
     ${profileHtml()}
     <h4 class="set-h">☁️ ${$t('雲端同步')}</h4>
     <div class="sync-box">${syncCardHtml()}</div>
+    </div><div class="set-col">
     <h4 class="set-h">🎨 ${$t('外觀')}</h4>
     <div class="set-card">
       ${row('🌓', $t('亮暗模式'), seg('theme', themePref(), [['light', ic('☀️') + esc($t('亮'))], ['dark', ic('🌙') + esc($t('暗'))]]))}
@@ -10382,6 +10384,7 @@
     <p class="small">${$t('時間以你所在的時區顯示：{tz}。', { tz })}</p>
     <p class="small">${$t('資料來自 Yahoo Finance，定時更新，通常延遲 15 分鐘以上，僅供娛樂參考，不構成投資建議。開盤狀態按各交易所常規時段推算，遇到假日會在資料停止更新後自動變為休市。')}</p>
     <p class="small">${$t('遊戲風地形由程式即時繪製：高度資料來自 AWS Terrain Tiles（Mapzen / SRTM 等），地貌判斷參考 Esri World Imagery（Esri、Maxar、Earthstar Geographics）。3D 動物與小角色圖示來自 Microsoft Fluent Emoji（MIT 授權），國旗圖來自 flagcdn.com。')}</p>
+    </div></div>
     </div>`, 'page');
         if (keepScroll) $('#sheet .box').scrollTop = keepScroll;
         mountGsi();

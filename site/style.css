@@ -142,7 +142,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #stage.layer-adventure #hpFng,#stage.layer-adventure #chips{display:none}
 /* 個股圖層：地圖的動物、國界、海浪、北極光、雲與天氣特效都和冒險一樣照常顯示（旗幟卡片由 app.js 的 gameMode 收起來），
    只收起概況卡、篩選列與骰子（地標、動物的說明提示框 #ctip 也和冒險一樣照常顯示） */
-#stage.layer-picks #hud,#stage.layer-picks #chips,#stage.layer-picks #diceBtn{display:none!important}
+#stage.layer-picks #hud,#stage.layer-picks #chips,#stage.layer-picks #diceBtn,#stage.layer-picks #goBtn{display:none!important}
 .advi{--fc:#f0c75e}
 .bar.adv i{width:0;background:linear-gradient(180deg,#fff0bf 0%,#f0c75e 50%,#c89533 100%)}
 .sub{font-size:11px;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
@@ -355,7 +355,8 @@ button{font:inherit;color:inherit;cursor:pointer}
   100%{transform:scale(1);opacity:1}
 }
 /* 骰子只在「冒險」圖層（內部仍沿用 region-game）才有意義（之後桃太郎電鐵式玩法），其他篩選下隱藏，避免佔位置又讓人誤以為是上帝之手 */
-#stage.region-game #diceBtn{display:flex}
+/* 骰子先隱藏（改用右下角的 GO 按鈕）；程式與樣式都保留，要恢復把 display:none 改回 display:flex */
+#stage.region-game #diceBtn{display:none}
 #diceBtn:hover{transform:translateY(-2px) scale(1.04)}
 #diceBtn:active{transform:translateY(1px) scale(.97)}
 #diceBtn:focus{outline:none}
@@ -372,6 +373,56 @@ button{font:inherit;color:inherit;cursor:pointer}
   100%{transform:translateY(0)}
 }
 @media (prefers-reduced-motion:reduce){#diceBtn.rolling #diceScene,#diceBtn.rolling::before{animation:none}}
+/* ---------- GO 按鈕（右下角，大富翁式）：橘色圓鈕 + 白框 + 紫色光暈 + 四個往外跳的白色三角 ---------- */
+#goBtn{
+  position:absolute;z-index:5;right:4px;bottom:14px;display:none;align-items:center;justify-content:center;
+  width:112px;height:112px;border:none;background:none;cursor:pointer;padding:0;
+  -webkit-tap-highlight-color:transparent;transition:transform .15s cubic-bezier(.3,1.5,.5,1);
+}
+#stage.region-game #goBtn{display:flex}
+/* 紫色光暈：慢慢呼吸 */
+#goBtn::before{
+  content:'';position:absolute;inset:6px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(255,255,255,0) 62%,rgba(190,120,255,.55) 80%,rgba(130,70,230,.28) 92%,rgba(130,70,230,0) 100%);
+  animation:goGlow 1.8s ease-in-out infinite;
+}
+@keyframes goGlow{0%,100%{transform:scale(.94);opacity:.75}50%{transform:scale(1.06);opacity:1}}
+/* 圓鈕本體 */
+#goBtn .go-face{
+  position:relative;display:grid;place-items:center;width:80px;height:80px;border-radius:50%;
+  background:radial-gradient(circle at 50% 28%,#ffd36a 0%,#ffa733 42%,#ee6a14 80%,#d4510a 100%);
+  border:4px solid #fff4dc;
+  box-shadow:0 0 0 2px #6a2a08,0 0 0 5px rgba(255,255,255,.35),0 6px 10px rgba(0,0,0,.5),inset 0 -6px 9px rgba(150,50,0,.45),inset 0 3px 5px rgba(255,255,255,.55);
+  transition:box-shadow .15s;
+}
+/* 上半部的反光 */
+#goBtn .go-face::before{
+  content:'';position:absolute;left:12%;right:12%;top:5%;height:38%;border-radius:50% 50% 60% 60%/70% 70% 40% 40%;
+  background:linear-gradient(rgba(255,255,255,.62),rgba(255,255,255,0));pointer-events:none;
+}
+#goBtn .go-face b{
+  position:relative;font-family:var(--font);font-weight:900;font-size:31px;letter-spacing:.5px;line-height:1;color:#fffbe8;
+  -webkit-text-stroke:6px #b8420a;paint-order:stroke fill;text-shadow:0 3px 0 #a23a08,0 5px 5px rgba(0,0,0,.35);
+}
+/* 四個方向的白色三角：往外輕輕跳 */
+#goBtn .go-ar{
+  position:absolute;width:15px;height:13px;background:#fff;pointer-events:none;
+  filter:drop-shadow(0 1px 2px rgba(60,20,120,.6));
+}
+#goBtn .go-ar.n{left:50%;top:1px;margin-left:-7.5px;clip-path:polygon(50% 0,100% 100%,0 100%);animation:goArN 1.2s ease-in-out infinite}
+#goBtn .go-ar.s{left:50%;bottom:1px;margin-left:-7.5px;clip-path:polygon(0 0,100% 0,50% 100%);animation:goArS 1.2s ease-in-out infinite}
+#goBtn .go-ar.w{left:1px;top:50%;margin-top:-6.5px;width:13px;height:15px;clip-path:polygon(0 50%,100% 0,100% 100%);animation:goArW 1.2s ease-in-out infinite}
+#goBtn .go-ar.e{right:1px;top:50%;margin-top:-6.5px;width:13px;height:15px;clip-path:polygon(100% 50%,0 0,0 100%);animation:goArE 1.2s ease-in-out infinite}
+@keyframes goArN{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes goArS{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
+@keyframes goArW{0%,100%{transform:translateX(0)}50%{transform:translateX(-4px)}}
+@keyframes goArE{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}
+#goBtn:hover{transform:translateY(-2px) scale(1.06)}
+#goBtn:active{transform:translateY(2px) scale(.94)}
+#goBtn:active .go-face{box-shadow:0 0 0 2px #6a2a08,0 0 0 5px rgba(255,255,255,.35),0 2px 4px rgba(0,0,0,.5),inset 0 -3px 6px rgba(150,50,0,.45),inset 0 3px 5px rgba(255,255,255,.4)}
+#goBtn:focus{outline:none}
+#goBtn:focus-visible .go-face{box-shadow:0 0 0 2px #6a2a08,0 0 0 6px var(--gold-l),0 6px 10px rgba(0,0,0,.5),inset 0 -6px 9px rgba(150,50,0,.45),inset 0 3px 5px rgba(255,255,255,.55)}
+@media (prefers-reduced-motion:reduce){#goBtn::before,#goBtn .go-ar{animation:none}}
 .dz-it:focus-visible{outline:2px solid var(--gold-l);outline-offset:-2px}
 .dz-it.on{background:linear-gradient(180deg,#43669b 0%,#27436f 100%);border-color:var(--gold-l);color:var(--gold-l)}
 #map{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block;user-select:none;-webkit-user-select:none;will-change:transform}
@@ -736,6 +787,13 @@ body.noanim .corps .bk,body.noanim .corps .flame{animation:none}
   #sheet .box.page h3:first-child{padding-right:44px}
 }
 @keyframes pagein{from{transform:translateX(32px);opacity:0}to{transform:none;opacity:1}}
+/* 設定：桌面版（≥900px）加寬成左右兩欄（左：會員 / 身份 / 同步；右：外觀 / 語言 / 關於），一屏放得下，不出現右側捲軸；手機版維持單欄 */
+@media (min-width:900px){
+  #sheet .box.page{width:min(940px,calc(100% - 48px));max-height:calc(100dvh - 32px)}
+  .set-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 28px;align-items:start}
+  .set-col{min-width:0}
+  .set-col:last-child>.set-h:first-child{margin-top:12px}
+}
 .hd{display:flex;align-items:center;gap:12px;padding-right:40px}
 .hd .big{font-size:44px;font-family:var(--emoji);line-height:1;filter:drop-shadow(0 0 2px #fff8e6) drop-shadow(0 3px 3px rgba(0,0,0,.5))}
 .nm{font-size:19px;font-weight:700;color:var(--gold-l)}

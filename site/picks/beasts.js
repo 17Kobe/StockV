@@ -1,5 +1,5 @@
-// 卡片日期左邊的牛 / 熊（2.5D 低多邊形）：漲幅 ≥ 2% 出現牛、跌幅 ≥ 2% 出現熊（與漲跌幅底色加深的門檻相同）。
-// 平常站在日期左邊原地呼吸、甩尾巴；排程器不定時挑一隻畫面上看得到的，往左跑一段再轉身跑回原位，
+// 卡片代號左邊的牛 / 熊（2.5D 低多邊形）：漲幅 ≥ 2% 出現牛、跌幅 ≥ 2% 出現熊（與漲跌幅底色加深的門檻相同）。
+// 平常站在代號左邊、頭朝右原地呼吸、甩尾巴；排程器不定時挑一隻畫面上看得到的，往右跑一段再轉身跑回原位，
 // 或做牛的低頭衝刺 / 後腿踢、熊的站立吼叫。動畫都寫在 picks.css（.pk-beast），這裡只產生 SVG 與切換 data-act。
 import { num } from './util.js';
 
@@ -13,7 +13,7 @@ function leg(cls, x, w, top, bottom, front, side, hoof) {
     return `<g class="bx-lg ${cls}"><path d="M${x} ${top}H${s}V${h}H${x}Z" fill="${front}"/><path d="M${s} ${top}H${r}V${h}H${s}Z" fill="${side}"/><path d="M${x - 0.1} ${h}H${r + 0.1}V${bottom}H${x - 0.1}Z" fill="${hoof}"/></g>`;
 }
 
-// 朝左站；光源左上：頂面亮、側面中、腹部 / 背面暗
+// 原圖朝左（畫面上由 picks.css 鏡像成朝右）；光源左上：頂面亮、側面中、腹部 / 背面暗
 const BULL = `<svg class="bx-svg" viewBox="0 0 32 24" aria-hidden="true">
 ${leg('bx-fb', 23.4, 2.7, 14.6, 21.3, '#7a3518', '#5c2610', '#2a1a10')}${leg('bx-ff', 9.8, 2.7, 14.6, 21.3, '#7a3518', '#5c2610', '#2a1a10')}
 <g class="bx-tail"><path d="M28.4 10.2L30.9 13.4L30.6 16L29.9 13.9L27.9 11.2Z" fill="#a84e25"/><path d="M29.8 15.2L31.7 18.2L29.3 17.8Z" fill="#3e1d0e"/></g>
@@ -76,7 +76,7 @@ function phase(id) {
     return ((h % 1000) / 1000) * 3;
 }
 
-/** 漲跌幅超過門檻才回傳牛 / 熊的 HTML（放在 .pk-date 裡，站在日期左邊） */
+/** 漲跌幅超過門檻才回傳牛 / 熊的 HTML（放在 .pk-idrow 裡，站在代號左邊） */
 export function beastHtml(pct, id) {
     if (!num(pct) || Math.abs(pct) < THRESHOLD) return '';
     const kind = pct > 0 ? 'bull' : 'bear';
@@ -86,14 +86,14 @@ export function beastHtml(pct, id) {
 // 動作與長度（ms，需和 picks.css 的動畫秒數一致）；跑步出現機率較高
 const ACTS = {
     bull: [
-        ['run', 3400],
-        ['run', 3400],
+        ['run', 4600],
+        ['run', 4600],
         ['charge', 2400],
         ['buck', 1600],
     ],
     bear: [
-        ['run', 4200],
-        ['run', 4200],
+        ['run', 5800],
+        ['run', 5800],
         ['roar', 2800],
     ],
 };

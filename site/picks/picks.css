@@ -229,14 +229,18 @@
 #picks[data-theme="dark"] .pk-chg.big.pk-up{color:#ffd6d6!important}
 #picks[data-theme="dark"] .pk-chg.big.pk-dn{color:#d6ffd6!important}
 .pk-date{font-size:13px;color:var(--pk-text-3);white-space:nowrap}
-/* ---------- 牛熊（beasts.js）：漲跌幅 ≥ 2% 時站在日期左邊；data-act 由排程器不定時切換（左右跑一趟 / 衝刺 / 踢腿 / 站立吼叫） ----------
+/* ---------- 牛熊（beasts.js）：漲跌幅 ≥ 2% 時站在代號左邊、頭朝右；data-act 由排程器不定時切換（左右跑一趟 / 衝刺 / 踢腿 / 站立吼叫） ----------
+   圖案本身朝左，整個 .pk-beast 水平鏡像成朝右，所以裡面的位移都以「負值 = 往前（畫面右邊）」來寫。
    .bx-mv 管水平移動，.bx-hop 管跳躍弧線與身體翻轉，.bx-flip 管轉身；影子留在 .bx-mv 貼著地面 */
-.pk-date{position:relative}
-.pk-beast{position:absolute;right:calc(100% + 2px);bottom:-1px;width:28px;height:21px;z-index:4;pointer-events:none;
-  --bx-run:-78px;--bx-rt:3.4s;--bx-step:.3s}
-.pk-beast.bear{--bx-rt:4.2s;--bx-step:.42s}
-/* 手機的名稱欄較擠：縮小一點 */
-@media (max-width:899px){.pk-beast{width:22px;height:16.5px;--bx-run:-70px}}
+.pk-idrow{position:relative;align-self:stretch;justify-content:center}
+/* 有牛熊時左邊至少留 26px：短代號幾乎仍置中，長代號才往右讓開 */
+.pk-idrow:has(.pk-beast)::before,.pk-idrow:has(.pk-beast)::after{content:'';flex:1 1 0}
+.pk-idrow:has(.pk-beast)::before{min-width:26px}
+.pk-idrow:has(.pk-beast) .pk-id{flex:none}
+.pk-beast{position:absolute;left:0;bottom:-1px;width:28px;height:21px;z-index:4;pointer-events:none;transform:scaleX(-1);
+  --bx-run:-136px;--bx-rt:4.6s;--bx-step:.3s}
+.pk-beast.bear{--bx-rt:5.8s;--bx-step:.42s}
+.pk-big .pk-beast{--bx-run:-160px}
 .pk-beast span,.pk-beast i{position:absolute;inset:0;display:block}
 .pk-beast .bx-shadow{inset:auto 3px -1px 3px;height:4px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.4),rgba(0,0,0,0))}
 .bx-svg{display:block;width:100%;height:100%;overflow:visible}

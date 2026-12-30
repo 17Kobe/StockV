@@ -30,7 +30,7 @@ import * as ADlg from './asset-dialogs.js';
 import { openXd, XD_HASH } from './xd.js';
 import './sync.js?v=20261229a'; // 跨裝置同步（設定面板的開關在 app.js，透過 window.Sync 操作）
 import { initRailHide, railReserve, showRail } from './rail-hide.js';
-import { beastHtml, initBeasts } from './beasts.js?v=20261228b';
+import { beastHtml, initBeasts } from './beasts.js?v=20261230a';
 import {
     t,
     esc,
@@ -747,10 +747,10 @@ function cardHtml(s) {
         ${medalHtml(s)}
         <div class="pk-ncol"><div class="pk-nrow">
           <div class="pk-nl"><div class="pk-nmrow">${logoHtml(s)}<button class="pk-name ${nameClass(s.type)} ${nm.cls}" data-act="detail">${nm.html}${sig}</button></div>
-            <div class="pk-idrow"><span class="pk-id${s.id.length > 6 ? ' long' : ''}">${esc(s.id)}</span><button class="pk-op ${op.cls}" data-act="result" title="${t(op.label)}">${opBadgeText(op)}</button></div></div>
+            <div class="pk-idrow"><span class="pk-id${s.id.length > 6 ? ' long' : ''}">${esc(s.id)}</span><button class="pk-op ${op.cls}" data-act="result" title="${t(op.label)}">${opBadgeText(op)}</button>${beastHtml(pct, s.id)}</div></div>
           <div class="pk-nr"><div class="pk-price ${dirClass(pct)}" data-fk="${esc(s.id)}|price" data-fv="${s.lastPrice ?? ''}" data-fp>${priceHtml(s.lastPrice)}</div>
             <div class="pk-chg ${dirClass(pct)}${big}" data-fk="${esc(s.id)}|chg" data-fv="${pct ?? ''}" data-fp>${arrow}${num(pct) ? `${Math.abs(pct).toFixed(2)}%` : '-'}</div>
-            <div class="pk-date" data-fk="${esc(s.id)}|date">${esc(fmtPriceDate(s) || (s._busy ? t('載入中') : ''))}${beastHtml(pct, s.id)}</div></div></div>
+            <div class="pk-date" data-fk="${esc(s.id)}|date">${esc(fmtPriceDate(s) || (s._busy ? t('載入中') : ''))}</div></div></div>
           ${profitHtml(s)}</div>
         <div class="pk-ccol"><div class="pk-chart" data-act="chart"><div class="pk-track" style="transform:translateX(${-ci * 100}%)">${CHARTS.map((k) => `<div class="pk-pane" data-k="${k}"></div>`).join('')}</div>
           ${cardMetricsHtml(s)}<div class="pk-dots">${CHARTS.map((k, i) => `<i class="${i === ci ? 'on' : ''}"></i>`).join('')}</div></div></div>
@@ -795,10 +795,10 @@ function bigCardHtml(s) {
           ${medalHtml(s)}
           <div class="pk-ncol"><div class="pk-nrow">
             <div class="pk-nl"><div class="pk-nmrow">${logoHtml(s)}<button class="pk-name ${nameClass(s.type)} ${nm.cls}" data-act="detail">${nm.html}${sig}</button></div>
-              <div class="pk-idrow"><span class="pk-id${s.id.length > 6 ? ' long' : ''}">${esc(s.id)}</span><button class="pk-op ${op.cls}" data-act="result" title="${t(op.label)}">${opBadgeText(op)}</button></div></div>
+              <div class="pk-idrow"><span class="pk-id${s.id.length > 6 ? ' long' : ''}">${esc(s.id)}</span><button class="pk-op ${op.cls}" data-act="result" title="${t(op.label)}">${opBadgeText(op)}</button>${beastHtml(pct, s.id)}</div></div>
             <div class="pk-nr"><div class="pk-price ${dirClass(pct)}" data-fk="${esc(s.id)}|price" data-fv="${s.lastPrice ?? ''}" data-fp>${priceHtml(s.lastPrice)}</div>
               <div class="pk-chg ${dirClass(pct)}${big}" data-fk="${esc(s.id)}|chg" data-fv="${pct ?? ''}" data-fp>${arrow}${num(pct) ? `${Math.abs(pct).toFixed(2)}%` : '-'}</div>
-              <div class="pk-date" data-fk="${esc(s.id)}|date">${esc(fmtPriceDate(s) || (s._busy ? t('載入中') : ''))}${beastHtml(pct, s.id)}</div></div></div>
+              <div class="pk-date" data-fk="${esc(s.id)}|date">${esc(fmtPriceDate(s) || (s._busy ? t('載入中') : ''))}</div></div></div>
             ${profitHtml(s)}</div>
           ${cardMetricsHtml(s)}
         </div>
