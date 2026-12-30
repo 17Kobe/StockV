@@ -615,6 +615,11 @@ body.noanim .corps .bk,body.noanim .corps .flame{animation:none}
 .adv-pin.linked .ring{stroke:var(--gold-l);stroke-width:2.4}
 .adv-pin .gloss{fill:none;stroke:rgba(255,255,255,.35);stroke-width:1}
 .adv-pin:is(:hover,:focus-visible) .ring{stroke:var(--gold-l);stroke-width:2.4}
+/* hover / 鍵盤聚焦時圖釘放大（以圓心為中心；縮放加在圖形上，不動圖釘本身的 transform，位置才不會跑掉） */
+.adv-pin>*{transform-origin:0 0;transition:transform .16s cubic-bezier(.3,1.5,.5,1)}
+.adv-pin:focus-visible>*{transform:scale(1.45)}
+@media (hover:hover) and (pointer:fine){.adv-pin:hover>*{transform:scale(1.45)}}
+@media (prefers-reduced-motion:reduce){.adv-pin>*{transition:none}}
 /* hover 提示：國家小圖 + 景點 + 進度（外框同 #tip：金框深藍面板、左上右下金色飾釘） */
 #advtip{
   position:fixed;z-index:100000;left:0;top:0;width:224px;max-width:calc(100vw - 16px);padding:8px 8px 9px;
