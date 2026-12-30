@@ -54,11 +54,14 @@
         ['id', '印尼', 113.9, -7.5, 'asia', 'id/country', [['峇里島', 'Bali'], ['婆羅浮屠', 'Borobudur'], ['科摩多島', 'Komodo Island']]],
         ['nl', '荷蘭', 5.3, 52.2, 'eu', 'nl/country', [['風車村', 'Zaanse Schans'], ['鬱金香花田', 'Tulip Fields'], ['阿姆斯特丹運河', 'Amsterdam Canals']]],
         ['za', '南非', 24, -29, 'mea', 'za/country', [['桌山', 'Table Mountain'], ['好望角', 'Cape of Good Hope'], ['克魯格國家公園', 'Kruger Park']]],
-        ['my', '馬來西亞', 101.7, 3.6, 'asia', [['雙子星塔', 'Petronas Towers'], ['蘭卡威', 'Langkawi'], ['檳城喬治市', 'George Town']]],
+        ['my', '馬來西亞', 101.7, 3.6, 'asia', 'my/country', [['雙子星塔', 'Petronas Towers'], ['蘭卡威', 'Langkawi'], ['檳城喬治市', 'George Town']]],
         ['se', '瑞典', 15.5, 61, 'eu', 'se/country', [['斯德哥爾摩老城', 'Gamla Stan'], ['拉普蘭極光', 'Lapland Aurora'], ['冰旅館', 'Icehotel']]],
         ['sa', '沙烏地', 45, 24, 'mea', 'sa/country', [['阿爾烏拉古城', 'AlUla'], ['利雅德王國塔', 'Kingdom Centre'], ['紅海珊瑚礁', 'Red Sea Reefs']]],
         ['ar', '阿根廷', -65, -36, 'am', 'ar/country', [['莫雷諾冰川', 'Perito Moreno'], ['布宜諾斯艾利斯', 'Buenos Aires'], ['菲茨羅伊峰', 'Mount Fitz Roy']]],
         ['cl', '智利', -71, -28, 'am', 'cl/country', [['復活節島', 'Easter Island'], ['百內國家公園', 'Torres del Paine'], ['阿塔卡馬沙漠', 'Atacama Desert']]],
+        ['vn', '越南', 107.6, 16.4, 'asia', 'vn/country', [['下龍灣', 'Ha Long Bay'], ['會安古城', 'Hoi An'], ['巴拿山金橋', 'Golden Bridge'], ['河內一柱寺', 'One Pillar Pagoda'], ['沙壩梯田', 'Sa Pa Rice Terraces']]],
+        ['ph', '菲律賓', 121, 15.5, 'asia', 'ph/country', [['馬榮火山', 'Mayon Volcano'], ['巧克力山', 'Chocolate Hills'], ['巴納宏梯田', 'Banaue Rice Terraces'], ['薇甘古城', 'Vigan'], ['愛妮島', 'El Nido']]],
+        ['ru', '俄羅斯', 95, 62, 'eu', 'ru/country', [['聖瓦西里大教堂', "Saint Basil's Cathedral"], ['克里姆林宮', 'Kremlin'], ['冬宮', 'Winter Palace'], ['貝加爾湖', 'Lake Baikal'], ['西伯利亞鐵路', 'Trans-Siberian Railway']]],
     ].map(([id, zh, lon, lat, rg, art, spots]) => {
         if (Array.isArray(art)) [art, spots] = [null, art]; // 還沒有國家插畫的國家省略第六欄
         return {
