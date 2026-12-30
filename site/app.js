@@ -10050,15 +10050,36 @@
         if (state.layer !== 'adventure') renderFng();
     });
 
-    // 冒險的概況卡：資金 / 目標資金，進度條是達成比例
+    // 冒險的概況卡：只顯示村幣金額。金額變動時數字會滾動到新值，增加時放大閃光、減少時抖一下
+    let advShown = null; // 目前畫面上顯示的數字（動畫途中會介於新舊值之間）
+    let advRaf = 0;
     function renderAdv() {
         const { cash, goal } = state.adv;
         const fmt = (v) => Math.round(v).toLocaleString(I18n.intl);
-        const pct = Math.max(0, Math.min(100, (cash / goal) * 100));
-        $('#advFill').style.width = pct + '%';
-        $('#advText').textContent = `$${fmt(cash)}`;
-        $('#hpAdv').title = `${$t('資金')} $${fmt(cash)}　${$t('目標')} $${fmt(goal)}`;
-        $('#statusLine').textContent = `🏁 ${$t('目標')} $${fmt(goal)} · ${$t('還差 {n}', { n: '$' + fmt(Math.max(0, goal - cash)) })}`;
+        const el = $('#advText');
+        const draw = (v) => {
+            advShown = v;
+            el.textContent = `$${fmt(v)}`;
+        };
+        cancelAnimationFrame(advRaf);
+        const from = advShown;
+        if (from === null || from === cash || !state.anim || reduceMotion.matches) {
+            draw(cash);
+        } else {
+            el.classList.remove('up', 'down');
+            void el.offsetWidth; // 重新觸發 CSS 動畫
+            el.classList.add(cash > from ? 'up' : 'down');
+            const t0 = performance.now();
+            const dur = 700;
+            const step = (now) => {
+                const k = Math.min(1, (now - t0) / dur);
+                draw(k < 1 ? from + (cash - from) * (1 - Math.pow(1 - k, 3)) : cash);
+                if (k < 1) advRaf = requestAnimationFrame(step);
+            };
+            advRaf = requestAnimationFrame(step);
+        }
+        $('#hpAdv').title = `${$t('村幣')} $${fmt(cash)}　${$t('目標')} $${fmt(goal)}`;
+        $('#statusLine').textContent = '';
     }
     function renderHud() {
         if (state.layer === 'adventure') return renderAdv();

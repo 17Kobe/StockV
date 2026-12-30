@@ -153,7 +153,26 @@ button{font:inherit;color:inherit;cursor:pointer}
    只收起概況卡、篩選列與骰子（地標、動物的說明提示框 #ctip 也和冒險一樣照常顯示） */
 #stage.layer-picks #hud,#stage.layer-picks #chips,#stage.layer-picks #diceBtn,#stage.layer-picks #goBtn{display:none!important}
 .advi{--fc:#f0c75e}
-.bar.adv i{width:0;background:linear-gradient(180deg,#fff0bf 0%,#f0c75e 50%,#c89533 100%)}
+.advl{flex:1;font-size:12.5px;font-weight:700;color:var(--gold-l);white-space:nowrap}
+.advt{
+  display:inline-block;font-size:19px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;
+  color:#ffe7a3;text-shadow:0 1px 0 rgba(0,0,0,.6);transform-origin:right center;
+}
+/* 增加：放大一下並閃金光；減少：左右抖一下並變暗 */
+.advt.up{animation:advUp .7s ease-out}
+.advt.down{animation:advDown .6s ease-out}
+@keyframes advUp{
+  0%{transform:scale(1)}
+  30%{transform:scale(1.28);color:#fff;text-shadow:0 0 10px #ffd45e,0 0 4px #fff}
+  100%{transform:scale(1)}
+}
+@keyframes advDown{
+  0%,100%{transform:translateX(0)}
+  20%{transform:translateX(-4px);color:#b9a98a}
+  40%{transform:translateX(4px)}
+  60%{transform:translateX(-3px)}
+  80%{transform:translateX(2px)}
+}
 .sub{font-size:11px;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
 
 /* ---------- 篩選列（Google 地圖式的膠囊按鈕，浮在地圖上方，可橫向捲動） ---------- */
