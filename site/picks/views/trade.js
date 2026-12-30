@@ -78,6 +78,8 @@ function render(body, api, stockId) {
     const sellForm = { price: '', shares: 0 };
     let sellSources = [];
     let lastAddedBuyId = null;
+    // 本次開啟期間新增的買進記錄初始值（id → {price, shares, date}），用來判斷是否被修改過
+    const newBuyBaseline = new Map();
     let historyStack = [];
     let lastKeyboardBlurAt = 0;
     // 目前輸入中的欄位（手機：數字鍵盤目標；電腦：focus 中的欄位）
@@ -219,6 +221,7 @@ function render(body, api, stockId) {
         // 新增時若沒有任何來源被勾選，預設勾第一筆
         if (!sellSources.some(Boolean)) sellSources[0] = true;
         lastAddedBuyId = buy[0].id;
+        newBuyBaseline.set(buy[0].id, { price: buy[0].price, shares: buy[0].shares, date: buy[0].date });
         saveTradeRecords();
         renderAll();
         if (isTouch()) showNumberKeyboard('buy', 0, 'price');
@@ -253,8 +256,16 @@ function render(body, api, stockId) {
         if (it.value === 'editDate') openDatePicker(trade);
         else if (it.value === 'calcPrice' || it.value === 'calcShares') openCalc(index, it.value === 'calcPrice' ? 'price' : 'shares');
         else if (it.value === 'delete') {
-            const ok = await confirmBox(t('確定要刪除此筆買進記錄嗎？'), { title: t('確認刪除'), ok: t('刪除'), cancel: t('取消') });
+            // 新增後完全沒修改過的買進記錄，直接刪除不再詢問
+            const base = newBuyBaseline.get(trade.id);
+            const unmodified =
+                !!base &&
+                (parseFloat(trade.price) || 0) === base.price &&
+                (parseFloat(trade.shares) || 0) === base.shares &&
+                trade.date === base.date;
+            const ok = unmodified || (await confirmBox(t('確定要刪除此筆買進記錄嗎？'), { title: t('確認刪除'), ok: t('刪除'), cancel: t('取消') }));
             if (ok && !disposed) {
+                newBuyBaseline.delete(trade.id);
                 const i = buy.indexOf(trade);
                 if (i >= 0) removeBuyTrade(i);
             }
