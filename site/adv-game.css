@@ -322,7 +322,8 @@
 
 /* ---------- 概況卡的村幣：遊戲風計數器 ----------
    深藍凹槽膠囊 + 左邊一枚有光澤的金幣 + 圓胖字的金黃數字（深咖啡粗外框、往下的立體陰影）。有金幣就不再顯示 💰 和 $ */
-#hpAdv{align-items:center}
+/* .hp 預設寫死 200px，村幣 + 愛心膠囊加起來比它寬，愛心會超出卡片；這列改成依內容撐開（至少還是 200px） */
+#hpAdv{align-items:center;width:auto;min-width:200px}
 #hpAdv .advi{display:none}
 #hpAdv .advl{flex:1;font-size:13px}
 #hpAdv .advt{
