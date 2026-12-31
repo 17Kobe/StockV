@@ -19,6 +19,7 @@ ws.addEventListener('message', (ev) => {
 });
 const send = (method, params = {}) => new Promise((r) => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
 await send('Runtime.enable');
+if (process.env.PHONE) await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
 if (file && file.startsWith('NAV:')) { await send('Page.enable'); console.log(JSON.stringify(await send('Page.navigate', { url: file.slice(4) }))); }
 else if (file) {
     const body = fs.readFileSync(file, 'utf8');

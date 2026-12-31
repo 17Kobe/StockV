@@ -1,6 +1,18 @@
-2026/12/31-09:53:14.369 9724 Recovering log #4
-2026/12/31-09:53:15.454 9724 Level-0 table #7: started
-2026/12/31-09:53:15.569 9724 Level-0 table #7: 2599861 bytes OK
-2026/12/31-09:53:15.886 9724 Delete type=0 #4
-2026/12/31-09:53:15.886 9724 Delete type=3 #2
-2026/12/31-09:53:25.126 9a8c Moved #7 to level-1 2599861 bytes OK: files[ 0 1 1 0 0 0 0 ]
+2026/12/31-10:19:20.567 af80 Recovering log #11
+2026/12/31-10:19:20.568 af80 Level-0 table #17: started
+2026/12/31-10:19:20.670 af80 Level-0 table #17: 442991 bytes OK
+2026/12/31-10:19:21.453 af80 Delete type=0 #11
+2026/12/31-10:19:21.453 af80 Delete type=3 #9
+2026/12/31-10:19:22.892 54c4 Moved #17 to level-1 442991 bytes OK: files[ 0 1 4 0 0 0 0 ]
+2026/12/31-10:22:27.866 5ba4 Compacting 1@1 + 4@2 files
+2026/12/31-10:22:27.968 5ba4 Generated table #19@1: 113 keys, 2108072 bytes
+2026/12/31-10:22:28.055 5ba4 Generated table #20@1: 83 keys, 2142211 bytes
+2026/12/31-10:22:28.158 5ba4 Generated table #21@1: 71 keys, 2136746 bytes
+2026/12/31-10:22:28.230 5ba4 Generated table #22@1: 631 keys, 680888 bytes
+2026/12/31-10:22:28.230 5ba4 Compacted 1@1 + 4@2 files => 7067917 bytes
+2026/12/31-10:22:28.281 5ba4 compacted to: files[ 0 0 4 0 0 0 0 ]
+2026/12/31-10:22:28.282 5ba4 Delete type=2 #12
+2026/12/31-10:22:28.282 5ba4 Delete type=2 #13
+2026/12/31-10:22:28.282 5ba4 Delete type=2 #14
+2026/12/31-10:22:28.282 5ba4 Delete type=2 #15
+2026/12/31-10:22:28.282 5ba4 Delete type=2 #17

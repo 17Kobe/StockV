@@ -18,11 +18,11 @@ class Xf:
         a = s.t((x, y, z))
         s.sc.box(key, a[0], a[1], a[2], dx * s.k, dy * s.k, dz * s.k, mat)
 
-    def face(s, key, pts, mat, out=None):
-        s.sc.face(key, [s.t(p) for p in pts], mat, out=s.t(out) if out else None)
+    def face(s, key, pts, mat, out=None, **kw):
+        return s.sc.face(key, [s.t(p) for p in pts], mat, out=s.t(out) if out else None, **kw)
 
-    def loft(s, key, rings, mat, cap=True):
-        s.sc.loft(key, [[s.t(p) for p in r] for r in rings], mat, cap=cap)
+    def loft(s, key, rings, mat, cap=True, **kw):
+        s.sc.loft(key, [[s.t(p) for p in r] for r in rings], mat, cap=cap, **kw)
 
 
 def warrior(s0, key, x, y, rng, tall=1.0, kneel=False, S=1.7):

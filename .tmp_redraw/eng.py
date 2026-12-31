@@ -81,13 +81,14 @@ def f2(v):
 
 
 class Scene:
-    def __init__(s, seed=1, pts=None, rng=None):
+    def __init__(s, seed=1, pts=None, rng=None, sep=False):
+        s.sep = sep
         s.items = []
         s.pts = pts if pts is not None else []
         s.rng = rng or random.Random(seed)
 
     def sub(s):
-        return Scene(pts=s.pts, rng=s.rng)
+        return Scene(pts=s.pts, rng=s.rng, sep=s.sep)
 
     # 2D 多邊形（已投影座標）
     def path(s, pts2, fill, op=None, extra='', exp=0.13, track=True):
@@ -131,7 +132,7 @@ class Scene:
         if jit:
             col = bright(col, 1 + s.rng.uniform(-jit, jit))
         d = c[0] + c[1] + (c[2] if dmode == 'xyz' else 0)
-        s.items.append((tuple(key) + (d,), s.path([P(p) for p in pts3], None if nofill else col, op, extra, exp)))
+        s.items.append((tuple(key) + ((0, d) if s.sep else (d,)), s.path([P(p) for p in pts3], None if nofill else col, op, extra, exp)))
         return col
 
     def box(s, key, x, y, z, dx, dy, dz, mat, jit=0.0, top=True):

@@ -636,6 +636,7 @@
         const c = byId[id];
         if (!c || !host) return;
         cur = { c, i: -1 };
+        if (window.Sfx) Sfx.play('open');
         host.showSheet(dialogHtml(c), 'adv');
         const box = document.querySelector('#sheet .box');
         if (box) box.addEventListener('click', onDialogClick);

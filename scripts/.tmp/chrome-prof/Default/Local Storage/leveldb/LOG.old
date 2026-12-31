@@ -1,0 +1,14 @@
+2026/12/31-09:46:02.957 9980 Creating DB D:\Code\Other\StockV\scripts\.tmp\chrome-prof\Default\Local Storage\leveldb since it was missing.
+2026/12/31-09:46:05.701 9980 Delete type=3 #1
+2026/12/31-09:48:24.220 8950 Level-0 table #5: started
+2026/12/31-09:48:24.304 8950 Level-0 table #5: 126674 bytes OK
+2026/12/31-09:48:24.421 8950 Delete type=0 #3
+2026/12/31-09:53:24.163 8950 Level-0 table #7: started
+2026/12/31-09:53:25.086 8950 Level-0 table #7: 16908 bytes OK
+2026/12/31-09:53:25.194 8950 Delete type=0 #4
+2026/12/31-09:54:24.157 8950 Level-0 table #9: started
+2026/12/31-09:54:24.198 8950 Level-0 table #9: 125067 bytes OK
+2026/12/31-09:54:24.250 8950 Delete type=0 #6
+2026/12/31-09:55:24.162 8950 Level-0 table #11: started
+2026/12/31-09:55:25.390 8950 Level-0 table #11: 123696 bytes OK
+2026/12/31-09:55:25.558 8950 Delete type=0 #8

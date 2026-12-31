@@ -1,0 +1,11 @@
+const store = await import('/picks/store.js'); await store.init();
+const P = await import('/picks/views/policy.js');
+P.open('2330');
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+await sleep(300);
+const root = [...document.querySelectorAll('.ikx-pol')].pop();
+root.querySelector('[data-tab="simple"]').click(); await sleep(8000);
+root.querySelector('[data-act="sp-back"]')?.click(); await sleep(100);
+root.querySelector('[data-act="sp-open"][data-tpl="trailing"]').click(); await sleep(2500);
+root.querySelector('.sp-detail').scrollIntoView({ block: 'start' });
+return root.querySelector('.sp-chart').clientWidth;

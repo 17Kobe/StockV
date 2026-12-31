@@ -2182,6 +2182,7 @@
             mode: 'still',
             face: 'F',
             iso: 'building',
+            isoK: 0.75, // 騎馬像比其他地標小一點
             deco: true,
             landmark: true,
         }, // 日本：仙台城跡・伊達政宗騎馬像
@@ -10298,6 +10299,8 @@
         play: '<circle cx="12" cy="12" r="9.4"/><path class="f" d="M10 8.4v7.2l5.8-3.6z"/>',
         plans: '<path d="M3.5 8l4.3 3.7L12 5l4.2 6.7L20.5 8l-1.8 9.5H5.3z"/><path d="M5.3 20.6h13.4"/>',
         swap: '<path d="M8 3.5L4.5 7 8 10.5M4.5 7h15M16 13.5l3.5 3.5-3.5 3.5M19.5 17h-15"/>',
+        vol: '<path class="f" d="M4 9.2h3.6L12.4 5v14l-4.8-4.2H4z"/><path d="M15.6 9a4.2 4.2 0 0 1 0 6M18.2 6.4a7.8 7.8 0 0 1 0 11.2"/>',
+        mute: '<path class="f" d="M4 9.2h3.6L12.4 5v14l-4.8-4.2H4z"/><path d="M15.8 9.4l5 5.2M20.8 9.4l-5 5.2"/>',
         logout: '<path d="M9.5 20.5H5.5a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2h4M15.5 16.5L20 12l-4.5-4.5M20 12H9"/>',
     };
     const uiIcon = (k) => `<svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true">${UI_ICONS[k]}</svg>`;
@@ -10458,6 +10461,7 @@
     <div class="set-card">
       ${row('🌓', $t('亮暗模式'), seg('theme', themePref(), [['light', uiIcon('sun') + esc($t('亮'))], ['dark', uiIcon('moon') + esc($t('暗'))]]))}
       ${row('📈', $t('漲跌顏色'), seg('color', state.redUp ? 'red' : 'green', [['green', updn('#1fae5f', '#f2453d') + esc($t('綠漲紅跌'))], ['red', updn('#f2453d', '#1fae5f') + esc($t('紅漲綠跌'))]]))}
+      ${row('🔊', $t('音效'), seg('sfx', window.Sfx && Sfx.on() ? 'on' : 'off', [['off', uiIcon('mute') + esc($t('關閉'))], ['on', uiIcon('vol') + esc($t('開啟'))]]))}
       ${row('🎬', $t('動畫'), seg('anim', state.anim ? 'on' : 'off', [['off', uiIcon('pause') + esc($t('停用'))], ['on', uiIcon('play') + esc($t('啟用'))]]))}
     </div>
     <h4 class="set-h">🌐 ${$t('語言')}</h4>
@@ -10519,6 +10523,11 @@
             store.set('theme', a.dataset.v);
             applyTheme();
             refreshView(); // 旗幟 / 卡片上的漲跌色跟著主題換
+        }
+        if (a.dataset.act === 'sfx' && window.Sfx) {
+            // 音效開關（sfx.js）：打開時馬上響一聲，讓人知道有聲音了
+            Sfx.setOn(a.dataset.v === 'on');
+            if (Sfx.on()) Sfx.play('pick');
         }
         if (a.dataset.act === 'anim') {
             state.anim = a.dataset.v === 'on';

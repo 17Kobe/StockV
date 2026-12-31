@@ -1,0 +1,16 @@
+const root = window.__root;
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+root.querySelector('[data-act="sp-back"]')?.click(); await sleep(200);
+root.querySelector('[data-act="sp-open"][data-tpl="oco"]').click(); await sleep(2000);
+const tpLine = () => [...root.querySelectorAll('.sp-chart path.sc-tp')].map(p => p.getAttribute('d').slice(0, 30)).join('|');
+const before = { explain: root.querySelector('.sp-explain').textContent, tp: tpLine(), cagr: root.querySelector('.sp-big b').textContent };
+const r = root.querySelector('.sp-range[data-key="tp"]');
+r.value = 30; r.dispatchEvent(new Event('input', { bubbles: true }));
+const instant = { explain: root.querySelector('.sp-explain').textContent, tp: tpLine(), label: root.querySelector('[data-ref="val-tp"]').textContent, stale: !!root.querySelector('.sp-result.stale') };
+await sleep(6000);
+const after = { cagr: root.querySelector('.sp-big b').textContent, btn: root.querySelector('.sp-apply').textContent };
+root.querySelector('.sp-apply').click(); await sleep(500);
+const applied = { btn: root.querySelector('.sp-apply').textContent, sell: [...root.querySelectorAll('[data-ref="sell"] .policy-row')].map(x => x.innerText.replace(/\s+/g, ' ')) };
+root.querySelector('[data-act="sp-back"]').click(); await sleep(200);
+applied.tileActive = root.querySelector('.sp-tile.active')?.innerText.replace(/\s+/g, ' ');
+return { before, instant, after, applied };

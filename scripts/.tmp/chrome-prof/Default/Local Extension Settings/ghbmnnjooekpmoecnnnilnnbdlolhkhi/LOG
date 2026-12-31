@@ -1,2 +1,5 @@
-2026/12/31-09:46:14.542 9724 Creating DB D:\Code\Other\StockV\scripts\.tmp\chrome-prof\Default\Local Extension Settings\ghbmnnjooekpmoecnnnilnnbdlolhkhi since it was missing.
-2026/12/31-09:46:16.678 9724 Delete type=3 #1
+2026/12/31-10:17:10.824 1148 Recovering log #3
+2026/12/31-10:17:10.824 1148 Level-0 table #5: started
+2026/12/31-10:17:11.124 1148 Level-0 table #5: 139 bytes OK
+2026/12/31-10:17:11.526 1148 Delete type=0 #3
+2026/12/31-10:17:11.526 1148 Delete type=3 #2

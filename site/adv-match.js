@@ -32,6 +32,7 @@
         lk: ['🍵', '🐘'], kh: ['🛕', '🐘'],
     };
     const esc = (s) => String(s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
+    const sfx = (n, a) => window.Sfx && Sfx.play(n, a);
     const rnd = (n) => Math.floor(Math.random() * n);
     const shuffle = (a) => {
         for (let i = a.length - 1; i > 0; i--) {
@@ -281,6 +282,7 @@
                 break;
             }
         G.tray.splice(at, 0, t);
+        sfx('tap');
         t.el.classList.add('fly');
         setTimeout(() => t.el.classList.remove('fly'), 260);
         const same = G.tray.filter((q) => q.type === t.type);
@@ -293,6 +295,7 @@
                 G.tray.splice(G.tray.indexOf(q), 1);
             }
             setTimeout(() => {
+                sfx('match');
                 for (const q of trio) {
                     q.el.classList.add('pop');
                     setTimeout(() => q.el.remove(), 380);
@@ -343,6 +346,7 @@
             });
         }
         G.tools[k]--;
+        sfx(k === 'undo' ? 'undo' : k === 'shuffle' ? 'shuffle' : 'tool');
         render();
     }
 
@@ -356,6 +360,8 @@
         if (!G) return;
         const o = G.opts;
         o.onWin && o.onWin();
+        sfx('win');
+        setTimeout(() => sfx('coin'), 900);
         const card = o.card
             ? `<div class="mg-pc">${o.card.img ? `<img src="${esc(o.card.img)}" alt="">` : `<span class="mg-pc-wip">✏️ ${esc($t('明信片繪製中'))}</span>`}</div>` +
               `<p class="mg-got">🎴 ${esc($t('獲得明信片：{name}', { name: o.card.name }))}</p>`
@@ -370,6 +376,7 @@
     }
     function lose() {
         if (!G) return;
+        sfx('lose');
         modal(
             `<h2 class="sad">${esc($t('格子滿了！'))}</h2><p>${esc($t('再想想看哪些方塊先拿，或用下面的道具幫忙。'))}</p>` +
                 `<button class="mg-btn" data-mg="retry">${esc($t('再試一次'))}</button><button class="mg-btn alt" data-mg="close">${esc($t('回到地圖'))}</button>`,
@@ -400,6 +407,7 @@
         const a = e.target.closest('[data-mg]');
         if (a) {
             const k = a.dataset.mg;
+            if (k === 'quit' || k === 'close' || k === 'resume' || k === 'retry') sfx('ui');
             if (k === 'quit') askQuit();
             else if (k === 'close') close();
             else if (k === 'resume') root.querySelector('.mg-modal').hidden = true;

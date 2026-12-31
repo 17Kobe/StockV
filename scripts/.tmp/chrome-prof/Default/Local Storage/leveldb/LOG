@@ -1,14 +1,20 @@
-2026/12/31-09:46:02.957 9980 Creating DB D:\Code\Other\StockV\scripts\.tmp\chrome-prof\Default\Local Storage\leveldb since it was missing.
-2026/12/31-09:46:05.701 9980 Delete type=3 #1
-2026/12/31-09:48:24.220 8950 Level-0 table #5: started
-2026/12/31-09:48:24.304 8950 Level-0 table #5: 126674 bytes OK
-2026/12/31-09:48:24.421 8950 Delete type=0 #3
-2026/12/31-09:53:24.163 8950 Level-0 table #7: started
-2026/12/31-09:53:25.086 8950 Level-0 table #7: 16908 bytes OK
-2026/12/31-09:53:25.194 8950 Delete type=0 #4
-2026/12/31-09:54:24.157 8950 Level-0 table #9: started
-2026/12/31-09:54:24.198 8950 Level-0 table #9: 125067 bytes OK
-2026/12/31-09:54:24.250 8950 Delete type=0 #6
-2026/12/31-09:55:24.162 8950 Level-0 table #11: started
-2026/12/31-09:55:25.390 8950 Level-0 table #11: 123696 bytes OK
-2026/12/31-09:55:25.558 8950 Delete type=0 #8
+2026/12/31-10:17:09.194 8ccc Recovering log #10
+2026/12/31-10:17:09.194 8ccc Level-0 table #13: started
+2026/12/31-10:17:09.345 8ccc Level-0 table #13: 11408 bytes OK
+2026/12/31-10:17:10.478 8ccc Delete type=0 #10
+2026/12/31-10:17:10.478 8ccc Delete type=3 #2
+2026/12/31-10:19:30.310 5edc Level-0 table #16: started
+2026/12/31-10:19:30.454 5edc Level-0 table #16: 108552 bytes OK
+2026/12/31-10:19:30.622 5edc Delete type=0 #14
+2026/12/31-10:19:30.625 5edc Compacting 4@0 + 1@1 files
+2026/12/31-10:19:31.020 5edc Generated table #17@0: 9 keys, 108612 bytes
+2026/12/31-10:19:31.020 5edc Compacted 4@0 + 1@1 files => 108612 bytes
+2026/12/31-10:19:31.229 5edc compacted to: files[ 0 1 1 0 0 0 0 ]
+2026/12/31-10:19:31.231 5edc Delete type=2 #7
+2026/12/31-10:19:31.231 5edc Delete type=2 #9
+2026/12/31-10:19:31.232 5edc Delete type=2 #11
+2026/12/31-10:19:31.232 5edc Delete type=2 #13
+2026/12/31-10:19:31.232 5edc Delete type=2 #16
+2026/12/31-10:20:30.309 5edc Level-0 table #19: started
+2026/12/31-10:20:30.631 5edc Level-0 table #19: 108789 bytes OK
+2026/12/31-10:20:30.700 5edc Delete type=0 #15
