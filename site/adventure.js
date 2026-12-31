@@ -39,7 +39,7 @@
         ['fr', '法國', 2.4, 46.6, 'eu', 'fr/country', [['艾菲爾鐵塔', 'Eiffel Tower'], ['凱旋門', 'Arc de Triomphe'], ['聖米歇爾山', 'Mont-Saint-Michel'], ['普羅旺斯薰衣草田', 'Provence Lavender']]],
         ['kr', '南韓', 127.8, 36.4, 'asia', 'kr/country', [['景福宮', 'Gyeongbokgung'], ['首爾N塔', 'N Seoul Tower'], ['濟州島', 'Jeju Island'], ['釜山甘川洞', 'Gamcheon Village']]],
         ['gb', '英國', -1.8, 52.5, 'eu', 'gb/country', [['大笨鐘', 'Big Ben'], ['倫敦塔橋', 'Tower Bridge'], ['巨石陣', 'Stonehenge'], ['愛丁堡城堡', 'Edinburgh Castle']]],
-        ['cn', '中國', 112, 33, 'asia', 'cn/country', [['萬里長城', 'Great Wall'], ['北京故宮', 'Forbidden City'], ['桂林山水', 'Guilin'], ['上海外灘', 'The Bund'], ['張家界', 'Zhangjiajie']]],
+        ['cn', '中國', 112, 33, 'asia', 'cn/country', [['萬里長城', 'Great Wall', 'cn/great-wall'], ['北京故宮', 'Forbidden City', 'cn/forbidden-city'], ['桂林山水', 'Guilin', 'cn/guilin'], ['上海外灘', 'The Bund', 'cn/bund'], ['張家界', 'Zhangjiajie', 'cn/zhangjiajie']]],
         ['au', '澳洲', 134, -25, 'oce', 'au/country', [['雪梨歌劇院', 'Sydney Opera House'], ['大堡礁', 'Great Barrier Reef'], ['烏魯魯巨岩', 'Uluru']]],
         ['it', '義大利', 12.6, 42.8, 'eu', 'it/country', [['羅馬競技場', 'Colosseum'], ['比薩斜塔', 'Leaning Tower of Pisa'], ['威尼斯', 'Venice'], ['五漁村', 'Cinque Terre']]],
         ['th', '泰國', 100.5, 15.0, 'asia', 'th/country', [['曼谷大皇宮', 'Grand Palace'], ['普吉島', 'Phuket'], ['清邁古城', 'Chiang Mai'], ['水上市場', 'Floating Market']]],
