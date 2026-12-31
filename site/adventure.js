@@ -426,7 +426,7 @@
     const inside = (x, y, r, g = 0) => x > r.x - g && x < r.x + r.w + g && y > r.y - g && y < r.y + r.h + g;
 
     /* 排版（app.js 的 layoutMarkers 每次重排都會呼叫）。回傳卡片與圖釘佔的範圍，讓地圖上的裝飾圖示避開 */
-    function layout({ W, H, xy, avoid, visible, mobile }) {
+    function layout({ W, H, xy, avoid, visible, mobile, k = 1 }) {
         if (!root) return [];
         show(root, !!visible);
         if (!visible) return [];
@@ -436,6 +436,8 @@
             dimKey = dk;
             for (const c of COUNTRIES) sizeCard(c, d);
         }
+        // 圖釘大小跟著地圖縮放：k^0.55（比地圖放大得慢，拉近後圖釘不會互相擠在一起），1～2.6 倍；取到小數 2 位，避免縮放時每幀都改樣式
+        const ps = Math.round(Math.min(2.6, Math.max(1, Math.pow(k, 0.55))) * 100) / 100;
         const prog = progress();
         const M = 4,
             placed = [],
@@ -529,11 +531,16 @@
         const pins = [];
         for (const c of COUNTRIES) {
             const a = c._a0;
-            const pr = a && { x: a[0] - 12, y: a[1] - 12, w: 24, h: 24 };
+            const half = 12 * ps; // 圖釘放大後佔的範圍也跟著大，才不會和卡片、介面、其他圖釘重疊
+            const pr = a && { x: a[0] - half, y: a[1] - half, w: half * 2, h: half * 2 };
             const fit = pr && !placed.some((q) => hit(pr, q, 1)) && !avoid.some((q) => hit(pr, q)) && !pins.some((q) => hit(pr, q, 1));
             show(c.pin, !!fit);
             setA(c.pin, 'class', c.shown ? 'adv-pin linked' : 'adv-pin');
             if (fit) {
+                if (c.pin._ps !== ps) {
+                    c.pin._ps = ps;
+                    c.pin.style.setProperty('--ps', ps);
+                }
                 pins.push(pr);
                 out.push(pr);
                 setA(c.pin, 'transform', `translate(${Math.round(a[0])},${Math.round(a[1])})`);

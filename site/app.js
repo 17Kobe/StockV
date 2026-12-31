@@ -9181,6 +9181,7 @@
                     xy: screenXY,
                     avoid: uiRects(['#hud', '#diceBtn', '#goBtn']),
                     visible: state.layer === 'adventure',
+                    k,
                     mobile: !desktopMQ.matches,
                 }),
             );
