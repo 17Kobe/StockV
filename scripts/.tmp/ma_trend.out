@@ -1,3 +1,0 @@
-"週收盤站上 20 週均線就買進，跌破就全部賣出。 | 買進 / 賣出 / 20 週均線"
---- console ---
-EXC "TypeError: Cannot read properties of undefined (reading 'lastSyncAt')\n    at http://127.0.0.1:8765/picks/sync.js?v=20261229a:225:74"

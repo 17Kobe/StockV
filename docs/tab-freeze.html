@@ -144,7 +144,7 @@
 
 <h2 id="gpu">2026-12-06 追加：GPU 行程重啟後地圖變白 / 卡死</h2>
 <p><b>症狀：</b>從個股切回全球市場時，地圖整片變白而且一直白（卡片、動物照常），console 出現 <code>WebGL: CONTEXT_LOST_WEBGL: loseContext: context lost</code>。另外偶爾沒切 tab、放久了也會卡死。</p>
-<p><b>重現：</b><code>.tmp_work/gpucrash.mjs</code> 用 CDP 的 <code>Browser.crashGpuProcess</code> 讓 GPU 行程當掉（模擬顯示卡驅動重設、GPU 記憶體不足）。<code>.tmp_work/bis.sh &lt;名稱&gt; "&lt;當掉前先執行的 JS&gt;"</code> 可以做二分測試，結果附加到 <code>bis-results.txt</code>。</p>
+<p><b>重現：</b><code>scripts/perf/gpucrash.mjs</code> 用 CDP 的 <code>Browser.crashGpuProcess</code> 讓 GPU 行程當掉（模擬顯示卡驅動重設、GPU 記憶體不足）。<code>scripts/perf/bis.sh &lt;名稱&gt; "&lt;當掉前先執行的 JS&gt;"</code> 可以做二分測試，結果附加到 <code>bis-results.txt</code>。</p>
 <div class="wrap"><table>
 <thead><tr><th>條件（GPU 當掉前先做）</th><th>結果</th></tr></thead>
 <tbody>

@@ -1,3 +1,0 @@
-"週 KD 黃金交叉買進；賺到 10% 後開始追蹤最高價，從最高點回落 10% 就全部賣出。 | 買進 / 賣出 / 啟動線 +10% / 移動停利線（最高點 −10%）"
---- console ---
-EXC "TypeError: Cannot read properties of undefined (reading 'lastSyncAt')\n    at http://127.0.0.1:8765/picks/sync.js?v=20261229a:225:74"

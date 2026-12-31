@@ -3,3 +3,9 @@ dist/
 .tmp*/
 *.stackdump
 __pycache__/
+
+# 效能量測腳本的輸出
+scripts/perf/*.png
+scripts/perf/*.jpg
+scripts/perf/*.out
+scripts/perf/*.txt

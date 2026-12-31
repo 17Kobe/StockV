@@ -53,8 +53,8 @@
 <p>真正的瓶頸<b>不是</b>北極光、雲、煙火、烏雲、藍眼淚這些 canvas 特效（它們早就有節流與降解析度），而是地圖上約 100 張 SVG 小圖示（動物、地標、船）。</p>
 
 <h2 id="method">2. 量測方法</h2>
-<p>腳本：<code>.tmp_work/perf.mjs</code>（用 Chrome DevTools Protocol 開 headless Chrome，錄製 4 秒追蹤，計算各執行緒的忙碌時間）。</p>
-<pre>cd .tmp_work
+<p>腳本：<code>scripts/perf/perf.mjs</code>（用 Chrome DevTools Protocol 開 headless Chrome，錄製 4 秒追蹤，計算各執行緒的忙碌時間）。</p>
+<pre>cd scripts/perf
 # 先確認 python scripts/serve_local.py 在 8000 埠
 node perf.mjs "標籤=要執行的 JS"            # 預設視窗無焦點（模擬在看 YouTube）
 FOCUS=1 node perf.mjs "focus=window.dispatchEvent(new Event('focus'))"   # 模擬有焦點
@@ -146,7 +146,7 @@ PRINT="JS 運算式" node perf.mjs            # 只印出一個值，不量測</
 </tbody></table></div>
 <p>畫面上約 100 張圖在地形畫好後約 0.5–1 秒內全部換成快照；換好之前顯示原始 SVG，看起來跟優化前一樣。</p>
 <h3>量測工具</h3>
-<pre>cd .tmp_work
+<pre>cd scripts/perf
 FOCUS=1 node loadtime.mjs 8000 3     # 重新整理 3 次：loading 消失時間、地形圖磚完成時間、每秒 long task
 IDB=1 FOCUS=1 node loadtime.mjs 8000 1   # 另外列出 IndexedDB 開啟 / 讀取時間
 node cpuprof.mjs 8000 2500 7000      # 重新整理後第 2.5–7 秒的 CPU profile（自身時間 / 總時間排行）</pre>
@@ -449,7 +449,7 @@ node cpuprof.mjs 8000 2500 7000      # 重新整理後第 2.5–7 秒的 CPU pro
   <li><b>改了地形繪製後，量效能要先等圖磚重畫完</b>：<code>terrain.js</code> 的原始碼雜湊（<code>SRC_VER</code>）一變，磁碟快取全部作廢，約 270 張圖磚（z2–z5）要由 Worker 重畫，約 20 秒，期間 Worker 每秒忙 300–800ms，GPU 也被拉高。量測要先讓頁面開過一次、等 30 秒以上（<code>SETTLE=32000</code>），再量。</li>
   <li><b><code>loadtime.mjs</code> 的「圖示全部換成快照」可能顯示 &gt;15000ms</b>：畫面外（座標 0,0、寬 0）的動物 / 船會一直維持原始 SVG，這是設計如此，不是變慢。要看地形速度請看「地形圖磚 50% / 90% / 最後」那一行。</li>
   <li><b>截圖工具各自要用獨立的 <code>--user-data-dir</code></b>：上一個 Chrome 沒關乾淨時，同一個資料夾會讓新的 headless Chrome 抓不到頁面（<code>list.find</code> 回傳 undefined）。</li>
-  <li>量測腳本放在 <code>.tmp_work</code>，不屬於網站本體。</li>
+  <li>量測腳本放在 <code>scripts/perf</code>，不屬於網站本體。</li>
 </ul>
 
 <h2 id="season">11. 季節效果與椰子樹（畫進地形圖磚，不加每幀成本）</h2>
@@ -486,7 +486,7 @@ node cpuprof.mjs 8000 2500 7000      # 重新整理後第 2.5–7 秒的 CPU pro
   <li>唯一的額外成本：部署後第一次開啟、以及每個月換段那一次，背景要重畫約 270 張圖磚（約 20 秒，畫面照常顯示，只是 Worker 較忙）。</li>
 </ul>
 <h3>量測 / 截圖工具</h3>
-<pre>cd .tmp_work
+<pre>cd scripts/perf
 WAIT=20000 TAG=game node seasonshot.mjs autumn game            # 截圖：season_autumn_game.png
 ZOOM=1300,492,8 CLIP=x,y,w,h node seasonshot.mjs summer game   # 滾輪放大台灣再截圖
 node sprites.mjs                                                # 把所有樹 / 椰子樹畫成 sprites.png 檢查

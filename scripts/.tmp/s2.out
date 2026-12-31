@@ -1,8 +1,0 @@
-{
- "explain": "週 KD 黃金交叉買進；漲到平均成本 +15% 自動賣出獲利，跌到 −8% 自動停損。",
- "legend": "買進\n賣出\n停利線 +15%\n停損線 −8%",
- "result": "+0.18% 年化報酬率 +1.59% 累積報酬率 -14.31% 最差一筆 平均每年買 1.31 次/年、賣 1.11 次/年",
- "svg": 5693
-}
---- console ---
-EXC "TypeError: Cannot read properties of undefined (reading 'lastSyncAt')\n    at http://127.0.0.1:8765/picks/sync.js?v=20261229a:225:74"

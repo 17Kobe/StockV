@@ -1,3 +1,0 @@
-[]
---- console ---
-EXC "TypeError: Cannot read properties of undefined (reading 'lastSyncAt')\n    at http://127.0.0.1:8765/picks/sync.js?v=20261229a:225:74"
