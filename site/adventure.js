@@ -131,6 +131,8 @@
             stage: p.stage || {},
             cards: p.cards || {},
             at: byId[p.at] ? p.at : 'tw',
+            lives: p.lives,
+            lifeAt: p.lifeAt,
         };
     }
     function saveProgress(p) {
@@ -138,12 +140,175 @@
             localStorage.setItem(PROGRESS_KEY, JSON.stringify(p));
         } catch (e) {}
     }
+    /* ---------- 愛心（命） ----------
+     * 最多 MAX_LIVES 顆，每次開始挑戰扣 1 顆，過關還回來（失敗、中途放棄就真的少一顆）。
+     * 開始時就先扣：玩到一半重新整理頁面不能躲掉。不滿時每 LIFE_MS 回 1 顆；想馬上加就看一支影片廣告（rewardAd）。
+     * 存在進度的 lives（顆數）與 lifeAt（從什麼時候開始算下一顆）。 */
+    const MAX_LIVES = 5,
+        LIFE_MS = 2 * 3600 * 1000;
+    function livesOf(p, now = Date.now()) {
+        let n = p.lives == null || !Number.isFinite(+p.lives) ? MAX_LIVES : Math.max(0, Math.min(MAX_LIVES, Math.floor(+p.lives)));
+        let at = +p.lifeAt || now;
+        if (n < MAX_LIVES) {
+            const k = Math.floor((now - at) / LIFE_MS);
+            if (k > 0) {
+                n = Math.min(MAX_LIVES, n + k);
+                at += k * LIFE_MS;
+            }
+        }
+        return n >= MAX_LIVES ? { n: MAX_LIVES, at: now, next: 0 } : { n, at, next: at + LIFE_MS - now };
+    }
+    function setLives(n) {
+        const p = progress(),
+            l = livesOf(p);
+        n = Math.max(0, Math.min(MAX_LIVES, n));
+        p.lives = n;
+        // 從滿的狀態扣掉時，回復計時從現在開始；本來就不滿就沿用原本的計時
+        p.lifeAt = n >= MAX_LIVES ? Date.now() : l.n >= MAX_LIVES ? Date.now() : l.at;
+        saveProgress(p);
+        renderLives();
+    }
+    const lives = () => livesOf(progress());
+    function useLife() {
+        const l = lives();
+        if (l.n <= 0) return false;
+        setLives(l.n - 1);
+        return true;
+    }
+    const fmtWait = (ms) => {
+        const t = Math.max(0, Math.ceil(ms / 1000)),
+            h = Math.floor(t / 3600),
+            m = Math.floor((t % 3600) / 60),
+            sec = t % 60;
+        return `${h}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+    };
+    const HEART = '<svg class="lv-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21L3.2 12.6A5.2 5.2 0 0 1 12 5.6a5.2 5.2 0 0 1 8.8 7z" fill="#ff4d6a"/><path d="M12 21L3.2 12.6A5.2 5.2 0 0 1 7.6 3.9L12 12z" fill="#ff7a8f"/><path d="M12 21l8.8-8.4a5.2 5.2 0 0 0-1.2-6.4L12 12z" fill="#d93250"/></svg>';
+    // 概況卡、對話框、遊戲裡所有顯示愛心的地方（[data-adv-lives]）：顆數 + 下一顆倒數
+    function renderLives() {
+        const l = lives();
+        const txt = l.n >= MAX_LIVES ? $t('已滿') : fmtWait(l.next);
+        document.querySelectorAll('[data-adv-lives]').forEach((e) => {
+            const html = `${HEART}<b>${l.n}</b><span>${esc(txt)}</span>`;
+            if (e._h !== html) {
+                e._h = html;
+                e.innerHTML = html;
+            }
+            e.classList.toggle('full', l.n >= MAX_LIVES);
+            e.classList.toggle('empty', l.n <= 0);
+        });
+        if (lvBox && !lvBox.hidden) renderLvBox();
+    }
+    setInterval(() => {
+        if (!document.hidden) renderLives();
+    }, 1000);
+
+    /* 愛心用完 / 想補愛心的視窗：顯示倒數，可以看廣告馬上 +1。then：補到愛心後要接著做的事（例如開始挑戰） */
+    let lvBox = null,
+        lvThen = null,
+        lvAd = null; // 示範廣告播放中：{ end }
+    function lifeBox(then) {
+        if (!lvBox) {
+            lvBox = document.createElement('div');
+            lvBox.id = 'advlives';
+            lvBox.hidden = true;
+            document.body.appendChild(lvBox);
+            lvBox.addEventListener('click', (e) => {
+                const a = e.target.closest('[data-lv]');
+                if (!a && e.target !== lvBox) return;
+                const k = a ? a.dataset.lv : 'close';
+                if (k === 'close' && !lvAd) closeLvBox();
+                else if (k === 'ad') rewardAd();
+                else if (k === 'claim') claimAd();
+            });
+        }
+        lvThen = then || null;
+        lvAd = null;
+        lvBox.hidden = false;
+        renderLvBox();
+        if (window.Sfx) Sfx.play('open');
+    }
+    function closeLvBox() {
+        if (lvBox) lvBox.hidden = true;
+        lvThen = null;
+        lvAd = null;
+    }
+    function renderLvBox() {
+        const l = lives();
+        let body;
+        if (lvAd) {
+            const left = Math.max(0, lvAd.end - Date.now());
+            const done = left <= 0;
+            body =
+                `<div class="lv-ad"><span class="lv-tag">${esc($t('廣告'))}</span><div class="lv-ad-art">🎬</div>` +
+                `<p>${esc($t('影片廣告播放中…'))}</p><p class="small">${esc($t('（示範：還沒接上廣告平台，接上後這裡會播放真正的影片廣告）'))}</p>` +
+                `<div class="lv-bar"><i style="width:${(100 * (1 - left / lvAd.dur)).toFixed(1)}%"></i></div></div>` +
+                (done
+                    ? `<button class="mg-btn" data-lv="claim">${HEART} ${esc($t('領取 +1 顆愛心'))}</button>`
+                    : `<button class="mg-btn alt" disabled>${esc($t('{n} 秒後可以領取', { n: Math.ceil(left / 1000) }))}</button>`);
+        } else {
+            const hearts = Array.from({ length: MAX_LIVES }, (_, i) => `<i class="${i < l.n ? 'on' : ''}">${HEART}</i>`).join('');
+            body =
+                `<h2 class="${l.n ? '' : 'sad'}">${esc(l.n ? $t('愛心') : $t('愛心用完了！'))}</h2><div class="lv-hearts">${hearts}</div>` +
+                (l.n >= MAX_LIVES
+                    ? `<p>${esc($t('愛心是滿的，去挑戰吧！'))}</p>`
+                    : `<p>${esc($t('下一顆愛心：{t}', { t: fmtWait(l.next) }))}</p><p class="small">${esc($t('每 {h} 小時回復 1 顆，最多 {n} 顆；每次挑戰用 1 顆，過關會還給你。', { h: LIFE_MS / 3600000, n: MAX_LIVES }))}</p>` +
+                      `<button class="mg-btn" data-lv="ad">▶ ${esc($t('看影片廣告，馬上 +1 顆'))}</button>`) +
+                `<button class="mg-btn alt" data-lv="close">${esc(l.n ? $t('關閉') : $t('稍後再來'))}</button>`;
+        }
+        const html = `<div class="mg-card lv-card">${body}</div>`;
+        if (lvBox._h !== html) {
+            lvBox._h = html;
+            lvBox.innerHTML = html;
+        }
+    }
+    // 看廣告拿愛心。網站接上 Google 的 H5 遊戲廣告（Ad Placement API，頁面上有 adBreak）時播真的獎勵廣告；
+    // 還沒接上就播一段 15 秒的示範廣告（倒數完才能領取）
+    function rewardAd() {
+        if (typeof window.adBreak === 'function') {
+            let got = false;
+            window.adBreak({
+                type: 'reward',
+                name: 'adv-life',
+                beforeReward: (showAdFn) => showAdFn(),
+                adViewed: () => {
+                    got = true;
+                },
+                adDismissed: () => {},
+                adBreakDone: () => {
+                    if (got) claimAd();
+                    else if (host) host.toast($t('廣告要看完才能拿到愛心'));
+                },
+            });
+            return;
+        }
+        lvAd = { dur: 15000, end: Date.now() + 15000 };
+        renderLvBox();
+    }
+    function claimAd() {
+        setLives(lives().n + 1);
+        if (window.Sfx) Sfx.play('coin');
+        const then = lvThen;
+        closeLvBox();
+        if (host) host.toast(`❤ ${$t('+1 顆愛心')}`);
+        if (then) then();
+    }
+    // 要開始挑戰前呼叫：有愛心回傳 true；沒有就打開補愛心的視窗，補到之後再執行 then
+    function needLife(then) {
+        if (lives().n > 0) return true;
+        lifeBox(then);
+        return false;
+    }
+
     const clearedOf = (p, c) => Math.max(0, Math.min(c.spots.length, +p.stage[c.id] || 0));
     // 過了第 n 關：加村幣；第一次過的關卡再加該關的明信片（第 n 關 = 第 n-1 個景點）。回傳更新後的進度
     function grantStage(id, n) {
         const c = byId[id],
             p = progress();
         p.coins += stageReward(n);
+        // 過關：開始時扣的那顆愛心還回來
+        const l = livesOf(p);
+        p.lives = Math.min(MAX_LIVES, l.n + 1);
+        p.lifeAt = p.lives >= MAX_LIVES ? Date.now() : l.at;
         if (n > clearedOf(p, c)) {
             p.stage[id] = n;
             const got = collected(p, c).slice();
@@ -152,6 +317,7 @@
         }
         saveProgress(p);
         if (host && host.coins) host.coins(p.coins);
+        renderLives();
         return p;
     }
     const collected = (p, c) => (Array.isArray(p.cards[c.id]) ? p.cards[c.id] : []);
@@ -280,6 +446,11 @@
         gCards = el('g', { class: 'adv-cards' }, root);
         for (const c of COUNTRIES) buildCard(c);
         initHoverTip();
+        // 概況卡上的愛心：點了打開補愛心的視窗
+        document.addEventListener('click', (e) => {
+            if (e.target instanceof Element && e.target.closest('#hpAdv [data-adv-lives]')) lifeBox();
+        });
+        renderLives();
         // 主角、飛機、GO 按鈕（adv-trip.js）
         if (window.AdvTrip) AdvTrip.init();
         const pick = (e) => e.target.closest('[data-adv]');
@@ -622,12 +793,14 @@
             `<div class="adv-dlg" style="--band:${c.band}">` +
             `<div class="hd"><img class="adv-flag" src="${flagSrc(c.id)}" alt=""><div><div class="nm">${esc($t(c.zh))}</div>` +
             `<div class="sym">${esc($t('{n} 處景點', { n: c.spots.length }))}</div></div>` +
+            `<button class="adv-lives" data-adv-act="lives" data-adv-lives title="${esc($t('愛心'))}"></button>` +
             `<div class="adv-coins" title="${esc($t('村幣'))}"><i class="coin"></i><span>${esc($t('村幣'))}</span><b>${p.coins.toLocaleString(I18n.intl)}</b></div></div>` +
             `<div class="adv-hero">${heroHtml(c, cur.i)}</div>` +
             `<div class="adv-sec"><span>🧩 ${esc($t('拼拼看關卡'))}</span><em>${esc($t('已過 {n} 關', { n: cleared }))}</em></div>` +
             `<button class="gbtn big-btn adv-go" data-adv-act="go">🧩 ${esc($t('開始挑戰 第 {n} 關', { n: next }))}<span class="adv-rw"><i class="coin"></i>+${stageReward(next).toLocaleString(I18n.intl)}</span></button>` +
             `<div class="adv-sec"><span>🎴 ${esc($t('過關獎勵：明信片收集'))}</span><em>${got.length} / ${c.spots.length}</em></div>` +
             `<div class="adv-album">${album}</div>` +
+            `<p class="small">${esc($t('每次挑戰用 1 顆愛心，過關會還給你。'))}</p>` +
             `<p class="small">${esc($t('每過一關可得村幣與一張該國的景點明信片，已過的關卡可以重複挑戰賺村幣；村幣之後可以在全球市場與個股買股票。'))}</p>` +
             `</div>`
         );
@@ -640,6 +813,7 @@
         host.showSheet(dialogHtml(c), 'adv');
         const box = document.querySelector('#sheet .box');
         if (box) box.addEventListener('click', onDialogClick);
+        renderLives();
     }
     // 點明信片：大圖換成那張明信片的預覽；再點一次回到國家插畫
     function showSpot(i) {
@@ -659,8 +833,10 @@
         if (!a || !cur) return;
         const act = a.dataset.advAct;
         if (act === 'spot') showSpot(+a.dataset.i);
-        else if (act === 'back') showSpot(cur.i); // 目前預覽的那張再切一次 = 回到國家插畫
+        else if (act === 'back') showSpot(cur.i);
+        else if (act === 'lives') lifeBox(); // 目前預覽的那張再切一次 = 回到國家插畫
         else if (act === 'go') {
+            if (!needLife(() => onDialogClick(e))) return;
             // 關掉對話框，主角搭飛機飛過去（已經在這一國就直接開始），抵達後自動開始拼拼樂
             const id = cur.c.id;
             const sh = document.getElementById('sheet');
@@ -674,6 +850,11 @@
     function play(id, onDone) {
         const c = byId[id];
         if (!c || !window.AdvMatch) return;
+        // 開始就扣 1 顆愛心（過關還回來）；沒有愛心就先開補愛心的視窗
+        if (!useLife()) {
+            lifeBox(() => play(id, onDone));
+            return;
+        }
         const p = progress(),
             cleared = clearedOf(p, c),
             n = Math.min(cleared + 1, c.spots.length),
@@ -687,6 +868,8 @@
             coins: stageReward(n),
             card: first ? { name: spotName(s), img: s.img ? `${PC_DIR}${s.img}.webp` : null } : null,
             onWin: () => grantStage(c.id, n),
+            onRetry: () => play(id, onDone),
+            lives: () => lives().n,
             onClose: (won) => onDone && onDone(won),
         });
     }
@@ -700,6 +883,10 @@
         saveProgress,
         cleared: (id) => clearedOf(progress(), byId[id]),
         coins: () => progress().coins,
+        lives,
+        needLife,
+        lifeBox,
+        renderLives,
         host: () => host,
         byId,
         flagSrc,

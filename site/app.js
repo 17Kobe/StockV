@@ -6614,6 +6614,7 @@
         });
     }
 
+    let geoCountries = null; // 上次建投影 / 國界路徑時用的國家資料（換了資料就要重建）
     function layoutGeometry() {
         const st = $('#stage');
         W = st.clientWidth;
@@ -6643,21 +6644,29 @@
             .translate([0.5, 0.5]);
         const yN = unit([0, VIEW_N])[1],
             yS = unit([0, VIEW_S])[1];
-        S0 = Math.max(W, HM / (yS - yN)); // 讓可視範圍在最小縮放時也能填滿畫面
-        projection = d3
-            .geoMercator()
-            .scale(S0 / (2 * Math.PI))
-            .translate([S0 / 2, S0 / 2]);
+        const S0new = Math.max(W, HM / (yS - yN)); // 讓可視範圍在最小縮放時也能填滿畫面
+        // 投影只由 S0 決定。手機版切到個股 / 資產負債時 #stage 只是變高（導覽列改浮在上面），HM 不變、S0 也不變：
+        // 這時沿用原本的投影，國界路徑（worldLod 快取）與國家輪廓（folkLand）都不用重算（實測重算約 160ms）
+        const projSame = !!projection && S0new === S0 && geoCountries === state.countries;
+        geoCountries = state.countries;
+        S0 = S0new;
+        if (!projSame)
+            projection = d3
+                .geoMercator()
+                .scale(S0 / (2 * Math.PI))
+                .translate([S0 / 2, S0 / 2]);
         viewBox = [
             [0, yN * S0],
             [S0, yS * S0],
         ];
 
-        gLand.selectAll('path').data(state.countries).join('path');
-        gLine.selectAll('path').data(state.countries).join('path');
-        gEdge.selectAll('path').data(state.countries).join('path');
-        worldLod.reset();
-        folkLand.clear(); // 投影換了，國家輪廓要重建
+        if (!projSame) {
+            gLand.selectAll('path').data(state.countries).join('path');
+            gLine.selectAll('path').data(state.countries).join('path');
+            gEdge.selectAll('path').data(state.countries).join('path');
+            worldLod.reset();
+            folkLand.clear(); // 投影換了，國家輪廓要重建
+        }
         folkGen++;
         worldLod.update(state.t.k);
         textWCache.clear(); // 換尺寸可能跨過手機 / 桌機的字級設定
@@ -7065,6 +7074,16 @@
                 .call(zoomB.transform, tr);
         } else {
             const was = state.flying;
+            // 視角完全沒變、也沒有飛行中的動畫（例如個股 ↔ 全球市場、概況卡變高）：不用再送一次 zoom 事件。
+            // 那會同步重畫地形並立刻排版一次，呼叫端（switchLayer、ResizeObserver）接著又 scheduleLayout，等於每次切換排版兩次
+            // 改成排到下一次 rAF（同一幀、畫面更新前就會做完），和呼叫端的 scheduleLayout 合併成一次。
+            // 地形照樣重畫（呼叫前可能剛 layoutGeometry 清空畫布）；小人位置不用重找（視角沒變，換尺寸時 layoutGeometry 已經 folkGen++）
+            if (!was && t0.k === tr.k && t0.x === tr.x && t0.y === tr.y) {
+                map.classList.remove('flying');
+                scheduleTerrain();
+                scheduleLayout();
+                return;
+            }
             state.flying = false;
             svg.interrupt().call(zoomB.transform, tr);
             if (was) layoutMarkers();
@@ -10725,7 +10744,11 @@
                 if (!hh || hh === hudH) return;
                 hudH = hh;
                 document.documentElement.style.setProperty('--hud-h', `${hh}px`);
-                layoutGeometry();
+                // 概況卡變高 / 變矮（例如全球市場 ↔ 冒險換了內容）只影響視角的上方邊距（overlayInsets）與旗幟避讓，
+                // 投影、畫布尺寸、國界路徑都和它無關。#stage 尺寸沒變就不要重建幾何：
+                // layoutGeometry 會清空國界路徑快取並重算全部國家（實測切換圖層時約 250ms）、清掉地形畫布要整張重畫
+                const st = $('#stage');
+                if (st.clientWidth !== W || st.clientHeight !== H) layoutGeometry();
                 applyRegion(false);
                 scheduleLayout();
             }).observe($('#hud'), { box: 'border-box' });

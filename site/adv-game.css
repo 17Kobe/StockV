@@ -72,7 +72,8 @@
 .mg-dots b{width:6px;height:6px;border-radius:50%;background:#7a4318}
 .mg-dots b:last-child{background:#ffd24a}
 .mg-title{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff6e0;font-size:18px;font-weight:700;text-shadow:0 2px 0 #6b3a12}
-.mg-left{position:absolute;right:0;top:14px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.55);font-size:13px;font-weight:700}
+.mg-side{position:absolute;right:0;top:4px;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.mg-left{padding:2px 10px;border-radius:999px;background:rgba(255,255,255,.55);font-size:12px;font-weight:700}
 .mg-play{position:relative;z-index:0;isolation:isolate;flex:1;min-height:0;width:min(560px,100%);margin-top:6px}
 .mg-tray{position:absolute;border-radius:14px;background:linear-gradient(#b9783d,#94551f);
   box-shadow:0 0 0 3px #6b3a12,inset 0 0 0 4px rgba(255,220,170,.25),inset 0 6px 10px rgba(60,25,0,.45),0 4px 0 #5a2f0c}
@@ -90,7 +91,11 @@
   box-shadow:0 0 0 1px rgba(90,50,20,.45),inset 0 calc(var(--tw)*-.09) 0 #d9c7a6,0 calc(var(--tw)*.06) 0 #8a6a48,0 calc(var(--tw)*.08) calc(var(--tw)*.1) rgba(60,30,0,.35);
   transition:transform .24s cubic-bezier(.3,1.2,.5,1),filter .2s;will-change:transform}
 .mg-t span{font-family:var(--emoji);font-size:calc(var(--tw)*.56);line-height:1;margin-top:calc(var(--tw)*-.07)}
-.mg-t img{width:62%;height:auto;margin-top:calc(var(--tw)*-.07);border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+.mg-t img{pointer-events:none;-webkit-user-drag:none}
+.mg-t img.fl{width:62%;height:auto;margin-top:calc(var(--tw)*-.07);border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+/* 該國的地圖圖示（地標、動物）：放大一點填滿方塊，底下的影子剛好落在方塊上 */
+.mg-t:has(img.ar){overflow:hidden}
+.mg-t img.ar{width:100%;height:94%;object-fit:contain;margin-top:calc(var(--tw)*-.1);transform:scale(1.1)}
 .mg-t.dim{filter:brightness(.52) saturate(.6);cursor:default}
 .mg-t:disabled{cursor:default}
 .mg-t:not(:disabled):hover{filter:brightness(1.06)}
@@ -136,3 +141,39 @@
   .mg-modal{border-radius:18px}
 }
 @media (prefers-reduced-motion:reduce){.mg-t,.mg-t.fly{transition:none}.mg-t.in,.mg-burst{animation:none}}
+
+/* ---------- 愛心 ---------- */
+.adv-lives{display:inline-flex;align-items:center;gap:3px;padding:2px 8px 2px 4px;border-radius:999px;border:0;font:inherit;line-height:1.2;white-space:nowrap;cursor:pointer;
+  background:rgba(6,11,21,.55);box-shadow:0 0 0 1px rgba(255,120,140,.55);color:var(--cream)}
+.adv-lives .lv-ic{width:18px;height:18px;flex:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}
+.adv-lives b{font:800 15px var(--num);color:#ffd0d8}
+.adv-lives span{font:700 11px var(--num);opacity:.85;min-width:3.6em}
+.adv-lives.full span{min-width:0}
+.adv-lives.empty .lv-ic{filter:grayscale(1) opacity(.6)}
+.adv-lives.empty b{color:#ff8a8a}
+.adv-lives:hover{filter:brightness(1.15)}
+#hpAdv .adv-lives{margin-left:8px}
+.adv-dlg .adv-lives{margin-left:auto}
+.adv-dlg .adv-lives+.adv-coins{margin-left:6px}
+/* 遊戲裡（奶油色背景）：白底 */
+#advgame .adv-lives{background:rgba(255,255,255,.7);box-shadow:0 0 0 1px rgba(200,60,80,.35);color:#6b3a12;cursor:default}
+#advgame .adv-lives b{color:#d93250}
+/* 愛心用完 / 看廣告的視窗 */
+#advlives{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(5,10,20,.6);font-family:var(--font);color:#5a2f12;animation:advFade .2s}
+#advlives[hidden]{display:none}
+#advlives .lv-card{width:min(340px,100%)}
+.lv-hearts{display:flex;justify-content:center;gap:6px;margin:4px 0 6px}
+.lv-hearts i .lv-ic{width:34px;height:34px;filter:grayscale(1) opacity(.35)}
+.lv-hearts i.on .lv-ic{filter:drop-shadow(0 2px 2px rgba(150,20,40,.35));animation:lvBeat 1.6s ease-in-out infinite}
+@keyframes lvBeat{0%,100%{transform:scale(1)}12%{transform:scale(1.14)}24%{transform:scale(1)}}
+.mg-btn .lv-ic{width:20px;height:20px;vertical-align:-4px}
+.mg-btn:disabled{filter:grayscale(.4) opacity(.7);cursor:default}
+.lv-ad{position:relative;margin-bottom:6px;padding:16px 12px 12px;border-radius:12px;background:#1a2b47;color:var(--cream)}
+.lv-ad p{margin:6px 0}
+.lv-ad .small{font-size:11px;opacity:.7}
+.lv-tag{position:absolute;left:8px;top:8px;padding:1px 7px;border-radius:4px;background:#ffd24a;color:#4a2c06;font-size:11px;font-weight:800}
+.lv-ad-art{font-family:var(--emoji);font-size:46px;line-height:1.2;animation:lvBeat 1.2s ease-in-out infinite}
+.lv-bar{height:6px;margin-top:8px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden}
+.lv-bar i{display:block;height:100%;background:linear-gradient(90deg,#ffd24a,#ff8a2a);transition:width 1s linear}
+.mg-lv{font-weight:700;color:#d93250}
+@media (prefers-reduced-motion:reduce){.lv-hearts i.on .lv-ic,.lv-ad-art{animation:none}}

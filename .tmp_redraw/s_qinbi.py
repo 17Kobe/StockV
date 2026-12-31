@@ -78,18 +78,18 @@ def house(s, key, x, y, z, w, d, h, rng):
 
 
 def build():
-    s = Scene(61)
+    s = Scene(61, sep=True)
     rng = s.rng
     # 海灣
     sea = [(-30, 14, 0), (30, 14, 0), (34, 26, 0), (20, 36, 0), (-14, 36, 0), (-30, 28, 0)]
     def UD(u, d):
         return ((d + u) / 2, (d - u) / 2, 0)
-    s.add2((0, -200), [P(UD(u, d)) for u, d in [(-44, 6), (44, 6), (40, 30), (20, 40), (-20, 40), (-40, 30)]], '#4fb8d8')
+    s.add2((0, -200), [P(UD(u, d)) for u, d in [(-50, 4), (46, 4), (44, 26), (24, 36), (-24, 36), (-48, 26)]], '#4fb8d8')
     for i in range(6):
         x0, y0, _ = UD(rng.uniform(-30, 30), rng.uniform(14, 36))
         s.add2((0, -199), [P((x0, y0, 0)), P((x0 + 5, y0, 0)), P((x0 + 2.5, y0 + 0.5, 0))], '#a9e3f0', 0.6)
     # 龜島
-    tx, ty, _ = UD(-26, 24)
+    tx, ty, _ = UD(-30, 22)
     tk = (1, tx + ty)
     rock = ('#a8a294', '#827c70', '#5d5850')
     s.loft(tk, [ring(tx, ty, -0.3, 4.2, 3.0, 8, 0.2, 0.12, rng), ring(tx, ty, 1.6, 3.2, 2.2, 8, 0.4, 0.12, rng),
@@ -97,7 +97,7 @@ def build():
     hg = s.sub()
     hg.loft((0,), [ring(tx - 4.0, ty + 0.5, 0.3, 0.9, 0.8, 6, 0), ring(tx - 5.6, ty + 0.7, 1.4, 0.75, 0.65, 6, 0), [(tx - 6.6, ty + 0.8, 1.5)] * 6], rock, cap=False)
     s.group(tk + (999,), hg, anim_tr('0 0;-0.4 -0.25;0 0', 5))
-    # 後山
+    # 一座綠色山丘，面海的山坡上散落幾棟石屋
     noise = {}
 
     def nz(x, y):
@@ -105,43 +105,28 @@ def build():
         if k not in noise:
             noise[k] = rng.uniform(-1, 1)
         return noise[k]
+    cxm, cym = -8, -8
 
     def hf(x, y):
-        d = x + y
-        return max(0, (-d - 4) * 0.36 + 4 + nz(x, y) * 1.5)
+        r = math.hypot((x - cxm) / 1.0, (y - cym) / 1.0)
+        h = 24 * max(0, 1 - r / 30) ** 1.7
+        return max(0, h + nz(x, y) * 1.2 * min(1, h / 4))
     from s_kili import hfield
 
     def gcol(n, c):
-        return GREEN[rng.randrange(2)] if rng.random() < 0.85 else ('#b5ad96', '#8f8873', '#696452')
-    hfield(s, (1,), hf, -34, 4, -34, 4, 4, rng, gcol, cut=2.0, jit=0.05)
-    # 聚落：沿坡一階階的石厝
-    cell = 7.0
-    cells = []
-    for i in range(-6, 4):
-        for j in range(-6, 4):
-            x, y = i * cell, j * cell
-            d = x + y + cell
-            u = x - y
-            dd = d - 12
-            if dd > 0 or dd < -52:
-                continue
-            lim = 34 * math.sqrt(max(0, 1 - ((dd + 4) / 52) ** 2))
-            if abs(u) > lim:
-                continue
-            cells.append((x, y, (-dd) * 0.33 + abs(u) * 0.03))
-    for (x, y, z) in cells:
-        z = 1.3 + round(z / 1.2) * 1.2
-        key = (1, x + y + cell)
-        stone_box(s, key + (0,), x, y, 0, cell, cell, z, rng, bh=1.6, bw=3.0)
-        r = rng.random()
-        if r < 0.72:
-            w = cell * rng.uniform(0.6, 0.82)
-            dd = cell * rng.uniform(0.6, 0.82)
-            ox = rng.uniform(0, cell - w)
-            oy = rng.uniform(0, cell - dd)
-            s.face(key + (1,), [(x, y, z + 0.01), (x + cell, y, z + 0.01), (x + cell, y + cell, z + 0.01), (x, y + cell, z + 0.01)], ('#cfc6b0', '#b3a98f', '#8a816b'))
-            house(s, key + (2,), x + ox, y + oy, z, w, dd, rng.choice((3.6, 4.4, 5.2)), rng)
-        else:
-            s.face(key + (1,), [(x, y, z + 0.01), (x + cell, y, z + 0.01), (x + cell, y + cell, z + 0.01), (x, y + cell, z + 0.01)], GREEN[0])
-            blob_tree(s, key + (2,), x + cell / 2, y + cell / 2, z, 3.4, GREEN[1], rng)
-    return s.svg('馬祖北竿芹壁聚落（2.5D，低多邊形）：依山面海的閩東石頭厝，一棟棟米黃與灰白相間的花崗岩石屋，順著山坡一階階疊上去，每階都有花崗岩砌的擋土台基；石屋開著小方窗、木門上貼紅色門楣，四坡灰瓦屋頂上壓著一顆顆白色石塊防風，屋與屋間偶有綠樹；後面是綠色山坡，前方藍色海灣裡的龜島探出頭輕輕擺動（動畫）。光源左上，不描邊')
+        if n[2] < 0.6 and rng.random() < 0.4:
+            return ('#b9b3a2', '#938d7c', '#6b6659')
+        return GREEN[rng.randrange(2)]
+    hfield(s, (1,), hf, -36, 20, -36, 20, 3.4, rng, gcol, cut=0.4, jit=0.05)
+    spots = [(4, 8, 4.2, 3.6, 3.4), (11, 0, 4.2, 3.6, 3.4), (-6, 12, 4, 3.4, 3.2), (14, -9, 4, 3.4, 3.2),
+             (3, -2, 4, 3.4, 3.4), (-5, 3, 4.2, 3.6, 3.2), (8, -10, 3.8, 3.2, 3.2), (-13, 9, 3.8, 3.2, 3.2), (-2, -9, 3.6, 3.2, 3.0)]
+    for (x, y, w, d, h) in spots:
+        zs = [hf(x + a, y + b) for a in (0, w) for b in (0, d)]
+        z0 = max(zs) + 0.2
+        key = (1, x + y + w / 2 + d / 2 + 1.5)
+        stone_box(s, key + (0,), x - 0.4, y - 0.4, min(zs) - 0.6, w + 0.8, d + 0.8, z0 - min(zs) + 0.6, rng, bh=1.3, bw=2.4)
+        house(s, key + (2,), x, y, z0, w, d, h, rng)
+    for (x, y) in [(-14, 2), (9, 6), (0, 14), (-10, -14), (16, -2), (-2, 4), (6, -16)]:
+        z = hf(x, y)
+        blob_tree(s, (1, x + y + 1), x, y, z - 0.2, 3.4, GREEN[1], rng)
+    return s.svg('馬祖北竿芹壁聚落（2.5D，低多邊形）：一座面海的綠色山丘，山坡上散落著幾棟閩東石頭厝：米黃與灰白相間的花崗岩石屋墊著石砌台基，開著小方窗、木門上有紅色門楣，四坡灰瓦屋頂上壓著白色石塊防風，屋旁有幾棵綠樹；山腳藍色海灣裡的龜島探出頭輕輕擺動（動畫）。光源左上，不描邊')

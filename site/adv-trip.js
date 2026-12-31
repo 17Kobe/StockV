@@ -299,6 +299,8 @@
     async function goRandom() {
         if (busy || !visible || (window.AdvMatch && AdvMatch.active())) return;
         sfx('go');
+        // 沒有愛心：先開補愛心的視窗（看完廣告補到愛心後自動再按一次 GO）
+        if (!A.needLife(goRandom)) return;
         const to = pickTarget();
         if (!to) {
             const t = A.countries.find((c) => A.cleared(c.id) < c.spots.length);

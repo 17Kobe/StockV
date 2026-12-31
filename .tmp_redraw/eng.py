@@ -274,3 +274,33 @@ def cloud(s, key, cx, cy, w, rng, top='#ffffff', bot='#dde8f0', op=None):
     for p in out:
         s.add2(key, p, top, op)
     s.add2(key, body, bot, op)
+
+
+class Tf:
+    """以任意點轉換函式包住 Scene：先轉座標再上色、排序"""
+    def __init__(s, sc, fn):
+        s.sc, s.fn = sc, fn
+        s.pts, s.rng, s.items = sc.pts, sc.rng, sc.items
+
+    def t(s, p):
+        return s.fn(p)
+
+    def face(s, key, pts, mat, out=None, **kw):
+        return s.sc.face(key, [s.fn(p) for p in pts], mat, out=s.fn(out) if out else None, **kw)
+
+    def loft(s, key, rings, mat, cap=True, **kw):
+        s.sc.loft(key, [[s.fn(p) for p in r] for r in rings], mat, cap=cap, **kw)
+
+    def box(s, key, x, y, z, dx, dy, dz, mat, **kw):
+        a = [(x, y, z), (x + dx, y, z), (x + dx, y + dy, z), (x, y + dy, z)]
+        b = [(p[0], p[1], z + dz) for p in a]
+        s.loft(key, [a, b], mat, cap=True, tri=False)
+
+    def add2(s, *a, **kw):
+        s.sc.add2(*a, **kw)
+
+    def sub(s):
+        return Tf(s.sc.sub(), s.fn)
+
+    def group(s, key, sub, anim='', attrs=''):
+        s.sc.group(key, sub.sc if isinstance(sub, Tf) else sub, anim, attrs)

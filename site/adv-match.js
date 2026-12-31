@@ -20,17 +20,77 @@
         STACK_Z = 50; // 下方兩疊牌的層級從這裡起算，一定蓋在桌面方塊上（兩者不重疊，只是排序用）
     // 圖案：通用的旅行小物 + 各國特色（排前面優先用）+ 該國國旗。只挑各平台都有的舊版 emoji
     const POOL = ['🍎', '🍩', '🎈', '🧸', '🎒', '📷', '🧳', '🍦', '🌵', '🎸', '👒', '🍉', '⚓', '🌻', '🍰', '🚲', '🍓', '🎁'];
-    const LOCAL = {
-        tw: ['🍍', '🏮'], jp: ['🍣', '🗻'], kr: ['🍜', '🥢'], us: ['🍔', '🗽'], fr: ['🥐', '🍷'], it: ['🍕', '🍝'],
-        cn: ['🥟', '🐼'], th: ['🐘', '🥭'], gb: ['☕', '💂'], au: ['🦘', '🐨'], br: ['⚽', '🦜'], mx: ['🌮', '🌶️'],
-        in: ['🍛', '🐅'], eg: ['🐫', '🏺'], ca: ['🍁', '🏒'], nl: ['🌷', '🧀'], ch: ['🧀', '⛷️'], de: ['🥨', '🍺'],
-        es: ['🥘', '💃'], nz: ['🥝', '🐑'], ke: ['🦒', '🦁'], ru: ['🐻', '🪆'], gr: ['🏛️', '🫒'], tr: ['🎈', '☕'],
-        ae: ['🐪', '🏙️'], sa: ['🐪', '🌴'], sg: ['🦁', '🌺'], hk: ['🥮', '⛴️'], vn: ['🍜', '🛵'], ph: ['🥭', '🏝️'],
-        id: ['🌋', '🏝️'], my: ['🌴', '🐒'], is: ['🌋', '🐴'], no: ['🐟', '⛵'], se: ['🦌', '❄️'], fi: ['🎅', '🦌'],
-        pe: ['🦙', '🏔️'], ar: ['🥩', '🐧'], cl: ['🍷', '🗿'], pt: ['🐟', '🚋'], at: ['🎻', '🏔️'], ma: ['🐫', '🏜️'],
-        za: ['🦓', '🦏'], np: ['🏔️', '🐐'], ie: ['🍀', '🐑'], cz: ['🍺', '🏰'], cu: ['🚗', '🎺'], co: ['☕', '🌺'],
-        lk: ['🍵', '🐘'], kh: ['🛕', '🐘'],
+    // 各國特色圖案（優先用）：地圖上那一國的地標、動物、人物圖示（assets/critters，和地圖同一套低多邊形風格），
+    // 依圖示的經緯度落在哪一國自動分好，再人工修掉放錯國家的；不夠的國家再補下面的特色 emoji 與通用小物
+    const LOCAL_ART = {
+        tw: ['kenting-baisha', 'gaomei-wetland', 'luye-balloon', 'liushidan-daylily', 'mr-brown-avenue', 'chihkan-tower', 'anping-fort', 'yushan', 'alishan-train', 'taroko-gorge', 'penghu-bridge', 'qimei-twin-hearts', 'kinmen-deyue-tower', 'evergreen-container-ship', 'jiufen-oldstreet', 'taipei101', 'yilan-traditional-arts', 'taiwan-presidential-office', 'cks-memorial-hall', 'sun-moon-lake', 'pier-2', 'kaohsiung-music-center', 'formosan-sika-deer', 'formosan-black-bear', 'tatara-yami', 'flying-fish', 'matsu-qinbi'],
+        jp: ['capybara-onsen', 'tokyo-tower', 'fuji', 'gassho-house', 'kiyomizudera', 'miharu-takizakura', 'japanese-macaque-onsen', 'shiba-inu', 'itsukushima-torii', 'tateyama-snow-wall', 'shuri-castle', 'kinkakuji', 'fushimi-inari', 'nara-park', 'kaminarimon-lantern', 'aso-volcano', 'kumamoto-castle', 'aomori-apple', 'dogo-onsen', 'sendai-castle', 'dotonbori-glico', 'universal-studios-osaka', 'himeji-castle', 'osaka-castle', 'tokyo-disneyland', 'farm-tomita', 'hakodate-night-view', 'red-crowned-crane', 'shohei-ohtani', 'hokkaido-king-crab', 'otaru-canal'],
+        us: ['statue-liberty', 'golden-gate', 'grand-canyon', 'yellowstone', 'yosemite', 'houston-space', 'rocket-pad', 'tipi', 'rushmore', 'pearl-harbor', 'eagle', 'grizzly-salmon', 'bigfoot', 'empire-state', 'washington-monument', 'hollywood-sign', 'hawaii-volcano', 'central-park', 'denali', 'monument-valley', 'general-sherman-tree', 'wall-street-bull', 'mississippi-steamboat', 'american-bison', 'abraham-lincoln', 'thomas-edison', 'nikola-tesla', 'michael-jordan', 'babe-ruth', 'muhammad-ali', 'wright-brothers', 'steve-jobs', 'bill-gates', 'guggenheim-nyc', 'mesa-verde'],
+        fr: ['eiffel-tower', 'louvre', 'normandy', 'mont-saint-michel', 'rooster', 'mont-blanc', 'arc-de-triomphe', 'montgolfier-balloon', 'provence-lavender', 'napoleon-bonaparte', 'versailles', 'chartres-cathedral', 'villa-savoye', 'pompidou-centre'],
+        kr: ['n-seoul-tower', 'seoraksan', 'gyeongbokgung', 'turtle-ship', 'bulguksa', 'haedong-yonggungsa', 'seongsan-ilchulbong', 'lotte-world-tower', 'kpop-concert'],
+        gb: ['nessie', 'big-ben', 'stonehenge', 'giants-causeway', 'hedgehog', 'tower-bridge', 'edinburgh-castle', 'double-decker-bus', 'william-shakespeare', 'isaac-newton'],
+        cn: ['yeti', 'panda', 'great-wall', 'danxia', 'shanghai', 'tulou', 'terracotta-army', 'everest', 'potala-palace', 'golden-monkey', 'chinese-dragon', 'snow-leopard', 'yalong-bay', 'cotai-strip', 'dragon-dance', 'guilin-karst', 'jiuzhaigou', 'changbai-mountain', 'mogao-crescent-lake', 'leshan-buddha', 'huangshan-pine', 'west-lake-three-pools', 'three-gorges-dam', 'zhangjiajie', 'summer-palace', 'shaolin-temple', 'emei-mountain', 'ruins-of-st-paul', 'lijiang-old-town', 'pingyao-ancient-city', 'temple-of-heaven', 'jiayuguan-pass', 'qinghai-lake', 'canton-tower', 'inner-mongolia-horses', 'hukou-waterfall', 'miao-stilt-houses', 'yak', 'haikou-arcade-street', 'harbin-ice-world', 'siberian-tiger', 'confucius', 'birds-nest', 'forbidden-city'],
+        au: ['eucalyptus', 'koala', 'uluru', 'great-barrier-reef', 'wombat', 'kangaroo', 'platypus', 'sydney-harbour-bridge', 'twelve-apostles', 'dolphin'],
+        it: ['milan-cathedral', 'pompeii', 'goat', 'venice-canal', 'venice-gondola', 'marco-polo', 'leonardo-da-vinci', 'michelangelo', 'pantheon-rome', 'colosseum', 'florence-dome', 'leaning-tower', 'bosco-verticale'],
+        th: ['phuket-longtail', 'asian-elephant', 'grand-palace', 'wat-arun', 'bangkok-floating-market'],
+        br: ['christ-redeemer', 'amazon-boat', 'footballer-brazil', 'jaguar', 'piranha', 'animals/toucan', 'amazon-rainforest', 'lencois'],
+        es: ['sagrada-familia', 'alhambra', 'spanish-bull', 'guggenheim-bilbao'],
+        de: ['berlin-wall', 'badger', 'brandenburg-gate', 'oktoberfest', 'neuschwanstein', 'albert-einstein', 'michael-schumacher'],
+        sg: ['merlion', 'gardens-by-the-bay', 'marina-bay-sands'],
+        in: ['red-fort', 'taj-mahal', 'bengal-tiger', 'peacock', 'golden-temple', 'badshahi-mosque', 'tuk-tuk', 'amber-fort', 'hawa-mahal', 'qutub-minar', 'mahatma-gandhi', 'ganges-diyas', 'dalai-lama'],
+        ca: ['moose', 'banff', 'cn-tower', 'niagara-falls', 'quebec-old-city', 'beaver', 'mountie', 'algonquin-maple', 'people/igloo', 'people/eskimo'],
+        tr: ['hot-balloon', 'noah-ark', 'troy-horse', 'pamukkale', 'turkey', 'hagia-sophia', 'blue-mosque'],
+        nz: ['fiordland', 'waitomo-caves', 'merino-sheep', 'kiwi-bird', 'hobbiton', 'maori-haka'],
+        hk: ['hk-disneyland', 'tian-tan-buddha', 'hk-junk-boat', 'hzmb-bridge', 'hongkong-skyline'],
+        mx: ['cactus-mexico', 'chichen-itza', 'teotihuacan', 'animals/axolotl'],
+        ch: ['cow', 'matterhorn'],
+        id: ['komodo-dragon', 'bromo-volcano', 'borobudur', 'bali', 'orangutan', 'proboscis-monkey', 'tanah-lot'],
+        nl: ['windmill', 'rabbit', 'dutch-tulips'],
+        za: ['kruger', 'table-mountain', 'shark'],
+        my: ['long-tailed-macaque', 'petronas-towers', 'kinabalu', 'malacca-stadthuys'],
+        se: ['deer', 'people/viking'],
+        sa: ['camel', 'edge-of-the-world', 'kingdom-centre', 'diriyah', 'masjid-al-haram', 'prophets-mosque', 'hegra', 'elephant-rock'],
+        ar: ['iguazu', 'penguin', 'perito-moreno', 'aconcagua', 'buenos-aires-obelisk', 'messi-football', 'gaucho'],
+        cl: ['torres-del-paine', 'moai', 'animals/alpaca'],
+        vn: ['halong-bay', 'mekong-floating-market', 'golden-bridge-danang', 'hoi-an'],
+        ph: ['chocolate-hills', 'boracay', 'banaue-terraces', 'el-nido', 'puerto-princesa-underground-river'],
+        ru: ['brown-bear', 'kremlin-moscow', 'st-basil', 'siberian-train', 'arctic-fox', 'puffin', 'elbrus', 'spilled-blood-church', 'moscow-red-square', 'russian-matryoshka', 'lake-baikal-ice-railway'],
+        fi: ['santa-sleigh', 'arctic-fox', 'brown-bear', 'deer'],
+        lk: ['sigiriya'],
+        kh: ['angkor-wat'],
+        cu: ['havana-cars'],
+        co: ['sloth'],
+        ie: [],
+        cz: ['charles-bridge', 'prague-old-town-square'],
+        is: ['iceland-volcano', 'puffin', 'people/viking', 'seal'],
+        np: ['boudhanath', 'buddha-siddhartha'],
+        ke: ['lion', 'maasai', 'african-elephant', 'kilimanjaro'],
+        ma: ['chefchaouen'],
+        no: ['skier', 'norway-fjord', 'fram-polar-ship', 'people/viking', 'arctic-fox'],
+        pt: ['barcelos-rooster', 'belem-tower'],
+        at: ['beethoven'],
+        ae: ['burj-khalifa', 'burj-al-arab'],
+        pe: ['machu-picchu', 'nazca-lines'],
+        gr: ['greek-house', 'minoan-bull', 'colossus-rhodes', 'greek-trireme', 'aristotle', 'plato-aristotle', 'parthenon'],
+        eg: ['pyramid', 'abu-simbel', 'lighthouse-alexandria', 'nile-felucca', 'karnak-temple'],
     };
+    // 各國特色 emoji（地圖圖示少的國家靠這些補）
+    const LOCAL = {
+        tw: ['🍍', '🏮', '🍵', '🥟'], jp: ['🍣', '🍙', '🍡', '🎎', '🌸'], kr: ['🍜', '🥢', '🍚', '🎤'], us: ['🍔', '🌭', '🏈', '🍟'],
+        fr: ['🥐', '🍷', '🥖', '🧀'], it: ['🍕', '🍝', '🍦', '🛵'], cn: ['🥟', '🐼', '🧧', '🏮'], th: ['🐘', '🥭', '🌶️', '🛕'],
+        gb: ['☕', '💂', '🫖', '🌂'], au: ['🦘', '🐨', '🏄', '🦈'], br: ['⚽', '🦜', '🥥', '🎭'], mx: ['🌮', '🌶️', '🌵', '🪅', '💀'],
+        in: ['🍛', '🐅', '🪔', '🐘'], eg: ['🐫', '🏺', '🦂', '🌴'], ca: ['🍁', '🏒', '🫎', '🥞'], nl: ['🌷', '🧀', '🚲', '🥿'],
+        ch: ['🧀', '⛷️', '🍫', '⌚', '🏔️'], de: ['🥨', '🍺', '🌭', '🏰'], es: ['🥘', '💃', '🐂', '🍊', '🎸'], nz: ['🥝', '🐑', '🏉'],
+        ke: ['🦒', '🦁', '🦓', '☕'], ru: ['🐻', '🪆', '❄️'], gr: ['🏛️', '🫒', '⛵', '🐙'], tr: ['☕', '🧿', '🥙', '🎈'],
+        ae: ['🐪', '🏙️', '🌴', '💎', '🏜️'], sa: ['🐪', '🌴', '🕌'], sg: ['🦁', '🌺', '🍜', '🦀', '🌳'], hk: ['🥮', '⛴️', '🥟', '🚋'],
+        vn: ['🍜', '🛵', '☕', '🎋'], ph: ['🥭', '🏝️', '🐠', '🥥'], id: ['🌋', '🏝️', '🦎'], my: ['🌴', '🐒', '🍢', '🌺'],
+        is: ['🌋', '🐴', '🐋', '♨️', '🧊'], no: ['🐟', '⛵', '🏔️', '❄️', '🦌'], se: ['🦌', '❄️', '🫐', '🛶', '🏒'], fi: ['🎅', '🦌', '🧖', '🫐'],
+        pe: ['🦙', '🏔️', '🌽', '🦅', '🥔'], ar: ['🥩', '🐧', '💃', '⚽', '🧉'], cl: ['🍷', '🗿', '🏔️', '🐧', '🌶️'], pt: ['🐟', '🚋', '🍷', '🐓', '⚓'],
+        at: ['🎻', '🏔️', '🎼', '🍰', '🎿'], ma: ['🐫', '🏜️', '🫖', '🌴', '🧆'], za: ['🦓', '🦏', '🦁', '🐧'], np: ['🏔️', '🐐', '🥟', '🙏', '🐅'],
+        ie: ['🍀', '🐑', '🍺', '🌈', '🏰', '🎻'], cz: ['🍺', '🏰', '🕰️', '🥟', '🎭'], cu: ['🚗', '🎺', '🌴', '💃', '🍹'], co: ['☕', '🌺', '🦜', '🍌', '🎭'],
+        lk: ['🍵', '🐘', '🐒', '🏄', '🥥'], kh: ['🛕', '🐘', '🍚', '🐟', '🌅'],
+    };
+    const artSrc = (k) => `assets/${k.includes('/') ? k : 'critters/' + k}.svg`;
     const esc = (s) => String(s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
     const sfx = (n, a) => window.Sfx && Sfx.play(n, a);
     const rnd = (n) => Math.floor(Math.random() * n);
@@ -45,11 +105,17 @@
     const covers = (b, a) => b.z > a.z && Math.abs(b.x - a.x) < 1.9 && Math.abs(b.y - a.y) < 1.9;
 
     /* ---------- 產生關卡 ---------- */
+    // 難度（第 n 關）：層數、圖案種類、方塊數、拿取順序裡「另開新圖案」的機率（越高越容易塞滿格子）。
+    // 用模擬玩家估過（不用道具、只看得到最上層）：第 1 關約 3～4 成過關，之後每關遞減；真人看得到下層、還有三種道具，過關率會高一些
+    const DIFF = (n) => ({
+        layers: Math.min(8, 3 + n),
+        nTypes: Math.min(14, 8 + n),
+        target: Math.min(120, 54 + 8 * n),
+        pOpen: Math.min(0.82, 0.74 + 0.02 * n),
+    });
     function genLevel(n, cid) {
-        const layers = Math.min(7, 2 + n),
-            nTypes = Math.min(12, 5 + n),
-            target = Math.min(105, 30 + 12 * n),
-            maxOpen = n <= 2 ? 2 : 3;
+        const { layers, nTypes, target, pOpen } = DIFF(n),
+            maxOpen = 3; // 照拿取順序玩時格子最多 6 個，保證解得開
         let tiles = [],
             prev = [],
             lastOff = null;
@@ -82,9 +148,9 @@
         }
         // 第 2 關起，桌面下方左右各一疊牌（一次只看得到最上面那張）
         const stacks = [];
-        if (n >= 2) {
-            const h = Math.min(6, n + 1),
-                y0 = ROWS * 2 + 0.7;
+        const h = n >= 2 ? Math.min(7, n + 2) : 0;
+        if (h) {
+            const y0 = ROWS * 2 + 0.7;
             for (const x of [1, COLS * 2 - 5]) for (let i = 0; i < h; i++) stacks.push({ x, y: y0 + (h - 1 - i) * 0.24, z: STACK_Z + i, stack: true });
         }
         // 太多就隨機拿掉「上面沒壓東西」的方塊（哪一層都可以），層次才保得住；再湊成 3 的倍數
@@ -107,8 +173,14 @@
             rem.splice(rem.indexOf(t), 1);
         }
         // 圖案：國旗 + 各國特色 + 通用小物，取 nTypes 種
+        // 圖案：國旗 → 該國地圖圖示（隨機挑）→ 該國特色 emoji → 通用小物，取 nTypes 種
         const local = [...new Set(LOCAL[cid] || [])];
-        const kinds = [{ flag: true }, ...local.map((e) => ({ e })), ...shuffle(POOL.filter((e) => !local.includes(e))).map((e) => ({ e }))].slice(0, nTypes);
+        const kinds = [
+            { flag: true },
+            ...shuffle((LOCAL_ART[cid] || []).slice()).map((a) => ({ img: artSrc(a) })),
+            ...shuffle(local.slice()).map((e) => ({ e })),
+            ...shuffle(POOL.filter((e) => !local.includes(e))).map((e) => ({ e })),
+        ].slice(0, nTypes);
         const kindOrder = shuffle(kinds.map((_, i) => i));
         let next = 0;
         const open = [];
@@ -116,7 +188,7 @@
             const R = order.length - i,
                 need = open.reduce((s, g) => s + g.left, 0);
             let g;
-            if (!open.length || (open.length < maxOpen && R > need && Math.random() < 0.45)) {
+            if (!open.length || (open.length < maxOpen && R > need && Math.random() < pOpen)) {
                 g = { type: kindOrder[next++ % kindOrder.length], left: 3 };
                 open.push(g);
             } else g = open[rnd(open.length)];
@@ -127,7 +199,7 @@
             t.id = i;
             t.at = 'board';
         });
-        return { tiles, kinds, rowsH: stacks.length ? ROWS * 2 + 0.7 + 2 + 0.24 * 5 : ROWS * 2 };
+        return { tiles, kinds, rowsH: h ? ROWS * 2 + 0.7 + 2 + 0.24 * (h - 1) : ROWS * 2 };
     }
 
     /* ---------- 畫面 ---------- */
@@ -148,7 +220,8 @@
             '<div class="mg-win" role="dialog" aria-modal="true">' +
             `<div class="mg-top"><button class="mg-back" data-mg="quit" aria-label="${esc($t('離開'))}">` +
             '<svg viewBox="0 0 24 24"><path d="M14.5 4L6.5 12l8 8 2.4-2.4L11.3 12l5.6-5.6z" fill="#fff"/></svg></button>' +
-            '<div class="mg-plate"><i class="mg-dots"><b></b><b></b><b></b></i><span class="mg-title"></span></div><div class="mg-left"></div></div>' +
+            '<div class="mg-plate"><i class="mg-dots"><b></b><b></b><b></b></i><span class="mg-title"></span></div>' +
+            '<div class="mg-side"><span class="adv-lives" data-adv-lives></span><span class="mg-left"></span></div></div>' +
             '<div class="mg-play"><div class="mg-out"></div><div class="mg-tray"></div></div>' +
             `<div class="mg-tools">${TOOLS.map(([k, label, svg]) => `<button class="mg-tool" data-mg="${k}" aria-label="${esc($t(label))}">${svg}<i>1</i><span>${esc($t(label))}</span></button>`).join('')}</div>` +
             '<div class="mg-modal" hidden></div></div>';
@@ -160,6 +233,9 @@
         });
     }
 
+    // 方塊上的圖：國旗、地圖圖示或 emoji
+    const face = (k) =>
+        k.flag ? `<img class="fl" src="${esc(G.opts.flag)}" alt="">` : k.img ? `<img class="ar" src="${esc(k.img)}" alt="" draggable="false">` : `<span>${k.e}</span>`;
     function start(opts) {
         if (!root) build();
         G = {
@@ -178,8 +254,7 @@
             const b = document.createElement('button');
             b.className = 'mg-t in';
             b.dataset.id = t.id;
-            const k = G.kinds[t.type];
-            b.innerHTML = k.flag ? `<img src="${esc(opts.flag)}" alt="">` : `<span>${k.e}</span>`;
+            b.innerHTML = face(G.kinds[t.type]);
             b.style.animationDelay = `${Math.round(t.z * 70 + Math.random() * 160)}ms`;
             t.el = b;
             play.appendChild(b);
@@ -187,6 +262,7 @@
         root.querySelector('.mg-title').textContent = `${opts.name} · ${$t('第 {n} 關', { n: opts.stage })}`;
         root.querySelector('.mg-modal').hidden = true;
         root.hidden = false;
+        if (window.Adventure) Adventure.renderLives();
         document.documentElement.classList.add('mg-on');
         requestAnimationFrame(() => root.classList.add('show'));
         layout();
@@ -338,8 +414,7 @@
             const types = shuffle(bt.map((t) => t.type));
             bt.forEach((t, i) => {
                 t.type = types[i];
-                const kd = G.kinds[t.type];
-                t.el.innerHTML = kd.flag ? `<img src="${esc(G.opts.flag)}" alt="">` : `<span>${kd.e}</span>`;
+                t.el.innerHTML = face(G.kinds[t.type]);
                 t.el.classList.remove('spin');
                 void t.el.offsetWidth;
                 t.el.classList.add('spin');
@@ -379,6 +454,7 @@
         sfx('lose');
         modal(
             `<h2 class="sad">${esc($t('格子滿了！'))}</h2><p>${esc($t('再想想看哪些方塊先拿，或用下面的道具幫忙。'))}</p>` +
+                `<p class="mg-lv">${esc($t('剩 {n} 顆愛心', { n: G.opts.lives ? G.opts.lives() : 0 }))}</p>` +
                 `<button class="mg-btn" data-mg="retry">${esc($t('再試一次'))}</button><button class="mg-btn alt" data-mg="close">${esc($t('回到地圖'))}</button>`,
         );
     }
@@ -386,7 +462,7 @@
         if (!G || !root.querySelector('.mg-modal').hidden) return;
         if (G.over && G.won) return close();
         modal(
-            `<h2 class="sad">${esc($t('要放棄這一關嗎？'))}</h2><p>${esc($t('離開不會得到獎勵，下次再挑戰會是新的牌局。'))}</p>` +
+            `<h2 class="sad">${esc($t('要放棄這一關嗎？'))}</h2><p>${esc($t('離開不會得到獎勵，這一關用掉的愛心也不會還給你。'))}</p>` +
                 `<button class="mg-btn" data-mg="resume">${esc($t('繼續玩'))}</button><button class="mg-btn alt" data-mg="close">${esc($t('放棄'))}</button>`,
         );
     }
@@ -411,7 +487,13 @@
             if (k === 'quit') askQuit();
             else if (k === 'close') close();
             else if (k === 'resume') root.querySelector('.mg-modal').hidden = true;
-            else if (k === 'retry') start(G.opts);
+            else if (k === 'retry') {
+                // 再試一次也要用 1 顆愛心（由 adventure.js 的 play 扣，沒愛心會跳出補愛心的視窗）
+                const o = G.opts;
+                close();
+                if (o.onRetry) o.onRetry();
+                else start(o);
+            }
             else useTool(k);
             return;
         }
