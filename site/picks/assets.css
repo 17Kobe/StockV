@@ -5,7 +5,9 @@
 .pk-sum[data-tab="asset"] .sr{justify-self:end;max-width:100%}
 /* iKDx 累計資產 value-pill 的正值樣式（深色 / 亮色） */
 #picks .pf-sv.as-sv{background:rgba(64,158,255,.2);color:#66b1ff}
-:where(html[data-theme="light"]) #picks .pf-sv.as-sv{background:#ecf5ff;color:#409eff}
+/* 亮色：同 iKDx（淺藍底 #ecf5ff + #409eff 粗體字，平面、無陰影）。
+   .pf-sv 底層的 text-shadow（暗色用的黑色字影）在亮色會讓字糊掉，這裡用較高權重強制關掉 */
+:where(html[data-theme="light"]) #picks .pf-sv.as-sv{background:#ecf5ff;color:#409eff;font-weight:700;font-variant-numeric:tabular-nums;text-shadow:none;box-shadow:none}
 @media (min-width:900px){
   .pk-sum[data-tab="asset"] .sl{flex:none}
 }

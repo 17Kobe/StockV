@@ -59,7 +59,7 @@ import {
     confirmDialog,
 } from './util.js';
 
-useCss('../profit.css?v=20261222b');
+useCss('../profit.css?v=20261230b');
 // 頁面閒置時先把各對話框 / 分頁的樣式表抓好，第一次點開就不用等
 (window.requestIdleCallback || ((f) => setTimeout(f, 2000)))(preloadViewCss);
 

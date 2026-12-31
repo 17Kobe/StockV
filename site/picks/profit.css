@@ -12,7 +12,16 @@
 #picks .pf-sv.pk-dn{background:color-mix(in srgb,var(--pk-dn) 20%,transparent)}
 #picks .pf-sv.div{border-radius:8px}
 #picks .pf-sv.div.pk-up{background:color-mix(in srgb,var(--pk-up) 10%,transparent)}
+/* 亮色：同 iKDx 的 value-pill（平面淡色底 10%、粗體等寬字、圓角 12、無陰影）。
+   上面 #picks .pf-sv 的黑色字影是暗色用的，亮色會讓字糊掉；這裡權重拉高，不受 CSS 載入順序影響 */
+:where(html[data-theme="light"]) #picks .pk-sum .sv.pf .pf-sv.pk-up{background:color-mix(in srgb,var(--pk-up) 10%,transparent)}
+:where(html[data-theme="light"]) #picks .pk-sum .sv.pf .pf-sv.pk-dn{background:color-mix(in srgb,var(--pk-dn) 10%,transparent)}
+:where(html[data-theme="light"]) #picks .pk-sum .sv.pf .pf-sv.pk-up,
+:where(html[data-theme="light"]) #picks .pk-sum .sv.pf .pf-sv.pk-dn{border-radius:12px;font-weight:700;font-variant-numeric:tabular-nums;text-shadow:none;box-shadow:none}
 .pf-chip-t + .pf-chip-t{margin-left:4px}
+/* 亮色的 今日 / 今年 / 報酬率 小標籤：淡灰藍底 6% + 細框（暗色用的 rgba(0,0,0,.28) 黑底在亮色會太深、字看不清楚）。
+   picks.css 也有同樣的亮色規則，但 profit.css 較晚載入、會把它蓋掉，所以這裡用 #picks 拉高權重 */
+:where(html[data-theme="light"]) #picks .pk-sum .pf-chip-t{background:rgba(31,45,69,.06);border-color:rgba(31,45,69,.16)}
 #picks .pf-chip-t{border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.28);border-radius:8px;padding:0 4px;height:19px;font-size:10.5px;font-weight:700;
   color:var(--cream);white-space:nowrap;letter-spacing:0;line-height:17px}
 /* 標籤（目前價差 / 預期股利）不被今日 / 今年標籤擠成「…」 */

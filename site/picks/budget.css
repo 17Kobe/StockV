@@ -7,6 +7,9 @@
 #picks .pf-sv .sg{font-size:.68em;font-weight:800;margin-right:1px;vertical-align:.14em}
 :where(html[data-theme="light"]) #picks .pf-sv.as-sv.bg-neg{background:#fff0f3;color:#e0446a}
 .pf-chip-t .bg-p{color:rgb(100,181,246)}.pf-chip-t .bg-n{color:rgb(255,130,160)}
+/* 亮色：標籤底變淺，淺藍 / 粉紅字要加深才看得清楚（同 iKDx 的 #409eff / #e0446a） */
+:where(html[data-theme="light"]) #picks .pf-chip-t .bg-p{color:#2f7fe0}
+:where(html[data-theme="light"]) #picks .pf-chip-t .bg-n{color:#e0446a}
 @media (min-width:900px){
   .pk-sum[data-tab="budget"] .sl{flex:none}
 }

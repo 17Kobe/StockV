@@ -1083,6 +1083,14 @@ html[lang="ko"] .bubble .rn.sec{letter-spacing:1.6px}
 :where(html[data-theme="light"]) #rail .brand{border-bottom-color:rgba(196,162,78,.5)}
 /* 概況卡 */
 :where(html[data-theme="light"]) .bar{background:#dce4ee}
+/* 冒險的村幣金額：暗色用的淺金字 #ffe7a3 放在白底看不見，亮色改明亮的琥珀金（大字粗體對比約 3.4:1），加一圈很淡的深金字影讓邊緣清楚、不發黑；增加時的閃光也不能是白色（白底上看不到），改成更亮的橘金 */
+:where(html[data-theme="light"]) .advt{color:#c07d00;text-shadow:0 1px 0 rgba(138,100,16,.28)}
+:where(html[data-theme="light"]) .advt.up{animation-name:advUpLight}
+@keyframes advUpLight{
+  0%{transform:scale(1)}
+  30%{transform:scale(1.28);color:#ffa200;text-shadow:0 0 8px rgba(255,196,60,.85),0 1px 0 rgba(138,100,16,.3)}
+  100%{transform:scale(1)}
+}
 /* 彈窗 */
 :where(html[data-theme="light"]) #sheet .box{
   box-shadow:0 0 0 1px var(--outline),inset 0 0 0 1px rgba(255,255,255,.9),0 -6px 24px rgba(31,45,69,.35);
@@ -1139,17 +1147,21 @@ html[lang="ko"] .bubble .rn.sec{letter-spacing:1.6px}
    名稱色帶（漲跌色）、名稱金字、時間膠囊維持原樣，只換底板上的字與細線。
    漲跌色、地緣狀態色這些 JS 寫進去的顏色，由 app.js 的 THEME_TEXT 依主題挑深淺 */
 :where(html[data-theme="light"]) #bannerBg stop:first-child{stop-color:#ffffff}
-:where(html[data-theme="light"]) #bannerBg stop:last-child{stop-color:#e3eaf4}
-:where(html[data-theme="light"]) #bannerOff stop:first-child{stop-color:#eef0f4}
-:where(html[data-theme="light"]) #bannerOff stop:last-child{stop-color:#d2d8e2}
-:where(html[data-theme="light"]) .bubble{--cream:#1f2d45;--gold-l:#8a6410;--rim:#c4a24e;--outline:rgba(31,45,69,.5)}
+:where(html[data-theme="light"]) #bannerBg stop:last-child{stop-color:#eff3f9}
+:where(html[data-theme="light"]) #bannerOff stop:first-child{stop-color:#f1f2f5}
+:where(html[data-theme="light"]) #bannerOff stop:last-child{stop-color:#dde1e9}
+/* 外框改實色：原本半透明的 rgba(31,45,69,.5) 會透出底下的地圖，海上偏藍、陸地偏灰褐，邊緣髒髒糊糊、每張卡看起來不一樣 */
+:where(html[data-theme="light"]) .bubble{--cream:#1f2d45;--gold-l:#8a6410;--rim:#c4a24e;--outline:#3d4d6b}
+/* 卡片的投影：暗色版的 0 2px 2px / .55 黑影在亮色會暈成一圈灰霧，改小、改淡、帶一點藍 */
+:where(html[data-theme="light"]) .mk .bubble{filter:drop-shadow(0 1px 2px rgba(10,22,46,.38))}
 /* 引線、國旗框、輪播小圓點畫在地圖或彩色色帶上，維持亮金色 */
 :where(html[data-theme="light"]) .bubble :is(.mlead,.flag-b,.dots){--gold-l:#ffe7a3;--outline:rgba(6,11,21,.85)}
 :where(html[data-theme="light"]) .bubble .inner{stroke:rgba(196,162,78,.4)}
 :where(html[data-theme="light"]) .bubble .sep{stroke:rgba(196,162,78,.7)}
 :where(html[data-theme="light"]) .bubble .tail{fill:#e6ecf5}
 :where(html[data-theme="light"]) .bubble .rbg.odd{fill:rgba(31,45,69,.05)}
-:where(html[data-theme="light"]) .bubble text{stroke:rgba(255,255,255,.75)}
+/* 底板幾乎是白的、字是深色，不需要白色描邊；描邊會讓字變粗、邊緣發糊（漲跌幅大的白字由程式 inline 設描邊、國名由 .t1 .a 設描邊，不受影響） */
+:where(html[data-theme="light"]) .bubble text{stroke:none}
 :where(html[data-theme="light"]) .bubble .rv,
 :where(html[data-theme="light"]) .bubble .t2{fill:var(--cream)}
 :where(html[data-theme="light"]) .bubble .rk{fill:#1f78a8}
