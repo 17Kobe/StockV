@@ -3073,8 +3073,8 @@
         demo: false,
         activeRegion: 'all',
         layer: 'stocks',
-        // 冒險的玩家資金與目標資金（先放起始值，之後擲骰子玩法再更新）
-        adv: { cash: 1000, goal: 10000 },
+        // 冒險的玩家資金（村幣，存在 adventure.js 的進度裡，拼拼樂過關會增加）與目標資金
+        adv: { cash: window.Adventure ? Adventure.coins() : 1000, goal: 10000 },
         topics: [], // markets.json 的 topics（商品 / 債券 / 利率 / 匯率 / 地緣 / 經濟數據卡片）
         landmarks: [], // 永遠留在地圖上的圖示（央行、白宮、地緣動畫）
         redUp: store.get('redUp', true),
@@ -6130,7 +6130,19 @@
         // 商品 / 債券 / 利率 / 匯率 / 地緣 / 經濟數據的卡片
         gTopic = svg.append('g').attr('class', 'topics').style('display', 'none');
         // 冒險的各國風景明信片卡片（adventure.js），畫在最上層
-        if (window.Adventure) Adventure.init({ layer: svg.append('g').node(), showSheet, toast });
+        // 主角與飛機（adv-trip.js）要知道國家在螢幕上的位置（xy）、能把鏡頭移到出發地與目的地（fit），過關後同步概況卡的村幣（coins）
+        if (window.Adventure)
+            Adventure.init({
+                layer: svg.append('g').node(),
+                showSheet,
+                toast,
+                xy: screenXY,
+                fit: advFit,
+                coins: (n) => {
+                    state.adv.cash = n;
+                    if (state.layer === 'adventure') renderAdv();
+                },
+            });
 
         buildCritters();
         buildClouds();
@@ -9757,6 +9769,40 @@
     function flyTo(tr) {
         animateTo(constrainT(tr), true);
     }
+    // 冒險的主角要飛去別國：出發地與目的地都已經在畫面內（離邊緣留點空間）就不動鏡頭，
+    // 否則飛到能同時看到兩地的視角（最多放大 3 倍）。回傳要等多久（毫秒）鏡頭才停好
+    function advFit(pts) {
+        if (!projection || !W) return 0;
+        const ins = overlayInsets(),
+            m = 60;
+        const inView = pts.every(([lon, lat]) => {
+            const [x, y] = screenXY(lon, lat);
+            return x > m && x < W - m && y > ins.t + m + 30 && y < H - m;
+        });
+        if (inView) return 0;
+        // 經度差超過半圈就走換日線那一邊（世界左右循環，挑近的那份）
+        const p0 = projection(pts[0]);
+        const ps = pts.map((q) => {
+            const p = projection(q);
+            let x = p[0];
+            while (x - p0[0] > S0 / 2) x -= S0;
+            while (p0[0] - x > S0 / 2) x += S0;
+            return [x, p[1]];
+        });
+        const x0 = Math.min(...ps.map((p) => p[0])),
+            x1 = Math.max(...ps.map((p) => p[0])),
+            y0 = Math.min(...ps.map((p) => p[1])),
+            y1 = Math.max(...ps.map((p) => p[1]));
+        const px = desktopMQ.matches ? 120 : 50,
+            pt = 90,
+            pb = 70;
+        const aw = Math.max(80, W - px * 2),
+            ah = Math.max(80, H - ins.t - pt - pb);
+        const k = Math.max(1, Math.min(3, aw / Math.max(1e-9, x1 - x0), ah / Math.max(1e-9, y1 - y0)));
+        const tr = d3.zoomIdentity.translate(px + aw / 2 - (k * (x0 + x1)) / 2, ins.t + pt + ah / 2 - (k * (y0 + y1)) / 2).scale(k);
+        animateTo(nearestCopy(constrainT(tr)), true);
+        return state.anim ? 950 : 0;
+    }
     /* ================= 圖層列 / 篩選列 / 其它指數面板 ================= */
     function buildRail() {
         $('#layers').innerHTML = LAYERS.map(
@@ -10244,6 +10290,17 @@
     }
     /* ---------- 帳號與會員（site/auth.js）：設定面板最上方的會員卡 ---------- */
     let acctUi = {}; // { plans: 展開方案比較, switching: 正在切換帳號（顯示 Google 按鈕）, busy: 登入中 }
+    // 設定裡按鈕用的線條圖示：外框用 currentColor 跟著按鈕文字色走（亮暗模式、選中與否都清楚）；太陽 / 月亮另外填色當點綴
+    const UI_ICONS = {
+        sun: '<circle class="sun" cx="12" cy="12" r="4.3"/><path d="M12 2.6v2.1M12 19.3v2.1M2.6 12h2.1M19.3 12h2.1M5.4 5.4l1.5 1.5M17.1 17.1l1.5 1.5M5.4 18.6l1.5-1.5M17.1 6.9l1.5-1.5"/>',
+        moon: '<path class="moon" d="M20.4 14.6A8.6 8.6 0 1 1 9.4 3.6a6.9 6.9 0 0 0 11 11z"/>',
+        pause: '<circle cx="12" cy="12" r="9.4"/><path d="M9.8 8.8v6.4M14.2 8.8v6.4"/>',
+        play: '<circle cx="12" cy="12" r="9.4"/><path class="f" d="M10 8.4v7.2l5.8-3.6z"/>',
+        plans: '<path d="M3.5 8l4.3 3.7L12 5l4.2 6.7L20.5 8l-1.8 9.5H5.3z"/><path d="M5.3 20.6h13.4"/>',
+        swap: '<path d="M8 3.5L4.5 7 8 10.5M4.5 7h15M16 13.5l3.5 3.5-3.5 3.5M19.5 17h-15"/>',
+        logout: '<path d="M9.5 20.5H5.5a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2h4M15.5 16.5L20 12l-4.5-4.5M20 12H9"/>',
+    };
+    const uiIcon = (k) => `<svg class="ui-ic" viewBox="0 0 24 24" aria-hidden="true">${UI_ICONS[k]}</svg>`;
     const PLAN_ROWS = [
         ['自選股數量', '{n} 檔', '無限'],
         ['身份切換、交易記錄、資產負債', '✓', '✓'],
@@ -10261,7 +10318,7 @@
         if (!A) return '';
         const u = A.user();
         const gsi = `<div class="acct-gsi"${acctUi.busy ? ' hidden' : ''}><span class="acct-wait">${$t('載入 Google 登入…')}</span></div>${acctUi.busy ? `<div class="acct-busy">${$t('登入中…')}</div>` : ''}`;
-        const plansBtn = `<button class="gbtn acct-btn${acctUi.plans ? ' on' : ''}" data-act="acct-plans" aria-expanded="${!!acctUi.plans}">${$t('方案比較')}</button>`;
+        const plansBtn = `<button class="gbtn acct-btn${acctUi.plans ? ' on' : ''}" data-act="acct-plans" aria-expanded="${!!acctUi.plans}">${uiIcon('plans')}${$t('方案比較')}</button>`;
         const plans = acctUi.plans ? plansHtml() : '';
         if (!A.isLoggedIn()) {
             return `<div class="acct"><div class="acct-top"><div class="acct-av">👤</div><div class="acct-info"><b>${$t('登入股市村')}</b><span>${$t('免費版最多 {n} 檔自選股；用 Google 登入後可升級 Pro，無限新增。', { n: A.FREE_STOCK_LIMIT })}</span></div></div>
@@ -10276,7 +10333,7 @@
         const quota = pro ? $t('自選股無上限') : $t('自選股最多 {n} 檔', { n: A.FREE_STOCK_LIMIT });
         const admin = A.isAdmin() ? `<a class="gbtn acct-btn" href="admin.html" target="_blank" rel="noopener">🛠️ ${$t('管理後台')}</a>` : '';
         return `<div class="acct${pro ? ' is-pro' : ''}"><div class="acct-top">${av}<div class="acct-info"><b><span class="acct-nm">${name}</span><span class="tier${pro ? ' pro' : ''}">${pro ? '⭐ ' + $t('Pro 會員') : $t('免費版')}</span></b><span>${esc(u.email || '')}</span><span class="acct-q">${quota}</span>${exp}</div></div>
-      <div class="acct-acts">${plansBtn}<button class="gbtn acct-btn${acctUi.switching ? ' on' : ''}" data-act="acct-switch">${$t('切換帳號')}</button><button class="gbtn acct-btn warn" data-act="acct-logout">${$t('登出')}</button>${admin}</div>
+      <div class="acct-acts">${plansBtn}<button class="gbtn acct-btn${acctUi.switching ? ' on' : ''}" data-act="acct-switch">${uiIcon('swap')}${$t('切換帳號')}</button><button class="gbtn acct-btn warn" data-act="acct-logout">${uiIcon('logout')}${$t('登出')}</button>${admin}</div>
       ${acctUi.switching ? gsi : ''}${plans}</div>`;
     }
     // 會員卡裡的 Google 登入按鈕（GIS 是 iframe，每次重畫設定都要重新畫一次）
@@ -10387,14 +10444,6 @@
                 .join('')}</div>`;
         const row = (icon, label, ctl) => `<div class="set-row"><span class="set-lb"><i>${icon}</i>${esc(label)}</span>${ctl}</div>`;
         const updn = (up, dn) => `<span class="updn"><i style="color:${up}">▲</i><i style="color:${dn}">▼</i></span>`;
-        // 亮 / 暗的圖示放在深藍小圓底上：月亮、太陽是淡黃色，直接放在金色（選中）或白色（亮模式）按鈕上會看不清楚
-        const ic = (g) => `<span class="seg-ic">${g}</span>`;
-        // 動畫的圖示用內嵌 SVG（fill 用 currentColor，顏色跟著按鈕文字走，亮暗模式、選中與否都清楚）
-        const SEG_SVG = {
-            pause: '<rect x="5.5" y="4" width="4.2" height="16" rx="1.6"/><rect x="14.3" y="4" width="4.2" height="16" rx="1.6"/>',
-            play: '<path d="M7.5 4.6a1.4 1.4 0 0 1 2.1-1.2l11 7.4a1.4 1.4 0 0 1 0 2.4l-11 7.4a1.4 1.4 0 0 1-2.1-1.2z" transform="translate(-1.5 0)"/>',
-        };
-        const glyph = (k) => `<svg class="seg-gl" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">${SEG_SVG[k]}</svg>`;
         // 設定開著時點選項會整個重畫：保留捲動位置，不要每點一下就跳回最上面
         const keepScroll = settingsOpen() ? $('#sheet .box').scrollTop : 0;
         showSheet(`<div class="set-root">
@@ -10407,9 +10456,9 @@
     </div><div class="set-col">
     <h4 class="set-h">🎨 ${$t('外觀')}</h4>
     <div class="set-card">
-      ${row('🌓', $t('亮暗模式'), seg('theme', themePref(), [['light', ic('☀️') + esc($t('亮'))], ['dark', ic('🌙') + esc($t('暗'))]]))}
+      ${row('🌓', $t('亮暗模式'), seg('theme', themePref(), [['light', uiIcon('sun') + esc($t('亮'))], ['dark', uiIcon('moon') + esc($t('暗'))]]))}
       ${row('📈', $t('漲跌顏色'), seg('color', state.redUp ? 'red' : 'green', [['green', updn('#1fae5f', '#f2453d') + esc($t('綠漲紅跌'))], ['red', updn('#f2453d', '#1fae5f') + esc($t('紅漲綠跌'))]]))}
-      ${row('🎬', $t('動畫'), seg('anim', state.anim ? 'on' : 'off', [['off', glyph('pause') + esc($t('停用'))], ['on', glyph('play') + esc($t('啟用'))]]))}
+      ${row('🎬', $t('動畫'), seg('anim', state.anim ? 'on' : 'off', [['off', uiIcon('pause') + esc($t('停用'))], ['on', uiIcon('play') + esc($t('啟用'))]]))}
     </div>
     <h4 class="set-h">🌐 ${$t('語言')}</h4>
     <div class="gtabs langs">${langBtn('auto', $t('自動'))}${I18n.LANGS.map((l) => langBtn(l.code, l.name)).join('')}</div>

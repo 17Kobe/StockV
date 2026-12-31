@@ -8,7 +8,8 @@
  * 點卡片開國家對話框：拼拼看小遊戲的關卡，每過一關得到村幣與一張該國的景點明信片
  * （assets/postcards/<國家>/<景點>.webp）。還沒畫的插畫 / 明信片顯示「明信片背面」（郵票 + 郵戳 + 繪製中），
  * 之後補圖只要在 COUNTRIES 填檔名（國家插畫是第六欄，景點明信片是景點的第三欄）。
- * 進度（村幣、過關數、收集到的明信片）存在 localStorage 的 PROGRESS_KEY；小遊戲做好之前都是 0。
+ * 進度（村幣、過關數、收集到的明信片、主角所在國家）存在 localStorage 的 PROGRESS_KEY。
+ * 「開始挑戰」與右下角 GO：主角搭飛機飛過去（adv-trip.js），抵達後玩拼拼樂（adv-match.js），過關由 grantStage 發獎勵。
  */
 (function () {
     'use strict';
@@ -116,14 +117,42 @@
         const t = $t(s.zh);
         return t !== s.zh ? t : s.en;
     }
-    // 進度：村幣、各國過了幾關、收集到的明信片（景點索引）。小遊戲做好之前都是 0
+    // 進度：村幣、各國過了幾關、收集到的明信片（景點索引）、主角目前停在哪一國（at）。
+    // 村幣起始 START_COINS（和概況卡原本的起始值相同）；舊版存過 0 的不動
+    const START_COINS = 1000;
     function progress() {
         let p = null;
         try {
             p = JSON.parse(localStorage.getItem(PROGRESS_KEY));
         } catch (e) {}
         p = p && typeof p === 'object' ? p : {};
-        return { coins: +p.coins || 0, stage: p.stage || {}, cards: p.cards || {} };
+        return {
+            coins: Number.isFinite(+p.coins) && p.coins != null ? +p.coins : START_COINS,
+            stage: p.stage || {},
+            cards: p.cards || {},
+            at: byId[p.at] ? p.at : 'tw',
+        };
+    }
+    function saveProgress(p) {
+        try {
+            localStorage.setItem(PROGRESS_KEY, JSON.stringify(p));
+        } catch (e) {}
+    }
+    const clearedOf = (p, c) => Math.max(0, Math.min(c.spots.length, +p.stage[c.id] || 0));
+    // 過了第 n 關：加村幣；第一次過的關卡再加該關的明信片（第 n 關 = 第 n-1 個景點）。回傳更新後的進度
+    function grantStage(id, n) {
+        const c = byId[id],
+            p = progress();
+        p.coins += stageReward(n);
+        if (n > clearedOf(p, c)) {
+            p.stage[id] = n;
+            const got = collected(p, c).slice();
+            if (!got.includes(n - 1)) got.push(n - 1);
+            p.cards[id] = got;
+        }
+        saveProgress(p);
+        if (host && host.coins) host.coins(p.coins);
+        return p;
     }
     const collected = (p, c) => (Array.isArray(p.cards[c.id]) ? p.cards[c.id] : []);
     const stageReward = (n) => 50 * n;
@@ -251,6 +280,8 @@
         gCards = el('g', { class: 'adv-cards' }, root);
         for (const c of COUNTRIES) buildCard(c);
         initHoverTip();
+        // 主角、飛機、GO 按鈕（adv-trip.js）
+        if (window.AdvTrip) AdvTrip.init();
         const pick = (e) => e.target.closest('[data-adv]');
         root.addEventListener('click', (e) => {
             const t = pick(e);
@@ -429,6 +460,7 @@
     function layout({ W, H, xy, avoid, visible, mobile, k = 1 }) {
         if (!root) return [];
         show(root, !!visible);
+        if (window.AdvTrip) AdvTrip.setVisible(!!visible);
         if (!visible) return [];
         const d = dims(W, mobile);
         const dk = `${d.w}x${d.h}`;
@@ -627,8 +659,50 @@
         const act = a.dataset.advAct;
         if (act === 'spot') showSpot(+a.dataset.i);
         else if (act === 'back') showSpot(cur.i); // 目前預覽的那張再切一次 = 回到國家插畫
-        else if (act === 'go') host.toast(`🧩 ${$t('拼拼看小遊戲即將推出')}`);
+        else if (act === 'go') {
+            // 關掉對話框，主角搭飛機飛過去（已經在這一國就直接開始），抵達後自動開始拼拼樂
+            const id = cur.c.id;
+            const sh = document.getElementById('sheet');
+            if (sh) sh.hidden = true;
+            if (window.AdvTrip) AdvTrip.travelTo(id);
+            else play(id);
+        }
     }
 
-    window.Adventure = { init, layout, open, countries: COUNTRIES };
+    /* ---------- 拼拼樂小遊戲（adv-match.js）：第幾關、獎勵在這裡決定，過關後寫進度 ---------- */
+    function play(id, onDone) {
+        const c = byId[id];
+        if (!c || !window.AdvMatch) return;
+        const p = progress(),
+            cleared = clearedOf(p, c),
+            n = Math.min(cleared + 1, c.spots.length),
+            first = n > cleared,
+            s = c.spots[n - 1];
+        AdvMatch.start({
+            id: c.id,
+            name: $t(c.zh),
+            flag: flagSrc(c.id),
+            stage: n,
+            coins: stageReward(n),
+            card: first ? { name: spotName(s), img: s.img ? `${PC_DIR}${s.img}.webp` : null } : null,
+            onWin: () => grantStage(c.id, n),
+            onClose: (won) => onDone && onDone(won),
+        });
+    }
+
+    window.Adventure = {
+        init,
+        layout,
+        open,
+        play,
+        progress,
+        saveProgress,
+        cleared: (id) => clearedOf(progress(), byId[id]),
+        coins: () => progress().coins,
+        host: () => host,
+        byId,
+        flagSrc,
+        name: (id) => $t(byId[id].zh),
+        countries: COUNTRIES,
+    };
 })();

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<title>StockV 策略系統設計（簡易 / 進階 / 自訂）</title>
+<style>
+body{font-family:-apple-system,"Microsoft JhengHei",sans-serif;max-width:980px;margin:24px auto;padding:0 16px;line-height:1.7;color:#222}
+h1{border-bottom:3px solid #2563eb;padding-bottom:6px}
+h2{margin-top:36px;border-left:5px solid #2563eb;padding-left:10px}
+table{border-collapse:collapse;width:100%;margin:12px 0}
+th,td{border:1px solid #ccc;padding:6px 10px;text-align:left;vertical-align:top}
+th{background:#eef2ff}
+pre{background:#1e1e1e;color:#d4d4d4;padding:14px;border-radius:6px;overflow:auto;font-size:13px}
+code{background:#f1f5f9;padding:1px 4px;border-radius:3px}
+pre code{background:none;padding:0}
+.note{background:#fff7ed;border-left:4px solid #f97316;padding:10px 14px;margin:12px 0}
+.key{background:#ecfdf5;border-left:4px solid #10b981;padding:10px 14px;margin:12px 0}
+.new{color:#dc2626;font-weight:bold}
+</style>
+</head>
+<body>
+
+<h1>StockV 策略系統設計（簡易 / 進階 / 自訂）</h1>
+<p>本文件供實作者（AI 或工程師）照著開發。目標：保留現有「進階」策略為預設，新增類似派網／幣安的「簡易」策略範本，並為未來「使用者自訂策略」打好基礎。</p>
+
+<h2>零、現況盤點（實作前必讀）</h2>
+<table>
+<tr><th>檔案</th><th>角色</th></tr>
+<tr><td><code>site/picks/views/policy.js</code></td><td>策略 UI：持有策略（長存／半存／賺差、交易頻率）、<code>BUY_OPTIONS</code>／<code>SELL_OPTIONS</code>、目前策略試算、最佳策略搜尋</td></tr>
+<tr><td><code>site/picks/workers/calc-weekly-policy-worker.js</code></td><td>引擎：週線、KDJ、RSI、布林與均線計算 → <code>calcPolicyIndicatorSignals</code>（指標訊號）→ <code>calcPolicyFinalSignals</code>（搭配過濾、分批賣出、產生 history）→ <code>calcPolicyStats</code>；另有 <code>optimizePolicy</code>（最佳策略）、<code>calcSignalAsOf</code></td></tr>
+<tr><td><code>site/picks/views/policy-result.js</code>、<code>signal-review.js</code>、<code>store.js</code>、<code>sync.js</code></td><td>結果顯示、訊號回顧、策略儲存與同步</td></tr>
+</table>
+<p><b>現有策略資料格式（policySettings）：</b></p>
+<pre><code>{
+  operation: 'long' | 'half' | 'trade' | '',
+  buy:  [ { method: 'kd_gold', limit: 40 }, { method: 'cost_down', limit: 5 }, ... ],
+  sell: [ { method: 'kd_dead', limit: 80 }, { method: 'take_profit', limit: 10 }, ... ],
+  sell1_ratio, sell2_ratio,          // 分批賣出比例
+  ...（交易頻率等）
+}</code></pre>
+<p><b>現有語意（請先在程式碼中確認）：</b></p>
+<ul>
+<li>指標類方法（kd_gold、kd_w、rsi_over_sold……）彼此是 <b>OR</b>：任一個觸發就產生訊號。</li>
+<li>「搭配」類方法（<code>cost_down</code>、<code>previous_buy_down</code>、<code>previous_sell_up</code>、<code>earn</code>）是 <b>AND 過濾</b>：不符合就取消訊號。</li>
+<li>訊號分級：買／小買／賣／小賣／大賣；另有 signalBadge（目前狀態徽章）。</li>
+<li>已經有定期定額（<code>monthly_fixed_date_buy</code>）、每年固定日買賣、停利、停損。</li>
+</ul>
+
+<div class="key"><b>核心原則：不要重寫引擎。</b>現有 worker 已經很成熟（增量計算、分批賣出、優化器、徽章）。新功能一律以「<b>新增 method</b>」或「<b>預設 policySettings</b>」的方式擴充，讓所有策略繼續走同一條 <code>calcPolicyIndicatorSignals → calcPolicyFinalSignals → calcPolicyStats</code> 管線。</div>
+
+<h2>一、三層 UI</h2>
+<table>
+<tr><th>層級</th><th>對象</th><th>介面</th><th>本質</th></tr>
+<tr><td><b>簡易</b></td><td>新手</td><td>選範本卡片，填 1～3 個數字</td><td>預設好的 policySettings（加上少數新 method）</td></tr>
+<tr><td><b>進階</b>（預設）</td><td>目前使用者</td><td>現有的 policy.js 介面，不變</td><td>現有 policySettings</td></tr>
+<tr><td><b>自訂</b>（未來）</td><td>重度使用者</td><td>造句式條件編輯器</td><td>新增 method：<code>custom</code>，裡面放條件樹</td></tr>
+</table>
+<p>策略頁上方加三個分頁：<b>簡易 ｜ 進階 ｜ 自訂</b>。已有 policySettings 的股票預設開「進階」，沒有的開「簡易」。</p>
+
+<h2>二、簡易策略範本</h2>
+<p>每個範本都是一個「產生 policySettings 的函式」：<code>template.build(params) → policySettings</code>。套用後，使用者可以按「在進階中編輯」，切到進階分頁繼續微調（單向轉換即可）。</p>
+<table>
+<tr><th>範本</th><th>邏輯</th><th>使用者參數</th><th>對應實作</th></tr>
+<tr><td><b>定期定額</b></td><td>每月固定日買 1 單位，永不賣</td><td>扣款日</td><td>現有 <code>monthly_fixed_date_buy</code>；operation=long</td></tr>
+<tr><td><b>智能定投</b>（推薦，差異化特色）</td><td>每月定投；週 KD 低檔時多買，高檔時少買或跳過</td><td>扣款日、低檔門檻（K&lt;20）、高檔門檻（K&gt;80）</td><td><code>monthly_fixed_date_buy</code> 加上 <span class="new">新參數 multiplier</span>（例如 <code>{low:20,lowX:2,high:80,highX:0}</code>）</td></tr>
+<tr><td><b>天地單</b></td><td>買進後同時設停利（天）與停損（地），先碰到哪個就賣（OCO）</td><td>進場方式（KD 金叉／定投）、停利 %、停損 %</td><td>現有 <code>take_profit</code> 加 <code>stop_loss</code></td></tr>
+<tr><td><b>移動停利</b></td><td>獲利達到啟動門檻後，從持有期間最高點回落 X% 就賣出</td><td>啟動門檻 %、回落 %</td><td><span class="new">新 method：trailing_stop</span>（limit=回落 %，activate=啟動 %）</td></tr>
+<tr><td><b>波段 KD</b></td><td>週 KD 低檔金叉買、高檔死叉賣</td><td>低檔值、高檔值</td><td>現有 <code>kd_gold</code> 加 <code>kd_dead</code></td></tr>
+<tr><td><b>逢跌加碼</b></td><td>比上次買價再跌 X% 就加碼，賺 Y% 出場</td><td>跌幅 %、停利 %</td><td>現有 <code>previous_buy_down</code> 加 <code>earn</code> 或 <code>take_profit</code></td></tr>
+<tr><td><b>均線趨勢</b></td><td>週收盤站上 N 週均線就買，跌破就賣</td><td>均線週數（預設 20）</td><td><span class="new">新 method：ma_cross_up／ma_cross_down</span>（worker 已有 <code>calcWeeklyBollingerAndMA</code>）</td></tr>
+<tr><td><b>網格</b>（最後做，可省略）</td><td>區間內每跌一格買、漲一格賣</td><td>上限、下限、格數</td><td><span class="new">新 method：grid</span>。週線頻率太低，效果有限，優先度最低</td></tr>
+</table>
+<ul>
+<li><b>範本卡片 UI：</b>每張卡片直接用 worker <code>calcSinglePolicy</code> 跑出這檔股票的回測（報酬率、年化、最大回撤、交易次數），使用者點一下就能套用。<b>先讓使用者看到結果，再決定要不要調參數</b>，派網好用的關鍵就在這裡。</li>
+<li><b>一鍵最佳化：</b>範本參數少，可以直接重用 <code>optimizePolicy</code> 的搜尋框架，只搜尋該範本的 1～3 個參數，速度會快很多。</li>
+<li><b>停損、停利、移動停利是「出場模組」</b>，在簡易和進階都可以疊加使用。</li>
+</ul>
+
+<h2>三、新增 method 的實作規範</h2>
+<ol>
+<li>在 <code>policy.js</code> 的 <code>BUY_OPTIONS</code>／<code>SELL_OPTIONS</code> 加上選項（value、label、default_limit、limit_type）。進階介面會自動支援。</li>
+<li>在 worker 的 <code>calcPolicyIndicatorSignals</code> 加入訊號判斷，並寫入 <code>reason</code>（例如「週收盤 52.3 站上 20 週均線 50.1」）。</li>
+<li>需要持倉狀態的方法（如 <code>trailing_stop</code> 要追蹤持有期間最高價）應放在 <code>calcPolicyFinalSignals</code>，與 <code>take_profit</code>／<code>stop_loss</code> 同一處處理。</li>
+<li>signalBadge 的預測邏輯如果需要，也要一併補上。</li>
+<li>i18n：<code>site/i18n/*.js</code>（en、ja、ko、zh-CN）都要補上新 label。</li>
+<li>不可改變既有 method 的行為。改完後，用幾檔股票比對既有策略的 history 和 stats，確認完全一致。</li>
+</ol>
+
+<h2>四、自訂策略（未來）：<code>custom</code> method</h2>
+<p>不另做一套引擎，而是新增一種 method，裡面放條件樹。它跟其他 method 一樣產生訊號，之後照常經過搭配過濾、分批賣出、統計。</p>
+<pre><code>buy: [
+  { method: 'custom', id: 'c1', name: 'KD 低檔金叉且 RSI 低',
+    rule: {
+      all: [
+        { left: {ind:'KD.K'}, op: 'cross_up', right: {ind:'KD.D'} },
+        { left: {ind:'KD.K'}, op: '&lt;', right: 25 },
+        { any: [
+          { left: {ind:'RSI'}, op: '&lt;', right: 30 },
+          { left: {ind:'PRICE.close'}, op: '&lt;', right: {ind:'BB.lower'} }
+        ]}
+      ]
+    },
+    level: 'buy'            // 'buy' | 'small_buy'；賣出端為 'sell' | 'small_sell' | 'big_sell'
+  },
+  { method: 'cost_down', limit: 5 }   // 仍可搭配現有過濾
+]</code></pre>
+<table>
+<tr><th>項目</th><th>規格</th></tr>
+<tr><td>條件</td><td><code>{ left, op, right, within?, consecutive? }</code>；<code>right</code> 可以是指標或數字</td></tr>
+<tr><td>op</td><td><code>&gt; &lt; &gt;= &lt;= cross_up cross_down between turn_up turn_down</code></td></tr>
+<tr><td>修飾</td><td><code>within:N</code>：N 週內曾經成立；<code>consecutive:N</code>：連續 N 週成立</td></tr>
+<tr><td>邏輯</td><td><code>all</code>／<code>any</code> 可以巢狀，<b>UI 最多開放兩層</b></td></tr>
+<tr><td>ind</td><td>只開放 worker 已經算好的週線序列：<code>PRICE.close/high/low</code>、<code>KD.K/D/J</code>、<code>RSI</code>、<code>MA.n</code>、<code>BB.upper/mid/lower</code>；W 底和 M 頭可以包成 <code>KD.W</code>、<code>RSI.M</code> 等「事件指標」</td></tr>
+<tr><td>安全</td><td>只解讀 JSON，<b>禁止 eval／new Function</b></td></tr>
+<tr><td>版本</td><td>rule 加上 <code>v:1</code>，未來改格式時做 migration</td></tr>
+</table>
+<p><b>評估器：</b>寫一個純函式 <code>evalRule(rule, series, i) → {hit, reason[]}</code>，以週為單位逐根評估，<code>cross_up</code> 定義為 <code>prev.l &lt;= prev.r &amp;&amp; cur.l &gt; cur.r</code>。指標序列用 key 快取（例如 <code>"MA|20"</code>）。</p>
+
+<h3>自訂 UI：造句式</h3>
+<pre><code>當 [週K ▼] [向上穿越 ▼] [週D ▼]
+且 [週K ▼] [小於 ▼] [25]
+且（ [週RSI ▼] [小於 ▼] [30]  或  [週收盤 ▼] [低於 ▼] [布林下軌 ▼] ）
+    [+ 且]  [+ 或]
+→ 訊號：[買 ▼]</code></pre>
+<ul>
+<li><b>「複製成自訂」：</b>進階中的每個既有 method 都可以轉成等價的 rule（例如 kd_gold limit 40 → K 向上穿越 D 且 K &lt; 40），讓使用者從熟悉的策略開始改。這需要為每個 method 寫一個 <code>toRule()</code>，並驗證兩者的訊號一致。</li>
+<li>條件改變後 800ms 即時試算（沿用 policy.js 現有的 debounce 機制）。</li>
+<li>匯出和分享：policySettings 本身就是 JSON，可以做分享連結，之後發展成策略廣場。</li>
+</ul>
+
+<h2>五、實作順序</h2>
+<ol>
+<li><b>簡易分頁和範本（只用現有 method）：</b>定期定額、天地單、波段 KD、逢跌加碼，以及回測卡片。<b>引擎完全不用改</b>，風險最低、效益最高。</li>
+<li><b>新 method：</b><code>trailing_stop</code>、<code>ma_cross_up</code>／<code>ma_cross_down</code>，以及智能定投的 multiplier。進階分頁會同步獲得這些功能。</li>
+<li>範本的一鍵最佳化（重用 <code>optimizePolicy</code>）。</li>
+<li><b>custom method</b>：evalRule 評估器與單元測試（先不做 UI，用手寫 JSON 驗證）。</li>
+<li>自訂分頁的造句編輯器，以及「複製成自訂」。</li>
+<li>（可選）網格、分享連結、策略廣場。</li>
+</ol>
+
+<div class="note"><b>給實作者：</b>每一步完成後，用 3～5 檔股票（含 ETF）比對既有策略的 history、stats 和 signalBadge，確認沒有被影響。不要一次改太多，每一步都應該可以獨立上線。</div>
+
+</body>
+</html>

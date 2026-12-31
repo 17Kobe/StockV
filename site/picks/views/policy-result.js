@@ -17,6 +17,8 @@ const BUY_ORDER = [
     'rsi_w',
     'annual_fixed_date_buy',
     'monthly_fixed_date_buy',
+    'ma_cross_up',
+    'custom',
     'cost_down',
     'previous_buy_down',
     'kd_w',
@@ -30,8 +32,11 @@ const SELL_ORDER = [
     'rsi_over_bought',
     'rsi_turn_down',
     'annual_fixed_date_sell',
+    'ma_cross_down',
+    'custom',
     'take_profit',
     'stop_loss',
+    'trailing_stop',
     'previous_sell_up',
     'earn',
     'kd_m',
@@ -61,6 +66,12 @@ const REASON_MAP = {
     kd_k_value: 'KD K值低於',
     kd_k_value_step: '未達加碼間距',
     rsi_value: 'RSI 值高於',
+    ma_cross_up: '站上均線',
+    ma_cross_down: '跌破均線',
+    take_profit: '停利',
+    stop_loss: '停損',
+    trailing_stop: '移動停利',
+    custom: '自訂條件',
     latest: '現在',
 };
 
@@ -80,6 +91,7 @@ const buyOptions = [
     { value: 'kd_k_value', label: '週 KD 的 K 值', limit_desc: '以下' },
     { value: 'annual_fixed_date_buy', label: '每年固定日買', limit_desc: '買' },
     { value: 'monthly_fixed_date_buy', label: '每月定期買', limit_desc: '日' },
+    { value: 'ma_cross_up', label: '週收盤站上均線', limit_desc: '週均線' },
 ];
 
 // 賣出策略選項對照表（與 SheetStockPolicy.vue 一致）
@@ -93,6 +105,8 @@ const sellOptions = [
     { value: 'rsi_turn_down', label: '週 RSI 往下轉折', limit_desc: '以上' },
     { value: 'take_profit', label: '停利', limit_desc: '%' },
     { value: 'stop_loss', label: '停損', limit_desc: '%' },
+    { value: 'trailing_stop', label: '移動停利', limit_desc: '% 回落' },
+    { value: 'ma_cross_down', label: '週收盤跌破均線', limit_desc: '週均線' },
     { value: 'rsi_value', label: '週 RSI 的值', limit_desc: '以上' },
     { value: 'rsi_m', label: '週 RSI 形成 M 頭', limit_desc: '個以上' },
     { value: 'annual_fixed_date_sell', label: '每年固定日賣', limit_desc: '賣' },
@@ -147,15 +161,28 @@ const getBuyLimitDesc = (m) => t(findOpt(buyOptions, m)?.limit_desc || '');
 const getSellMethodLabel = (m) => (m ? t(findOpt(sellOptions, m)?.label || m) : '-');
 const getSellLimitDesc = (m) => t(findOpt(sellOptions, m)?.limit_desc || '');
 
-function getBuyBadgeLabel(method) {
+// 自訂條件依 level 顯示買 / 小買、賣 / 小賣 / 大賣
+const LEVEL_LABEL = { buy: '買', small_buy: '小買', sell: '賣', small_sell: '小賣', big_sell: '大賣' };
+function getBuyBadgeLabel(method, item) {
+    if (method === 'custom') return t(LEVEL_LABEL[item?.level] || '買');
     if (method === 'kd_w' || method === 'rsi_w') return t('大買');
     if (method === 'kd_k_value') return t('小買');
     return t('買');
 }
-function getSellLabel(method) {
+function getSellLabel(method, item) {
+    if (method === 'custom') return t(LEVEL_LABEL[item?.level] || '賣');
     if (method === 'rsi_value') return t('小賣');
     if (method === 'rsi_m') return t('大賣');
     return t('賣');
+}
+// 規則列的名稱與門檻：自訂條件顯示名稱、智能定投與移動停利補上額外參數
+function conditionParts(it, isB) {
+    if (it.method === 'custom') return { label: `${t('自訂')}：${it.name || t('未命名')}`, limit: '', desc: '' };
+    let label = isB ? getBuyMethodLabel(it.method) : getSellMethodLabel(it.method);
+    let desc = isB ? getBuyLimitDesc(it.method) : getSellLimitDesc(it.method);
+    if (it.method === 'monthly_fixed_date_buy' && it.multiplier) label += `（${t('智能')}）`;
+    if (it.method === 'trailing_stop') desc += `（${t('啟動 {n}%', { n: it.activate ?? 0 })}）`;
+    return { label, limit: it.limit ?? '', desc };
 }
 
 function sortBy(list, order) {
@@ -316,10 +343,10 @@ function conditionGroupHtml(kind, list) {
     const rows = list
         .map(
             (it) => `<div class="condition-row">
-            <span class="condition-badge ${kind}">${isB ? getBuyBadgeLabel(it.method) : getSellLabel(it.method)}</span>
-            <span class="condition-label">${esc(isB ? getBuyMethodLabel(it.method) : getSellMethodLabel(it.method))}</span>
-            <span class="condition-limit">${esc(it.limit ?? '')}</span>
-            <span class="condition-desc">${esc(isB ? getBuyLimitDesc(it.method) : getSellLimitDesc(it.method))}</span>
+            <span class="condition-badge ${kind}">${isB ? getBuyBadgeLabel(it.method, it) : getSellLabel(it.method, it)}</span>
+            <span class="condition-label">${esc(conditionParts(it, isB).label)}</span>
+            <span class="condition-limit">${esc(conditionParts(it, isB).limit)}</span>
+            <span class="condition-desc">${esc(conditionParts(it, isB).desc)}</span>
         </div>`
         )
         .join('');

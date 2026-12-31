@@ -999,10 +999,11 @@ html.embed #rail,html.embed #hud{display:none}
 .gtabs.seg .gtab b{display:inline-flex;align-items:center;gap:5px;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .updn{flex:none;display:inline-flex;flex-direction:column;font-size:7px;line-height:.95;text-shadow:none}
 .updn i{font-style:normal}
-.seg-ic{flex:none;display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;font-size:11px;line-height:1;font-family:var(--emoji);
-  background:#1b2f50;box-shadow:0 0 0 1px rgba(6,11,21,.55)}
-.seg-gl{flex:none;width:16px;height:16px;filter:drop-shadow(0 1px 0 rgba(0,0,0,.35))}
-.gtabs.seg .gtab.on .seg-gl{filter:none}
+/* 設定按鈕的線條圖示（app.js 的 uiIcon）：線條用 currentColor，跟著按鈕文字色（暗色＝奶油色、亮色＝深藍、選中＝深色字、登出＝紅） */
+.ui-ic{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.ui-ic .f{fill:currentColor}
+.ui-ic .sun{fill:#ffc23a}
+.ui-ic .moon{fill:#ffe68f}
 /* 會員卡：未登入顯示 Google 登入按鈕；登入後顯示頭像、名稱、等級徽章、上限與到期日 */
 .acct{margin:12px 0 0;padding:14px;border-radius:14px;border:1px solid var(--rim);
   background:radial-gradient(130% 150% at 0% 0%,rgba(255,231,163,.13) 0%,rgba(255,231,163,0) 55%),rgba(6,11,21,.32);
@@ -1027,7 +1028,8 @@ html.embed #rail,html.embed #hud{display:none}
 .acct-wait.err{opacity:1;color:#ff9a8f}
 .acct-busy{display:flex;align-items:center;justify-content:center;min-height:44px;margin-top:12px;font-weight:700;color:var(--gold-l)}
 .acct-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-.acct-btn{flex:1 1 0;min-width:max-content;padding:7px 10px;border-radius:10px;font-size:13px;font-weight:700;text-align:center;text-decoration:none}
+.acct-btn{flex:1 1 0;min-width:max-content;padding:7px 10px;border-radius:10px;font-size:13px;font-weight:700;text-align:center;text-decoration:none;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .acct-btn.on{border-color:var(--gold-l);background:linear-gradient(180deg,#43669b 0%,#27436f 100%);color:var(--gold-l)}
 /* 設定裡選中的選項（外觀、語言、方案比較展開）：暗色模式也用金色實心＋深色字，一眼看出選了哪個（原本的淺藍底在深藍面板上不明顯） */
 .set-root :is(.gtab,.acct-btn).on{

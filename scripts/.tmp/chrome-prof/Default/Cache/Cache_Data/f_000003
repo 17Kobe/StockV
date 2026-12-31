@@ -1,0 +1,887 @@
+/* ================= 個股（自選股）圖層 =================
+   背景沿用全球市場的地形圖（只留 #terrain，動畫與特效都關掉，見 style.css 的 #stage.layer-picks），
+   卡片外框用全球市場國家卡片的金色雙線框，內容與配色沿用 iKDx（亮 / 暗兩套） */
+#picks{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;color:var(--pk-text);font-family:var(--font);
+  --pk-up:#ee3333;--pk-dn:#01aa00;--pk-up-bg:rgba(210,45,45,.84);--pk-dn-bg:rgba(20,150,20,.82);
+  --pk-card:rgba(255,255,255,.96);--pk-solid:#fff;--pk-card-2:#f5f5f5;--pk-text:#333;--pk-text-2:#666;--pk-text-3:#999;--pk-border:#e8e8e8;
+  --pk-panel:#eff3f6;--pk-input:#f8f9fa;--pk-primary:#1890ff;--pk-brand:#fde500;--pk-brand-t:#322b0d;
+  --pk-shadow:0 2px 8px rgba(0,0,0,.25);
+     /* 中文與數字都用 iKDx 的字型（$font-family-base）：英文數字先走系統字（Windows 的 Segoe UI、macOS / iOS 的 -apple-system），中文接 PingFang SC / 微軟雅黑 / Noto Sans TC */
+  --font-cjk:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans TC','Noto Sans SC','Source Han Sans TC',sans-serif;
+     --num:var(--font-cjk);
+  font-variant-numeric:tabular-nums;
+}
+#picks[hidden]{display:none}
+/* 背景地圖要能拖曳（左右滑 / 滑鼠壓住左右拖）：個股圖層整片不吃指標事件，只有卡片、列表、篩選列、按鈕等實際內容才接收，
+   空白處的操作會穿透到下面的 #map（d3-zoom） */
+#picks,.pk-body,.pk-grid{pointer-events:none}
+.pk-top > *,.pk-fab,.pk-card,.pk-tablewrap,.pk-empty{pointer-events:auto}
+#picks[data-theme="dark"]{
+  --pk-up:#ff5555;--pk-dn:#33dd55;--pk-up-bg:rgba(220,40,40,.5);--pk-dn-bg:rgba(0,160,0,.5);
+  --pk-card:rgba(30,30,30,.95);--pk-solid:#1e1e1e;--pk-card-2:#2a2a2a;--pk-text:#e0e0e0;--pk-text-2:#aaa;--pk-text-3:#777;--pk-border:#333;
+  --pk-panel:#161616;--pk-input:#2a2a2a;--pk-primary:#409eff;--pk-brand:#ffd600;--pk-brand-t:#322b0d;
+}
+/* 卡片工具列 / 卡片底色（亮色：奶油色帶；暗色：全球市場旗幟的深藍漸層） */
+#picks{--cb-bg:linear-gradient(180deg,#fbf6e8 0%,#ece3cb 100%);--cb-hi:rgba(255,255,255,.8);--cb-fg:#4a3a14;--cb-fg-hv:#2a1d07;--cb-dim:#9a8a66;
+  --cb-chip:rgba(255,255,255,.65);--cb-chip-bd:rgba(154,118,48,.5);--cb-chip-hv:rgba(255,226,150,.5);--cb-track:rgba(60,45,15,.07);--cb-ring:rgba(154,118,48,.2);--cb-on-bg:linear-gradient(180deg,#ffffff 0%,#f4ecd6 100%);--cb-on-fg:#4a3a14;--cb-on-ring:rgba(154,118,48,.5)}
+#picks[data-theme="dark"]{--cb-bg:linear-gradient(180deg,#34507d 0%,#1b2d4d 100%);--cb-hi:rgba(255,255,255,.16);--cb-fg:var(--cream);--cb-fg-hv:#fff;--cb-dim:rgba(255,244,220,.62);
+  --cb-chip:rgba(6,11,21,.38);--cb-chip-bd:rgba(212,172,87,.6);--cb-chip-hv:rgba(227,189,92,.22);--cb-track:rgba(4,9,20,.6);--cb-ring:var(--outline);--cb-on-bg:linear-gradient(180deg,rgba(255,244,220,.34) 0%,rgba(255,244,220,.16) 100%);--cb-on-fg:#fff;--cb-on-ring:rgba(255,244,220,.4)}
+/* 綠漲紅跌（設定裡切換，和全球市場共用） */
+#picks.greenup{--pk-up:#01aa00;--pk-dn:#ee3333;--pk-up-bg:rgba(20,150,20,.82);--pk-dn-bg:rgba(210,45,45,.84)}
+#picks[data-theme="dark"].greenup{--pk-up:#33dd55;--pk-dn:#ff5555;--pk-up-bg:rgba(0,160,0,.5);--pk-dn-bg:rgba(220,40,40,.5)}
+#picks button{font:inherit;color:inherit;cursor:pointer;-webkit-user-select:none;user-select:none}
+.pk-up{color:var(--pk-up)!important}.pk-dn{color:var(--pk-dn)!important}
+
+/* ---------- 頂部：搜尋（電腦版，仿 Google 地圖左上角）+ 篩選列（沿用全球市場的膠囊按鈕） ---------- */
+/* 電腦、手機共用同一份 DOM（.pk-chips 只是分組用，版面上不存在）
+   手機（搜尋改用右下角浮動鈕）：摘要卡跨兩列在左；右邊第一列 = 主篩選（自選 價差 股利），第二列 = 子篩選 + 檢視 / 更新按鈕
+   電腦：全部排同一列「搜尋 | 摘要卡 | 主篩選 | 子篩選 | 檢視 / 更新」，視窗不夠寬時子篩選與按鈕自動換到下一列（見最下面的 min-width:900px） */
+.pk-top{flex:none;position:relative;z-index:3;display:grid;column-gap:8px;row-gap:4px;align-items:center;
+  grid-template-columns:minmax(0,48%) minmax(0,1fr) auto;grid-template-areas:"sum tabs tabs" "sum sub tools";
+  padding:calc(env(safe-area-inset-top) + 3px) 10px 3px;pointer-events:none}
+.pk-top > *{pointer-events:auto}
+.pk-search{grid-area:search}
+.pk-sum{grid-area:sum}
+.pk-sub{grid-area:sub}
+.pk-chips{display:contents}
+.pk-tabs{grid-area:tabs;display:flex;align-items:center;gap:7px;min-width:0}
+.pk-tools{grid-area:tools;display:flex;align-items:center;gap:7px}
+/* 卡片 / 列表 / 更新是純圖示按鈕：.chip 預設左 10 右 14 的內距是給「圖示 + 文字」用的，圖示會偏左，這裡改成正圓形、圖示置中 */
+.pk-tools .chip{width:34px;padding:0;justify-content:center}
+/* 摘要卡：自選 = 長期推薦、價差 = 累計價差、股利 = 累積股利，數值隨子篩選變（資料之後再接） */
+.pk-sum{align-self:stretch;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:center;gap:2px 6px;padding:5px 9px;border-radius:12px;
+  background:var(--pk-sum-bg,var(--panel));color:var(--gold-l);border:1px solid var(--gold);
+  box-shadow:0 0 0 1px var(--outline),inset 0 0 0 1px rgba(6,11,21,.55),0 3px 5px rgba(0,0,0,.5);text-shadow:0 1px 1px rgba(0,0,0,.5)}
+.pk-sum .sl,.pk-sum .sr{font-size:12px;font-weight:700;color:var(--cream);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk-sum .sr{text-align:right}
+.pk-sum .sv{grid-column:1/-1;font-size:18px;line-height:1.2;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 子篩選：比主篩選小一號的分段膠囊，前面的「↳」表示它是上面那個分頁的子項；三個分頁共用（選項由 ui.js 的 SUBS 決定） */
+.pk-sub{display:flex;align-items:center;min-width:0;padding:2px 2px 2px 8px;gap:1px;border-radius:999px;background:var(--pk-card);box-shadow:0 2px 6px rgba(0,0,0,.35),0 0 0 1px rgba(0,0,0,.1)}
+.pk-sub::before{content:"↳";flex:none;margin-right:2px;font-size:12px;font-weight:700;color:var(--pk-text-3)}
+/* 訊號回顧鈕（自選 / 價差 / 股利）：在最右側。和旁邊的卡片 / 列表 / 更新（.chip，選中會變金色實心）有點區別：
+   它是「點了就跳出對話框」的動作鈕，沒有選中狀態，所以只用金色細框 + 金色圖示、淡金底，不會有實心的選中樣子；按下去會縮一下 */
+#picks .pk-sg{position:relative;flex:none;width:34px;height:34px;padding:0;display:grid;place-items:center;border-radius:50%;border:1px solid var(--gold);
+  background:rgba(227,189,92,.16);color:var(--gold-l,#f0c75e);box-shadow:0 2px 5px rgba(0,0,0,.35);transition:transform .08s,background .15s}
+#picks .pk-sg svg{width:18px;height:18px;display:block}
+#picks .pk-sg:hover{background:rgba(227,189,92,.34)}
+#picks .pk-sg:active{transform:scale(.88)}
+#picks .pk-sg[hidden]{display:none}
+#picks .pk-sub button{flex:1 1 0;min-width:0;height:26px;padding:0 4px;border:0;border-radius:999px;background:transparent;color:var(--pk-text);font-weight:700;font-size:12px;white-space:nowrap}
+#picks .pk-sub button:hover{background:var(--pk-card-2)}
+#picks .pk-sub button.on{background:linear-gradient(180deg,#fff0bf 0%,#f0c75e 50%,#c89533 100%);color:var(--ink);box-shadow:inset 0 0 0 1px rgba(255,250,225,.55)}
+.pk-chips .chip{flex:none}
+#picks .pk-chips .chip{color:var(--cream);font-size:14px;font-weight:700}
+#picks .pk-chips .chip.on{color:var(--ink)}
+/* 選中時是金色底：黃色系的 emoji（📒 💰）會融進去，加一圈深褐描邊讓圖示輪廓看得清楚 */
+#picks .pk-chips .chip.on .ci{filter:drop-shadow(0 0 .6px #3b2600) drop-shadow(0 0 .6px #3b2600) drop-shadow(0 0 .6px #3b2600)}
+/* 卡片 / 列表 / 更新是單色線條 SVG（stroke=currentColor），不需要描邊：三層 drop-shadow 會把細線糊成又黑又粗 */
+#picks .pk-chips .pk-tools .chip.on .ci{filter:none}
+#picks .pk-chips [hidden]{display:none!important}
+/* 分組分隔線：亮金色細柱 + 深色描邊 + 光暈，在地圖上也看得清楚（手機版也顯示） */
+#picks .pk-chips .csep{display:block;flex:none;width:3px;height:30px;margin:0 5px;border-radius:2px;
+  background:linear-gradient(180deg,rgba(255,243,200,.15),#fff3c8 30%,#ffe7a3 50%,#fff3c8 70%,rgba(255,243,200,.15));
+  box-shadow:0 0 0 1px rgba(6,11,21,.85),0 0 8px rgba(255,214,120,.75)}
+.pk-chips .chip .ci svg{width:16px;height:16px;display:block}
+.pk-status{flex:none;font-size:12px;font-weight:700;color:var(--gold-l);white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.8);padding:0 4px}
+.pk-search{display:none}
+.pk-search-box{display:flex;align-items:center;height:46px;border-radius:24px;background:var(--pk-card);box-shadow:0 2px 6px rgba(0,0,0,.35),0 0 0 1px rgba(0,0,0,.08);padding:0 6px 0 18px;gap:6px}
+.pk-search-box input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--pk-text);font:inherit;font-size:15px}
+.pk-search-box input::placeholder{color:var(--pk-text-3)}
+.pk-search .pk-search-box input::-webkit-search-cancel-button{display:none}
+.pk-search-box button{width:36px;height:36px;border-radius:50%;border:0;background:transparent;display:grid;place-items:center;color:var(--pk-text-2)}
+.pk-search-box button:hover{background:var(--pk-card-2)}
+.pk-search-box svg{width:20px;height:20px}
+.pk-results{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:10;border-radius:14px;background:var(--pk-solid);box-shadow:0 0 0 1px var(--outline),0 0 0 2px var(--rim),0 8px 22px rgba(0,0,0,.5);max-height:min(70vh,560px);overflow:auto;overscroll-behavior:contain}
+.pk-results[hidden]{display:none}
+
+/* 搜尋結果（電腦版下拉 / 手機版全頁共用） */
+.pk-stabs{display:flex;gap:6px;padding:10px 12px 8px;position:sticky;top:0;background:var(--stab-bg,var(--pk-solid));border-bottom:1px solid var(--pk-border);z-index:2}
+/* 手機底部視窗：捲動區 .ct 有 12px / 16px 內距，分類鈕列要貼齊視窗邊緣、釘在最上面，而且要有不透明的底色，
+   不然捲動時下面的清單會從分類鈕後面透出來（背景用 inherit 時視窗是透明的） */
+.pk-dlg .pk-stabs{--stab-bg:var(--pk-panel);top:-12px;margin:-12px -16px 0;padding:10px 16px 8px}
+.pk-dlg .pk-sres{margin:0 -16px}
+.pk-stab{border:1px solid var(--pk-border);background:var(--pk-card-2);color:var(--pk-text-2);border-radius:999px;padding:3px 12px;font-size:13px;font-weight:700}
+.pk-stab.on{background:var(--pk-primary);border-color:var(--pk-primary);color:#fff}
+.pk-sres{list-style:none;margin:0;padding:0 0 8px}
+.pk-sres li{display:flex;align-items:center;gap:10px;padding:8px 14px;border-top:1px solid var(--pk-border);cursor:pointer}
+.pk-sres li:hover{background:var(--pk-card-2)}
+.pk-sres li.added{cursor:default;opacity:.6}
+.pk-sres .lg{width:28px;height:28px;flex:none;border-radius:7px;overflow:hidden;display:grid;place-items:center}
+.pk-sres .lg svg{width:100%;height:100%}
+.pk-sres .tp{flex:none;font-size:11px;font-weight:700;padding:1px 6px;border-radius:6px;color:#fff;background:rgb(64,158,255)}
+.pk-sres .tp.us{background:#f56c6c}.pk-sres .tp.fund{background:#e6a23c}.pk-sres .tp.etf{background:#7c3aed}
+.pk-sres .pk-snm{flex:1;min-width:0;color:var(--pk-text);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk-sres .id{font-size:13px;color:var(--pk-text-3)}
+/* 前面加 #picks：電腦版下拉在 #picks 裡，會被 `#picks button{color:inherit}` 蓋掉顏色（暗模式變成淺灰字壓在黃底上看不清楚） */
+#picks .pk-sres .add,.pk-sres .add{flex:none;width:30px;height:30px;border-radius:50%;border:0;background:var(--pk-brand);color:var(--pk-brand-t);font-weight:900;font-size:18px;line-height:1}
+#picks .pk-sres li.added .add,.pk-sres li.added .add{background:var(--pk-card-2);color:var(--pk-text-3);font-size:11px;width:auto;padding:0 8px;border-radius:12px}
+.pk-sempty{padding:18px;text-align:center;color:var(--pk-text-3);font-size:13px}
+
+/* ---------- 內容區 ---------- */
+.pk-body{flex:1;min-height:0;position:relative;z-index:1;overflow:auto;overscroll-behavior-x:contain;overscroll-behavior-y:auto;-webkit-overflow-scrolling:touch;padding:0 8px calc(90px + env(safe-area-inset-bottom))}
+.pk-empty{margin:40px auto;max-width:320px;text-align:center;padding:20px;border-radius:14px}
+.pk-empty p{margin:6px 0;font-size:14px}
+
+/* ---------- 卡片外框：全球市場國家卡片的金色雙線框 ---------- */
+.pk-card{
+  position:relative;overflow:hidden;border-radius:12px;margin-bottom:2px;
+  border:1px solid var(--rim);background:var(--pk-card);
+  box-shadow:0 0 0 1px var(--outline),inset 0 0 0 1px rgba(6,11,21,.35),0 3px 8px rgba(0,0,0,.45);
+  contain:layout paint;
+}
+/* 左側色帶：同國家卡片的漲跌色帶 */
+.pk-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--pk-text-3);z-index:2}
+.pk-card.up::before{background:var(--pk-up)}.pk-card.dn::before{background:var(--pk-dn)}
+.pk-card{-webkit-touch-callout:none}
+/* ---------- 長按拖曳排序（行為見 reorder.js；樣式仿 iKDx 的 .stock-row-ghost / .sortable-drag） ---------- */
+/* 跟著手指 / 滑鼠的複製品：傾斜 5°（角度由 reorder.js 寫在 transform 裡）、黃色半透明 */
+.pk-card.pk-drag-ghost{position:absolute;left:0;top:0;z-index:25;margin:0;opacity:.92;pointer-events:none!important;will-change:transform;
+  transform-origin:50% 50%;box-shadow:0 0 0 1px var(--outline),0 14px 30px rgba(0,0,0,.5)}
+.pk-drag-ghost *{pointer-events:none!important}
+.pk-drag-ghost::after{content:'';position:absolute;inset:0;z-index:9;border-radius:inherit;background:rgba(255,224,102,.42);pointer-events:none}
+/* 原本那張卡片留在清單裡當「目標位置」：黃色虛線框 + 淡黃底（虛線畫在 ::after，不增加邊框厚度，卡片大小不變） */
+.pk-card.pk-ph{opacity:.6;background:rgba(253,229,0,.12);box-shadow:none}
+.pk-card.pk-ph .pk-main,.pk-card.pk-ph .pk-cardbar{background:transparent}
+.pk-card.pk-ph::after{content:'';position:absolute;inset:0;z-index:9;border-radius:inherit;border:2px dashed rgba(253,229,0,.85);pointer-events:none}
+/* 列表拖曳：ghost = 可視範圍內的那一段整列（不傾斜），原本那一列變成黃色虛線佔位 */
+.pk-row-ghost{position:absolute;left:0;top:0;z-index:25;overflow:hidden;border-radius:8px;opacity:.92;pointer-events:none!important;will-change:transform;background:var(--pk-card);box-shadow:0 0 0 1px var(--outline),0 10px 24px rgba(0,0,0,.5)}
+.pk-row-ghost table{border-collapse:collapse}
+.pk-table tbody tr.pk-ph td{opacity:.55;background:rgba(253,229,0,.14)!important;border-bottom-color:rgba(253,229,0,.85);box-shadow:none}
+/* 觸控裝置：列表的列不能選字。長按拖曳排序時瀏覽器會把按住的字選起來、跳出放大鏡，放開後還會出現「全選 / 複製」選單（卡片沒這問題是因為幾乎都是按鈕） */
+@media (hover:none),(pointer:coarse){
+  #picks .pk-table tbody,#picks .pk-table tbody *,.pk-row-ghost,.pk-row-ghost *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+}
+/* 資產負債 / 預算的列：同上，長按拖曳不能跳放大鏡 / 全選。輸入框要保留可選字（iOS 的 user-select:none 會讓輸入框打不了字） */
+@media (hover:none),(pointer:coarse){
+  #picks .as-card,#picks .as-card *,#picks .bg-card,#picks .bg-card *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  #picks .as-card input,#picks .bg-card input{-webkit-user-select:text;user-select:text}
+}
+#picks.pk-dragging,#picks.pk-dragging *{-webkit-user-select:none;user-select:none;cursor:grabbing!important}
+/* 更新中：卡片頂端有一條金色光帶掃過，價格稍微變淡；更新完有變動的數字會發光（flash.js） */
+.pk-card.busy .pk-price{opacity:.65}
+.pk-card.busy::after{content:'';position:absolute;left:0;right:0;top:0;height:2px;z-index:4;pointer-events:none;background:linear-gradient(90deg,transparent,var(--gold-l),transparent) 0 0/40% 100% no-repeat;animation:pk-sweep 1s linear infinite}
+@keyframes pk-sweep{from{background-position:-40% 0}to{background-position:140% 0}}
+.pk-table tr.busy td{animation:pk-pulse 1s ease-in-out infinite}
+@keyframes pk-pulse{50%{opacity:.55}}
+@media (prefers-reduced-motion:reduce){.pk-card.busy::after,.pk-table tr.busy td{animation:none}}
+.pk-card.err .pk-date::after{content:' ⚠️';font-size:11px}
+
+/* 動作按鈕：手機版藏在左側，右滑露出（iKDx 的 SwipeCell 左側 230px） */
+.pk-acts{position:absolute;left:0;top:0;bottom:0;width:230px;display:flex;z-index:0;visibility:hidden;touch-action:pan-y}
+.pk-card.acts-on .pk-acts{visibility:visible}
+.pk-acts button{flex:1;border:0;font-size:15px;font-weight:700;color:#fff;writing-mode:horizontal-tb;padding:0 2px;line-height:1.15}
+.pk-acts .a-trade{background:#e74c3c}.pk-acts .a-policy{background:#f39c12}
+.pk-acts .a-del{background:#eee;color:#666!important}.pk-acts .a-more{background:#ffe8af;color:#a05a00!important}
+.pk-main{position:relative;z-index:1;display:flex;background:var(--pk-solid);height:88px;padding-left:4px;touch-action:pan-y;transition:transform .22s ease}
+.pk-main.drag{transition:none;will-change:transform}
+.pk-cardbar{display:none}
+
+/* 名稱欄（iKDx StockName：左邊名稱 / 代號，右邊股價 / 漲跌 / 日期，底部損益條） */
+.pk-ncol{flex:none;width:178px;display:flex;flex-direction:column;padding:5px 4px 0 2px;font-family:var(--font-cjk)}
+.pk-nrow{flex:1;display:flex;min-height:0}
+.pk-nl{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.pk-nr{flex:none;width:68px;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:1px}
+.pk-nmrow{display:flex;align-items:center;justify-content:center;gap:3px;max-width:100%}
+.pk-logo{flex:none;width:20px;height:20px;border-radius:5px;overflow:hidden;display:grid;place-items:center}
+.pk-logo svg{width:100%;height:100%;display:block}
+.pk-name{position:relative;border:0;font-size:16px;font-weight:900;color:#fff!important;background:rgb(64,158,255);border-radius:10px;padding:3px 5px;letter-spacing:1px;line-height:1.15;max-width:100%;white-space:nowrap;overflow:visible;text-align:center}
+.pk-name.us{background:#f56c6c}.pk-name.fund{background:#e6a23c}.pk-name.idx{background:#919191}.pk-name.crypto{background:#f3c60d}
+.pk-name .nt{display:block;overflow:hidden;text-overflow:ellipsis;max-width:104px}
+/* 買賣訊號徽章：卡片（pk-sig）與列表（wl-sig）共用同一組字型 / 內距 / 圓角 / 陰影，只有定位不同 */
+.pk-sig,.wl-sig{position:absolute;font-family:'PingFang TC','Microsoft JhengHei','Noto Sans TC',sans-serif;font-size:11px;font-weight:700;line-height:1;height:17px;padding:0 3px;display:flex;align-items:center;justify-content:center;border-radius:6px;letter-spacing:0;white-space:nowrap;box-shadow:0 1px 3px #0003;cursor:pointer;box-sizing:border-box}
+.pk-sig{top:-6px;right:-8px;z-index:2}
+.sig-ico{font-style:normal;font-size:9px;margin-right:-1px;vertical-align:middle}
+/* 確定訊號動畫（iKDx signal-badge.scss）：買左右搖、大買傾斜、賣 / 大賣上下彈跳 */
+@keyframes sig-shake-base{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}50%{transform:translateX(4px)}75%{transform:translateX(-4px)}}
+@keyframes sig-shake-tilt{0%,100%{transform:rotate(0)}25%{transform:rotate(12deg)}75%{transform:rotate(-12deg)}}
+@keyframes sig-shake-sell{0%,100%{transform:translateY(0)}20%{transform:translateY(-3px)}40%{transform:translateY(2px)}60%{transform:translateY(-2px)}80%{transform:translateY(1px)}}
+.shake-base{animation:sig-shake-base 1.8s infinite ease-in-out}
+.shake-tilt{animation:sig-shake-tilt 1.8s infinite ease-in-out;transform-origin:center}
+.shake-sell{animation:sig-shake-sell 1.5s infinite ease-in-out}
+@media (prefers-reduced-motion:reduce){.shake-base,.shake-tilt,.shake-sell{animation:none}}
+.signal-buy{background:#ff2828;color:#fff;border:1px solid #fff}
+.signal-sell{background:#04ef27;color:#fff;border:1px solid #fff}
+.signal-pre-buy,.signal-pre-small-buy{background:#ffefef;color:#ff2828;border:1px solid #ff2828}
+.signal-pre-sell,.signal-pre-small-sell{background:#eaffea;color:#00cd1f;border:1px solid #04ef27}
+.signal-cancel,.signal-cancel-buy,.signal-cancel-sell{background:#ebebeb;color:#999;border:1px dashed #c0c0c0;text-decoration:line-through}
+.signal-cancel-buy{color:#cc3333}.signal-cancel-sell{color:#00991a}
+#picks[data-theme="dark"] .signal-cancel-buy{background:#3a3a3a;color:#ff8080;border-color:#555}
+#picks[data-theme="dark"] .signal-cancel-sell{background:#3a3a3a;color:#6c6;border-color:#555}
+.pk-idrow{display:flex;align-items:center;gap:4px}
+.pk-id{font-size:13px;color:var(--pk-text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.pk-id.long{font-size:10px}
+.pk-op{font-size:12px;font-weight:700;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--pk-border);background:var(--pk-card);font-size:12px;font-weight:700;display:grid;place-items:center;padding:0;line-height:1}
+/* #picks button 的 font / color: inherit 權重比單一 class 高，名稱粗體、存 / 半 / 差的字色與字級要加 #picks 才蓋得過去 */
+#picks .pk-name{font-family:var(--font-cjk);font-size:16px;font-weight:700}
+/* 名稱一律 16px；兩行名稱 / 超過 4 個字的名稱只收緊字距與上下內距，不再縮小字 */
+#picks .pk-name.ml,#picks .pk-name.long{letter-spacing:0}
+/* 非中日韓文字的長名稱（英文譯名）：視覺寬度超過約 8 個中文字就縮小字級，超出才用 … 截斷 */
+#picks .pk-name.wide{font-size:11px;line-height:1.1;white-space:normal}
+#picks .pk-name.wide .nt{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#picks .pk-name.ml{line-height:1.22;padding-top:2px;padding-bottom:2px}
+#picks .pk-op{font-family:var(--font-cjk);font-size:12px;font-weight:700;line-height:1}
+#picks .pk-op.op-long{color:#6dd600}#picks .pk-op.op-half{color:#26c1ff}#picks .pk-op.op-trade{color:#ffa443}#picks .pk-op.op-none{color:#bbb}
+.pk-price{font-size:20px;font-weight:700;font-family:var(--num);font-variant-numeric:tabular-nums;line-height:1.1;white-space:nowrap;color:var(--pk-text)}
+.pk-price small{font-size:.72em}
+.pk-chg{font-size:12px;font-weight:700;font-family:var(--num);display:flex;align-items:center;gap:2px;padding:0 3px;border-radius:4px;white-space:nowrap}
+.pk-chg.big.pk-up{background:var(--pk-up-bg);color:#fff!important}
+.pk-chg.big.pk-dn{background:var(--pk-dn-bg);color:#fff!important}
+#picks[data-theme="dark"] .pk-chg.big.pk-up{color:#ffd6d6!important}
+#picks[data-theme="dark"] .pk-chg.big.pk-dn{color:#d6ffd6!important}
+.pk-date{font-size:13px;color:var(--pk-text-3);white-space:nowrap}
+/* ---------- 牛熊（beasts.js）：漲跌幅 ≥ 2% 時站在代號左邊、頭朝右；data-act 由排程器不定時切換（左右跑一趟 / 衝刺 / 踢腿 / 站立吼叫） ----------
+   圖案本身朝左，整個 .pk-beast 水平鏡像成朝右，所以裡面的位移都以「負值 = 往前（畫面右邊）」來寫。
+   .bx-mv 管水平移動，.bx-hop 管跳躍弧線與身體翻轉，.bx-flip 管轉身；影子留在 .bx-mv 貼著地面 */
+.pk-idrow{position:relative;align-self:stretch;justify-content:center}
+/* 有牛熊時左邊至少留 26px：短代號幾乎仍置中，長代號才往右讓開 */
+.pk-idrow:has(.pk-beast)::before,.pk-idrow:has(.pk-beast)::after{content:'';flex:1 1 0}
+.pk-idrow:has(.pk-beast)::before{min-width:26px}
+.pk-idrow:has(.pk-beast) .pk-id{flex:none}
+.pk-beast{position:absolute;left:0;bottom:-1px;width:28px;height:21px;z-index:4;pointer-events:none;transform:scaleX(-1);
+  --bx-run:-136px;--bx-rt:4.6s;--bx-step:.3s}
+.pk-beast.bear{--bx-rt:5.8s;--bx-step:.42s}
+.pk-big .pk-beast{--bx-run:-160px}
+.pk-beast span,.pk-beast i{position:absolute;inset:0;display:block}
+.pk-beast .bx-shadow{inset:auto 3px -1px 3px;height:4px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.4),rgba(0,0,0,0))}
+.bx-svg{display:block;width:100%;height:100%;overflow:visible}
+.bx-svg *{transform-box:fill-box}
+.bx-lg{transform-origin:50% 0}
+.bx-body{transform-origin:50% 100%;animation:bx-breath 1.9s ease-in-out infinite var(--bx-d,0s)}
+.bx-head{transform-origin:100% 80%;animation:bx-nod 7s ease-in-out infinite var(--bx-d,0s)}
+.bx-tail{transform-origin:0 0;animation:bx-tail 1.3s ease-in-out infinite var(--bx-d,0s)}
+.bear .bx-body{animation-duration:2.6s}
+.bear .bx-head{animation:bx-sway 5s ease-in-out infinite var(--bx-d,0s)}
+.bear .bx-tail{animation-duration:2.2s}
+.bx-steam,.bx-dust,.bx-roar{opacity:0}
+.bx-steam{fill:#fff}
+.bx-dust{fill:#efe2c8}
+.bx-dust circle,.bx-steam circle{transform-origin:50% 50%}
+@keyframes bx-breath{50%{transform:translateY(-.4px) scaleY(1.04)}}
+@keyframes bx-nod{0%,82%,100%{transform:none}86%{transform:rotate(-9deg)}90%{transform:rotate(2deg)}94%{transform:rotate(-6deg)}}
+@keyframes bx-sway{0%,100%{transform:none}50%{transform:rotate(-5deg)}}
+@keyframes bx-tail{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(16deg)}}
+/* 左右跑一趟：往左跑 → 轉身 → 跑回日期左邊 → 轉回原方向 */
+.pk-beast[data-act="run"] .bx-mv{animation:bx-run-mv var(--bx-rt) ease-in-out}
+.pk-beast[data-act="run"] .bx-flip{animation:bx-run-turn var(--bx-rt) linear}
+.pk-beast[data-act="run"] .bx-svg{animation:bx-bob var(--bx-step) ease-in-out infinite}
+.pk-beast[data-act="run"] :is(.bx-nf,.bx-fb){animation:bx-leg var(--bx-step) linear infinite}
+.pk-beast[data-act="run"] :is(.bx-nb,.bx-ff){animation:bx-leg var(--bx-step) linear infinite calc(var(--bx-step) / -2)}
+.pk-beast:is([data-act="run"],[data-act="charge"]) .bx-dust circle{animation:bx-dust .5s ease-out infinite}
+.pk-beast .bx-dust circle:nth-child(2){animation-delay:-.17s}
+.pk-beast .bx-dust circle:nth-child(3){animation-delay:-.34s}
+.pk-beast[data-act="run"] .bx-dust{animation:bx-run-dust var(--bx-rt) linear}
+@keyframes bx-run-mv{0%,100%{transform:none}44%,52%{transform:translateX(var(--bx-run))}}
+@keyframes bx-run-turn{0%,44%,98%,100%{transform:none}50%,92%{transform:scaleX(-1)}}
+@keyframes bx-run-dust{0%,44%,52%,96%,100%{opacity:0}4%,40%,56%,92%{opacity:1}}
+@keyframes bx-bob{50%{transform:translateY(-1.2px)}}
+@keyframes bx-leg{0%,100%{transform:rotate(30deg)}50%{transform:rotate(-30deg)}}
+@keyframes bx-dust{from{opacity:.85;transform:scale(.5)}to{opacity:0;transform:translate(4px,-2.5px) scale(1.5)}}
+/* 牛：低頭刨地、鼻孔噴氣，往前衝一小段再退回 */
+.pk-beast[data-act="charge"] .bx-mv{animation:bx-charge 2.4s ease-in-out}
+.pk-beast[data-act="charge"] .bx-head{animation:bx-headdown 2.4s ease-in-out}
+.pk-beast[data-act="charge"] .bx-nf{animation:bx-scrape .4s ease-in-out 3}
+.pk-beast[data-act="charge"] .bx-steam{animation:bx-steam 2.4s ease-out}
+.pk-beast[data-act="charge"] .bx-dust{animation:bx-charge-dust 2.4s linear}
+@keyframes bx-charge{0%,40%{transform:none}48%{transform:translateX(3px)}62%,74%{transform:translateX(-16px)}100%{transform:none}}
+@keyframes bx-headdown{0%,100%{transform:none}12%,74%{transform:rotate(-16deg) translateY(.6px)}}
+@keyframes bx-scrape{0%,100%{transform:none}40%{transform:rotate(-28deg)}70%{transform:rotate(12deg)}}
+@keyframes bx-steam{0%,14%,40%,100%{opacity:0;transform:none}20%{opacity:.9;transform:translateX(-1px) scale(.6)}38%{opacity:0;transform:translate(-5px,-2px) scale(1.6)}}
+@keyframes bx-charge-dust{0%,46%,76%,100%{opacity:0}50%,72%{opacity:1}}
+/* 牛：蹲低後跳起、後腿往後踢 */
+.pk-beast[data-act="buck"] .bx-hop{transform-origin:38% 100%;animation:bx-buck 1.6s ease-in-out}
+.pk-beast[data-act="buck"] .bx-shadow{animation:bx-shadow 1.6s ease-in-out}
+.pk-beast[data-act="buck"] :is(.bx-nb,.bx-fb){animation:bx-kick 1.6s ease-in-out}
+@keyframes bx-buck{0%,88%,100%{transform:none}14%{transform:scale(1.04,.9)}32%{transform:translateY(-9px) rotate(-20deg)}46%{transform:translateY(-6px) rotate(-26deg)}66%{transform:none}76%{transform:scale(1.04,.92)}}
+@keyframes bx-shadow{0%,14%,66%,100%{transform:none;opacity:1}32%,46%{transform:scaleX(.6);opacity:.45}}
+@keyframes bx-kick{0%,24%,62%,100%{transform:none}36%,48%{transform:rotate(-55deg)}}
+/* 熊：用後腿站起來、前掌舉高吼叫 */
+.pk-beast[data-act="roar"] .bx-hop{transform-origin:86% 100%;animation:bx-roar 2.8s ease-in-out}
+.pk-beast[data-act="roar"] :is(.bx-nf,.bx-ff){animation:bx-paws 2.8s ease-in-out}
+.pk-beast[data-act="roar"] .bx-roar{animation:bx-roar-fx 2.8s ease-out}
+@keyframes bx-roar{0%,94%,100%{transform:none}10%{transform:scale(1.03,.92)}24%,64%{transform:rotate(30deg)}30%,38%{transform:rotate(27deg)}34%,42%{transform:rotate(31deg)}80%{transform:none}86%{transform:scale(1.04,.92)}}
+@keyframes bx-paws{0%,20%,68%,100%{transform:none}30%,60%{transform:rotate(50deg)}}
+@keyframes bx-roar-fx{0%,26%,44%,48%,62%,100%{opacity:0;transform:none}32%,52%{opacity:1;transform:none}42%,60%{opacity:.2;transform:translateX(-2px)}}
+@media (prefers-reduced-motion:reduce){.pk-beast *{animation:none!important}}
+/* 損益條：以 0 為中心，正報酬往右（金）、負報酬往左（藍灰） */
+.pk-profit{position:relative;flex:none;height:14px;margin:2px 0 3px;border:0;border-radius:3px;background:rgba(0,0,0,.08);display:flex;align-items:center;gap:4px;padding:0 4px;font-size:11px;overflow:hidden;width:100%}
+#picks[data-theme="dark"] .pk-profit{background:rgba(255,255,255,.1)}
+.pk-profit i{position:absolute;top:0;bottom:0;border-radius:2px}
+.pk-profit i.pos{background:linear-gradient(90deg,#f5c800,#ffd700,#ffe55a)}
+.pk-profit i.neg{background:linear-gradient(270deg,#5a7a9a,#3d5f80,#2d4d6e)}
+.pk-profit::after{content:'';position:absolute;left:50%;top:1px;bottom:1px;width:1px;background:rgba(255,255,255,.7)}
+/* 損益條文字沿用 iKDx StockName：標籤 11px 灰、金額 12px 粗體、報酬率 10px 加底線；賺（正）紅、賠（負）綠，顏色由 .pk-up / .pk-dn 提供（會跟著設定的紅漲綠跌切換）。
+   #picks button 的 font:inherit 會蓋掉 .pk-profit 的字級，所以這裡每個字級都明確指定 */
+#picks .pk-profit{font-size:11px;line-height:14px;font-weight:400;letter-spacing:.5px}
+.pk-profit span,.pk-profit b,.pk-profit em{position:relative;z-index:1;white-space:nowrap;color:var(--pk-text)}
+.pk-profit span{font-size:11px;font-weight:400;letter-spacing:1px;color:var(--pk-text-3)}
+.pk-profit b{font-size:12px;font-weight:500}
+.pk-profit em{margin-left:auto;font-style:normal;font-size:12px;font-weight:500;text-decoration:underline;text-underline-offset:2px}
+
+/* 圖表欄：KD → RSI → K 線三頁，左滑切換 */
+.pk-ccol{flex:1;min-width:0;position:relative;display:flex;flex-direction:column}
+.pk-chart{flex:1;min-height:0;position:relative;overflow:hidden}
+.pk-track{display:flex;height:100%;transition:transform .25s ease}
+.pk-track.drag{will-change:transform}
+.pk-track.drag{transition:none}
+.pk-pane{flex:none;width:100%;height:100%}
+.pk-pane svg text{font-family:var(--num);font-variant-numeric:tabular-nums}
+.pk-svg{display:block}
+.pk-dots{position:absolute;right:4px;top:3px;display:flex;gap:3px;pointer-events:none}
+.pk-dots i{width:4px;height:4px;border-radius:50%;background:var(--pk-text-3);opacity:.45}
+.pk-dots i.on{opacity:1;background:var(--pk-primary)}
+/* 四個指標標籤（EPS、本益比、ROE、殖利率），每張圖都疊在左邊 */
+.pk-metrics{position:absolute;left:2px;top:2px;display:flex;flex-direction:column;gap:3px;z-index:2;pointer-events:none}
+.pk-mt{pointer-events:auto;display:flex;align-items:center;justify-content:space-between;gap:2px;width:68px;height:18px;border:0;border-radius:10px;padding:0 4px;font-size:12px;font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.2);font-family:var(--num);white-space:nowrap}
+/* .pk-mt 是 <button>，#picks button 的 font:inherit 會把上面的 12px 蓋成繼承的 16px，所以字級、粗細要加 #picks 才有效 */
+#picks .pk-mt{font-size:12px;font-weight:700;line-height:1}
+#picks .pk-mt .v{font-weight:400}
+/* 英數沿用原字型（和右邊數值同一套字型度量，才會對齊），中文才改走繁體字型（簡體字型會把「週」「回」畫成簡體字形） */
+.pk-mt .l{font-size:9px;opacity:.85;color:#222326;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,'PingFang TC','Microsoft JhengHei','Noto Sans TC',sans-serif;white-space:nowrap;letter-spacing:0}
+/* 標籤與數值的行盒高度各由字型的 ascent/descent 決定，不同字型會讓文字看起來偏上或偏下；把行盒修剪到「大寫字高～基線」，flex 置中才是真的置中（支援的瀏覽器才生效） */
+@supports (text-box:trim-both cap alphabetic){.pk-mt .l,#picks .pk-mt .v{text-box:trim-both cap alphabetic}}
+.pk-mt .v small{font-size:9px}
+.pk-mt.eps{background:rgba(231,255,251,.9);color:rgb(62,207,188)}
+.pk-mt.peRatio{background:rgba(241,255,209,.9);color:rgb(81,177,35)}
+.pk-mt.roe{background:rgba(255,241,208,.9);color:rgb(237,172,15)}
+.pk-mt.dividendYield{background:rgba(235,246,255,.9);color:rgb(48,152,241)}
+#picks[data-theme="dark"] .pk-mt.eps{background:rgba(38,63,64,.94);color:#5eead4;box-shadow:inset 0 0 0 1px rgba(94,234,212,.28),0 1px 4px rgba(0,0,0,.35)}
+#picks[data-theme="dark"] .pk-mt.peRatio{background:rgba(55,66,44,.94);color:#bef264;box-shadow:inset 0 0 0 1px rgba(190,242,100,.26),0 1px 4px rgba(0,0,0,.35)}
+#picks[data-theme="dark"] .pk-mt.roe{background:rgba(67,60,42,.94);color:#fcd34d;box-shadow:inset 0 0 0 1px rgba(252,211,77,.26),0 1px 4px rgba(0,0,0,.35)}
+#picks[data-theme="dark"] .pk-mt.dividendYield{background:rgba(45,57,72,.94);color:#93c5fd;box-shadow:inset 0 0 0 1px rgba(147,197,253,.28),0 1px 4px rgba(0,0,0,.35)}
+#picks[data-theme="dark"] .pk-mt .l{color:inherit;opacity:.72}
+.pk-mt.slot3{margin-top:63px}
+/* 自選「長期」卡片：平均年漲幅 / 目標價 / 目標漲幅（殖利率沿用 .dividendYield） */
+.pk-mt.lt-avg{background:rgba(255,236,236,.9);color:rgb(229,72,77)}
+.pk-mt.lt-tgt{background:rgba(243,236,255,.9);color:rgb(124,77,214)}
+.pk-mt.lt-up{background:rgba(255,241,228,.9);color:rgb(226,110,30)}
+#picks[data-theme="dark"] .pk-mt.lt-avg{background:rgba(72,42,46,.94);color:#fca5a5;box-shadow:inset 0 0 0 1px rgba(252,165,165,.28),0 1px 4px rgba(0,0,0,.35)}
+#picks[data-theme="dark"] .pk-mt.lt-tgt{background:rgba(56,46,78,.94);color:#c4b5fd;box-shadow:inset 0 0 0 1px rgba(196,181,253,.28),0 1px 4px rgba(0,0,0,.35)}
+#picks[data-theme="dark"] .pk-mt.lt-up{background:rgba(72,52,36,.94);color:#fdba74;box-shadow:inset 0 0 0 1px rgba(253,186,116,.28),0 1px 4px rgba(0,0,0,.35)}
+/* 自選「左側」卡片：左側分數 / 跌勢（文字顏色依跌勢，inline）/ 週 K / 20 週高點回落 */
+.pk-mt.lf-score{background:rgba(255,241,208,.9);color:rgb(237,140,15)}
+.pk-mt.lf-drop{background:rgba(245,245,247,.92);color:#8a8f98}
+.pk-mt.lf-drop.solo{justify-content:center}
+.pk-mt.lf-k{background:rgba(231,255,251,.9);color:rgb(40,170,155)}
+.pk-mt.lf-fall{background:rgba(235,246,255,.9);color:rgb(48,152,241)}
+#picks .pk-mt.lf-drop.solo .v{font-size:11px;font-weight:700;font-family:var(--font-cjk)}
+#picks[data-theme="dark"] .pk-mt.lf-score{background:rgba(67,56,38,.94);color:#fdba74;box-shadow:inset 0 0 0 1px rgba(253,186,116,.26),0 1px 4px rgba(0,0,0,.35)}
+#picks[data-theme="dark"] .pk-mt.lf-drop{background:rgba(48,50,56,.94);color:#9ca3af;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 1px 4px rgba(0,0,0,.35)}
+#picks[data-theme="dark"] .pk-mt.lf-k{background:rgba(38,63,64,.94);color:#5eead4;box-shadow:inset 0 0 0 1px rgba(94,234,212,.28),0 1px 4px rgba(0,0,0,.35)}
+#picks[data-theme="dark"] .pk-mt.lf-fall{background:rgba(45,57,72,.94);color:#93c5fd;box-shadow:inset 0 0 0 1px rgba(147,197,253,.28),0 1px 4px rgba(0,0,0,.35)}
+
+/* 暗色卡片本體：深藍漸層（同國家卡片的 bannerBg）+ 一圈淡金內線，不再是灰黑平面 */
+#picks[data-theme="dark"] .pk-main{background:linear-gradient(180deg,#1b2842 0%,#111b30 100%)}
+#picks[data-theme="dark"] .pk-card.pk-ph .pk-main,#picks[data-theme="dark"] .pk-card.pk-ph .pk-cardbar{background:transparent}
+.pk-main{box-shadow:inset 0 0 0 1px rgba(255,230,170,.1)}
+#picks[data-theme="dark"] .pk-price:not(.pk-up):not(.pk-dn){color:var(--cream)}
+
+/* ---------- 新增股票的浮動泡泡（手機版右下角） ---------- */
+.pk-fab{position:absolute;right:20px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:4;width:60px;height:60px;border-radius:50%;padding:0;
+  /* 和上方篩選列選中的金色按鈕（.chip.on）同一套：金色漸層 + 淡金框 + 深色描邊 + 光暈 */
+  border:1px solid var(--gold-l);background:linear-gradient(180deg,#fff0bf 0%,#f0c75e 50%,#c89533 100%);color:var(--ink);text-shadow:0 1px 0 rgba(255,255,255,.5);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+  font-size:14px;font-weight:700;line-height:1.1;touch-action:none;
+  box-shadow:0 0 0 1px var(--outline),inset 0 0 0 1px rgba(255,250,225,.55),inset 0 -2px 3px rgba(120,80,20,.35),0 0 10px rgba(255,210,100,.5),0 3px 5px rgba(0,0,0,.5)}
+.pk-fab.snap{transition:left .2s ease,top .2s ease}
+#picks .pk-fab{color:var(--ink);font-size:14px;font-weight:700}
+.pk-fab svg{width:34px;height:34px}
+.pk-fab:active{transform:scale(.95)}
+
+/* ---------- 列表模式（仿 iKDx WatchList 表格） ---------- */
+.pk-tablewrap{border-radius:12px;border:1px solid var(--rim);box-shadow:0 0 0 1px var(--outline),0 4px 12px rgba(0,0,0,.45);background:var(--pk-card);overflow:auto;max-height:100%;max-width:100%;width:max-content}
+.pk-table{border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:14px;white-space:nowrap;color:var(--pk-text)}
+/* 以下欄位字級、顏色、間距照 iKDx WatchList.vue */
+.pk-table th{position:sticky;top:0;z-index:2;padding:5px 4px;text-align:right;background:var(--pk-card-2);border-bottom:2px solid var(--pk-border);font-family:var(--font);font-size:13px;font-weight:600;color:var(--pk-text-2);cursor:pointer;user-select:none;overflow:hidden}
+.pk-table th.ns{cursor:default}
+.pk-table th .so{margin-left:2px;font-size:10px;font-style:normal;opacity:.35}
+.pk-table th.sorted{color:#ffd600}
+.pk-table th.sorted .so{opacity:1}
+.pk-table td{height:33px;padding:5px 3px;border-bottom:1px solid var(--pk-border);text-align:right;font-family:var(--num);background:var(--pk-card)}
+.pk-table th.nm,.pk-table td.nm{position:sticky;left:0;text-align:center;padding:4px}
+.pk-table th.nm{z-index:3}
+.pk-table td.nm{z-index:1;font-family:var(--font);box-shadow:2px 0 6px -4px rgba(0,0,0,.4);overflow:visible}
+.pk-table tbody tr{cursor:pointer}
+.pk-table tbody tr:hover td{background:var(--pk-card-2)}
+.pk-table small.d{font-size:.72em}
+.pk-table small.u{font-size:.75em}
+.wl-name{position:relative;display:flex;align-items:center;justify-content:center;gap:4px;width:100%}
+.wl-name .pk-logo{width:16px;height:16px;flex:none}
+.wl-nm{font-size:15px;font-weight:500;line-height:1.3;min-width:0;white-space:normal;word-break:break-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.wl-nm.en{display:block;white-space:nowrap;word-break:normal;text-overflow:ellipsis;-webkit-line-clamp:unset}
+.wl-ln{display:block}
+.wl-nmw{position:relative;display:block;min-width:0}
+.wl-sig{top:-8px;right:-13px;z-index:3}
+.wl-pct{display:inline-flex;align-items:center;padding:1px;border-radius:4px;font-weight:600}
+.wl-pct.b7{font-weight:700}
+.wl-pct.zero{color:var(--pk-text-2)}
+.wl-pct.big.pk-up{background:var(--pk-up-bg);color:#fff!important}
+.wl-pct.big.pk-dn{background:var(--pk-dn-bg);color:#fff!important}
+#picks[data-theme="dark"] .wl-pct.big.pk-up{color:#ffb3b3!important}
+#picks[data-theme="dark"] .wl-pct.big.pk-dn{color:#7ee7a2!important}
+.wl-unit{font-size:.75em;font-weight:400;color:var(--pk-text-3)}
+.wl-unit.lbl{margin-left:3px}
+.wl-medal{margin-right:2px;font-size:13px;line-height:1}
+.wl-score{color:var(--pk-up);font-weight:700}
+.wl-mid{margin-right:8px;color:#f59e0b;font-weight:700}
+.wl-range{color:#4aa3ff;font-weight:600}
+.wl-sep{margin:0 1px;color:var(--pk-text-3);font-weight:400}
+.wl-yr{float:left;margin-left:0;font-size:11px}
+@media (min-width:768px){
+  .wl-nm{display:block;white-space:nowrap;text-overflow:ellipsis;-webkit-line-clamp:unset}
+  .wl-ln{display:inline}
+}
+
+/* 手機版：底部導覽列在個股 / 資產負債圖層浮在內容上（style.css），往下捲會收起（picks/rail-hide.js），所以內容底部要多留導覽列的高度（--rail-h，含安全區）。
+   個股列表：.pk-body 底部 90px 留白會讓 max-height:100% 的表格少掉 90px，改為只留導覽列的高度（導覽列收起時也不留，表格填滿到螢幕底） */
+@media (max-width:899px){
+  .pk-body{padding-bottom:calc(var(--rail-h,56px) + 90px + env(safe-area-inset-bottom))}
+  .pk-body.list:not(.pf){padding-bottom:var(--rail-h,56px)}
+  html.rail-hidden .pk-body.list:not(.pf){padding-bottom:0}
+}
+/* ---------- 對話框（手機底部滑出，電腦置中） ---------- */
+.pk-dlg{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end;justify-content:center;color:var(--pk-text);font-family:var(--font)}
+.pk-dlg .bk{position:absolute;inset:0;background:rgba(5,10,20,.55)}
+.pk-dlg .bx{position:relative;width:min(520px,100%);max-height:88dvh;display:flex;flex-direction:column;background:var(--pk-panel);border:1px solid var(--rim);border-bottom:0;border-radius:16px 16px 0 0;
+  box-shadow:0 0 0 1px var(--outline),0 -6px 24px rgba(0,0,0,.6);animation:pkRise .22s ease-out}
+.pk-dlg.wide .bx{width:min(760px,100%)}
+.pk-dlg.full .bx{height:92dvh}
+@keyframes pkRise{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.pk-dlg .pk-hd{flex:none;display:flex;align-items:center;gap:8px;padding:14px 50px 10px 16px;border-bottom:1px solid var(--pk-border)}
+.pk-dlg .pk-hd h3{margin:0;font-size:17px;color:var(--pk-text);display:flex;align-items:center;gap:8px;min-width:0}
+.pk-dlg .pk-hd h3 small{font-size:12px;color:var(--pk-text-3);font-weight:500}
+.pk-dlg .xx{position:absolute;top:10px;right:10px;width:32px;height:32px;border-radius:50%;border:0;background:var(--pk-card-2);color:var(--pk-text-2);font-size:15px}
+.pk-dlg .ct{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:12px 16px calc(16px + env(safe-area-inset-bottom))}
+.pk-dlg .ft{flex:none;display:flex;gap:8px;padding:10px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--pk-border)}
+.pk-btn{flex:1;border:0;border-radius:10px;padding:10px;font-weight:700;background:var(--pk-card-2);color:var(--pk-text)}
+.pk-btn.pri{background:var(--pk-primary);color:#fff}
+.pk-btn.warn{background:#e74c3c;color:#fff}
+.pk-btn.brand{background:var(--pk-brand);color:var(--pk-brand-t)}
+.pk-btn.sm{flex:none;padding:5px 10px;font-size:13px;border-radius:8px}
+.pk-sec{margin:0 0 14px}
+.pk-sec h4{margin:0 0 8px;font-size:14px;color:var(--pk-text-2);display:flex;align-items:center;gap:8px}
+.pk-sec h4 .pk-btn{margin-left:auto}
+.pk-kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.pk-kv div{background:var(--pk-card);border:1px solid var(--pk-border);border-radius:10px;padding:7px 10px}
+.pk-kv span{display:block;font-size:11px;color:var(--pk-text-3)}
+.pk-kv b{font-size:16px;font-family:var(--num)}
+/* 未來展望上方的重點數字：同舊專案 DialogOutlook 的 metric 卡（淡金框、小標籤 / 金橘大字 / 小字說明），欄寬平均填滿 */
+.pk-ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.pk-ol .m{min-width:0;padding:8px 12px;border-radius:10px;background:var(--pk-card);border:1px solid rgba(245,158,11,.28)}
+.pk-ol .k{display:block;font-size:12px;color:var(--pk-text-3);letter-spacing:.04em;margin-bottom:2px}
+.pk-ol .v{display:block;font-size:19px;font-weight:700;font-family:var(--num);line-height:1.25;color:#d97706;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#picks[data-theme="dark"] .pk-ol .v{color:#f5a524}
+.pk-ol .s{display:block;font-style:normal;font-size:12px;font-family:var(--num);color:var(--pk-text-3);margin-top:1px;white-space:nowrap}
+.pk-rows{display:flex;flex-direction:column;gap:6px}
+.pk-row{display:flex;align-items:center;gap:6px;background:var(--pk-card);border:1px solid var(--pk-border);border-radius:10px;padding:6px 8px;flex-wrap:wrap}
+.pk-row label{font-size:11px;color:var(--pk-text-3);display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.pk-row input,.pk-row select,.pk-dlg textarea,.pk-field{font:inherit;font-size:14px;color:var(--pk-text);background:var(--pk-input);border:1px solid var(--pk-border);border-radius:8px;padding:6px 8px;min-width:0;width:100%}
+.pk-row .del{flex:none;width:30px;height:30px;border-radius:50%;border:0;background:transparent;color:#e74c3c;font-size:16px}
+.pk-dlg textarea{min-height:80px;resize:vertical}
+.pk-note{font-size:12px;color:var(--pk-text-3);line-height:1.6;margin:6px 0 0}
+.pk-tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 7px;border-radius:7px;margin:2px 3px 2px 0;background:var(--pk-card-2);color:var(--pk-text-2)}
+.pk-tag.buy{background:#ee3333;color:#fff}.pk-tag.sell{background:#01aa00;color:#fff}
+.pk-seg{display:flex;gap:6px;flex-wrap:wrap}
+.pk-seg button{border:1px solid var(--pk-border);background:var(--pk-card);border-radius:999px;padding:4px 12px;font-weight:700;font-size:13px;color:var(--pk-text-2)}
+.pk-seg button.on{background:var(--pk-primary);border-color:var(--pk-primary);color:#fff}
+.pk-chartbox{background:var(--pk-card);border:1px solid var(--pk-border);border-radius:10px;padding:4px;margin-bottom:8px;position:relative}
+.pk-chartbox .cap{position:absolute;left:8px;top:4px;font-size:11px;font-weight:700;color:var(--pk-text-3)}
+.pk-tbl{width:100%;border-collapse:collapse;font-size:13px}
+.pk-tbl th,.pk-tbl td{padding:5px 6px;border-bottom:1px solid var(--pk-border);text-align:right;font-family:var(--num)}
+/* 不換行：欄位放不下就讓外層橫向捲動，不要把「低 / 中 / 高」股價擠成三行把整列撐高 */
+.pk-tbl-nw th,.pk-tbl-nw td{white-space:nowrap}
+.pk-tbl th{color:var(--pk-text-3);font-weight:600;font-family:var(--font)}
+.pk-tbl th:first-child,.pk-tbl td:first-child{text-align:left}
+.pk-menu{display:flex;flex-direction:column;gap:8px}
+.pk-menu .pk-btn{text-align:left}
+.pk-toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translate(-50%,10px);z-index:60;background:rgba(20,20,20,.88);color:#fff;font-size:14px;font-weight:700;padding:8px 16px;border-radius:20px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:90vw;text-align:center}
+.pk-toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ================= 個股詳情頁（iKDx StockDetail 風格） ================= */
+.pk-detail{position:fixed;inset:0;z-index:28;color:var(--pk-text);font-family:var(--font)}
+.pk-detail .pd-bk{display:none}
+.pd-win{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--pk-panel);outline:0}
+.pd-loading{margin:auto;color:var(--pk-text-3)}
+.pd-hd{flex:none;position:relative;display:flex;gap:6px;align-items:flex-start;padding:calc(env(safe-area-inset-top) + 6px) 10px 8px 4px;background:var(--pk-solid);border-bottom:1px solid var(--pk-border)}
+.pd-back{flex:none;width:36px;height:36px;margin-top:6px;border:0;border-radius:50%;background:var(--pk-card-2);color:var(--pk-text);font-size:26px;line-height:1;padding:0 0 3px}
+.pd-x{display:none}
+.pd-ttl{flex:1;min-width:0}
+.pd-name{display:flex;align-items:center;gap:5px;font-size:17px;white-space:nowrap}
+.pd-name b{overflow:hidden;text-overflow:ellipsis}
+.pd-sig{border:0;font-size:12px;font-weight:700;padding:1px 5px;border-radius:6px;line-height:15px}
+.pd-switch{position:relative;color:var(--pk-text-3);font-size:13px;padding:0 2px;cursor:pointer}
+.pd-switch select{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.pd-id{font-size:12px;color:var(--pk-text-3)}
+.pd-px{display:flex;align-items:baseline;gap:8px;margin-top:1px}
+.pd-price{font-size:30px;font-weight:700;font-family:var(--num);line-height:1.1}
+.pd-price small{font-size:.65em}
+.pd-chg{font-size:14px;font-weight:700;font-family:var(--num);padding:0 4px;border-radius:4px}
+.pd-chg.big.pk-up{background:var(--pk-up-bg);color:#fff!important}.pd-chg.big.pk-dn{background:var(--pk-dn-bg);color:#fff!important}
+.pd-sub{display:flex;align-items:center;flex-wrap:wrap;gap:5px;font-size:12px;color:var(--pk-text-3);margin-top:3px}
+.pd-badge{border:1px solid var(--pk-border);background:var(--pk-card-2);color:var(--pk-text-3);font-size:11px;font-weight:700;padding:1px 7px;border-radius:9px;opacity:.75}
+.pd-badge.on-w{background:#ee3333;border-color:#ee3333;color:#fff;opacity:1}
+.pd-badge.on-m{background:#01aa00;border-color:#01aa00;color:#fff;opacity:1}
+.pd-badge.bb-squeeze{background:rgba(250,140,22,.18);border-color:#fa8c16;color:#fa8c16;opacity:1}
+.pd-badge.bb-upperWalk,.pd-badge.bb-aboveMa20{background:rgba(238,51,51,.14);border-color:#ee3333;color:#ee3333;opacity:1}
+.pd-badge.bb-lowerTouch{background:rgba(66,134,245,.16);border-color:#4286f5;color:#4286f5;opacity:1}
+.pd-badge.bb-belowMa20{background:rgba(1,170,0,.14);border-color:#01aa00;color:#01aa00;opacity:1}
+.pd-ohlc{flex:none;display:grid;grid-template-columns:auto auto auto auto;gap:2px 8px;align-items:baseline;font-size:12px;margin-top:8px}
+.pd-ohlc span{color:var(--pk-text-3)}
+.pd-ohlc b{font-family:var(--num);text-align:right;font-size:13px}
+.pd-scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:env(safe-area-inset-bottom)}
+.pd-chart{background:var(--pk-solid);padding:6px 6px 4px;border-bottom:1px solid var(--pk-border)}
+.pd-ctl{display:flex;align-items:baseline;gap:8px;font-size:13px;padding:0 4px}
+.pd-range{margin-left:auto;color:var(--pk-text-3);font-size:12px}
+.pd-hint{color:var(--pk-text-3);font-size:11px;opacity:.7}
+.pd-zoom{display:inline-flex;gap:4px;margin-left:6px}
+.pd-zoom button{min-width:26px;height:22px;padding:0 6px;border:1px solid var(--pk-border);border-radius:6px;background:transparent;color:var(--pk-text-2,var(--pk-text));font-size:13px;line-height:1;cursor:pointer}
+.pd-zoom button:hover{background:var(--pk-border)}
+.pd-info{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;font-size:12px;padding:4px 4px 2px;min-height:22px;font-family:var(--num)}
+.pd-info span{color:var(--pk-text-3);white-space:nowrap}
+.pd-info .d{color:#f0b93a;font-weight:700}
+.pd-info b{color:var(--pk-text)}
+.pd-cross{font-family:var(--font);font-size:11px;font-weight:700;padding:0 6px;border-radius:8px;color:#fff!important}
+.pd-cross.gold{background:#ee3333}.pd-cross.dead{background:#01aa00}
+.pd-canvas{position:relative;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:crosshair}
+.pd-svg{display:block}
+.pd-tabs{position:sticky;top:0;z-index:2;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;background:var(--pk-solid);border-bottom:1px solid var(--pk-border);padding:0 6px}
+.pd-tabs::-webkit-scrollbar{display:none}
+.pd-tabs button{flex:none;border:0;background:transparent;padding:11px 12px 9px;font-size:15px;font-weight:700;color:var(--pk-text-3);border-bottom:3px solid transparent}
+.pd-tabs button.on{color:#f0b93a;border-bottom-color:#f0b93a}
+.pd-tab{padding:12px}
+.pd-tab.pd-tab-view{padding:0}
+.pd-grid{display:grid;gap:12px}
+.pd-wave{display:flex;align-items:center;gap:10px;background:var(--pk-card);border:1px solid var(--pk-border);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.pd-wave > div{flex:1;min-width:0}
+.pd-wave b{display:inline-block;font-size:14px;color:var(--pk-text-2)}
+.pd-wave small{display:block;font-size:12px;color:var(--pk-text-3);margin-top:3px;font-family:var(--num)}
+.pd-wave em{font-style:normal;font-size:18px;font-weight:700;font-family:var(--num);white-space:nowrap}
+.pd-ongo{font-size:11px;color:#409eff;margin-left:6px}
+.pd-card{background:var(--pk-card);border:1px solid var(--pk-border);border-radius:12px;padding:10px 12px}
+.pd-li{font-size:13px;line-height:1.6;margin:2px 0}
+.pd-li.up{color:var(--pk-text)}.pd-li.dn{color:var(--pk-text-2)}
+.pd-li.up::first-letter{color:var(--pk-up)}.pd-li.dn::first-letter{color:var(--pk-dn)}
+.pd-fc{font-size:10px;color:#409eff;margin-left:4px}
+/* 今年：展望表那一列、下方那張卡片換成淡金底（左側加一條金色色條） */
+.pk-tbl tr.now td{background:rgba(245,158,11,.14)}
+.pk-tbl tr.now td:first-child{box-shadow:inset 3px 0 0 #f59e0b;font-weight:700}
+.pd-card.now{background:linear-gradient(180deg,rgba(245,158,11,.16),rgba(245,158,11,.07));border-color:rgba(245,158,11,.55);box-shadow:inset 3px 0 0 #f59e0b}
+.pd-card.now h4{color:#d97706}
+#picks[data-theme="dark"] .pd-card.now h4{color:#f5a524}
+.pd-years{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px}
+.pd-years span{display:inline-flex;align-items:center;gap:4px;color:var(--pk-text-2)}
+.pd-years i{width:12px;height:3px;border-radius:2px;background:var(--c)}
+.pd-heat td{text-align:center!important}
+.pd-heat tr.strong td:first-child{color:#f0b93a;font-weight:700}
+
+@media (min-width:900px){
+  .pk-detail .pd-bk{display:block;position:absolute;inset:0;background:rgba(5,10,20,.6)}
+  .pd-win{inset:3vh auto auto 50%;transform:translateX(-50%);width:min(1240px,94vw);height:94vh;border-radius:16px;overflow:hidden;
+    border:1px solid var(--rim);box-shadow:0 0 0 1px var(--outline),0 12px 40px rgba(0,0,0,.6)}
+  .pd-hd{padding:10px 56px 10px 10px}
+  .pd-x{display:block;position:absolute;top:10px;right:12px;width:34px;height:34px;border:0;border-radius:50%;background:var(--pk-card-2);color:var(--pk-text-2);font-size:15px}
+  .pd-ohlc{grid-template-columns:repeat(10,auto);margin-top:12px;gap:0 10px}
+  .pd-ohlc span:empty{display:none}
+  .pd-price{font-size:34px}
+  .pd-tab{padding:16px}
+  .pd-grid{grid-template-columns:repeat(auto-fit,minmax(420px,1fr))}
+}
+
+/* ---------- 手機版卡片區：自己接收觸控才能在 iOS 上下捲動 ----------
+   iOS（WebKit）的捲動容器如果是 pointer-events:none，手指按在裡面的卡片上也滑不動，所以手機的卡片模式改成容器自己吃事件；
+   為了不擋住背景地圖的拖曳，容器只長到剛好包住卡片（flex:0 1 auto），卡片不夠多時下方空白仍會穿透到地圖，卡片超過一屏才佔滿並捲動 */
+@media (max-width:899px){
+  .pk-body:not(.list){flex:0 1 auto;pointer-events:auto}
+  /* 準買 / 買 / 賣 徽章會往名稱膠囊外面突出 5px，卡片有 overflow:hidden，名稱頂到卡片邊緣時會被切掉：上方多留一點空間讓它完整顯示在卡片內 */
+  .pk-nl{padding-top:4px;gap:2px}
+}
+
+/* ---------- 手機版頂部：主篩選一列、子篩選 + 檢視 / 更新按鈕一列（隱藏 emoji 與更新時間才放得下） ---------- */
+@media (max-width:899px){
+  .pk-tabs{gap:5px}
+  /* 高度、圓角和全球市場頁的「全球 / 美洲 / 亞太」按鈕一樣（34px，同一個 .chip），文字縮小到 13px，三顆平分摘要卡右邊的寬度 */
+  /* 寬度固定為三等分（扣掉兩個 5px 間距），資產負債只剩兩顆時每顆也和個股的三顆一樣大，不會被撐寬 */
+  .pk-tabs .chip{flex:0 1 calc((100% - 10px) / 3);min-width:0;justify-content:center;height:34px;padding:0 4px}
+  /* #picks button 的 font:inherit 會把 .chip 的 14px 蓋成繼承的 16px（所以之前改 13px 也沒生效），要加 #picks 才蓋得回來；字級、粗細和全球市場的 .chip 一樣 */
+  #picks .pk-tabs .chip{font-size:14px;font-weight:700}
+  /* 圖示也顯示（和電腦版、全球市場的篩選按鈕一致）；內距縮小讓「圖示 + 文字」在三等分的寬度裡放得下 */
+  .pk-tabs .chip{gap:3px}
+  .pk-tabs .chip .ci{font-size:13px}
+  .pk-tools{gap:4px}
+  .pk-tools .chip{width:28px;height:26px;padding:0;justify-content:center}
+  /* 手機不放重整鈕（回到頁面時本來就會自動更新） */
+  #picks .pk-tools [data-act="reload"]{display:none}
+  /* 頂部區域（摘要卡 + 篩選區）左右滑動切換主分頁（ui.js initTabSwipe）：只留垂直方向給瀏覽器，橫向交給程式處理 */
+  .pk-sum,.pk-tabs,.pk-sub,.pk-tools{touch-action:pan-y}
+  /* 頂部區域整塊（含按鈕下方、右側的空白處）都接收觸控，空白處滑動也能切換分頁（原本空白處會穿透到背景地圖變成拖地圖）；電腦版不受影響 */
+  .pk-top{pointer-events:auto;touch-action:pan-y}
+  .pk-sum{padding:6px 10px;gap:2px 8px;grid-template-columns:auto minmax(0,1fr)}
+  .pk-sum .sl,.pk-sum .sr{font-size:13px}
+  /* 第一列（標籤 + 右側小標籤）整體往上提 --sum-row1-up，各分頁共用同一個位置；要調高低只改這個變數 */
+  .pk-sum{--sum-row1-up:5px}
+  .pk-sum .sl,.pk-sum .sr{transform:translateY(calc(var(--sum-row1-up) * -1))}
+  /* 第一列右側可以放兩個小標籤（報酬率 + 今日、今年…）：並排靠右，標籤字級和 .rc 一樣小 */
+  .pk-sum .sr{display:flex;align-items:center;justify-content:flex-end;gap:4px;min-width:0}
+  #picks .pf-chip-t{font-size:11px;height:20px;line-height:18px}
+  .pk-sum .sv{font-size:26px}
+  .pk-tools .chip .ci svg{width:15px;height:15px}
+  #picks .pk-tools .csep,.pk-status{display:none}
+  #picks .pk-sub button{height:24px}
+  /* 價差、股利沒有卡片 / 列表切換：按鈕仍佔位（只是看不見），子篩選才不會因為右邊空出來而變寬，三個分頁一樣大 */
+  /* 大卡片鈕手機本來就不顯示（見下方 display:none），不能一起佔位，否則價差 / 股利會多佔一顆的寬度、子篩選比自選窄 */
+  #picks .pk-tools .chip[data-view]:not([data-view="big"])[hidden]{display:inline-flex!important;visibility:hidden}
+}
+
+/* ---------- 電腦版：左上角搜尋框 + 卡片像監視器牆一樣由上而下、由左而右排列 ---------- */
+@media (min-width:900px){
+  .pk-top{display:flex;flex-wrap:wrap;gap:8px 10px;padding:12px 12px 8px}
+  .pk-search{order:1;display:block;position:relative;flex:none;width:260px}
+  .pk-results{right:auto;width:max(100%,336px)}
+  /* 摘要卡（紅框那塊）全部分頁同一個寬度：寬度隨分頁不同的話，右邊的自選 / 價差 / 股利按鈕會跟著左右跳 */
+  .pk-sum{order:2;flex:none;width:370px;height:46px;display:flex;align-items:center;gap:8px;padding:0 14px}
+  .pk-sum .sv{margin-left:auto;font-size:18px}
+  .pk-tabs{order:3;flex:none;gap:7px}
+  .pk-sub{order:4;flex:none;width:210px;padding:3px 3px 3px 10px}
+  #picks .pk-sub button{height:28px;font-size:13px}
+  .pk-tools{order:5;flex:none;gap:7px}
+  .pk-fab{display:none}
+  .pk-body{padding:4px 12px 12px;overflow:hidden}
+  /* 直向捲軸是 .pk-grid 自己的：它要能接收滑鼠才點得到、拖得動，所以這裡改成吃事件；為了不擋住背景地圖的拖曳，
+     格子只長到剛好包住卡片（欄數、寬度由 ui.js layoutGrid 算好，高度最多到可視區），卡片右邊與下方的空白仍會穿透到地圖。
+     卡片由左到右、由上到下排列，超出可視區時往下捲 */
+  .pk-grid{pointer-events:auto;width:max-content;max-width:100%;max-height:100%;display:grid;grid-template-columns:repeat(var(--pk-cols,1),var(--pk-card-w,390px));grid-auto-rows:var(--pk-card-h,118px);gap:10px;
+    overflow-x:hidden;overflow-y:auto;align-content:start;justify-content:start;padding:6px 6px 8px}
+  .pk-grid .pk-card,.pk-card.pk-drag-ghost{margin:0;display:flex;flex-direction:column}
+  .pk-grid .pk-card{height:100%}
+  .pk-acts{display:none}
+  /* 卡片上方工具列：同全球市場國家卡片的名稱色帶（深藍漸層 + 金色細線），按鈕統一成金框小膠囊，不再各用各的顏色 */
+  .pk-cardbar{flex:none;position:relative;display:flex;align-items:center;gap:5px;height:30px;padding:0 6px 0 8px;background:var(--cb-bg);
+    box-shadow:inset 0 1px 0 var(--cb-hi),0 1px 0 var(--outline);border-bottom:1px solid var(--rim)}
+  .pk-cardbar .cb{flex:none;white-space:nowrap;display:inline-flex;align-items:center;gap:4px;border:1px solid transparent;background:transparent;
+    border-radius:8px;padding:0 7px;height:22px;font-size:12px;font-weight:700;color:var(--cb-fg);letter-spacing:.3px;
+    transition:background .15s,border-color .15s,color .15s,box-shadow .15s,transform .1s}
+  #picks .pk-cardbar .cb{font-size:12.5px;font-weight:700}
+  .pk-cardbar .cb svg{width:15px;height:15px;display:block;flex:none}
+  .pk-cardbar .cb:active{transform:translateY(1px)}
+  .pk-cardbar .sp{flex:1;display:flex;justify-content:center;align-items:center;min-width:0}
+  /* 拖曳排序握把（六個點）：只有「自選 → 全部」的卡片檢視才顯示（body.can-sort，見 ui.js）。卡片上除了按鈕和輸入框，按住都能拖 */
+  .cb-grip{display:none;width:12px;height:15px;opacity:.55;cursor:grab;background:radial-gradient(circle,var(--cb-dim) 1.3px,transparent 1.8px) 0 0/6px 5px;
+    transition:opacity .15s,transform .15s}
+  .pk-body.can-sort .cb-grip{display:block}
+  .pk-body.can-sort .pk-grid:not(.as-grid) .pk-card,.pk-body.can-sort .pk-table tbody tr{cursor:grab}
+  /* 列表：名稱格左緣的六點握把（表格沒有工具列）；ghost（整列複製品）與佔位列的樣式見下方 */
+  .pk-body.can-sort .pk-table td.nm::before{content:'';position:absolute;left:1px;top:50%;width:6px;height:15px;transform:translateY(-50%);opacity:.4;pointer-events:none;
+    background:radial-gradient(circle,var(--pk-text-3) 1px,transparent 1.6px) 0 0/6px 5px}
+  .pk-body.can-sort .pk-table tbody tr:hover td.nm::before{opacity:1}
+  .pk-body.can-sort .pk-card:hover .cb-grip,.pk-body.can-sort .cb-grip:hover{opacity:1;transform:scale(1.12)}
+  /* 交易 / 策略：金框小膠囊（和上方篩選列的 .chip 同一家族）；刪除 / 更多：只有圖示的幽靈按鈕，平常淡淡的，滑過去才顯現 */
+  #picks .pk-cardbar .cb.a-trade,#picks .pk-cardbar .cb.a-policy{padding:0 9px 0 6px;color:var(--cb-fg);background:var(--cb-chip);
+    border-color:var(--cb-chip-bd);box-shadow:inset 0 1px 0 var(--cb-hi)}
+  #picks .pk-cardbar .cb.a-trade:hover,#picks .pk-cardbar .cb.a-policy:hover{background:var(--cb-chip-hv);border-color:var(--gold-l);color:var(--cb-fg-hv)}
+  #picks .pk-cardbar .cb.a-del,#picks .pk-cardbar .cb.a-more{width:22px;padding:0;justify-content:center;color:var(--cb-dim)}
+  #picks .pk-cardbar .cb.a-del svg{opacity:.7;transition:opacity .15s}
+  #picks .pk-cardbar .cb.a-more{font-size:16px;line-height:1;padding-bottom:3px}
+  #picks .pk-cardbar .cb.a-del:hover{background:rgba(238,51,51,.18);border-color:rgba(238,51,51,.45)}
+  #picks .pk-cardbar .cb.a-del:hover svg{opacity:1}
+  #picks .pk-cardbar .cb.a-more:hover{background:var(--cb-chip-hv);border-color:var(--cb-chip-bd);color:var(--cb-fg-hv)}
+  /* KD / RSI / K線 切換：凹陷的金框軌道，選中那顆沿用專案主色金（同 .chip.on 的金屬漸層） */
+  .pk-cardbar .cbtabs{flex:none;display:inline-flex;align-items:center;gap:1px;padding:2px;border-radius:999px;
+    background:var(--cb-track);border:1px solid var(--cb-chip-bd);box-shadow:inset 0 1px 3px rgba(0,0,0,.45),0 0 0 1px var(--cb-ring)}
+  #picks .pk-cardbar .cbtabs .cb{color:var(--cb-dim);font-weight:700;height:20px;min-width:34px;justify-content:center;padding:0 9px;border:0;border-radius:999px;font-size:11.5px;line-height:20px;letter-spacing:.4px}
+  #picks .pk-cardbar .cbtabs .cb:hover{background:rgba(227,189,92,.2);color:var(--cb-fg-hv)}
+  #picks .pk-cardbar .cbtabs .cb.on,#picks .pk-cardbar .cbtabs .cb.on:hover{background:var(--cb-on-bg);color:var(--cb-on-fg);
+    box-shadow:inset 0 0 0 1px var(--cb-on-ring),0 1px 2px rgba(0,0,0,.35);text-shadow:none}
+  .pk-main{flex:1;height:auto;transition:none;touch-action:auto}
+  .pk-ncol{width:178px}
+  .pk-dots{display:none}
+  .pk-body.list{overflow:auto}
+  .pk-dlg{align-items:center}
+  .pk-dlg .bx{border-bottom:1px solid var(--rim);border-radius:16px;max-height:86vh}
+  .pk-dlg.full .bx{height:86vh}
+  .pk-toast{bottom:40px}
+}
+
+/* ---------- 卡片獎牌（自選分頁前三名）：卡片左上角，名稱 / 代號正上方的空位 ---------- */
+.pk-medal{position:absolute;left:9px;top:3px;z-index:3;font-size:16px;line-height:1;pointer-events:none}
+
+/* ---------- 自選分頁上方摘要卡的推薦內容（全 = 漲跌焦點、長期 = 長期展望推薦、左側 = 左側交易推薦） ---------- */
+.pk-sum .sv.rec{display:flex;align-items:center;justify-content:center;min-width:0;overflow:visible;font-size:12px;font-weight:700;line-height:1.25;text-shadow:none}
+.pk-sum .rn{font-family:var(--font-cjk);flex:0 1 auto;max-width:100%;min-width:0;padding:2px 8px;border-radius:10px;background:rgb(64,158,255);color:#fff;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk-sum .rn.us{background:#f56c6c}.pk-sum .rn.fund{background:#e6a23c}.pk-sum .rn.idx{background:#919191}.pk-sum .rn.crypto{background:#f3c60d}
+.pk-sum .bl{color:#60a5fa}
+.pk-sum .re{font-size:13px;color:var(--cream);font-weight:700}
+/* 右上角的小標籤，和價差分頁的 .pf-chip-t 同款：深色半透明底 + 淺框 */
+.pk-sum .sr:has(.rc){overflow:visible;justify-self:end}
+.pk-sum .rc{display:inline-flex;align-items:center;gap:3px;height:20px;padding:0 6px;border:1px solid rgba(255,255,255,.18);border-radius:8px;background:rgba(0,0,0,.28);font-size:12px;font-weight:700;white-space:nowrap;color:var(--cream);text-shadow:none}
+.pk-sum .rc i{font-style:normal;color:#aaa}
+.pk-sum .rc b{font-family:var(--num);font-weight:700}
+.pk-sum .pk-up{color:#ff6b6b!important}.pk-sum .pk-dn{color:#22c55e!important}
+#picks.greenup .pk-sum .pk-up{color:#22c55e!important}#picks.greenup .pk-sum .pk-dn{color:#ff6b6b!important}
+@media (max-width:899px){ .pk-sum .rc{height:19px;padding:0 5px;font-size:11px} }
+@media (min-width:900px){ .pk-sum .sr:has(.rc){order:3;flex:none} .pk-sum .sv.rec{margin-left:0;flex:1;min-width:0} }
+
+/* ---------- 亮色模式（<html data-theme="light">）：摘要卡、資產標題列、小標籤換成淺色底（寫法見 style.css 最後的亮色區塊） ---------- */
+:where(html[data-theme="light"]) .pk-sum{
+  background:var(--pk-sum-bg,linear-gradient(180deg,#ffffff,#e9eff7));color:var(--gold-l);border-color:var(--rim);
+  box-shadow:0 0 0 1px var(--outline),inset 0 0 0 1px rgba(255,255,255,.9),0 2px 5px rgba(31,45,69,.3);text-shadow:none;
+}
+:where(html[data-theme="light"]) .pk-sum .rc,
+:where(html[data-theme="light"]) #picks .pf-chip-t{background:rgba(31,45,69,.06);border-color:rgba(31,45,69,.2)}
+:where(html[data-theme="light"]) .pk-sum .rc i{color:#667085}
+:where(html[data-theme="light"]) .pk-sum .bl{color:#2563eb}
+:where(html[data-theme="light"]) #picks .pf-sv{text-shadow:none}
+/* 摘要卡的漲跌色：暗色底用亮一點的紅 / 綠，淺色底回到一般的漲跌色（含綠漲紅跌） */
+:where(html[data-theme="light"]) #picks .pk-sum .pk-up,
+:where(html[data-theme="light"]) #picks.greenup .pk-sum .pk-up,
+:where(html[data-theme="light"]) #picks .pk-sum .sv.pf .pk-up,
+:where(html[data-theme="light"]) #picks .pk-sum .pf-chip-t .pk-up{color:var(--pk-up)!important}
+:where(html[data-theme="light"]) #picks .pk-sum .pk-dn,
+:where(html[data-theme="light"]) #picks.greenup .pk-sum .pk-dn,
+:where(html[data-theme="light"]) #picks .pk-sum .sv.pf .pk-dn,
+:where(html[data-theme="light"]) #picks .pk-sum .pf-chip-t .pk-dn{color:var(--pk-dn)!important}
+
+/* ---------- 週線小圖點擊提示框（chart-tip.js；照 iKDx：白底、掛在 body、蓋過卡片與對話框） ---------- */
+.pk-ctip{position:fixed;left:0;top:0;z-index:99999;max-width:min(260px,calc(100vw - 20px));padding:8px 10px;border-radius:8px;border:1px solid #e0e0e0;background:rgba(255,255,255,.95);color:#222;
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans TC','Noto Sans SC',sans-serif;font-weight:400;font-size:13px;line-height:1.5;font-variant-numeric:tabular-nums;box-shadow:0 2px 8px rgba(0,0,0,.18);pointer-events:none;opacity:0;visibility:hidden;transition:opacity .1s ease}
+.pk-ctip{--ct-px:#834beb;--ct-norm:#666;--ct-nt:#999}
+/* 深色主題：tooltip 掛在 body，不在 #picks 底下，所以看 html[data-theme] */
+html[data-theme="dark"] .pk-ctip{border:1.5px solid #e3bd5c;background:#2e4263;color:#f2f5fb;box-shadow:0 0 0 1px rgba(0,0,0,.7),0 8px 22px rgba(0,0,0,.75),0 0 14px rgba(227,189,92,.28);--ct-px:#c4adff;--ct-norm:#c3cddc;--ct-nt:#a3afc4}
+.pk-ctip.on{opacity:1;visibility:visible}
+.pk-ctip .dt{font-weight:600;margin-bottom:2px}
+.pk-ctip b{font-weight:600}
+.pk-ctip .rs{margin-top:4px}
+.pk-ctip .tg{display:inline-block;padding:0 4px;border-radius:5px;font-weight:600;font-size:11px;color:#fff;line-height:1.5}
+.pk-ctip .nt{margin-top:2px;color:var(--ct-nt);font-size:11px}
+.pk-ctip .bb{margin-top:2px}
+.pk-svg{cursor:pointer}
+
+/* 開發者工具（#/xd，picks/xd.js） */
+.pk-dlg.xd .xd-list{margin:-12px -16px 0}
+.pk-dlg.xd .xd-item{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;border:0;border-bottom:1px solid var(--pk-border);background:transparent;color:var(--pk-text);font:inherit;font-size:15px;text-align:left;cursor:pointer}
+.pk-dlg.xd .xd-item:active{background:var(--pk-card-2)}
+.pk-dlg.xd .xd-ic{flex:none;display:flex;align-items:center;justify-content:center;width:36px;height:36px}
+.pk-dlg.xd .xd-tt{flex:1;min-width:0}
+.pk-dlg.xd.xd-busy .xd-list{opacity:.5;pointer-events:none}
+
+/* ---------- 捲軸（個股 / 資產負債頁共用）：加寬到 var(--pk-sb) 好點好拖，配色同全站的金色按鈕 ----------
+   軌道是凹陷的深色槽，滑塊是金屬金漸層，兩端有箭頭鈕可點。適用：電腦版卡片區直向捲軸（.pk-grid）、
+   資產負債 / 價差 / 股利的整頁垂直捲軸（.pk-body）、電腦版資產負債左側「我的資產 / 我的負債」清單欄（.as-lists）、表格自己的捲軸（.pk-tablewrap）、設定與詳情卡（#sheet）。
+   Chrome 121+ 只要設了 scrollbar-width / scrollbar-color 就會忽略 ::-webkit-scrollbar，所以標準屬性只給不支援 ::-webkit-scrollbar 的瀏覽器（Firefox） */
+#picks,.pk-detail,.pk-dlg,.ikx-ov,#sheet{--pk-sb:22px}
+/* 掛在 body 的對話框（.ikx-ov）沒有 --pk-* 變數，箭頭鈕底色另外給 */
+.ikx-ov{--pk-card-2:#f5f5f5}
+.ikx-ov.dark{--pk-card-2:#2a2a2a}
+/* 全站的彈窗 / 設定頁（style.css 的 #sheet，不在 #picks 底下）也用同一套捲軸 */
+#sheet{--pk-card-2:#f0f4f9}
+html[data-theme="dark"] #sheet{--pk-card-2:#1b2f50}
+/* 範圍 = 個股圖層（#picks）、個股詳情頁（.pk-detail）、各種對話框（.pk-dlg / .ikx-ov）底下所有會捲動的元素，新增的捲動區不用再加 selector */
+#picks *::-webkit-scrollbar,.pk-detail *::-webkit-scrollbar,.pk-dlg *::-webkit-scrollbar,.ikx-ov *::-webkit-scrollbar,#sheet *::-webkit-scrollbar{width:var(--pk-sb);height:var(--pk-sb)}
+#picks *::-webkit-scrollbar-track,.pk-detail *::-webkit-scrollbar-track,.pk-dlg *::-webkit-scrollbar-track,.ikx-ov *::-webkit-scrollbar-track,#sheet *::-webkit-scrollbar-track{border-radius:999px;background:rgba(0,0,0,.1);box-shadow:inset 0 1px 2px rgba(0,0,0,.25),0 0 0 1px rgba(0,0,0,.06)}
+#picks *::-webkit-scrollbar-track:horizontal,.pk-detail *::-webkit-scrollbar-track:horizontal,.pk-dlg *::-webkit-scrollbar-track:horizontal,.ikx-ov *::-webkit-scrollbar-track:horizontal,#sheet *::-webkit-scrollbar-track:horizontal{margin:0 2px}
+#picks *::-webkit-scrollbar-track:vertical,.pk-detail *::-webkit-scrollbar-track:vertical,.pk-dlg *::-webkit-scrollbar-track:vertical,.ikx-ov *::-webkit-scrollbar-track:vertical,#sheet *::-webkit-scrollbar-track:vertical{margin:2px 0}
+#picks[data-theme="dark"] *::-webkit-scrollbar-track,.pk-detail[data-theme="dark"] *::-webkit-scrollbar-track,.pk-dlg[data-theme="dark"] *::-webkit-scrollbar-track,.ikx-ov.dark *::-webkit-scrollbar-track,html[data-theme="dark"] #sheet *::-webkit-scrollbar-track{background:rgba(0,0,0,.45);box-shadow:inset 0 1px 3px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.07)}
+#picks *::-webkit-scrollbar-thumb,.pk-detail *::-webkit-scrollbar-thumb,.pk-dlg *::-webkit-scrollbar-thumb,.ikx-ov *::-webkit-scrollbar-thumb,#sheet *::-webkit-scrollbar-thumb{min-width:56px;min-height:56px;border-radius:999px;border:3px solid transparent;box-shadow:inset 0 0 0 1px rgba(255,250,225,.55)}
+#picks *::-webkit-scrollbar-thumb:horizontal,.pk-detail *::-webkit-scrollbar-thumb:horizontal,.pk-dlg *::-webkit-scrollbar-thumb:horizontal,.ikx-ov *::-webkit-scrollbar-thumb:horizontal,#sheet *::-webkit-scrollbar-thumb:horizontal{background:linear-gradient(180deg,#fff0bf 0%,#f0c75e 50%,#c89533 100%) padding-box}
+#picks *::-webkit-scrollbar-thumb:vertical,.pk-detail *::-webkit-scrollbar-thumb:vertical,.pk-dlg *::-webkit-scrollbar-thumb:vertical,.ikx-ov *::-webkit-scrollbar-thumb:vertical,#sheet *::-webkit-scrollbar-thumb:vertical{background:linear-gradient(90deg,#fff0bf 0%,#f0c75e 50%,#c89533 100%) padding-box}
+#picks *::-webkit-scrollbar-thumb:hover,.pk-detail *::-webkit-scrollbar-thumb:hover,.pk-dlg *::-webkit-scrollbar-thumb:hover,.ikx-ov *::-webkit-scrollbar-thumb:hover,#sheet *::-webkit-scrollbar-thumb:hover{filter:brightness(1.1)}
+#picks *::-webkit-scrollbar-thumb:active,.pk-detail *::-webkit-scrollbar-thumb:active,.pk-dlg *::-webkit-scrollbar-thumb:active,.ikx-ov *::-webkit-scrollbar-thumb:active,#sheet *::-webkit-scrollbar-thumb:active{filter:brightness(.88)}
+#picks *::-webkit-scrollbar-button:single-button,.pk-detail *::-webkit-scrollbar-button:single-button,.pk-dlg *::-webkit-scrollbar-button:single-button,.ikx-ov *::-webkit-scrollbar-button:single-button,#sheet *::-webkit-scrollbar-button:single-button{width:var(--pk-sb);height:var(--pk-sb);border-radius:50%;background-color:var(--pk-card-2);background-repeat:no-repeat;background-position:center;background-size:12px}
+#picks *::-webkit-scrollbar-button:single-button:hover,.pk-detail *::-webkit-scrollbar-button:single-button:hover,.pk-dlg *::-webkit-scrollbar-button:single-button:hover,.ikx-ov *::-webkit-scrollbar-button:single-button:hover,#sheet *::-webkit-scrollbar-button:single-button:hover{background-color:rgba(227,189,92,.35)}
+/* Chrome 預設兩端各放一對箭頭：只留起點的減號箭頭和終點的加號箭頭 */
+#picks *::-webkit-scrollbar-button:start:increment,.pk-detail *::-webkit-scrollbar-button:start:increment,.pk-dlg *::-webkit-scrollbar-button:start:increment,.ikx-ov *::-webkit-scrollbar-button:start:increment,#sheet *::-webkit-scrollbar-button:start:increment{display:none}
+#picks *::-webkit-scrollbar-button:end:decrement,.pk-detail *::-webkit-scrollbar-button:end:decrement,.pk-dlg *::-webkit-scrollbar-button:end:decrement,.ikx-ov *::-webkit-scrollbar-button:end:decrement,#sheet *::-webkit-scrollbar-button:end:decrement{display:none}
+#picks *::-webkit-scrollbar-button:horizontal:decrement,.pk-detail *::-webkit-scrollbar-button:horizontal:decrement,.pk-dlg *::-webkit-scrollbar-button:horizontal:decrement,.ikx-ov *::-webkit-scrollbar-button:horizontal:decrement,#sheet *::-webkit-scrollbar-button:horizontal:decrement{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M6.5 2 3.5 5l3 3' fill='none' stroke='%23c89533' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+#picks *::-webkit-scrollbar-button:horizontal:increment,.pk-detail *::-webkit-scrollbar-button:horizontal:increment,.pk-dlg *::-webkit-scrollbar-button:horizontal:increment,.ikx-ov *::-webkit-scrollbar-button:horizontal:increment,#sheet *::-webkit-scrollbar-button:horizontal:increment{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M3.5 2 6.5 5l-3 3' fill='none' stroke='%23c89533' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+#picks *::-webkit-scrollbar-button:vertical:decrement,.pk-detail *::-webkit-scrollbar-button:vertical:decrement,.pk-dlg *::-webkit-scrollbar-button:vertical:decrement,.ikx-ov *::-webkit-scrollbar-button:vertical:decrement,#sheet *::-webkit-scrollbar-button:vertical:decrement{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2 6.5 5 3.5l3 3' fill='none' stroke='%23c89533' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+#picks *::-webkit-scrollbar-button:vertical:increment,.pk-detail *::-webkit-scrollbar-button:vertical:increment,.pk-dlg *::-webkit-scrollbar-button:vertical:increment,.ikx-ov *::-webkit-scrollbar-button:vertical:increment,#sheet *::-webkit-scrollbar-button:vertical:increment{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2 3.5 5 6.5l3-3' fill='none' stroke='%23c89533' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+#picks *::-webkit-scrollbar-corner,.pk-detail *::-webkit-scrollbar-corner,.pk-dlg *::-webkit-scrollbar-corner,.ikx-ov *::-webkit-scrollbar-corner,#sheet *::-webkit-scrollbar-corner{background:transparent}
+@supports not selector(::-webkit-scrollbar){:where(#picks,.pk-detail,.pk-dlg,.ikx-ov,#sheet) *{scrollbar-width:auto;scrollbar-color:#e3bd5c rgba(0,0,0,.35)}}
+
+/* ---------- 滑鼠 hover 效果（個股卡片、資產負債每一列；觸控裝置沒有 hover，不套用以免點完之後停在亮起狀態） ----------
+   金框變亮 + 金色外光暈 + 內側微光 + 左側色帶加寬 + 整張稍微提亮；光暈要蓋過隔壁的卡片所以拉高 z-index。
+   拖曳排序時的複製品（.pk-drag-ghost）與佔位框（.pk-ph）自己有樣式，排除。 */
+@media (hover:hover) and (pointer:fine){
+  .pk-card{transition:border-color .16s ease,box-shadow .16s ease,filter .16s ease}
+  .pk-card::before{transition:width .16s ease}
+  .pk-card:not(.pk-drag-ghost):not(.pk-ph):hover{z-index:3;border-color:var(--gold-l);filter:brightness(1.1) saturate(1.08);
+    box-shadow:0 0 0 1px var(--outline),0 0 10px 1px rgba(240,199,94,.55),0 4px 12px rgba(0,0,0,.5),inset 0 0 14px rgba(255,231,163,.14)}
+  .pk-card:not(.pk-drag-ghost):not(.pk-ph):hover::before{width:7px}
+  /* 資產 / 負債清單：游標在哪一張清單上，那張清單的標題列金框跟著亮起，看得出是在操作哪一個清單 */
+  .as-hd{transition:border-color .16s ease,box-shadow .16s ease,filter .16s ease}
+  .as-sec:hover > .as-hd{border-color:var(--gold-l);filter:brightness(1.12);box-shadow:0 0 0 1px var(--outline),0 0 9px rgba(240,199,94,.4),0 2px 5px rgba(0,0,0,.4)}
+}
+
+/* ---------- 訊號說明對話框（版型沿用 iKDx DialogSignal：大徽章 + 觸發條件列 + 週線提示 + 預測價） ---------- */
+.pk-dlg.sd .ct{padding-top:0}
+.sd-top{display:flex;flex-direction:column;align-items:center;gap:10px;margin:0 -16px 14px;padding:22px 20px 18px;border-bottom:1px solid var(--pk-border);background:var(--pk-card-2)}
+.sd-top.buy{background:linear-gradient(160deg,rgba(255,40,40,.16),rgba(255,40,40,.05));border-bottom-color:rgba(255,40,40,.3)}
+.sd-top.sell{background:linear-gradient(160deg,rgba(4,239,39,.16),rgba(4,239,39,.05));border-bottom-color:rgba(4,200,39,.3)}
+.sd-top p{margin:0;font-size:12px;color:var(--pk-text-3)}
+.sd-badge{display:inline-block;font-size:26px;font-weight:800;line-height:1.2;padding:8px 28px;border-radius:14px;letter-spacing:2px;box-shadow:0 2px 12px rgba(0,0,0,.18)}
+.sd-badge i{font-style:normal;font-size:20px;margin-right:-3px;vertical-align:middle}
+.sd-badge.signal-buy{box-shadow:0 4px 20px rgba(255,40,40,.4)}
+.sd-badge.signal-sell{box-shadow:0 4px 20px rgba(4,239,39,.4)}
+.sd-sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.sd-sh span{font-size:12px;font-weight:600;letter-spacing:.5px;color:var(--pk-text-3)}
+.sd-sh em{font-style:normal;font-size:11px;padding:2px 8px;border-radius:10px;color:var(--pk-text-3);background:var(--pk-card-2)}
+.sd-list{display:flex;flex-direction:column;gap:7px}
+.sd-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;border-left:3px solid transparent;background:var(--pk-card-2);font-size:13.5px;line-height:1.4;color:var(--pk-text)}
+.sd-row.buy{border-left-color:#ff4444}.sd-row.sell{border-left-color:#22cc44}
+.sd-ic{flex:none;width:22px;text-align:center;font-size:16px}
+.sd-empty{text-align:center;padding:24px 0;font-size:13px;color:var(--pk-text-3)}
+.sd-note{display:flex;align-items:flex-start;gap:8px;margin-top:14px;padding:10px 12px;border-radius:10px;border:1px solid rgba(230,170,40,.45);background:rgba(255,190,60,.12);font-size:12px;line-height:1.55;color:#8a6a1f}
+.pk-dlg[data-theme="dark"] .sd-note{color:#d9b870}
+.sd-pred{display:flex;align-items:center;gap:10px;margin-top:14px;padding:12px 14px;border-radius:12px;border:1px solid transparent}
+.sd-pred.buy{background:rgba(255,60,80,.1);border-color:rgba(255,60,80,.3)}
+.sd-pred.sell{background:rgba(30,180,100,.1);border-color:rgba(30,180,100,.3)}
+.sd-pi{flex:none;font-size:20px;line-height:1}
+.sd-pred div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.sd-pred small{font-size:12px;line-height:1.45;color:var(--pk-text-2)}
+.sd-pred b{font-size:22px;font-weight:800;letter-spacing:.5px}
+.sd-pred.buy b{color:#e23b4e}.sd-pred.sell b{color:#18a058}
+.pk-dlg[data-theme="dark"] .sd-pred.buy b{color:#ff7a88}.pk-dlg[data-theme="dark"] .sd-pred.sell b{color:#4ed98a}
+
+/* 手機：右側三顆（卡片 / 列表 / 訊號）縮成 26px 並收緊間距、「↳」收窄，讓子篩選三個字都放得下 */
+@media (max-width:899px){
+  #picks .pk-sg{width:26px;height:26px}
+  #picks .pk-sg svg{width:16px;height:16px}
+  .pk-top{column-gap:5px}
+  .pk-tools{gap:3px}
+  #picks .pk-tools .chip{width:26px}
+  .pk-sub{padding-left:6px}
+  .pk-sub::before{margin-right:0;font-size:11px}
+  #picks .pk-sub button{padding:0;font-size:11px}
+}
+/* 更窄的手機（360 一類）：子篩選只剩約 80px，再拿掉「↳」才放得下三個字 */
+@media (max-width:379px){
+  .pk-sub::before{display:none}
+}
+
+/* ---------- 電腦版大卡片（ui.js bigCardHtml）：一欄上下兩張，上方資訊列，下方 K 線（含成交量）/ KD / RSI 共用時間軸 ----------
+   手機放不下第三顆檢視按鈕，大卡片只在電腦版提供（手機記著大卡片時以一般卡片顯示，見 ui.js viewNow） */
+@media (max-width:899px){ #picks .pk-tools .chip[data-view="big"]{display:none!important} }
+@media (min-width:900px){
+  .pk-big .pk-main{flex-direction:column;padding-left:6px}
+  .bk-cap{font-size:11.5px;font-weight:700;color:var(--cb-dim);letter-spacing:.3px;padding-right:4px;white-space:nowrap}
+  /* 資訊列：名稱 / 股價 / 損益（同一般卡片）｜四個指標 */
+  .bk-head{flex:none;position:relative;display:flex;align-items:stretch;gap:14px;height:88px;padding-right:12px;border-bottom:1px solid rgba(255,230,170,.14)}
+  .bk-head .pk-ncol{width:200px}
+  .pk-big .pk-medal{left:10px;top:4px}
+  .pk-big .pk-metrics{position:static;flex:none;display:grid;grid-template-columns:repeat(2,auto);gap:6px 6px;align-content:center;pointer-events:auto}
+  .pk-big .pk-mt{width:98px;height:22px;padding:0 8px}
+  .pk-big .pk-mt.slot3{margin-top:0}
+  #picks .pk-big .pk-mt{font-size:13px}
+  .pk-big .pk-mt .l{font-size:10px}
+  /* 圖表區：K 線佔一半多，KD、RSI 各一份，最下面是共用時間軸；三張圖同寬、同起點，同一週上下對齊 */
+  .bk-charts{flex:1;min-height:0;position:relative;display:flex;flex-direction:column;cursor:crosshair}
+  .bk-pane{flex:1 1 0;min-height:0;position:relative;overflow:hidden}
+  .bk-pane.bk-k{flex-grow:2.2}
+  .bk-pane + .bk-pane{border-top:1px solid rgba(255,230,170,.1)}
+  .bk-pane.bk-axis{flex:0 0 18px;border-top:0}
+  .bk-pane svg{display:block}
+  .bk-pane svg text{font-family:var(--num);font-variant-numeric:tabular-nums}
+  .bk-cross{position:absolute;top:0;bottom:18px;width:0;border-left:1px dashed rgba(227,189,92,.8);pointer-events:none;z-index:2}
+  .bk-cross::after{content:attr(data-d);position:absolute;top:100%;left:0;transform:translateX(-50%);padding:0 6px;border-radius:5px;background:#e3bd5c;color:#1b1b1b;font:700 10.5px/17px var(--num);white-space:nowrap}
+}
+
+/* 下拉重新整理（ui.js initPullRefresh）：放開後圖示轉圈 */
+@keyframes ptr-spin{to{transform:rotate(360deg)}}

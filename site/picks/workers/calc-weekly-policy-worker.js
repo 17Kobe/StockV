@@ -8,6 +8,8 @@ import dayjs from '../libs/dayjs-lib.js';
 
 // 使用專案的 IndexedDB 模組
 import { putToDb, getFromDb } from '../libs/idb-lib.js';
+// 自訂策略（custom method）的條件樹評估器
+import { buildSeries, evalRule, migrateRule, validateRule } from '../libs/policy-rule.js';
 
 // 除錯日誌開關：預設關閉，避免大量 console.log 拖慢 Worker 計算（開發者工具開啟時尤其明顯）。
 const DEBUG_WORKER = false;
@@ -748,7 +750,11 @@ function calcPolicyIndicatorSignals({ weeklyKdj, weeklyRsi, weekly, policySettin
         !foundRsiDivergence &&
         !foundRsiW &&
         !_.find(policySettings.buy, ['method', 'monthly_fixed_date_buy']) &&
-        !_.find(policySettings.buy, ['method', 'annual_fixed_date_buy'])
+        !_.find(policySettings.buy, ['method', 'annual_fixed_date_buy']) &&
+        !_.find(policySettings.buy, ['method', 'ma_cross_up']) &&
+        !_.find(policySettings.sell, ['method', 'ma_cross_down']) &&
+        !_.find(policySettings.buy, ['method', 'custom']) &&
+        !_.find(policySettings.sell, ['method', 'custom'])
     ) {
         console.log('[calcPolicyIndicatorSignals] 無任何有效策略，回傳空陣列');
         return [];
@@ -1302,6 +1308,95 @@ function calcPolicyIndicatorSignals({ weeklyKdj, weeklyRsi, weekly, policySettin
         }
     }
 
+    // 新增或合併一筆訊號（新 method 共用）：
+    //   flag 為 is_buy / is_small_buy / is_sell / is_small_sell / is_big_sell；
+    //   優先度同既有規則：買 > 小買、賣 > 小賣（已有較高等級時不覆蓋旗標，只補 reason）
+    const upsertSignal = (date, flag, reasonKey, extra = {}) => {
+        const index = _.findIndex(policyResult, ['date', date]);
+        if (index === -1) {
+            policyResult.push({ date, [flag]: true, ...extra, reason: [reasonKey] });
+            return;
+        }
+        const obj = policyResult[index];
+        if (flag === 'is_small_buy') {
+            if (!obj.is_buy) obj.is_small_buy = true;
+        } else if (flag === 'is_small_sell') {
+            if (!obj.is_sell) obj.is_small_sell = true;
+        } else obj[flag] = true;
+        for (const [key, value] of Object.entries(extra)) {
+            if (value !== null && value !== undefined && (obj[key] === undefined || obj[key] === null)) obj[key] = value;
+        }
+        if (!obj.reason.includes(reasonKey)) obj.reason.push(reasonKey);
+    };
+    const kdjByDate = new Map(weeklyKdj.map(kdj => [kdj[0], kdj]));
+
+    // 週收盤站上 / 跌破 N 週均線（ma_cross_up 買、ma_cross_down 賣，limit = 均線週數）
+    // 向上穿越：上週收盤 <= 上週均線，且本週收盤 > 本週均線；向下穿越相反
+    const foundMaCrossUp = _.find(policySettings.buy, ['method', 'ma_cross_up']);
+    const foundMaCrossDown = _.find(policySettings.sell, ['method', 'ma_cross_down']);
+    if ((foundMaCrossUp || foundMaCrossDown) && weekly && weekly.length > 1) {
+        const series = buildSeries(weekly, weeklyKdj, weeklyRsi);
+        const close = series.get('PRICE.close');
+        const check = (found, dir) => {
+            const n = Math.max(2, Math.round(Number(found.limit) || 20));
+            const ma = series.get('MA', n);
+            for (let i = 1; i < weekly.length; i++) {
+                if (ma[i] == null || ma[i - 1] == null || close[i] == null || close[i - 1] == null) continue;
+                const hit =
+                    dir === 'up'
+                        ? close[i - 1] <= ma[i - 1] && close[i] > ma[i]
+                        : close[i - 1] >= ma[i - 1] && close[i] < ma[i];
+                if (!hit) continue;
+                const date = weekly[i][0];
+                upsertSignal(date, dir === 'up' ? 'is_buy' : 'is_sell', dir === 'up' ? 'ma_cross_up' : 'ma_cross_down', {
+                    k: kdjByDate.get(date)?.[1] ?? null,
+                    price: close[i],
+                    ma: +ma[i].toFixed(2),
+                    ma_n: n,
+                });
+            }
+        };
+        if (foundMaCrossUp) check(foundMaCrossUp, 'up');
+        if (foundMaCrossDown) check(foundMaCrossDown, 'down');
+    }
+
+    // 自訂策略（custom）：每條 rule 逐週評估，成立就依 level 產生訊號，
+    // 之後照常經過搭配過濾、分批賣出、統計。rule 不合法時略過（不讓整個策略計算失敗）
+    const customList = [
+        ...(policySettings.buy || []).filter(item => item && item.method === 'custom').map(item => ({ item, side: 'buy' })),
+        ...(policySettings.sell || []).filter(item => item && item.method === 'custom').map(item => ({ item, side: 'sell' })),
+    ];
+    if (customList.length > 0 && weekly && weekly.length > 0) {
+        const series = buildSeries(weekly, weeklyKdj, weeklyRsi);
+        const close = series.get('PRICE.close');
+        const LEVEL_FLAG = {
+            buy: 'is_buy',
+            small_buy: 'is_small_buy',
+            sell: 'is_sell',
+            small_sell: 'is_small_sell',
+            big_sell: 'is_big_sell',
+        };
+        for (const { item, side } of customList) {
+            const rule = migrateRule(item.rule);
+            if (validateRule(rule).length > 0) continue;
+            const defaultLevel = side === 'buy' ? 'buy' : 'sell';
+            const level = side === 'buy'
+                ? (['buy', 'small_buy'].includes(item.level) ? item.level : defaultLevel)
+                : (['sell', 'small_sell', 'big_sell'].includes(item.level) ? item.level : defaultLevel);
+            for (let i = 0; i < weekly.length; i++) {
+                const { hit, reason } = evalRule(rule, series, i);
+                if (!hit) continue;
+                const date = weekly[i][0];
+                upsertSignal(date, LEVEL_FLAG[level], 'custom', {
+                    k: kdjByDate.get(date)?.[1] ?? null,
+                    price: close[i],
+                });
+                const obj = _.find(policyResult, ['date', date]);
+                obj.custom_detail = [...(obj.custom_detail || []), { id: item.id || null, name: item.name || '', reason }];
+            }
+        }
+    }
+
     // 每年固定日買進訊號
     const foundAnnualFixedDateBuy = _.find(policySettings.buy, ['method', 'annual_fixed_date_buy']);
     if (foundAnnualFixedDateBuy && weekly && weekly.length > 0) {
@@ -1342,6 +1437,14 @@ function calcPolicyIndicatorSignals({ weeklyKdj, weeklyRsi, weekly, policySettin
     if (monthlyFixedBuyList.length > 0 && weekly && weekly.length > 0) {
         monthlyFixedBuyList.forEach(monthlyBuy => {
             const targetDay = Number(monthlyBuy.limit) || 1;
+            // 智能定投：multiplier = { low, lowX, high, highX }，週 K < low 買 lowX 單位、K > high 買 highX 單位（0 = 跳過）
+            const mult = monthlyBuy.multiplier && typeof monthlyBuy.multiplier === 'object' ? monthlyBuy.multiplier : null;
+            const unitsByK = k => {
+                if (!mult || k === null || k === undefined) return null;
+                if (mult.low != null && k < Number(mult.low)) return Math.max(0, Number(mult.lowX ?? 1));
+                if (mult.high != null && k > Number(mult.high)) return Math.max(0, Number(mult.highX ?? 1));
+                return 1;
+            };
             weekly.forEach(item => {
                 const itemDate = dayjs(item[0], 'YYYYMMDD');
                 const weekStart = itemDate.startOf('isoWeek');
@@ -1354,6 +1457,33 @@ function calcPolicyIndicatorSignals({ weeklyKdj, weeklyRsi, weekly, policySettin
                         const existingKdjItem = weeklyKdj.find(kdj => kdj[0] === item[0]);
                         const mappedK = existingKdjItem ? existingKdjItem[1] : null;
                         const index = _.findIndex(policyResult, ['date', item[0]]);
+                        const units = unitsByK(mappedK);
+                        if (units !== null) {
+                            // 已有其他「買」訊號的週不改單位；高檔跳過（0 單位）就不產生定投買進
+                            if (index !== -1 && policyResult[index].is_buy) {
+                                if (!policyResult[index].reason.includes('monthly_fixed_date_buy')) {
+                                    policyResult[index].reason.push('monthly_fixed_date_buy');
+                                }
+                                break;
+                            }
+                            if (units === 0) break;
+                            if (index === -1) {
+                                policyResult.push({
+                                    date: item[0],
+                                    is_buy: true,
+                                    k: mappedK,
+                                    price: dataWeeklyPrice,
+                                    buy_units: units,
+                                    reason: ['monthly_fixed_date_buy'],
+                                });
+                            } else {
+                                policyResult[index].is_buy = true;
+                                policyResult[index].buy_units = units;
+                                if (mappedK) policyResult[index].k = mappedK;
+                                policyResult[index].reason.push('monthly_fixed_date_buy');
+                            }
+                            break;
+                        }
                         if (index === -1) {
                             policyResult.push({
                                 date: item[0],
@@ -1392,6 +1522,7 @@ function calcPolicyIndicatorSignals({ weeklyKdj, weeklyRsi, weekly, policySettin
  * @param {Array} params.policyIndicatorSignals - 基礎買賣訊號 [{ date, is_buy, is_sell, price, reason }, ...]
  * @param {Object} params.policySettings - 策略設定 { buy: [...], sell: [...], sell1_ratio, sell2_ratio }
  * @param {Array} params.daily - 日線資料 [[date, open, high, low, close, volume], ...]
+ * @param {Array} [params.weekly] - 週線資料 [[date, open, high, low, close, volume], ...]；停利 / 停損 / 移動停利需要逐週檢查持倉時使用
  * @param {Array} params.weeklyKdj - 週KDJ資料 [[date, k, d, j], ...]
  * @param {Array} params.weeklyRsi - 週RSI資料 [[date, rsi], ...]
  * @param {number} params.star - 股票星級評分 (可選)
@@ -1401,6 +1532,7 @@ function calcPolicyFinalSignals({
     policyIndicatorSignals,
     policySettings,
     daily,
+    weekly = null,
     weeklyKdj,
     weeklyRsi,
     star = 0,
@@ -1438,6 +1570,24 @@ function calcPolicyFinalSignals({
         foundPreviousSellUp = _.find(policySettings.sell, ['method', 'previous_sell_up']);
         foundEarn = _.find(policySettings.sell, ['method', 'earn']);
         foundRsiOverBought = _.find(policySettings.sell, ['method', 'rsi_over_bought']);
+    }
+
+    // 出場模組（停利 / 停損 / 移動停利）：依持倉狀態判斷，需要逐週檢查，
+    // 所以把沒有訊號的週也補成「檢查點」(_tick) 放進流程，觸發時轉成賣出；沒觸發的檢查點最後會移除。
+    // 沒設定出場模組時完全不補檢查點，既有策略的結果不受影響。
+    const foundTakeProfit = _.find(policySettings?.sell, ['method', 'take_profit']);
+    const foundStopLoss = _.find(policySettings?.sell, ['method', 'stop_loss']);
+    const foundTrailingStop = _.find(policySettings?.sell, ['method', 'trailing_stop']);
+    const hasExitModule = !!(foundTakeProfit || foundStopLoss || foundTrailingStop);
+    if (hasExitModule && Array.isArray(weekly) && weekly.length > 0) {
+        const signalDates = new Set(policyRawHistory.map(item => item.date));
+        const firstSignalDate = policyRawHistory[0].date;
+        for (const row of weekly) {
+            if (row[0] > firstSignalDate && !signalDates.has(row[0]) && Number.isFinite(Number(row[4]))) {
+                policyRawHistory.push({ date: row[0], price: Number(row[4]), reason: [], _tick: true });
+            }
+        }
+        policyRawHistory.sort((a, b) => a.date.localeCompare(b.date));
     }
 
     // 取得日線最後日期
@@ -1547,8 +1697,51 @@ function calcPolicyFinalSignals({
     const shouldCancelByEarn = (rateOfReturn, isRsiDivBigSell) =>
         !!foundEarn && rateOfReturn * 100 <= foundEarn.limit && !isRsiDivBigSell;
 
+    // 出場模組狀態：移動停利在「週收盤報酬率達啟動門檻」那一週啟動，之後追蹤最高收盤（exitPeak），空手時重置；
+    // exitSnapshot 是「現在」那一刻的持倉（給準賣預測用）
+    let exitPeak = null;
+    let exitSnapshot = null;
+    const trailActivate = Number(foundTrailingStop?.activate ?? 0) || 0;
+    const trailDrop = Number(foundTrailingStop?.limit) || 0;
+    // 依目前持倉判斷是否觸發出場，回傳觸發的 method（stop_loss > take_profit > trailing_stop）或 null
+    const checkExit = price => {
+        const { count, cost } = sumBuyList(buyList);
+        if (!(count > 0) || !(cost > 0) || !Number.isFinite(price)) return null;
+        const ratePct = (price / (cost / count) - 1) * 100;
+        if (foundStopLoss && Number(foundStopLoss.limit) > 0 && ratePct <= -Number(foundStopLoss.limit)) return 'stop_loss';
+        if (foundTakeProfit && Number(foundTakeProfit.limit) > 0 && ratePct >= Number(foundTakeProfit.limit)) return 'take_profit';
+        if (trailDrop > 0) {
+            if (exitPeak === null && ratePct >= trailActivate) exitPeak = price;
+            if (exitPeak !== null) {
+                exitPeak = Math.max(exitPeak, price);
+                if (price <= exitPeak * (1 - trailDrop / 100)) return 'trailing_stop';
+            }
+        }
+        return null;
+    };
+
     // 遍歷每個訊號計算最終結果
     policyRawHistory.forEach((obj, index, array) => {
+        // ========== 出場模組（停利 / 停損 / 移動停利） ==========
+        // 有持倉、且這一週不是買進週時檢查；觸發就把這一週轉成「全部賣出」的賣訊（is_exit），不受分批比例與搭配條件取消
+        if (hasExitModule) {
+            if (buyList.length === 0) {
+                exitPeak = null;
+            } else if (obj.is_latest) {
+                const { count, cost } = sumBuyList(buyList);
+                exitSnapshot = count > 0 ? { avg: cost / count, peak: exitPeak === null ? null : Math.max(exitPeak, obj.price), price: obj.price } : null;
+            } else if (!obj.is_buy && !obj.is_small_buy) {
+                const exitReason = checkExit(obj.price);
+                if (exitReason) {
+                    obj.is_sell = true;
+                    obj.is_exit = true;
+                    delete obj.is_big_sell;
+                    delete obj.is_small_sell;
+                    delete obj._tick;
+                    obj.reason.push(exitReason);
+                }
+            }
+        }
         // ========== 買進邏輯（含小買） ==========
         // 優先度：買 > 小買。
         //   is_buy：完整買進，可被 cost_down / previous_buy_down 取消，kd_w / rsi_w 觸發則買 2 單位
@@ -1617,11 +1810,14 @@ function calcPolicyFinalSignals({
             // 確定買入
             if (!isCancelToBuy) {
                 // 小買固定 1/2 單位；正常買進 kd_w / rsi_w 觸發則買 2 單位
+                // 智能定投（monthly_fixed_date_buy 的 multiplier）由訊號帶入 buy_units
                 const numberOfBuy = isSmallBuy
                     ? 0.5
                     : obj.reason.includes('kd_w') || obj.reason.includes('rsi_w')
                       ? 2
-                      : 1;
+                      : obj.buy_units > 0
+                        ? obj.buy_units
+                        : 1;
 
                 buyList.push({
                     date: obj.date,
@@ -1696,6 +1892,7 @@ function calcPolicyFinalSignals({
             (!preSellObj.reason.includes('kd_dead') ||
                 obj.reason.includes('rsi_over_bought') ||
                 obj.reason.includes('kd_m') ||
+                obj.is_exit ||
                 obj.is_latest) &&
             ((obj.is_sell && !obj.is_buy && !obj.is_sell_cancel) || obj.is_latest)
         ) {
@@ -1712,7 +1909,8 @@ function calcPolicyFinalSignals({
                 obj.is_sell &&
                 !obj.is_buy &&
                 !obj.is_sell_cancel &&
-                !isRsiDivBigSell
+                !isRsiDivBigSell &&
+                !obj.is_exit
             ) {
                 // 第一個賣（continuouSalesCount === 0）
                 if (sell1_ratio === 0 && continuouSalesCount === 0) {
@@ -1744,8 +1942,11 @@ function calcPolicyFinalSignals({
             let unit = 1;
 
             // 決定賣出單位數
+            // 出場模組（停利 / 停損 / 移動停利）一律全部賣出
             // RSI M頭大賣優先：不論其他條件，強制使用 1/5 單位
-            if (obj.is_big_sell && obj.reason.includes('rsi_m')) {
+            if (obj.is_exit) {
+                // 全部賣出（thisNumberOfSell = totalNumberOfBuy、unit = 1）
+            } else if (obj.is_big_sell && obj.reason.includes('rsi_m')) {
                 unit = 0.2;
                 thisNumberOfSell = totalNumberOfBuy * 0.2;
             } else if (obj.is_latest && obj.reason.length === 1) {
@@ -1798,7 +1999,7 @@ function calcPolicyFinalSignals({
             // 搭配前賣價漲超過 (previous_sell_up)
             // 只參考前一次「賣」訊號的價格，不參考「小賣」訊號
             // RSI M頭大賣擁有最高優先權，不受任何取消條件影響
-            if (foundPreviousSellUp && obj.is_sell && lastFullSellObj && !isRsiDivBigSell) {
+            if (foundPreviousSellUp && obj.is_sell && lastFullSellObj && !isRsiDivBigSell && !obj.is_exit) {
                 const previousSellPrice = lastFullSellObj.price;
                 const previousSellDate = lastFullSellObj.date;
                 const dropPercent = ((obj.price - previousSellPrice) / previousSellPrice) * 100;
@@ -1820,6 +2021,7 @@ function calcPolicyFinalSignals({
             if (
                 !isCancelToSell &&
                 obj.is_sell &&
+                !obj.is_exit &&
                 shouldCancelByEarn(rateOfReturn, isRsiDivBigSell)
             ) {
                 isCancelToSell = true;
@@ -1831,6 +2033,7 @@ function calcPolicyFinalSignals({
             if (
                 !isCancelToSell &&
                 !isRsiDivBigSell &&
+                !obj.is_exit &&
                 star === 3 &&
                 continuouSalesCount >= 1 &&
                 rateOfReturn < preSellObj.rate_of_return + 0.03 &&
@@ -2129,13 +2332,22 @@ function calcPolicyFinalSignals({
         if (monthlyFixedBuyList.length > 0) {
             const today = nowDay().startOf('day');
             const todayDay = today.date(); // 今天是幾號
-            const isNearBuy = monthlyFixedBuyList.some(entry => {
+            const nearList = monthlyFixedBuyList.filter(entry => {
                 const targetDay = Number(entry.limit) || 1;
                 const diff = targetDay - todayDay;
                 return diff >= 0 && diff <= 3; // 距離目標日 0~3 天內
             });
-            if (isNearBuy && !signalBadge) {
-                signalBadge = '準買';
+            // 智能定投：依目前週 K 推算這次要買幾單位（高檔 0 單位 = 這次跳過，不顯示準買）
+            const unitsOf = entry => {
+                const m = entry.multiplier;
+                if (!m || typeof m !== 'object') return 1;
+                if (m.low != null && lastK < Number(m.low)) return Math.max(0, Number(m.lowX ?? 1));
+                if (m.high != null && lastK > Number(m.high)) return Math.max(0, Number(m.highX ?? 1));
+                return 1;
+            };
+            const nearUnits = nearList.length > 0 ? Math.max(...nearList.map(unitsOf)) : 0;
+            if (nearUnits > 0 && !signalBadge) {
+                signalBadge = nearUnits === 2 ? '準買x2' : '準買';
                 signalBadgeReason.push('monthly_fixed_date_buy');
             }
         }
@@ -2314,6 +2526,24 @@ function calcPolicyFinalSignals({
                 }
             }
 
+            // ===== 出場模組準賣（距離停利 / 停損 / 移動停利觸發點 2% 以內） =====
+            if (hasExitModule && exitSnapshot && exitSnapshot.avg > 0) {
+                const { avg, peak, price } = exitSnapshot;
+                const ratePct = (price / avg - 1) * 100;
+                const near = [];
+                const sl = Number(foundStopLoss?.limit);
+                const tp = Number(foundTakeProfit?.limit);
+                const ts = Number(foundTrailingStop?.limit);
+                if (sl > 0 && ratePct <= -(sl - Math.min(2, sl / 2))) near.push('stop_loss');
+                if (tp > 0 && ratePct >= tp - Math.min(2, tp / 2)) near.push('take_profit');
+                // 移動停利：已啟動且離高點的回落距離觸發點 2% 以內
+                if (ts > 0 && peak !== null && price <= peak * (1 - (ts - Math.min(2, ts / 2)) / 100)) near.push('trailing_stop');
+                if (near.length > 0) {
+                    if (!signalBadge || !/^準(大)?賣/.test(signalBadge)) signalBadge = '準賣';
+                    signalBadgeReason.push(...near);
+                }
+            }
+
             // ===== 準小賣（rsi_value 接近閾值，需有持倉） =====
             // 條件：策略有設定 rsi_value，且目前 RSI >= limit - 5
             // 優先權：準賣 > 準小賣，只在沒有更高優先度準賣系列訊號時才設定
@@ -2340,6 +2570,9 @@ function calcPolicyFinalSignals({
     // ========== 計算策略統計資訊 ==========
     const stats = calcPolicyStats(history);
     console.log('[calcPolicyFinalSignals] stats:', stats);
+
+    // 移除沒有觸發出場的週檢查點（只在有出場模組時才會有）
+    if (hasExitModule) policyRawHistory = policyRawHistory.filter(item => !item._tick);
 
     return {
         rawHistory: policyRawHistory,
@@ -2944,6 +3177,7 @@ const workerMethods = {
                     policyIndicatorSignals,
                     policySettings,
                     daily: allDailyData,
+                    weekly: weeklyData,
                     weeklyKdj: weeklyKdj.data,
                     weeklyRsi,
                     star: options?.star || 0,
@@ -3117,6 +3351,7 @@ const workerMethods = {
                     policyIndicatorSignals: indicatorSignals,
                     policySettings,
                     daily,
+                    weekly,
                     weeklyKdj,
                     weeklyRsi,
                     star,
@@ -3203,6 +3438,7 @@ const workerMethods = {
                 policyIndicatorSignals,
                 policySettings,
                 daily,
+                weekly,
                 weeklyKdj,
                 weeklyRsi,
                 star: params.star || 0,

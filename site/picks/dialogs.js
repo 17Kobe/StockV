@@ -20,6 +20,7 @@ export const BUY_OPTS = [
     ['cost_down', '搭配 成本價跌超過', 5, '% 以上'],
     ['annual_fixed_date_buy', '每年固定日買', '10/01', '買'],
     ['monthly_fixed_date_buy', '每月定期定額買', 15, '日買入1單位'],
+    ['ma_cross_up', '週收盤站上均線', 20, '週均線'],
 ].map(([value, label, def, desc]) => ({ value, label, def, desc }));
 export const SELL_OPTS = [
     ['kd_dead', '週 KD 死亡交叉', 80, '以上'],
@@ -33,6 +34,8 @@ export const SELL_OPTS = [
     ['rsi_turn_down', '週 RSI 往下轉折', 90, '以上'],
     ['take_profit', '停利', 10, '%'],
     ['stop_loss', '停損', 10, '%'],
+    ['trailing_stop', '移動停利', 10, '% 回落'],
+    ['ma_cross_down', '週收盤跌破均線', 20, '週均線'],
     ['annual_fixed_date_sell', '每年固定日賣', '5/01', '賣'],
 ].map(([value, label, def, desc]) => ({ value, label, def, desc }));
 const head = (s) =>
@@ -89,6 +92,7 @@ const REASON_ICON = {
     annual_fixed_date_buy: '📅', monthly_fixed_date_buy: '📆', cost_down: '💰', previous_buy_down: '⬇️', previous_sell_up: '⬆️',
     kd_dead: '💀', kd_turn_down: '📉', kd_m: '〰️', rsi_over_bought: '📈', rsi_turn_down: '↘️', annual_fixed_date_sell: '📅',
     kd_k_value: '🎯', rsi_value: '🎯', rsi_m: '〰️', earn: '💵', latest: '🕒', no_position: '📭', removed_by_ratio: '↪️', star3: '⭐', kd_k_value_step: '⛔',
+    ma_cross_up: '📊', ma_cross_down: '📊', take_profit: '💰', stop_loss: '🛑', trailing_stop: '📉', custom: '🧩',
 };
 // 不在策略選項裡、但 signalBadgeReason 會出現的原因
 const EXTRA_REASON = {
@@ -97,6 +101,7 @@ const EXTRA_REASON = {
     removed_by_ratio: '已被比例規則略過',
     star3: '搭配 三星訊號',
     kd_k_value_step: '未達加碼間距（階梯加碼）',
+    custom: '自訂條件',
 };
 const BUY_EXTRA = new Set(['star3', 'kd_k_value_step']);
 const OPT_BY_KEY = Object.fromEntries([...BUY_OPTS, ...SELL_OPTS].map((o) => [o.value, o]));

@@ -1,0 +1,13 @@
+const store = await import('/picks/store.js'); await store.init();
+const P = await import('/picks/views/policy.js');
+P.open('2330');
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+await sleep(300);
+const root = [...document.querySelectorAll('.ikx-pol')].pop();
+root.querySelector('[data-tab="simple"]').click(); await sleep(9000);
+const a = root.innerText;
+root.querySelector('[data-tab="custom"]').click(); await sleep(200);
+root.querySelector('[data-act="cr-new"][data-side="sell"]').click(); await sleep(200);
+root.querySelector('[data-tab="advanced"]').click(); await sleep(200);
+const txt = a + root.innerText + [...root.querySelectorAll('option')].map(o=>o.text).join(' ');
+return [...new Set(txt.match(/[\u4e00-\u9fff][^\n]{0,20}/g) || [])].filter(s => !/台積電/.test(s)).slice(0, 40);

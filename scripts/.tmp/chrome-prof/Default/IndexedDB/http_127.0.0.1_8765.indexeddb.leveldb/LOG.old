@@ -1,0 +1,5 @@
+2026/12/31-09:46:30.964 9724 Creating DB D:\Code\Other\StockV\scripts\.tmp\chrome-prof\Default\IndexedDB\http_127.0.0.1_8765.indexeddb.leveldb since it was missing.
+2026/12/31-09:46:31.525 9724 Delete type=3 #1
+2026/12/31-09:47:11.935 9a8c Level-0 table #5: started
+2026/12/31-09:47:12.088 9a8c Level-0 table #5: 4072101 bytes OK
+2026/12/31-09:47:12.305 9a8c Delete type=0 #3

@@ -34,6 +34,12 @@ const REASON = {
     rsi_m: ['RSI M頭', GREEN],
     rsi_w: ['RSI W底', RED],
     kd_k_value_step: ['未達加碼間距', GRAY],
+    ma_cross_up: ['站上均線', RED],
+    ma_cross_down: ['跌破均線', GREEN],
+    take_profit: ['停利', GREEN],
+    stop_loss: ['停損', GREEN],
+    trailing_stop: ['移動停利', GREEN],
+    custom: ['自訂條件', GRAY],
 };
 const KIND = { kd: 'kd', rsi: 'rsi', kline: 'k' };
 

@@ -3,6 +3,8 @@
 import { openView, embedView, useCss } from './shell.js';
 import * as store from '../store.js';
 import { esc, toast, tn, t } from '../util.js';
+import { createSimpleTab } from './policy-simple.js';
+import { createCustomTab } from './policy-custom.js';
 
 useCss('./policy.css');
 
@@ -52,6 +54,7 @@ const BUY_OPTIONS = [
     { value: 'cost_down', label: '搭配 成本價跌超過', default_limit: 5, default_limit_desc: '% 以上', limit_type: 'percent' },
     { value: 'annual_fixed_date_buy', label: '每年固定日買', default_limit: '10/01', default_limit_desc: '買', limit_type: 'date' },
     { value: 'monthly_fixed_date_buy', label: '每月定期定額買', default_limit: 15, default_limit_desc: '日買入1單位', limit_type: 'monthly_day' },
+    { value: 'ma_cross_up', label: '週收盤站上均線', default_limit: 20, default_limit_desc: '週均線', limit_type: 'ma' },
 ];
 
 // 賣出策略選項（按優先順序排列：KD死亡交叉 → RSI超買 → 絕對正報酬 → 前賣價漲超過 → 其他）
@@ -67,11 +70,35 @@ const SELL_OPTIONS = [
     { value: 'rsi_turn_down', label: '週 RSI 往下轉折', default_limit: 90, default_limit_desc: '以上', limit_type: 'rsi_high' },
     { value: 'take_profit', label: '停利', default_limit: 10, default_limit_desc: '%', limit_type: 'percent' },
     { value: 'stop_loss', label: '停損', default_limit: 10, default_limit_desc: '%', limit_type: 'percent' },
+    // 移動停利：limit = 從持有期間最高點回落 %，extra.activate = 獲利達多少 % 才啟動
+    {
+        value: 'trailing_stop',
+        label: '移動停利',
+        default_limit: 10,
+        default_limit_desc: '% 回落',
+        limit_type: 'percent',
+        extra: { key: 'activate', label: '啟動', default: 10, desc: '%', limit_type: 'percent' },
+    },
+    { value: 'ma_cross_down', label: '週收盤跌破均線', default_limit: 20, default_limit_desc: '週均線', limit_type: 'ma' },
     { value: 'annual_fixed_date_sell', label: '每年固定日賣', default_limit: '5/01', default_limit_desc: '賣', limit_type: 'date' },
 ];
 
 const optionsOf = (type) => (type === 'buy' ? BUY_OPTIONS : SELL_OPTIONS);
 const getOptionLabel = (options, value) => t(options.find((o) => o.value === value)?.label || '選擇策略');
+// 一筆策略的顯示名稱：自訂條件顯示自訂名稱、智能定投加註
+const getItemLabel = (options, item) => {
+    if (item.method === 'custom') return `🧩 ${t('自訂')}：${item.name || t('未命名')}`;
+    const label = getOptionLabel(options, item.method);
+    return item.method === 'monthly_fixed_date_buy' && item.multiplier ? `${label}（${t('智能')}）` : label;
+};
+// 一筆策略的門檻文字（名稱以外的部分），例如「40 以下」、「10 % 回落（啟動 10%）」
+const getItemLimitText = (options, item, defaultDesc) => {
+    if (item.method === 'custom') return '';
+    let text = `${item.limit}${getOptionDesc(options, item.method, defaultDesc)}`;
+    const extra = options.find((o) => o.value === item.method)?.extra;
+    if (extra) text += `（${t(extra.label)} ${item[extra.key] ?? extra.default}${descText(extra.desc)}）`;
+    return text;
+};
 const getOptionDesc = (options, value, defaultDesc) => descText(options.find((o) => o.value === value)?.default_limit_desc || defaultDesc);
 // 限制值後面的說明：英文譯文開頭是字母時補一個空格（中日韓不需要）
 const descText = (d) => { const s = t(d); return /^[A-Za-z]/.test(s) ? ' ' + s : s; };
@@ -100,6 +127,8 @@ function generateLimitOptions(limitType) {
             }).reverse();
         case 'monthly_day':
             return range(30, 1, (d) => t('每月 {d} 日', { d }));
+        case 'ma':
+            return [5, 10, 13, 20, 26, 30, 40, 52, 60, 120].map((n) => ({ text: t('{n} 週', { n }), value: n })).reverse();
         default:
             return range(101);
     }
@@ -493,7 +522,7 @@ function policiesHtml(buy, sell, showEmpty) {
         list
             .map(
                 (item) =>
-                    `<div class="result-policy-row"><span class="result-policy-name">${esc(getOptionLabel(options, item.method))}</span><span class="result-policy-limit">${esc(item.limit)}${esc(getOptionDesc(options, item.method, desc))}</span></div>`,
+                    `<div class="result-policy-row"><span class="result-policy-name">${esc(getItemLabel(options, item))}</span><span class="result-policy-limit">${esc(getItemLimitText(options, item, desc))}</span></div>`,
             )
             .join('');
     const empty = (list) => (showEmpty && list.length === 0 ? `<div class="result-policy-empty">${t('無')}</div>` : '');
@@ -528,8 +557,11 @@ function render(body, api, stockId) {
     }
     const settings = stock.policy?.settings;
     const fd = FREQ_DEFAULTS[DEFAULT_TRADE_FREQ];
-    const clone = (a) => (Array.isArray(a) ? a.map((x) => ({ method: x.method, limit: x.limit })) : []);
+    // 深拷貝每一筆策略（保留 multiplier / activate / rule 等額外欄位）
+    const clone = (a) => (Array.isArray(a) ? a.filter((x) => x && x.method !== undefined).map((x) => JSON.parse(JSON.stringify(x))) : []);
     const form = {
+        // 目前策略來自哪個簡易範本（{ id, params }）；在進階 / 自訂分頁改過就清掉
+        template: settings?.template ? JSON.parse(JSON.stringify(settings.template)) : null,
         operationType: settings?.operationType || '',
         buy: clone(settings?.buy),
         sell: clone(settings?.sell),
@@ -549,8 +581,12 @@ function render(body, api, stockId) {
         sell1_ratio: form.sell1_ratio,
         sell2_ratio: form.sell2_ratio,
         operationType: form.operationType,
+        ...(form.template ? { template: form.template } : {}),
     });
     let savedSnap = JSON.stringify(cleanSettings());
+    // 開啟時的分頁：簡易範本 → 簡易；只有自訂條件 → 自訂；有其他策略 → 進階；完全沒有策略 → 簡易
+    const allItems = [...form.buy, ...form.sell];
+    let mode = form.template || allItems.length === 0 ? 'simple' : allItems.every((x) => x.method === 'custom') ? 'custom' : 'advanced';
 
     let currentStats = null;
     let previewing = false;
@@ -570,7 +606,14 @@ function render(body, api, stockId) {
         `<div class="freq-days-inputs"><input type="number" class="freq-days-input" data-field="${min}" placeholder="${t('最少')}" min="0" step="0.1" inputmode="decimal"><span class="freq-days-sep">～</span><input type="number" class="freq-days-input" data-field="${max}" placeholder="${t('最多')}" min="0" step="0.1" inputmode="decimal"></div>`;
     root.innerHTML = `
       ${api.embedded ? '' : `<div class="sheet-header"><div class="header-icon">📊</div><div class="header-info"><h3>${esc(tn(stock.name))}(${esc(stock.id)}) ${t('投資策略')}</h3></div></div>`}
-      <div class="policy-section operation-section">
+      <div class="pol-tabs" role="tablist" data-ref="tabs">
+        <button type="button" role="tab" data-tab="simple">${t('簡易')}</button>
+        <button type="button" role="tab" data-tab="advanced">${t('進階')}</button>
+        <button type="button" role="tab" data-tab="custom">${t('自訂')}</button>
+      </div>
+      <div class="simple-only tab-pane" data-ref="simple"></div>
+      <div class="custom-only tab-pane" data-ref="custom"></div>
+      <div class="policy-section operation-section adv-only">
         <div class="section-header"><span class="section-title">🎯 ${t('持有策略')}</span></div>
         <div class="operation-body">
           <div class="operation-options" data-ref="ops"></div>
@@ -580,12 +623,12 @@ function render(body, api, stockId) {
           </div>
         </div>
       </div>
-      <div class="policy-section buy-section">
+      <div class="policy-section buy-section adv-only">
         <div class="section-header"><span class="section-title">📈 ${t('買進策略')}</span></div>
         <button type="button" class="add-btn buy" data-act="add" data-type="buy"><span class="add-icon">+</span><span>${t('新增買進策略')}</span></button>
         <div class="policy-items" data-ref="buy"></div>
       </div>
-      <div class="policy-section sell-section">
+      <div class="policy-section sell-section adv-only">
         <div class="section-header"><span class="section-title">📉 ${t('賣出策略')}</span></div>
         <button type="button" class="add-btn sell" data-act="add" data-type="sell"><span class="add-icon">+</span><span>${t('新增賣出策略')}</span></button>
         <div class="policy-items" data-ref="sell"></div>
@@ -594,7 +637,7 @@ function render(body, api, stockId) {
         <div class="section-header"><span class="section-title">📋 ${t('目前策略')}</span><span class="current-loading" data-ref="curLoading" hidden>${SPIN}${t('試算中...')}</span></div>
         <div data-ref="cur"></div>
       </div>
-      <div class="policy-section optimize-section">
+      <div class="policy-section optimize-section adv-only">
         <div class="section-header"><span class="section-title">🧮 ${t('最佳策略')}</span></div>
         <div class="freq-section">
           <div class="freq-label">${t('交易頻率')}</div>
@@ -622,16 +665,29 @@ function render(body, api, stockId) {
     function renderList(type) {
         const options = optionsOf(type);
         const desc = type === 'buy' ? '以下' : '以上';
+        const removeBtn = (i) => `<button type="button" class="remove-btn" data-act="remove" data-type="${type}" data-i="${i}" aria-label="${t('移除')}"><span>−</span></button>`;
         $(type).innerHTML = form[type]
-            .map(
-                (item, i) => `<div class="policy-row${item._new ? ' policy-row-new' : ''}">
+            .map((item, i) => {
+                // 自訂條件在進階分頁只顯示名稱，點了切到自訂分頁編輯
+                if (item.method === 'custom') {
+                    return `<div class="policy-row policy-row-custom">
+                      <div class="policy-inputs"><div class="input-group policy-select" data-act="edit-custom" role="button" tabindex="0"><span class="policy-name">${esc(getItemLabel(options, item))}</span><span class="policy-arrow">✎</span></div></div>
+                      ${removeBtn(i)}
+                    </div>`;
+                }
+                const extra = options.find((o) => o.value === item.method)?.extra;
+                const extraGroup = extra
+                    ? `<div class="input-group limit-group" data-act="extra" data-type="${type}" data-i="${i}" role="button" tabindex="0"><span class="input-label">${esc(t(extra.label))}</span><span class="limit-value">${esc(item[extra.key] ?? extra.default)}</span><span class="input-unit">${esc(descText(extra.desc))}</span></div>`
+                    : '';
+                return `<div class="policy-row${item._new ? ' policy-row-new' : ''}">
                   <div class="policy-inputs">
-                    <div class="input-group policy-select" data-act="method" data-type="${type}" data-i="${i}" role="button" tabindex="0"><span class="policy-name">${esc(getOptionLabel(options, item.method))}</span><span class="policy-arrow">›</span></div>
+                    <div class="input-group policy-select" data-act="method" data-type="${type}" data-i="${i}" role="button" tabindex="0"><span class="policy-name">${esc(getItemLabel(options, item))}</span><span class="policy-arrow">›</span></div>
                     <div class="input-group limit-group" data-act="limit" data-type="${type}" data-i="${i}" role="button" tabindex="0"><span class="input-label">${t('限制')}</span><span class="limit-value">${esc(item.limit)}</span><span class="input-unit">${esc(getOptionDesc(options, item.method, desc))}</span></div>
+                    ${extraGroup}
                   </div>
-                  <button type="button" class="remove-btn" data-act="remove" data-type="${type}" data-i="${i}" aria-label="${t('移除')}"><span>−</span></button>
-                </div>`,
-            )
+                  ${removeBtn(i)}
+                </div>`;
+            })
             .join('');
     }
     function renderCurrent() {
@@ -668,6 +724,12 @@ function render(body, api, stockId) {
             : '';
     }
 
+    // 使用者在進階 / 自訂分頁手動改過 → 目前策略不再等同簡易範本
+    function touched() {
+        if (!form.template) return;
+        form.template = null;
+        simpleTab.refresh();
+    }
     // 買賣策略改了 → 重畫、800ms 後即時試算（同 iKDx 只監聽 buy / sell）
     function listChanged(type) {
         if (type) renderList(type);
@@ -774,8 +836,10 @@ function render(body, api, stockId) {
 
     function applyBestPolicy() {
         if (!optimizeResult?.best) return;
-        form.buy = optimizeResult.best.buy.map((item) => ({ ...item }));
-        form.sell = optimizeResult.best.sell.map((item) => ({ ...item }));
+        // 只取代 KD / RSI 相關條件，保留自訂條件
+        form.buy = [...optimizeResult.best.buy.map((item) => ({ ...item })), ...form.buy.filter((x) => x.method === 'custom')];
+        form.sell = [...optimizeResult.best.sell.map((item) => ({ ...item })), ...form.sell.filter((x) => x.method === 'custom')];
+        touched();
         listChanged();
         toast(api.embedded ? t('已套用最佳策略') : t('已套用最佳策略，關閉後自動儲存'));
     }
@@ -785,6 +849,7 @@ function render(body, api, stockId) {
         form.operationType = value;
         const preset = { '': ['0.33', '1'], long: ['0', '0.2'], half: ['0.25', '0.33'], trade: ['0.33', '1'] }[value];
         if (preset) [form.sell1_ratio, form.sell2_ratio] = preset;
+        touched();
         renderOperation();
         settingsChanged();
     }
@@ -802,7 +867,10 @@ function render(body, api, stockId) {
     function addPolicy(type) {
         const used = form[type].map((item) => item.method);
         const opt = getUnusedOption(optionsOf(type), used);
-        form[type].unshift(opt ? { method: opt.value, limit: opt.default_limit, _new: true } : { method: '', limit: '', _new: true });
+        const item = opt ? { method: opt.value, limit: opt.default_limit, _new: true } : { method: '', limit: '', _new: true };
+        if (opt?.extra) item[opt.extra.key] = opt.extra.default;
+        form[type].unshift(item);
+        touched();
         listChanged(type);
     }
 
@@ -816,11 +884,12 @@ function render(body, api, stockId) {
         const v = await pickValue({ columns: options.map((o) => ({ text: t(o.label), value: o.value })), value: form[type][index]?.method });
         if (disposed || v === undefined) return;
         const option = options.find((o) => o.value === v);
-        const item = form[type][index];
-        if (!option || !item) return;
-        item.method = option.value;
-        item.limit = option.default_limit;
-        item._new = false;
+        if (!option || !form[type][index]) return;
+        // 換 method 時整筆重建，舊 method 的額外欄位（multiplier、activate…）不帶過去
+        const item = { method: option.value, limit: option.default_limit };
+        if (option.extra) item[option.extra.key] = option.extra.default;
+        form[type][index] = item;
+        touched();
         listChanged(type);
     }
     async function showLimitPicker(type, index, el) {
@@ -831,6 +900,19 @@ function render(body, api, stockId) {
         const v = await pickValue({ columns: generateLimitOptions(option?.limit_type || 'default'), value: item.limit });
         if (disposed || v === undefined || !form[type][index]) return;
         form[type][index].limit = v;
+        touched();
+        listChanged(type);
+    }
+    // 額外參數（例如移動停利的啟動門檻）
+    async function showExtraPicker(type, index, el) {
+        const item = form[type][index];
+        const extra = optionsOf(type).find((o) => o.value === item?.method)?.extra;
+        if (!extra) return;
+        revealRow(el);
+        const v = await pickValue({ columns: generateLimitOptions(extra.limit_type), value: item[extra.key] ?? extra.default, title: t(extra.label) });
+        if (disposed || v === undefined || form[type][index] !== item) return;
+        item[extra.key] = v;
+        touched();
         listChanged(type);
     }
 
@@ -846,9 +928,13 @@ function render(body, api, stockId) {
         if (act === 'add') addPolicy(type);
         else if (act === 'remove') {
             form[type].splice(i, 1);
+            touched();
             listChanged(type);
+            customTab.refresh();
         } else if (act === 'method') showMethodPicker(type, i, a);
         else if (act === 'limit') showLimitPicker(type, i, a);
+        else if (act === 'extra') showExtraPicker(type, i, a);
+        else if (act === 'edit-custom') setMode('custom');
         else if (act === 'optimize') calcBestPolicy();
         else if (act === 'apply') applyBestPolicy();
     };
@@ -863,6 +949,7 @@ function render(body, api, stockId) {
         const f = e.target.dataset.field;
         if (f === 'sell1_ratio' || f === 'sell2_ratio') {
             form[f] = e.target.value;
+            touched();
             settingsChanged();
         }
     });
@@ -875,16 +962,76 @@ function render(body, api, stockId) {
         if (!disposed && (id === stockId || id === undefined) && !currentStats && !previewing) renderCurrent();
     });
 
+    // ========== 簡易 / 自訂分頁 ==========
+    const fmt = { rate: formatRate, rateClass: returnClass, annual: formatAnnualCount };
+    const simpleTab = createSimpleTab($('simple'), {
+        stockId,
+        getTemplate: () => form.template,
+        isDisposed: () => disposed,
+        fmt,
+        // 套用範本：整份策略換成範本產生的設定（自訂條件不保留，範本就是完整策略）
+        apply(next, stats, { advanced } = {}) {
+            form.operationType = next.operationType;
+            form.sell1_ratio = next.sell1_ratio;
+            form.sell2_ratio = next.sell2_ratio;
+            form.buy = clone(next.buy);
+            form.sell = clone(next.sell);
+            form.template = advanced ? null : next.template;
+            renderOperation();
+            renderList('buy');
+            renderList('sell');
+            customTab.refresh();
+            clearTimeout(previewTimer);
+            if (stats) currentStats = stats;
+            else previewTimer = setTimeout(calcCurrentPreview, 0);
+            renderCurrent();
+            settingsChanged();
+            if (advanced) setMode('advanced');
+            toast(api.embedded ? t('已套用範本') : t('已套用範本，關閉後自動儲存'));
+        },
+    });
+    const customTab = createCustomTab($('custom'), {
+        getForm: () => form,
+        describe: (side, item) => {
+            const options = optionsOf(side);
+            const limit = getItemLimitText(options, item, side === 'buy' ? '以下' : '以上');
+            return limit ? `${getItemLabel(options, item)} ${limit}` : getItemLabel(options, item);
+        },
+        changed() {
+            touched();
+            listChanged();
+        },
+        gotoAdvanced: () => setMode('advanced'),
+    });
+    function setMode(next) {
+        mode = next;
+        root.classList.remove('mode-simple', 'mode-advanced', 'mode-custom');
+        root.classList.add(`mode-${mode}`);
+        $('tabs').querySelectorAll('[data-tab]').forEach((b) => {
+            const on = b.dataset.tab === mode;
+            b.classList.toggle('active', on);
+            b.setAttribute('aria-selected', String(on));
+        });
+        if (mode === 'simple') simpleTab.show();
+        else if (mode === 'custom') customTab.show();
+    }
+    $('tabs').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-tab]');
+        if (b && b.dataset.tab !== mode) setMode(b.dataset.tab);
+    });
+
     renderOperation();
     renderList('buy');
     renderList('sell');
     renderCurrent();
     renderFreq();
     renderOptimize();
+    setMode(mode);
 
     // 關閉（或嵌入模式卸載）時儲存
     return () => {
         disposed = true;
+        simpleTab.dispose();
         off();
         clearTimeout(previewTimer);
         clearTimeout(saveTimer);

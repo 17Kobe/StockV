@@ -21,6 +21,7 @@
         />
         <link rel="stylesheet" href="style.css?v=20261230c" />
         <link rel="stylesheet" href="picks/picks.css?v=20261230a" />
+        <link rel="stylesheet" href="adv-game.css?v=20261231a" />
     </head>
     <body>
         <!-- 左側直式圖層列（手機版變成底部導覽列），內容由 app.js 的 LAYERS 產生 -->
@@ -67,7 +68,7 @@
                 <div id="diceScene"><canvas id="diceCanvas" aria-hidden="true"></canvas></div>
             </button>
 
-            <!-- GO 按鈕（大富翁式）：冒險圖層右下角的「開始玩」。目前只有外觀，還沒接玩法；原本的骰子先隱藏（程式保留） -->
+            <!-- GO 按鈕：冒險圖層右下角。按下去主角搭飛機到隨機一個還沒全破的國家，抵達後自動開始拼拼樂（adv-trip.js）；原本的骰子先隱藏（程式保留） -->
             <button id="goBtn" aria-label="GO">
                 <i class="go-ar n"></i><i class="go-ar e"></i><i class="go-ar s"></i><i class="go-ar w"></i>
                 <span class="go-face"><b>GO</b></span>
@@ -123,8 +124,10 @@
         <script src="tips.js?v=20261201a"></script>
         <script src="shadowfit.js?v=20261209d"></script>
         <script src="tip-ui.js?v=20261222a"></script>
-        <script src="adventure.js?v=20261229a"></script>
-        <script src="app.js?v=20261229c"></script>
+        <script src="adventure.js?v=20261231a"></script>
+        <script src="adv-match.js?v=20261231a"></script>
+        <script src="adv-trip.js?v=20261231a"></script>
+        <script src="app.js?v=20261231a"></script>
         <!-- 個股（自選股）圖層：原生 ES module + Web Worker + IndexedDB，見 site/picks/ -->
         <script type="module" src="picks/ui.js?v=20261230a"></script>
     </body>

@@ -235,6 +235,128 @@
   .ikx-pol .freq-days-input { max-width: 96px; }
 }
 
+/* ========== 簡易 / 進階 / 自訂 分頁 ========== */
+.ikx-pol .pol-tabs { display: flex; gap: 4px; padding: 4px; margin-bottom: 16px; background: #fff; border-radius: 12px; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06); }
+.ikx-pol .pol-tabs button { flex: 1; height: 36px; border: 0; border-radius: 9px; background: transparent; color: #666; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.18s ease; }
+.ikx-pol .pol-tabs button.active { background: #2563eb; color: #fff; box-shadow: 0 3px 10px rgba(37, 99, 235, 0.22); }
+.ikx-pol.mode-simple .adv-only, .ikx-pol.mode-custom .adv-only { display: none; }
+.ikx-pol:not(.mode-simple) .simple-only, .ikx-pol:not(.mode-custom) .custom-only { display: none; }
+.ikx-pol .simple-hint { font-size: 12px; color: #888; line-height: 1.55; margin: -4px 0 12px; }
+.ikx-pol .policy-row-custom { background: #f6f3ff; border-color: #e4dcff; }
+.ikx-pol .policy-row-custom .policy-arrow { color: #7c3aed; }
+
+/* 範本卡片 */
+.ikx-pol .simple-section { border-left: 4px solid #2563eb; }
+.ikx-pol .simple-section .section-title { color: #2563eb; }
+.ikx-pol .tpl-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.ikx-pol .tpl-card { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid #e8e8e8; border-radius: 10px; background: #fafafa; min-width: 0; }
+.ikx-pol .tpl-card.active { border-color: #2563eb; background: #f0f6ff; box-shadow: 0 0 0 1px #2563eb inset; }
+.ikx-pol .tpl-head { display: flex; align-items: center; gap: 6px; }
+.ikx-pol .tpl-icon { font-size: 18px; }
+.ikx-pol .tpl-name { font-size: 15px; font-weight: 700; color: #333; }
+.ikx-pol .tpl-tag { font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 6px; }
+.ikx-pol .tpl-tag.rec { background: #fff1e6; color: #e8590c; }
+.ikx-pol .tpl-tag.on { background: #2563eb; color: #fff; }
+.ikx-pol .tpl-desc { font-size: 12px; color: #666; line-height: 1.5; margin: 0; }
+.ikx-pol .tpl-params { display: flex; flex-wrap: wrap; gap: 6px 12px; }
+.ikx-pol .tpl-param { display: flex; align-items: center; gap: 4px; font-size: 12px; color: #555; }
+.ikx-pol .tpl-param-unit { color: #999; }
+.ikx-pol .tpl-input { width: 64px; height: 30px; padding: 0 6px; border: 1px solid #ddd; border-radius: 6px; background: #fff; font-size: 13px; color: #1989fa; font-weight: 600; text-align: center; }
+.ikx-pol select.tpl-input { width: auto; text-align: left; }
+.ikx-pol .tpl-input:focus { outline: none; border-color: #1989fa; }
+.ikx-pol .tpl-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 12px; padding: 8px 10px; border-radius: 8px; background: #fff; font-size: 12px; min-height: 52px; }
+.ikx-pol .tpl-stats.loading, .ikx-pol .tpl-stats.empty { display: flex; align-items: center; justify-content: center; gap: 6px; color: #999; }
+.ikx-pol .tpl-stat { display: flex; justify-content: space-between; gap: 6px; }
+.ikx-pol .tpl-stat.wide { grid-column: 1 / -1; }
+.ikx-pol .tpl-stat span { color: #888; white-space: nowrap; }
+.ikx-pol .tpl-stat b { color: #333; font-weight: 600; white-space: nowrap; }
+.ikx-pol .tpl-stat b.positive { color: #ee3333; }
+.ikx-pol .tpl-stat b.negative { color: #01aa00; }
+.ikx-pol .tpl-opt-note { font-size: 11px; color: #0f766e; line-height: 1.5; }
+.ikx-pol .tpl-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.ikx-pol .tpl-btn { flex: 1; min-width: 72px; height: 34px; display: flex; align-items: center; justify-content: center; gap: 4px; border-radius: 8px; border: 1px solid transparent; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.ikx-pol .tpl-btn.apply { background: linear-gradient(135deg, #43d39e, #21936a); color: #fff; }
+.ikx-pol .tpl-btn.opt { background: #e6fffb; color: #08979c; border-color: #87e8de; }
+.ikx-pol .tpl-btn.adv { background: #fff; color: #666; border-color: #ddd; }
+.ikx-pol .tpl-btn:disabled { opacity: 0.7; cursor: not-allowed; }
+.ikx-pol .tpl-btn:active { opacity: 0.85; }
+
+/* 自訂條件編輯器 */
+.ikx-pol .custom-section { border-left: 4px solid #7c3aed; }
+.ikx-pol .custom-section .section-title { color: #7c3aed; }
+.ikx-pol .custom-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.ikx-pol .custom-col { min-width: 0; }
+.ikx-pol .custom-col .result-col-title { font-size: 13px; }
+.ikx-pol .cr-item { margin-top: 10px; padding: 10px; border: 1px solid #e8e8e8; border-radius: 10px; background: #fafafa; }
+.ikx-pol .cr-item.buy { border-left: 3px solid #1890ff; }
+.ikx-pol .cr-item.sell { border-left: 3px solid #fa8c16; }
+.ikx-pol .cr-top { display: flex; gap: 6px; align-items: center; margin-bottom: 8px; }
+.ikx-pol .cr-name { flex: 1; min-width: 0; height: 32px; padding: 0 8px; border: 1px solid #ddd; border-radius: 6px; font-size: 13px; font-weight: 600; background: #fff; color: #333; }
+.ikx-pol .cr-body { display: flex; flex-direction: column; gap: 6px; }
+.ikx-pol .cr-cond { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.ikx-pol .cr-prefix { min-width: 1.6em; font-size: 13px; font-weight: 700; color: #7c3aed; }
+.ikx-pol .cr-sel, .ikx-pol .cr-num { height: 30px; padding: 0 6px; border: 1px solid #ddd; border-radius: 6px; background: #fff; font-size: 13px; color: #333; }
+.ikx-pol .cr-sel.op { color: #7c3aed; font-weight: 600; }
+.ikx-pol .cr-sel.mod { color: #888; }
+.ikx-pol .cr-num { width: 72px; text-align: center; color: #1989fa; font-weight: 600; }
+.ikx-pol .cr-num.short { width: 52px; }
+.ikx-pol .cr-unit { font-size: 12px; color: #999; }
+.ikx-pol .cr-x { width: 26px; height: 26px; padding: 0; border: 1px solid #ffccc7; border-radius: 6px; background: #fff0f0; color: #ff4d4f; font-size: 12px; cursor: pointer; flex-shrink: 0; margin-left: auto; }
+.ikx-pol .cr-group { display: flex; flex-direction: column; gap: 6px; padding: 8px; border: 1px dashed #c4b5fd; border-radius: 8px; background: #faf7ff; }
+.ikx-pol .cr-group-head { display: flex; align-items: center; gap: 4px; font-size: 12px; color: #7c3aed; }
+.ikx-pol .cr-group .cr-cond { padding-left: 12px; }
+.ikx-pol .cr-add-or, .ikx-pol .cr-add button { height: 28px; padding: 0 10px; border: 1px dashed #c4b5fd; border-radius: 6px; background: #fff; color: #7c3aed; font-size: 12px; font-weight: 600; cursor: pointer; align-self: flex-start; }
+.ikx-pol .cr-add { display: flex; gap: 6px; margin-top: 8px; }
+.ikx-pol .cr-level { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 13px; font-weight: 600; color: #555; }
+.ikx-pol .cr-err { margin-top: 6px; font-size: 12px; color: #d4380d; line-height: 1.5; }
+.ikx-pol .cr-none, .ikx-pol .cr-empty { font-size: 12px; color: #bbb; padding: 6px 0; }
+.ikx-pol .custom-others { margin-top: 16px; padding-top: 12px; border-top: 1px dashed #e8e8e8; }
+.ikx-pol .cr-others-title { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 600; color: #555; margin-bottom: 8px; }
+.ikx-pol .cr-link { border: 0; background: none; color: #2563eb; font-size: 12px; cursor: pointer; padding: 0; }
+.ikx-pol .cr-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.ikx-pol .cr-chip { font-size: 12px; padding: 2px 8px; border-radius: 10px; }
+.ikx-pol .cr-chip.buy { background: #e6f4ff; color: #1677ff; }
+.ikx-pol .cr-chip.sell { background: #fff7e6; color: #d46b08; }
+.ikx-pol .cr-copy { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 13px; color: #555; }
+.ikx-pol .cr-copy .cr-sel { flex: 1; min-width: 0; }
+
+.ikx.dark .ikx-pol .pol-tabs { background: #1a1a1a; }
+.ikx.dark .ikx-pol .pol-tabs button { color: #aaa; }
+.ikx.dark .ikx-pol .pol-tabs button.active { background: #2563eb; color: #fff; }
+.ikx.dark .ikx-pol .simple-hint { color: #888; }
+.ikx.dark .ikx-pol .tpl-card, .ikx.dark .ikx-pol .cr-item { background: #252525; border-color: #333; }
+.ikx.dark .ikx-pol .tpl-card.active { background: #14233d; border-color: #2563eb; }
+.ikx.dark .ikx-pol .tpl-name { color: #e0e0e0; }
+.ikx.dark .ikx-pol .tpl-desc, .ikx.dark .ikx-pol .tpl-param { color: #aaa; }
+.ikx.dark .ikx-pol .tpl-stats { background: #1a1a1a; }
+.ikx.dark .ikx-pol .tpl-stat b { color: #e0e0e0; }
+.ikx.dark .ikx-pol .tpl-stat b.positive { color: #ff6b6b; }
+.ikx.dark .ikx-pol .tpl-stat b.negative { color: #3ccf3c; }
+.ikx.dark .ikx-pol .tpl-input, .ikx.dark .ikx-pol .cr-sel, .ikx.dark .ikx-pol .cr-num, .ikx.dark .ikx-pol .cr-name { background: #1a1a1a; border-color: #444; color: #e0e0e0; }
+.ikx.dark .ikx-pol .tpl-input, .ikx.dark .ikx-pol .cr-num { color: #69b1ff; }
+.ikx.dark .ikx-pol .cr-sel.op, .ikx.dark .ikx-pol .cr-prefix, .ikx.dark .ikx-pol .cr-group-head { color: #b794f6; }
+.ikx.dark .ikx-pol .tpl-btn.opt { background: #0d3b3b; color: #5cdbd3; border-color: #13615f; }
+.ikx.dark .ikx-pol .tpl-btn.adv { background: #1a1a1a; color: #aaa; border-color: #444; }
+.ikx.dark .ikx-pol .tpl-opt-note { color: #5cdbd3; }
+.ikx.dark .ikx-pol .cr-group { background: #1f1a2e; border-color: #4c3a80; }
+.ikx.dark .ikx-pol .cr-add-or, .ikx.dark .ikx-pol .cr-add button { background: #1a1a1a; border-color: #4c3a80; color: #b794f6; }
+.ikx.dark .ikx-pol .cr-x { background: #2a1010; border-color: #5a2020; color: #ff8080; }
+.ikx.dark .ikx-pol .cr-level, .ikx.dark .ikx-pol .cr-others-title, .ikx.dark .ikx-pol .cr-copy { color: #bbb; }
+.ikx.dark .ikx-pol .custom-others { border-top-color: #333; }
+.ikx.dark .ikx-pol .cr-chip.buy { background: #0a2a4a; color: #69b1ff; }
+.ikx.dark .ikx-pol .cr-chip.sell { background: #2a1e10; color: #ffaa55; }
+.ikx.dark .ikx-pol .policy-row-custom { background: #1f1a2e; border-color: #4c3a80; }
+
+@container ikx (min-width: 720px) {
+  .ikx-pol .pol-tabs, .ikx-pol .tab-pane { grid-column: 1 / -1; }
+  .ikx-pol .pol-tabs { max-width: 420px; }
+  .ikx-pol.mode-simple .current-section, .ikx-pol.mode-custom .current-section { grid-column: 1 / -1; }
+  .ikx-pol .tpl-grid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+  .ikx-pol .custom-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .ikx-pol .pol-tabs button:not(.active):hover { background: #f0f4ff; }
+  .ikx.dark .ikx-pol .pol-tabs button:not(.active):hover { background: #222a3a; }
+}
+
 /* ========== 選擇器（取代 Vant Picker） ========== */
 .ikx-pol-pick { z-index: 42; }
 .ikx-ov.ikx-pol-pick .ikx-cancel, .ikx-ov.ikx-pol-pick .ikx-xfloat { display: none !important; }
