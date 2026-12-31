@@ -277,8 +277,8 @@
         const play = root.querySelector('.mg-play'),
             pw = play.clientWidth,
             ph = play.clientHeight;
-        // 寬：桌面 7 塊、格子 7 塊加邊框；高：桌面 + 暫放區（1 塊高）+ 格子（1.3 塊高）
-        const u = Math.max(8, Math.min((pw - 24) / (COLS * 2 + 1.6), (ph - 34) / ((G.rowsH + 2.1 + 3.2) * RATIO)));
+        // 寬：桌面 7 塊、格子 7 塊加邊框（格子約 7.5 塊寬 + 兩側木框 8px，剛好塞滿）；高：桌面 + 暫放區（1 塊高）+ 格子（1.3 塊高）
+        const u = Math.max(8, Math.min((pw - 18) / (COLS * 2 + 1), (ph - 34) / ((G.rowsH + 2.1 + 3.2) * RATIO)));
         const tw = 2 * u,
             th = tw * RATIO,
             uh = u * RATIO;

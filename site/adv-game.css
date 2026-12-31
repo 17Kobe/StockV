@@ -198,11 +198,12 @@
 .mg-lv{font-weight:700;color:#d93250}
 @media (prefers-reduced-motion:reduce){.lv-hearts i.on .lv-ic,.lv-ad-art{animation:none}}
 
-/* ---------- GO 按鈕（覆蓋 style.css 原本的橘色版）：網站主色的羅盤勳章 ----------
-   深藍圓面 + 金屬金框（同介面金框的漸層）+ 一圈慢慢轉的金色羅盤刻度 + 四個金色方位箭頭 + 金色呼吸光暈 */
+/* ---------- GO 按鈕（覆蓋 style.css 原本的橘色版）：金幣色的羅盤勳章 ----------
+   亮金黃圓面（和村幣同一套金色）+ 深藍粗框 + 外圈細金邊，在深藍地圖上最搶眼；
+   白色 GO 字壓深咖啡粗外框；外面一圈慢慢轉的金色羅盤刻度 + 四個金色方位箭頭 + 金色呼吸光暈 */
 #goBtn{width:116px;height:116px}
 #goBtn::before{
-  inset:4px;background:radial-gradient(closest-side,rgba(255,231,163,0) 60%,rgba(255,214,120,.55) 78%,rgba(227,189,92,.25) 90%,rgba(227,189,92,0) 100%);
+  inset:4px;background:radial-gradient(closest-side,rgba(255,220,90,0) 56%,rgba(255,206,60,.75) 74%,rgba(255,180,40,.3) 88%,rgba(255,180,40,0) 100%);
   animation:goGlow 2.2s ease-in-out infinite;
 }
 /* 羅盤刻度環：金色細刻度，慢慢轉 */
@@ -216,27 +217,27 @@
 #goBtn .go-face{
   width:78px;height:78px;border:5px solid transparent;
   background:
-    radial-gradient(circle at 50% 30%,#4a74b4 0%,#2e4a76 38%,#1a2b47 70%,#0c1628 100%) padding-box,
-    conic-gradient(from 200deg,#fff3c8,#d9b05a,#8a6526,#e3bd5c,#fff0bd,#9a7630,#d9b05a,#fff3c8) border-box;
-  box-shadow:0 0 0 2px #060b15,0 0 0 4px rgba(255,231,163,.35),0 7px 12px rgba(0,0,0,.55),inset 0 0 0 2px rgba(227,189,92,.55),inset 0 -8px 12px rgba(0,0,0,.45),inset 0 4px 8px rgba(120,170,255,.25);
+    radial-gradient(circle at 50% 28%,#fffbe0 0%,#ffe36a 26%,#ffc928 52%,#f5a10f 80%,#d47e06 100%) padding-box,
+    linear-gradient(#24406b,#0f1d36) border-box;
+  box-shadow:0 0 0 2px #ffe7a3,0 0 0 4px #7a4a0c,0 7px 12px rgba(0,0,0,.55),inset 0 0 0 2px rgba(255,250,220,.75),inset 0 -8px 10px rgba(190,95,0,.55),inset 0 5px 6px rgba(255,255,255,.55);
 }
-#goBtn .go-face::before{left:14%;right:14%;top:6%;height:36%;background:linear-gradient(rgba(255,255,255,.34),rgba(255,255,255,0))}
+#goBtn .go-face::before{left:14%;right:14%;top:6%;height:36%;background:linear-gradient(rgba(255,255,255,.7),rgba(255,255,255,0))}
 /* 中間淡淡的四角星（羅盤玫瑰） */
 #goBtn .go-face::after{
-  content:'';position:absolute;inset:14%;pointer-events:none;opacity:.28;
-  background:linear-gradient(#ffe7a3,#e3bd5c);clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%);
+  content:'';position:absolute;inset:12%;pointer-events:none;opacity:.22;
+  background:linear-gradient(#c06a00,#8a4a06);clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%);
 }
 #goBtn .go-face b{
-  font-size:30px;letter-spacing:1px;color:#ffe08a;
-  -webkit-text-stroke:6px #2a1806;paint-order:stroke fill;text-shadow:0 3px 0 #2a1806,0 0 14px rgba(255,214,120,.7);
+  font-size:31px;letter-spacing:1px;color:#fff;
+  -webkit-text-stroke:6px #6b3a06;paint-order:stroke fill;text-shadow:0 3px 0 #6b3a06,0 4px 6px rgba(120,60,0,.45);
 }
 /* 方位箭頭：金色漸層小三角（北方大一點） */
 #goBtn .go-ar{background:linear-gradient(135deg,#fff3c8,#e3bd5c 55%,#9a7630);filter:drop-shadow(0 0 1px #060b15) drop-shadow(0 1px 2px rgba(0,0,0,.6))}
 #goBtn .go-ar.n{top:0;width:18px;height:16px;margin-left:-9px}
 #goBtn .go-ar.n::after{content:'';position:absolute;inset:0}
-#goBtn:hover .go-face{filter:brightness(1.12)}
-#goBtn:active .go-face{box-shadow:0 0 0 2px #060b15,0 0 0 4px rgba(255,231,163,.35),0 2px 4px rgba(0,0,0,.5),inset 0 0 0 2px rgba(227,189,92,.55),inset 0 -4px 8px rgba(0,0,0,.45)}
-#goBtn:focus-visible .go-face{box-shadow:0 0 0 2px #060b15,0 0 0 6px var(--gold-l),0 7px 12px rgba(0,0,0,.55),inset 0 0 0 2px rgba(227,189,92,.55)}
+#goBtn:hover .go-face{filter:brightness(1.08) saturate(1.1)}
+#goBtn:active .go-face{box-shadow:0 0 0 2px #ffe7a3,0 0 0 4px #7a4a0c,0 2px 4px rgba(0,0,0,.5),inset 0 0 0 2px rgba(255,250,220,.75),inset 0 -4px 8px rgba(190,95,0,.55)}
+#goBtn:focus-visible .go-face{box-shadow:0 0 0 2px #ffe7a3,0 0 0 6px #fff,0 7px 12px rgba(0,0,0,.55),inset 0 0 0 2px rgba(255,250,220,.75)}
 @media (prefers-reduced-motion:reduce){#goBtn::after{animation:none}}
 
 /* ---------- 過關：明信片翻開 ---------- */
@@ -285,15 +286,25 @@
 #advgame,#advblock,#advlives{cursor:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2232%22 height=%2232%22 viewBox=%220 0 32 32%22%3E%3Cpath d=%22M5.5 4.5 L5.5 25 L11 20 L14.6 28.4 L18.6 26.7 L15 18.6 L22.4 18.6 Z%22 fill=%22%23000%22 opacity=%22.25%22/%3E%3Cpath d=%22M4 3 L4 23.5 L9.5 18.5 L13.1 26.9 L17.1 25.2 L13.5 17.1 L20.9 17.1 Z%22 fill=%22%23fffaf0%22 stroke=%22%234a2a12%22 stroke-width=%222%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M6 7.5 L6 13 L10 10.5 Z%22 fill=%22%23ffb02e%22/%3E%3C/svg%3E") 4 3,default}
 #advgame button:not(:disabled),#advlives button:not(:disabled),#advgame .mg-t:not(:disabled),#goBtn,.adv-pin,.adv-card{cursor:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2232%22 height=%2232%22 viewBox=%220 0 32 32%22%3E%3Cg transform=%22translate%281.4 1.4%29%22 opacity=%22.25%22%3E%3Cpath d=%22M9.3 4.9a2.95 2.95 0 0 1 5.9 0v8.3a2.3 2.3 0 0 1 4.4.9 2.3 2.3 0 0 1 4.3 1.1 2.3 2.3 0 0 1 4.1 1.4v4.8c0 3.8-3 6.8-6.8 6.8h-3.4c-2.2 0-4.2-1-5.5-2.8l-4.5-6.1a2.4 2.4 0 0 1 3.6-3.1l1 1V4.6z%22/%3E%3C/g%3E%3Cpath d=%22M9.3 4.9a2.95 2.95 0 0 1 5.9 0v8.3a2.3 2.3 0 0 1 4.4.9 2.3 2.3 0 0 1 4.3 1.1 2.3 2.3 0 0 1 4.1 1.4v4.8c0 3.8-3 6.8-6.8 6.8h-3.4c-2.2 0-4.2-1-5.5-2.8l-4.5-6.1a2.4 2.4 0 0 1 3.6-3.1l1 1V4.6z%22 fill=%22%23fffaf0%22 stroke=%22%234a2a12%22 stroke-width=%221.9%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M15.2 13.4v3.6M19.2 14.3v3.2M23.5 15.6v2.6%22 stroke=%22%23c9a46a%22 stroke-width=%221.5%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M12.6 28.7h9.8%22 stroke=%22%23ff8a2a%22 stroke-width=%223.2%22 stroke-linecap=%22round%22/%3E%3C/svg%3E") 12 2,pointer}
 #advgame .mg-t:disabled,#advgame button:disabled{cursor:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2232%22 height=%2232%22 viewBox=%220 0 32 32%22%3E%3Cpath d=%22M5.5 4.5 L5.5 25 L11 20 L14.6 28.4 L18.6 26.7 L15 18.6 L22.4 18.6 Z%22 fill=%22%23000%22 opacity=%22.25%22/%3E%3Cpath d=%22M4 3 L4 23.5 L9.5 18.5 L13.1 26.9 L17.1 25.2 L13.5 17.1 L20.9 17.1 Z%22 fill=%22%23fffaf0%22 stroke=%22%234a2a12%22 stroke-width=%222%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M6 7.5 L6 13 L10 10.5 Z%22 fill=%22%23ffb02e%22/%3E%3C/svg%3E") 4 3,default}
-/* 窄螢幕（手機）：招牌兩旁放不下兩顆膠囊。愛心留右上角（只顯示顆數，倒數回地圖再看），「剩 N 個方塊」移到招牌正下方置中 */
+/* 窄螢幕（手機）：返回鍵、招牌、右側一欄（愛心在上、「剩 N 個方塊」在下）排成一列，標題列只佔一排高，留更多高度給方塊。
+   方塊大小主要受高度限制，所以手機上也把工具列、外框留白縮小 */
 @media (max-width:520px){
-  .mg-top{height:90px;align-items:flex-start;padding-top:2px}
-  .mg-back{top:4px}
-  .mg-plate{min-width:0;max-width:calc(100% - 176px);padding:4px 16px 0}
-  .mg-title{font-size:17px}
-  .mg-side{position:static}
-  #advgame .mg-side .adv-lives{position:absolute;right:0;top:12px}
-  .mg-left{position:absolute;left:50%;top:60px;transform:translateX(-50%);white-space:nowrap}
+  .mg-win{padding-left:4px;padding-right:4px;padding-bottom:calc(env(safe-area-inset-bottom) + 6px)}
+  .mg-top{height:60px;justify-content:flex-start;gap:8px}
+  .mg-back{position:relative;top:auto;flex:none;width:42px;height:42px;padding:7px}
+  .mg-plate{flex:1;min-width:0;max-width:none;height:46px;padding:3px 14px 0}
+  .mg-title{font-size:16px}
+  .mg-side{position:relative;top:auto;flex:none;gap:4px}
+  #advgame .adv-lives{padding:1px 9px 1px 5px;gap:4px}
+  #advgame .adv-lives .lv-ic{width:20px;height:20px}
+  #advgame .adv-lives b{font-size:17px}
+  .mg-left{padding:1px 8px 1px 6px;gap:4px;font-size:12px;white-space:nowrap}
+  .mg-left-ic{width:11px;height:13px}
+  .mg-play{margin-top:2px}
+  .mg-tools{margin-top:6px;gap:18px}
+  .mg-tool .ic{width:52px;height:46px;border-radius:14px}
+  .mg-tool .ic svg{width:32px;height:32px}
+  .mg-tool span{margin-top:2px;font-size:12px}
 }
 /* 愛心的倒數小提示：只在有滑鼠的裝置、滑鼠移到愛心上時出現（手機點愛心會打開愛心視窗） */
 .adv-lives .lv-tip{position:absolute;left:50%;top:calc(100% + 8px);z-index:30;padding:5px 10px;border-radius:8px;white-space:nowrap;pointer-events:none;
@@ -308,3 +319,36 @@
 #advgame .adv-lives .lv-tip{left:auto;right:0;transform:translateY(-4px)}
 #advgame .adv-lives .lv-tip::before{left:auto;right:14px}
 #advgame .adv-lives:hover .lv-tip{transform:none}
+
+/* ---------- 概況卡的村幣：遊戲風計數器 ----------
+   深藍凹槽膠囊 + 左邊一枚有光澤的金幣 + 圓胖字的金黃數字（深咖啡粗外框、往下的立體陰影）。有金幣就不再顯示 💰 和 $ */
+#hpAdv{align-items:center}
+#hpAdv .advi{display:none}
+#hpAdv .advl{flex:1;font-size:13px}
+#hpAdv .advt{
+  position:relative;display:inline-flex;align-items:center;height:36px;padding:0 14px 0 40px;border-radius:999px;
+  font-family:'Fredoka',var(--font);font-weight:700;font-size:25px;line-height:1;letter-spacing:.5px;font-variant-numeric:tabular-nums;
+  color:#ffe07a;-webkit-text-stroke:5px #3a2306;paint-order:stroke fill;text-shadow:0 3px 0 #3a2306,0 5px 6px rgba(0,0,0,.45);
+  background:linear-gradient(180deg,#081120 0%,#16253f 100%);
+  box-shadow:0 0 0 1.5px var(--rim),0 0 0 3px #060b15,inset 0 3px 6px rgba(0,0,0,.7),inset 0 -1px 0 rgba(255,231,163,.18);
+  transform-origin:center;
+}
+/* 金幣：金色漸層 + 內圈 + 左上反光，中間壓一個 $ 字 */
+#hpAdv .advt::before{
+  content:'$';position:absolute;left:5px;top:50%;width:28px;height:28px;margin-top:-14px;border-radius:50%;
+  display:grid;place-items:center;font:800 15px/1 var(--num);color:#a8650a;-webkit-text-stroke:0;text-shadow:0 1px 0 #fff3c0;
+  background:radial-gradient(circle at 35% 30%,#fffbe0 0 12%,#ffd84d 30%,#f5a91c 70%,#c87a0c 100%);
+  box-shadow:0 0 0 1.5px #6e4206,inset 0 0 0 3px rgba(255,240,170,.55),inset 0 -2px 0 2px rgba(170,95,0,.35),0 2px 3px rgba(0,0,0,.5);
+}
+/* 增加：數字放大閃亮、金幣轉一圈；減少：抖一下 */
+#hpAdv .advt.up{animation:advCoinUp .7s ease-out}
+#hpAdv .advt.up::before{animation:advCoinSpin .7s ease-out}
+@keyframes advCoinUp{0%{transform:scale(1)}30%{transform:scale(1.16);color:#fffbe0;filter:drop-shadow(0 0 8px rgba(255,212,94,.9))}100%{transform:scale(1)}}
+@keyframes advCoinSpin{0%{transform:rotateY(0)}100%{transform:rotateY(360deg)}}
+/* 愛心膠囊跟著變高，和村幣對齊 */
+#hpAdv .adv-lives{height:32px;padding:0 10px 0 7px;gap:4px;margin-left:10px}
+#hpAdv .adv-lives .lv-ic{width:22px;height:22px}
+#hpAdv .adv-lives b{font-family:'Fredoka',var(--font);font-size:20px;-webkit-text-stroke:4px #4a0f1c;paint-order:stroke fill;color:#ffd0d8}
+/* 亮色主題：概況卡是淺色，膠囊維持深色，數字照樣是金色 */
+:where(html[data-theme="light"]) #hpAdv .advt{color:#ffe07a}
+@media (prefers-reduced-motion:reduce){#hpAdv .advt.up,#hpAdv .advt.up::before{animation:none}}

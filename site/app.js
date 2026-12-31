@@ -10157,7 +10157,7 @@
         const el = $('#advText');
         const draw = (v) => {
             advShown = v;
-            el.textContent = `$${fmt(v)}`;
+            el.textContent = fmt(v); // 前面的金幣圖示由 CSS 畫（adv-game.css 的 #hpAdv .advt），不再加 $
         };
         cancelAnimationFrame(advRaf);
         const from = advShown;
