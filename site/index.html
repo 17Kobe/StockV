@@ -25,7 +25,7 @@
         />
         <link rel="stylesheet" href="style.css?v=20261230c" />
         <link rel="stylesheet" href="picks/picks.css?v=20261230a" />
-        <link rel="stylesheet" href="adv-game.css?v=20261231i" />
+        <link rel="stylesheet" href="adv-game.css?v=20261231n" />
     </head>
     <body>
         <!-- 左側直式圖層列（手機版變成底部導覽列），內容由 app.js 的 LAYERS 產生 -->
@@ -112,9 +112,9 @@
         <script src="dbg.js?v=20261221a"></script>
         <script src="i18n.js"></script>
         <!-- 身份（多組自選股 / 資產資料）：要在 app.js 與 picks 之前載入，picks 的 IndexedDB 依它決定資料庫 -->
-        <script src="profiles.js?v=20261229a"></script>
+        <script src="profiles.js?v=20261231g"></script>
         <!-- 登入與會員（Google 登入、Pro）：picks 新增自選股時依它決定上限 -->
-        <script src="auth.js?v=20261231a"></script>
+        <script src="auth.js?v=20261231g"></script>
         <script src="globe.js"></script>
         <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
         <script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
@@ -128,16 +128,16 @@
         <!-- 小人的 2.5D 圖形（約 4MB，gzip 後約 700KB）：async 載入，不擋住後面的腳本與行情下載；app.js 建小人之前會等它（見 folk25Ready） -->
         <script id="folk25Js" src="folk25.js?v=20261127a" async onload="this.dataset.done = 1" onerror="this.dataset.done = 1"></script>
         <script src="natives.js?v=20261231a"></script>
-        <script src="tips.js?v=20261201a"></script>
+        <script src="tips.js?v=20261231g"></script>
         <script src="shadowfit.js?v=20261209d"></script>
         <script src="tip-ui.js?v=20261222a"></script>
         <!-- 音效（Web Audio 即時合成）：全站按鈕點擊聲、拼拼樂與冒險動畫的音效；設定頁可以關掉 -->
         <script src="sfx.js?v=20261231b"></script>
-        <script src="adventure.js?v=20261231f"></script>
-        <script src="adv-match.js?v=20261231h"></script>
+        <script src="adventure.js?v=20261231g"></script>
+        <script src="adv-match.js?v=20261231k"></script>
         <script src="adv-trip.js?v=20261231c"></script>
-        <script src="app.js?v=20261231e"></script>
+        <script src="app.js?v=20261231h"></script>
         <!-- 個股（自選股）圖層：原生 ES module + Web Worker + IndexedDB，見 site/picks/ -->
-        <script type="module" src="picks/ui.js?v=20261231a"></script>
+        <script type="module" src="picks/ui.js?v=20261231g"></script>
     </body>
 </html>

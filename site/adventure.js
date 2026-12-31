@@ -114,7 +114,8 @@
     const flagSrc = (id) => `assets/flags/${id}.png`;
     // 景點名稱：中文介面直接用原文（簡體由 I18n 自動轉換）；其他語言字典沒有就用英文名
     function spotName(s) {
-        if (/^zh/.test(I18n.lang)) return $t(s.zh);
+        // 日文譯名常和中文同字（富士山、奈良公園），不能用「譯文等於原文」判斷缺字典，所以日文也直接用字典
+        if (/^(zh|ja)/.test(I18n.lang)) return $t(s.zh);
         const t = $t(s.zh);
         return t !== s.zh ? t : s.en;
     }
@@ -184,16 +185,20 @@
         return `${h}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
     };
     const HEART = '<svg class="lv-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21L3.2 12.6A5.2 5.2 0 0 1 12 5.6a5.2 5.2 0 0 1 8.8 7z" fill="#ff4d6a"/><path d="M12 21L3.2 12.6A5.2 5.2 0 0 1 7.6 3.9L12 12z" fill="#ff7a8f"/><path d="M12 21l8.8-8.4a5.2 5.2 0 0 0-1.2-6.4L12 12z" fill="#d93250"/></svg>';
-    // 概況卡、對話框、遊戲裡所有顯示愛心的地方（[data-adv-lives]）：顆數 + 下一顆倒數
+    // 概況卡、對話框、遊戲裡所有顯示愛心的地方（[data-adv-lives]）：平常只顯示愛心與顆數（手機上放不下倒數）。
+    // 下一顆的倒數：點了打開愛心視窗看；電腦版滑鼠移上去，下方跳出小提示（.lv-tip，CSS 只在有滑鼠的裝置顯示）
     function renderLives() {
         const l = lives();
-        const txt = l.n >= MAX_LIVES ? $t('已滿') : fmtWait(l.next);
+        const tip = l.n >= MAX_LIVES ? $t('愛心已滿') : $t('下一顆愛心：{t}', { t: fmtWait(l.next) });
         document.querySelectorAll('[data-adv-lives]').forEach((e) => {
-            const html = `${HEART}<b>${l.n}</b><span>${esc(txt)}</span>`;
+            const html = `${HEART}<b>${l.n}</b>`;
             if (e._h !== html) {
                 e._h = html;
-                e.innerHTML = html;
+                e.innerHTML = html + '<span class="lv-tip" aria-hidden="true"></span>';
+                e.setAttribute('aria-label', `${$t('愛心')} ${l.n}`);
             }
+            const t = e.querySelector('.lv-tip');
+            if (t.textContent !== tip) t.textContent = tip;
             e.classList.toggle('full', l.n >= MAX_LIVES);
             e.classList.toggle('empty', l.n <= 0);
         });
@@ -456,9 +461,9 @@
         gCards = el('g', { class: 'adv-cards' }, root);
         for (const c of COUNTRIES) buildCard(c);
         initHoverTip();
-        // 概況卡上的愛心：點了打開補愛心的視窗
+        // 概況卡、遊戲裡的愛心：點了打開愛心視窗（看下一顆倒數、看廣告補愛心）
         document.addEventListener('click', (e) => {
-            if (e.target instanceof Element && e.target.closest('#hpAdv [data-adv-lives]')) lifeBox();
+            if (e.target instanceof Element && e.target.closest('#hpAdv [data-adv-lives],#advgame [data-adv-lives]')) lifeBox();
         });
         renderLives();
         // 主角、飛機、GO 按鈕（adv-trip.js）
@@ -803,7 +808,7 @@
             `<div class="adv-dlg" style="--band:${c.band}">` +
             `<div class="hd"><img class="adv-flag" src="${flagSrc(c.id)}" alt=""><div><div class="nm">${esc($t(c.zh))}</div>` +
             `<div class="sym">${esc($t('{n} 處景點', { n: c.spots.length }))}</div></div>` +
-            `<button class="adv-lives" data-adv-act="lives" data-adv-lives title="${esc($t('愛心'))}"></button>` +
+            `<button class="adv-lives" data-adv-act="lives" data-adv-lives></button>` +
             `<div class="adv-coins" title="${esc($t('村幣'))}"><i class="coin"></i><span>${esc($t('村幣'))}</span><b>${p.coins.toLocaleString(I18n.intl)}</b></div></div>` +
             `<div class="adv-hero">${heroHtml(c, cur.i)}</div>` +
             `<div class="adv-sec"><span>🧩 ${esc($t('拼拼看關卡'))}</span><em>${esc($t('已過 {n} 關', { n: cleared }))}</em></div>` +

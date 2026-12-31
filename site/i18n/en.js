@@ -1742,7 +1742,7 @@ I18n.add('en', {
   "移出": "Move out",
   "復原": "Undo",
   "洗牌": "Shuffle",
-  "剩 {n} 塊": "{n} tiles left",
+  "剩 {n} 個方塊": "{n} tiles left",
   "獲得明信片：{name}": "New postcard: {name}",
   "過關！": "Stage clear!",
   "回到地圖": "Back to map",
@@ -1958,5 +1958,7 @@ I18n.add('en', {
   "pull 翻頁無法前進（since={since}，這一頁 {n} 筆的更新時間都相同）": "Sync cannot load the next page (since={since}; all {n} records share the same update time)",
   "Binance klines 回傳格式不對": "Unexpected response from Binance klines",
   "挑戰下一關": "Next challenge",
-  "看收藏": "Album"
+  "看收藏": "Album",
+  "歷史紀錄": "History",
+  "愛心已滿": "Hearts are full"
 });

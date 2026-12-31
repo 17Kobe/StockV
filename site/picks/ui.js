@@ -105,10 +105,12 @@ const ui = {
 };
 
 // 各分頁的第二層子篩選與摘要卡（版位先做好，篩選條件與摘要數值之後再接資料）
+// 「歷史」同時是地圖提示框的分類名稱；外文的分頁用另一個 key（紀錄的意思），中文畫面維持「歷史」
+const HIST = /^zh/.test(window.I18n?.lang || 'zh') ? '歷史' : '歷史紀錄';
 const SUBS = {
     stock: [['all', '全部'], ['long', '長期'], ['left', '左側']],
-    diff: [['all', '全部'], ['now', '目前'], ['hist', '歷史']],
-    div: [['all', '全部'], ['future', '未來'], ['hist', '歷史']],
+    diff: [['all', '全部'], ['now', '目前'], ['hist', HIST]],
+    div: [['all', '全部'], ['future', '未來'], ['hist', HIST]],
 };
 const SUM_LABEL = { stock: '長期推薦', diff: '累計價差', div: '累積股利' };
 const DEFAULT_SUB = { stock: 'long', diff: 'now', div: 'future' }; // 預設：自選看長期、價差看目前、股利看未來（同 iKDx）

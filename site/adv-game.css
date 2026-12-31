@@ -34,7 +34,7 @@
 #advfx .tp-plane{filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
 #advfx .tp-plane-sh polygon{fill:#000}
 /* 動畫途中擋住地圖操作 */
-#advblock{position:absolute;inset:0;z-index:6;cursor:progress}
+#advblock{position:absolute;inset:0;z-index:6} /* 不用 cursor:progress（會轉圈圈），游標見檔案最後的「遊戲游標」 */
 #goBtn.busy{filter:grayscale(.6) brightness(.8);pointer-events:none}
 /* 抵達字卡 */
 #advbanner{position:absolute;left:50%;top:38%;z-index:7;transform:translate(-50%,-50%);pointer-events:none;opacity:0}
@@ -76,7 +76,9 @@
 .mg-dots b:last-child{background:#ffd24a}
 .mg-title{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff6e0;font-size:18px;font-weight:700;text-shadow:0 2px 0 #6b3a12}
 .mg-side{position:absolute;right:0;top:4px;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
-.mg-left{padding:3px 12px;border-radius:999px;background:rgba(255,255,255,.7);font-size:15px;font-weight:700;box-shadow:0 0 0 1px rgba(120,60,20,.25)}
+.mg-left{display:inline-flex;align-items:center;gap:6px;padding:3px 12px 3px 8px;border-radius:999px;background:rgba(255,255,255,.7);font-size:15px;font-weight:700;box-shadow:0 0 0 1px rgba(120,60,20,.25)}
+/* 迷你方塊：和桌上方塊同樣的奶油色面、深咖啡外框與底部厚度 */
+.mg-left-ic{flex:none;width:14px;height:16px;border-radius:3px;background:#fffaf0;box-shadow:inset 0 0 0 1.5px #5a3a1c,inset 0 -4px 0 #5a3a1c,inset 0 -5px 0 #e6d3b0}
 .mg-play{position:relative;z-index:0;isolation:isolate;flex:1;min-height:0;width:min(560px,100%);margin-top:6px}
 .mg-tray{position:absolute;border-radius:14px;
   background:repeating-linear-gradient(45deg,rgba(150,95,45,.18) 0 4px,transparent 4px 8px),repeating-linear-gradient(-45deg,rgba(150,95,45,.18) 0 4px,transparent 4px 8px),#e9c896;
@@ -86,11 +88,23 @@
 .mg-slot{position:absolute;border-radius:calc(var(--tw)*.16);background:rgba(110,62,20,.2);box-shadow:inset 0 3px 5px rgba(80,40,5,.35),0 1px 0 rgba(255,240,210,.7)}
 .mg-tools{position:relative;z-index:1;flex:none;display:flex;gap:22px;justify-content:center;margin-top:12px}
 .mg-tool{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;width:62px;padding:0;border:0;background:none;font-size:12px;font-weight:700;color:#6b3a12}
-.mg-tool svg{display:block;width:56px;height:52px;padding:10px;border-radius:14px;background:linear-gradient(#a6e05a,#5fb52a);
-  box-shadow:0 0 0 2px #3e7a16,inset 0 -4px 0 rgba(30,90,0,.35),0 3px 0 #2f6410}
-.mg-tool i{position:absolute;right:0;top:-6px;min-width:22px;height:22px;padding:0 5px;border-radius:999px;background:#ff8a2a;color:#fff;font:700 13px/22px var(--num);font-style:normal;box-shadow:0 0 0 2px #fff}
-.mg-tool:active svg{transform:translateY(2px)}
-.mg-tool:disabled{filter:grayscale(1) opacity(.55);cursor:default}
+.mg-tool .ic{position:relative;display:grid;place-items:center;width:60px;height:56px;border-radius:16px;overflow:hidden;
+  background:linear-gradient(#b8ec6a 0%,#7ccc36 48%,#5aa922 100%);
+  box-shadow:0 0 0 2.5px #2f5a10,inset 0 -5px 0 rgba(30,80,0,.35),inset 0 2px 0 rgba(255,255,255,.55),0 4px 0 #2f5a10,0 6px 8px rgba(40,60,0,.3);
+  transition:transform .1s,box-shadow .1s}
+/* 上半部的光澤 */
+.mg-tool .ic::before{content:'';position:absolute;left:7px;right:7px;top:4px;height:42%;border-radius:12px 12px 40% 40%;background:linear-gradient(rgba(255,255,255,.5),rgba(255,255,255,0));pointer-events:none}
+.mg-tool .ic svg{position:relative;width:38px;height:38px;filter:drop-shadow(0 2px 0 rgba(30,70,0,.35))}
+.mg-tool span{margin-top:4px;font-size:13px}
+.mg-tool i{position:absolute;right:-4px;top:-8px;z-index:1;min-width:24px;height:24px;padding:0 6px;border-radius:999px;background:linear-gradient(#ffa64d,#ff7a1a);color:#fff;font:800 14px/24px var(--num);font-style:normal;
+  box-shadow:0 0 0 2.5px #fff,0 2px 3px rgba(0,0,0,.3);text-shadow:0 1px 0 rgba(150,60,0,.5)}
+.mg-tool:not(:disabled):hover .ic{filter:brightness(1.06)}
+.mg-tool:not(:disabled):active .ic{transform:translateY(3px);box-shadow:0 0 0 2.5px #2f5a10,inset 0 -2px 0 rgba(30,80,0,.35),inset 0 2px 0 rgba(255,255,255,.55),0 1px 0 #2f5a10}
+/* 用不了（沒次數或現在不能用）：灰綠色、圖示淡一點 */
+.mg-tool:disabled{cursor:default}
+.mg-tool:disabled .ic{filter:grayscale(.85) brightness(1.05);opacity:.6}
+.mg-tool:disabled span{opacity:.55}
+.mg-tool:disabled i{background:#b9a58a}
 /* 方塊（仿蝦皮拼拼樂）：奶油白的面、粗深咖啡色外框、底下一截淺咖啡色厚度；圖示的外框已經畫在圖裡 */
 .mg-t{position:absolute;left:0;top:0;width:var(--tw);height:var(--th);padding:0;border:0;border-radius:calc(var(--tw)*.16);
   display:flex;align-items:center;justify-content:center;background:#fffaf0;
@@ -146,12 +160,10 @@
 @media (prefers-reduced-motion:reduce){.mg-t,.mg-t.fly{transition:none}.mg-t.in,.mg-burst{animation:none}}
 
 /* ---------- 愛心 ---------- */
-.adv-lives{display:inline-flex;align-items:center;gap:3px;padding:2px 8px 2px 4px;border-radius:999px;border:0;font:inherit;line-height:1.2;white-space:nowrap;cursor:pointer;
+.adv-lives{position:relative;display:inline-flex;align-items:center;gap:3px;padding:2px 8px 2px 4px;border-radius:999px;border:0;font:inherit;line-height:1.2;white-space:nowrap;cursor:pointer;
   background:rgba(6,11,21,.55);box-shadow:0 0 0 1px rgba(255,120,140,.55);color:var(--cream)}
 .adv-lives .lv-ic{width:18px;height:18px;flex:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}
 .adv-lives b{font:800 15px var(--num);color:#ffd0d8}
-.adv-lives span{font:700 11px var(--num);opacity:.85;min-width:3.6em}
-.adv-lives.full span{min-width:0}
 .adv-lives.empty .lv-ic{filter:grayscale(1) opacity(.6)}
 .adv-lives.empty b{color:#ff8a8a}
 .adv-lives:hover{filter:brightness(1.15)}
@@ -159,13 +171,12 @@
 .adv-dlg .adv-lives{margin-left:auto}
 .adv-dlg .adv-lives+.adv-coins{margin-left:6px}
 /* 遊戲裡（奶油色背景）：白底 */
-#advgame .adv-lives{background:rgba(255,255,255,.7);box-shadow:0 0 0 1px rgba(200,60,80,.35);color:#6b3a12;cursor:default}
+#advgame .adv-lives{background:rgba(255,255,255,.7);box-shadow:0 0 0 1px rgba(200,60,80,.35);color:#6b3a12}
 #advgame .adv-lives b{color:#d93250}
 /* 遊戲右上角：愛心與剩幾塊字放大，手機上也看得清楚 */
 #advgame .adv-lives{padding:3px 12px 3px 6px;gap:5px}
 #advgame .adv-lives .lv-ic{width:24px;height:24px}
 #advgame .adv-lives b{font-size:20px}
-#advgame .adv-lives span{font-size:14px;opacity:1;color:#8a4c18}
 .mg-side{gap:6px}
 /* 愛心用完 / 看廣告的視窗 */
 #advlives{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(5,10,20,.6);font-family:var(--font);color:#5a2f12;animation:advFade .2s}
@@ -268,3 +279,32 @@
 @media (prefers-reduced-motion:reduce){.mg-rays,.mg-flip{animation:none}.mg-flip-in,.mg-new{transition:none}}
 .mg-row{display:flex;gap:8px}
 .mg-row .mg-btn{flex:1;font-size:15px;padding:10px 6px}
+
+/* ---------- 遊戲游標：奶油色箭頭（一般）＋卡通手指（可以點的地方），深咖啡外框配合方塊風格 ----------
+   熱點：箭頭在尖端 (4,3)、手指在指尖 (12,2)；瀏覽器不支援 SVG 游標時退回一般的 default / pointer */
+#advgame,#advblock,#advlives{cursor:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2232%22 height=%2232%22 viewBox=%220 0 32 32%22%3E%3Cpath d=%22M5.5 4.5 L5.5 25 L11 20 L14.6 28.4 L18.6 26.7 L15 18.6 L22.4 18.6 Z%22 fill=%22%23000%22 opacity=%22.25%22/%3E%3Cpath d=%22M4 3 L4 23.5 L9.5 18.5 L13.1 26.9 L17.1 25.2 L13.5 17.1 L20.9 17.1 Z%22 fill=%22%23fffaf0%22 stroke=%22%234a2a12%22 stroke-width=%222%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M6 7.5 L6 13 L10 10.5 Z%22 fill=%22%23ffb02e%22/%3E%3C/svg%3E") 4 3,default}
+#advgame button:not(:disabled),#advlives button:not(:disabled),#advgame .mg-t:not(:disabled),#goBtn,.adv-pin,.adv-card{cursor:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2232%22 height=%2232%22 viewBox=%220 0 32 32%22%3E%3Cg transform=%22translate%281.4 1.4%29%22 opacity=%22.25%22%3E%3Cpath d=%22M9.3 4.9a2.95 2.95 0 0 1 5.9 0v8.3a2.3 2.3 0 0 1 4.4.9 2.3 2.3 0 0 1 4.3 1.1 2.3 2.3 0 0 1 4.1 1.4v4.8c0 3.8-3 6.8-6.8 6.8h-3.4c-2.2 0-4.2-1-5.5-2.8l-4.5-6.1a2.4 2.4 0 0 1 3.6-3.1l1 1V4.6z%22/%3E%3C/g%3E%3Cpath d=%22M9.3 4.9a2.95 2.95 0 0 1 5.9 0v8.3a2.3 2.3 0 0 1 4.4.9 2.3 2.3 0 0 1 4.3 1.1 2.3 2.3 0 0 1 4.1 1.4v4.8c0 3.8-3 6.8-6.8 6.8h-3.4c-2.2 0-4.2-1-5.5-2.8l-4.5-6.1a2.4 2.4 0 0 1 3.6-3.1l1 1V4.6z%22 fill=%22%23fffaf0%22 stroke=%22%234a2a12%22 stroke-width=%221.9%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M15.2 13.4v3.6M19.2 14.3v3.2M23.5 15.6v2.6%22 stroke=%22%23c9a46a%22 stroke-width=%221.5%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M12.6 28.7h9.8%22 stroke=%22%23ff8a2a%22 stroke-width=%223.2%22 stroke-linecap=%22round%22/%3E%3C/svg%3E") 12 2,pointer}
+#advgame .mg-t:disabled,#advgame button:disabled{cursor:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2232%22 height=%2232%22 viewBox=%220 0 32 32%22%3E%3Cpath d=%22M5.5 4.5 L5.5 25 L11 20 L14.6 28.4 L18.6 26.7 L15 18.6 L22.4 18.6 Z%22 fill=%22%23000%22 opacity=%22.25%22/%3E%3Cpath d=%22M4 3 L4 23.5 L9.5 18.5 L13.1 26.9 L17.1 25.2 L13.5 17.1 L20.9 17.1 Z%22 fill=%22%23fffaf0%22 stroke=%22%234a2a12%22 stroke-width=%222%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M6 7.5 L6 13 L10 10.5 Z%22 fill=%22%23ffb02e%22/%3E%3C/svg%3E") 4 3,default}
+/* 窄螢幕（手機）：招牌兩旁放不下兩顆膠囊。愛心留右上角（只顯示顆數，倒數回地圖再看），「剩 N 個方塊」移到招牌正下方置中 */
+@media (max-width:520px){
+  .mg-top{height:90px;align-items:flex-start;padding-top:2px}
+  .mg-back{top:4px}
+  .mg-plate{min-width:0;max-width:calc(100% - 176px);padding:4px 16px 0}
+  .mg-title{font-size:17px}
+  .mg-side{position:static}
+  #advgame .mg-side .adv-lives{position:absolute;right:0;top:12px}
+  .mg-left{position:absolute;left:50%;top:60px;transform:translateX(-50%);white-space:nowrap}
+}
+/* 愛心的倒數小提示：只在有滑鼠的裝置、滑鼠移到愛心上時出現（手機點愛心會打開愛心視窗） */
+.adv-lives .lv-tip{position:absolute;left:50%;top:calc(100% + 8px);z-index:30;padding:5px 10px;border-radius:8px;white-space:nowrap;pointer-events:none;
+  background:#1a2b47;color:var(--gold-l);font:700 13px var(--font);box-shadow:0 0 0 1px var(--rim),0 4px 10px rgba(0,0,0,.45);
+  opacity:0;transform:translate(-50%,-4px);transition:opacity .15s,transform .15s;display:none}
+.adv-lives .lv-tip::before{content:'';position:absolute;left:50%;top:-5px;width:9px;height:9px;margin-left:-4.5px;background:#1a2b47;transform:rotate(45deg);box-shadow:-1px -1px 0 var(--rim)}
+@media (hover:hover) and (pointer:fine){
+  .adv-lives .lv-tip{display:block}
+  .adv-lives:hover .lv-tip,.adv-lives:focus-visible .lv-tip{opacity:1;transform:translate(-50%,0)}
+}
+/* 遊戲右上角的愛心靠右：提示往左對齊，才不會超出視窗 */
+#advgame .adv-lives .lv-tip{left:auto;right:0;transform:translateY(-4px)}
+#advgame .adv-lives .lv-tip::before{left:auto;right:14px}
+#advgame .adv-lives:hover .lv-tip{transform:none}

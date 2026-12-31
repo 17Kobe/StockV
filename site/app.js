@@ -10176,7 +10176,9 @@
             };
             advRaf = requestAnimationFrame(step);
         }
-        $('#hpAdv').title = `${$t('村幣')} $${fmt(cash)}　${$t('目標')} $${fmt(goal)}`;
+        // 提示只掛在村幣金額上（不掛整張 #hpAdv）：滑到旁邊的愛心時，才不會和愛心的倒數提示疊在一起
+        $('#hpAdv').removeAttribute('title');
+        el.title = `${$t('村幣')} $${fmt(cash)}　${$t('目標')} $${fmt(goal)}`;
         $('#statusLine').textContent = '';
     }
     function renderHud() {
@@ -10510,7 +10512,7 @@
     <div class="set-card">
       ${row('🌓', $t('亮暗模式'), seg('theme', themePref(), [['light', uiIcon('sun') + esc($t('亮'))], ['dark', uiIcon('moon') + esc($t('暗'))]]))}
       ${row('📈', $t('漲跌顏色'), seg('color', state.redUp ? 'red' : 'green', [['green', updn('#1fae5f', '#f2453d') + esc($t('綠漲紅跌'))], ['red', updn('#f2453d', '#1fae5f') + esc($t('紅漲綠跌'))]]))}
-      ${row('🔊', $t('音效'), seg('sfx', window.Sfx && Sfx.on() ? 'on' : 'off', [['off', uiIcon('mute') + esc($t('關閉'))], ['on', uiIcon('vol') + esc($t('開啟'))]]))}
+      ${row('🔊', $t('音效'), seg('sfx', window.Sfx && Sfx.on() ? 'on' : 'off', [['off', uiIcon('mute') + esc($t('停用'))], ['on', uiIcon('vol') + esc($t('啟用'))]]))}
       ${row('🎬', $t('動畫'), seg('anim', state.anim ? 'on' : 'off', [['off', uiIcon('pause') + esc($t('停用'))], ['on', uiIcon('play') + esc($t('啟用'))]]))}
     </div>
     <h4 class="set-h">🌐 ${$t('語言')}</h4>

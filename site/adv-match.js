@@ -189,10 +189,29 @@
     /* ---------- 畫面 ---------- */
     let G = null; // 目前這一局
     let root = null;
+    // 道具圖示（仿蝦皮拼拼樂）：白色粗胖圖形 + 深綠粗外框 + 一點黃色點綴，放在有光澤的綠色方鈕上
     const TOOLS = [
-        ['out', '移出', '<svg viewBox="0 0 24 24"><path d="M12 3l6 6h-4v6h-4V9H6z" fill="#fff"/><path d="M4 17h16v4H4z" fill="#d7f5b8"/></svg>'],
-        ['undo', '復原', '<svg viewBox="0 0 24 24"><path d="M9 4L3 9.5 9 15v-3.6c4.4 0 7.4 1.2 9.6 4.6-.6-5.2-3.7-9-9.6-9.6z" fill="#fff"/></svg>'],
-        ['shuffle', '洗牌', '<svg viewBox="0 0 24 24"><path d="M15 4h5v5l-1.8-1.8-3.6 3.6-1.4-1.4 3.6-3.6zM4 6.4L5.4 5 19 18.6 17.6 20zM13.6 15l1.4-1.4 3.2 3.2L20 15v5h-5l1.8-1.8z" fill="#fff"/></svg>'],
+        // 移出：三塊方塊，中間那塊被往上拿起來，上面一個往上的箭頭
+        ['out', '移出', '<svg viewBox="0 0 32 32">' +
+            '<rect x="2.5" y="18.5" width="8.5" height="10" rx="2.2" fill="#fff" stroke="#2f5a10" stroke-width="2.2"/>' +
+            '<rect x="21" y="18.5" width="8.5" height="10" rx="2.2" fill="#fff" stroke="#2f5a10" stroke-width="2.2"/>' +
+            '<rect x="11.5" y="11.5" width="9" height="10.5" rx="2.2" fill="#ffd24a" stroke="#2f5a10" stroke-width="2.2"/>' +
+            '<path d="M14.2 15.2h3.6" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>' +
+            '<path d="M16 1.4l7.2 7h-4.2v2.6h-6V8.4H8.8z" fill="#fff" stroke="#2f5a10" stroke-width="2.2" stroke-linejoin="round"/></svg>'],
+        // 復原：一條粗粗的彎箭頭，往左回轉
+        ['undo', '復原', '<svg viewBox="0 0 32 32">' +
+            '<path d="M24.5 26a9 9 0 0 0-9-15.5H11" fill="none" stroke="#2f5a10" stroke-width="8" stroke-linecap="round"/>' +
+            '<path d="M24.5 26a9 9 0 0 0-9-15.5H11" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>' +
+            '<path d="M3 10.5L12 3.5v14z" fill="#fff" stroke="#2f5a10" stroke-width="2.2" stroke-linejoin="round"/>' +
+            '<circle cx="24.5" cy="26" r="1.2" fill="#ffd24a"/></svg>'],
+        // 洗牌：兩條交叉的粗箭頭
+        ['shuffle', '洗牌', '<svg viewBox="0 0 32 32">' +
+            '<path d="M4 23h4.5c5 0 8-14 13-14h1.5" fill="none" stroke="#2f5a10" stroke-width="7.6" stroke-linecap="round"/>' +
+            '<path d="M4 9h4.5c5 0 8 14 13 14h1.5" fill="none" stroke="#2f5a10" stroke-width="7.6" stroke-linecap="round"/>' +
+            '<path d="M4 9h4.5c5 0 8 14 13 14h1.5" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/>' +
+            '<path d="M4 23h4.5c5 0 8-14 13-14h1.5" fill="none" stroke="#ffd24a" stroke-width="3.6" stroke-linecap="round"/>' +
+            '<path d="M22 3.2L30 9l-8 5.8z" fill="#ffd24a" stroke="#2f5a10" stroke-width="2.1" stroke-linejoin="round"/>' +
+            '<path d="M22 17.2L30 23l-8 5.8z" fill="#fff" stroke="#2f5a10" stroke-width="2.1" stroke-linejoin="round"/></svg>'],
     ];
 
     function build() {
@@ -205,9 +224,9 @@
             `<div class="mg-top"><button class="mg-back" data-mg="quit" aria-label="${esc($t('離開'))}">` +
             '<svg viewBox="0 0 24 24"><path d="M14.5 4L6.5 12l8 8 2.4-2.4L11.3 12l5.6-5.6z" fill="#fff"/></svg></button>' +
             '<div class="mg-plate"><i class="mg-rope l"></i><i class="mg-rope r"></i><i class="mg-dots"><b></b><b></b><b></b></i><span class="mg-title"></span></div>' +
-            '<div class="mg-side"><span class="adv-lives" data-adv-lives></span><span class="mg-left"></span></div></div>' +
+            '<div class="mg-side"><button class="adv-lives" data-adv-lives></button><span class="mg-left"></span></div></div>' +
             '<div class="mg-play"><div class="mg-out"></div><div class="mg-tray"></div></div>' +
-            `<div class="mg-tools">${TOOLS.map(([k, label, svg]) => `<button class="mg-tool" data-mg="${k}" aria-label="${esc($t(label))}">${svg}<i>1</i><span>${esc($t(label))}</span></button>`).join('')}</div>` +
+            `<div class="mg-tools">${TOOLS.map(([k, label, svg]) => `<button class="mg-tool" data-mg="${k}" aria-label="${esc($t(label))}"><b class="ic">${svg}</b><i>1</i><span>${esc($t(label))}</span></button>`).join('')}</div>` +
             '<div class="mg-modal" hidden></div></div>';
         document.body.appendChild(root);
         root.addEventListener('click', onClick);
@@ -324,7 +343,13 @@
             t.el.disabled = true;
         });
         const left = G.tiles.filter((t) => t.at !== 'gone').length;
-        root.querySelector('.mg-left').textContent = $t('剩 {n} 塊', { n: left });
+        // 右上角：小方塊圖示 + 「剩 N 個方塊」（只寫「剩 N 塊」容易被看成錢）
+        const lt = $t('剩 {n} 個方塊', { n: left }),
+            lf = root.querySelector('.mg-left');
+        if (lf._t !== lt) {
+            lf._t = lt;
+            lf.innerHTML = `<i class="mg-left-ic" aria-hidden="true"></i>${esc(lt)}`;
+        }
         for (const b of root.querySelectorAll('.mg-tool')) {
             const k = b.dataset.mg,
                 n = G.tools[k];
