@@ -2,7 +2,7 @@
 /* 音效：全部用 Web Audio 即時合成（不用音檔，不必下載、也沒有授權問題）
  *
  * Sfx.play(名稱, 參數)：
- *   介面   ui（一般按鈕）、open / close（開關視窗）、nav（切換圖層：木琴音，每一項一個音，參數是第幾項）
+ *   介面   ui（一般按鈕）、open / close（開關視窗）
  *   拼拼樂 tap（點方塊）、match（湊滿 3 個消掉）、deny（點到被壓住的方塊）、tool / undo / shuffle（道具）、win、lose、coin
  *   冒險   go（按 GO）、tick（輪盤跳一格）、pick（輪盤選中）、step（走路）、board（跳上飛機）、plane（飛行引擎聲，參數是毫秒）、land、arrive
  * 開關存在 localStorage 的 'sfx'（設定頁「音效」），預設開啟。
@@ -76,16 +76,6 @@
         s.stop(t + dur + 0.05);
     }
     const NOTE = (n) => 440 * Math.pow(2, (n - 69) / 12); // MIDI 音高 → 頻率
-    // 木琴（馬林巴）音色：基音 + 很快消失的高泛音（約 4 倍頻，敲擊感）+ 一點點低八度讓聲音圓潤
-    function marimba(f, vol, at = 0) {
-        tone('sine', f, f, 0.42, vol, at, 0.004);
-        tone('sine', f * 3.98, f * 3.98, 0.07, vol * 0.32, at, 0.002);
-        tone('sine', f / 2, f / 2, 0.22, vol * 0.25, at, 0.006);
-    }
-    // 導覽列（冒險、全球市場、個股、資產負債、設定）每一項一個五聲音階的音；從上一項滑到這一項（往下按越來越高）
-    const NAV_NOTES = [72, 74, 76, 79, 81, 84];
-    let navLast = -1;
-
     const SOUNDS = {
         ui: () => tone('sine', 1250, 900, 0.05, 0.08),
         open: () => {
@@ -93,14 +83,6 @@
             tone('sine', 780, 1040, 0.1, 0.07, 0.06);
         },
         close: () => tone('sine', 700, 420, 0.1, 0.08),
-        nav: (i = 0) => {
-            const n = NAV_NOTES[Math.max(0, Math.min(NAV_NOTES.length - 1, i))];
-            if (navLast >= 0 && navLast !== i) {
-                marimba(NOTE(NAV_NOTES[navLast]), 0.07);
-                marimba(NOTE(n), 0.13, 0.07);
-            } else marimba(NOTE(n), navLast === i ? 0.07 : 0.12); // 點目前這一項：輕一點
-            navLast = i;
-        },
         tap: () => {
             // 木頭方塊「叩」一聲
             tone('triangle', 720, 480, 0.07, 0.22);
@@ -178,11 +160,8 @@
         (e) => {
             const b = e.target instanceof Element && e.target.closest('button,[role="button"],.chip,a[href]');
             if (!b || b.disabled || b.closest('#advgame,#goBtn,.adv-pin,.adv-card')) return;
-            // 導覽列：依按的是第幾項給音高（設定鈕在最下面，算最後一項）
-            if (b.closest('#layers') || b.id === 'btnSet') {
-                const items = [...document.querySelectorAll('#layers .rl'), document.getElementById('btnSet')].filter(Boolean);
-                return play('nav', Math.max(0, items.indexOf(b.closest('.rl,#btnSet'))));
-            }
+            // 導覽列（含設定鈕）不出聲
+            if (b.closest('#rail')) return;
             play(b.closest('#sheet') && b.matches('.x') ? 'close' : 'ui');
         },
         true,
