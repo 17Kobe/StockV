@@ -235,6 +235,9 @@
             '<div class="mg-modal" hidden></div></div>';
         document.body.appendChild(root);
         root.addEventListener('click', onClick);
+        // 長按方塊會開始選字（放大鏡）或跳出圖片選單：CSS 的 user-select 是第一道，這裡是保險
+        root.addEventListener('selectstart', (e) => e.preventDefault());
+        root.addEventListener('contextmenu', (e) => e.preventDefault());
         window.addEventListener('resize', () => G && layout());
         window.addEventListener('keydown', (e) => {
             if (G && !root.hidden && e.key === 'Escape') askQuit();
