@@ -290,7 +290,7 @@ export async function fetchCrypto(symbol, lastDate) {
             `${CRYPTO_KLINES}?symbol=${encodeURIComponent(symbol)}&interval=1d&startTime=${cursor}&limit=${CRYPTO_PAGE}`,
             { noStore: true },
         );
-        if (!Array.isArray(batch)) throw new Error(`Binance klines 回傳格式不對: ${symbol} ${JSON.stringify(batch).slice(0, 100)}`);
+        if (!Array.isArray(batch)) throw new Error(`${window.I18n ? I18n.t('Binance klines 回傳格式不對') : 'Binance klines 回傳格式不對'}: ${symbol} ${JSON.stringify(batch).slice(0, 100)}`);
         klines.push(...batch);
         if (batch.length < CRYPTO_PAGE) break;
         cursor = batch.at(-1)[0] + 1;

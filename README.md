@@ -40,12 +40,15 @@
 ## 部署步驟（Cloudflare Pages，約 5 分鐘）
 
 1. Cloudflare Dashboard → **Workers & Pages → Create → Pages → Connect to Git**，選這個儲存庫（`17Kobe/StockV`）。
-2. Production branch：`main`；Framework preset：`None`；Build command：留空；**Build output directory：`site`**。
+2. Production branch：`main`；Framework preset：`None`；Build command：**`npm run build`**；**Build output directory：`dist`**。
+   （正式站要經過建置流程壓縮、去註解、加網域鎖，所以輸出目錄是 `dist` 不是 `site`，見下方「版權與防盜」。）
 3. **Save and Deploy**，完成後開啟 `https://<專案名>.pages.dev/`，手機用「新增到主螢幕」就像 App。
 
 之後每次 push 到 `main` 都會自動重新部署。行情是網頁直接向 iKDx-realtime 讀取，**不需要**重新部署就會更新。
 
-> 本機預覽（Windows）：直接雙擊 `start_local.bat`，或執行 `python scripts/serve_local.py`，開啟 `http://localhost:8000/`。不能直接雙擊 `index.html`，瀏覽器的 CORS 限制會擋掉 `markets.json`。
+> 本機開發預覽（Windows）：直接雙擊 `start_local.bat`，或執行 `python scripts/serve_local.py`，開啟 `http://localhost:8000/`。這是直接開**原始碼 `site/`**（完整註解、原始變數名、無網域鎖），除錯照舊、不受建置流程影響。不能直接雙擊 `index.html`，瀏覽器的 CORS 限制會擋掉 `markets.json`。
+>
+> 要在本機檢查正式站的壓縮結果：`npm run build` 後 `cd dist && python3 -m http.server 8000`（`dist/` 已含網域鎖，但 `localhost` 在放行清單內，仍可開啟）。
 >
 > 本地預覽（手動）：`cd site && python3 -m http.server 8000`。連不上行情來源時會顯示隨機的「演示資料」。
 >
@@ -98,3 +101,5 @@ scripts/serve_local.py            本機預覽伺服器（8000 埠被占用時�
 - **擋 AI 爬蟲**：`site/robots.txt` 禁止 GPTBot、ClaudeBot、CCBot、Google-Extended 等 AI 爬蟲抓全站，一般搜尋引擎照常收錄（只擋 `admin.html`）。`index.html` 的 `<meta name="robots" content="noai, noimageai">`、`tdm-reservation`，以及 `site/_headers` 的 `X-Robots-Tag`、`tdm-reservation` 也做同樣聲明。這些只對守規矩的爬蟲有效，要硬擋請在 Cloudflare 後台開啟「Block AI bots」。
 - **禁止被別人嵌入**：`site/_headers` 的 `frame-ancestors` 只允許自己與 iKDx（`ikdx.pages.dev`、預覽部署、本機、Tauri App）用 iframe 嵌入；`admin.html` 完全禁止嵌入。iKDx 換網域時要同步改這裡，不然「探索」分頁會變空白。
 - **作品指紋**：每個自寫的 JS 檔第一行都有版權註解與 Work ID `SV-c7ee8831b022`（`index.html`、`LICENSE` 也有）。在 Google / GitHub 搜尋這組字串就能找到整份複製的網站。新增 JS 檔時請一起加上這行。
+- **正式站建置（壓縮、去註解）**：`npm run build`（`scripts/build.mjs`）把 `site/` 複製到 `dist/` 並處理：JS 用 terser 壓縮、清掉所有註解（保留 `/*!` 版權行）、不產生 source map；CSS 用 clean-css 壓縮；HTML 去註解。只改名「函式內的區域變數」（`mangle.toplevel:false`），全域名稱、模組 export、動態 import 字串路徑、Worker 檔名全部保留，行為不變；`vendor/` 的第三方函式庫原樣不動。**原始碼 `site/` 與本機開發完全不處理，除錯照舊。** 部署時 Cloudflare 的 Build output directory 要設成 `dist`（見「部署步驟」）。
+- **網域鎖**：`scripts/domain-guard.js` 只在 `dist/` 建置時注入到每頁 `<head>` 最前面（`site/` 原始碼不含它）。非清單內的網域開啟時會顯示版權聲明並停止執行，防止整包複製去別的網域部署。放行清單在 `domain-guard.js` 的 `ALLOW`（`stockv.pages.dev`、`ikdx.pages.dev`、`localhost`、`127.0.0.1`；Cloudflare 預覽子網域會自動符合）。**換自訂網域時務必把新網域加進 `ALLOW`，否則正式站會被自己擋成空白。** 注意：有心人仍可自行移除這段，它只擋得住「原封不動複製」，擋不住修改過的盜用。

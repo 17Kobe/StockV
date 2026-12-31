@@ -13,12 +13,14 @@ const DB_VERSION = 1;
 let dbPromise = null;
 const pending = new Set(); // 還沒完成的寫入（切換身份前要等它們寫完）
 let locked = false;
+// 錯誤訊息翻譯。這些錯誤只會在主執行緒發生；Worker 沒有 window.I18n，原樣回傳
+const tr = (s, p) => (!inWorker && window.I18n ? I18n.t(s, p) : s);
 
 export function openDb() {
     if (dbPromise) return dbPromise;
     // 這個身份在其它分頁被刪掉了：不要再開（開了會建出一個同名的空資料庫）
     if (!inWorker && window.Profiles && !Profiles.exists(Profiles.current))
-        return Promise.reject(new Error('這個身份已在其它分頁被刪除，請重新整理頁面'));
+        return Promise.reject(new Error(tr('這個身份已在其它分頁被刪除，請重新整理頁面')));
     dbPromise = new Promise((resolve, reject) => {
         const req = indexedDB.open(DB_NAME, DB_VERSION);
         req.onupgradeneeded = () => {
@@ -46,7 +48,7 @@ export function openDb() {
 }
 
 function run(storeName, mode, fn) {
-    if (mode === 'readwrite' && locked) return Promise.reject(new Error('正在切換身份，已停止寫入'));
+    if (mode === 'readwrite' && locked) return Promise.reject(new Error(tr('正在切換身份，已停止寫入')));
     const p = openDb().then(
         (db) =>
             new Promise((resolve, reject) => {
@@ -81,7 +83,7 @@ export async function quiesce() {
     }
     if (failed.length) {
         locked = false;
-        throw new Error(`有 ${failed.length} 筆資料沒有寫入成功（${failed[0]?.message ?? failed[0]}），已取消切換`);
+        throw new Error(tr('有 {n} 筆資料沒有寫入成功（{msg}），已取消切換', { n: failed.length, msg: failed[0]?.message ?? failed[0] }));
     }
 }
 if (!inWorker) window.Profiles?.beforeSwitch(quiesce, 1);

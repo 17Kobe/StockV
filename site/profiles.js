@@ -56,13 +56,17 @@
         id = id || current;
         return id === DEFAULT_ID ? DB_BASE : DB_BASE + '@' + id;
     }
+    // 顯示給使用者的錯誤訊息要翻譯
+    function tr(s) {
+        return window.I18n ? I18n.t(s) : s;
+    }
     function label(p) {
         if (!p) return '';
-        return p.name || (window.I18n ? I18n.t('我的投資') : '我的投資');
+        return p.name || tr('我的投資');
     }
     function cleanName(name) {
         name = String(name == null ? '' : name).trim().slice(0, 20);
-        if (!name) throw new Error('身份名稱不能空白');
+        if (!name) throw new Error(tr('身份名稱不能空白'));
         return name;
     }
     function deleteDb(name) {
@@ -115,7 +119,7 @@
             var p = l.filter(function (x) {
                 return x.id === id;
             })[0];
-            if (!p) throw new Error('找不到身份 ' + id);
+            if (!p) throw new Error(tr('找不到身份') + ' ' + id);
             p.name = cleanName(name);
             p.updatedAt = Date.now();
             write(LIST_KEY, l);
@@ -126,12 +130,12 @@
          * 先從清單拿掉再刪資料庫：其它分頁若正開著這個身份，idb-lib 會因為身份已不存在而拒絕再寫入，不會重建出空資料庫
          */
         remove: function (id) {
-            if (id === current) return Promise.reject(new Error('不能刪除使用中的身份'));
+            if (id === current) return Promise.reject(new Error(tr('不能刪除使用中的身份')));
             var l = list();
             var rest = l.filter(function (p) {
                 return p.id !== id;
             });
-            if (rest.length === l.length) return Promise.reject(new Error('找不到身份 ' + id));
+            if (rest.length === l.length) return Promise.reject(new Error(tr('找不到身份') + ' ' + id));
             try {
                 var del = read(DEL_KEY) || {};
                 del[id] = Date.now();
@@ -154,8 +158,8 @@
         },
         switchTo: function (id) {
             if (id === current) return Promise.resolve(false);
-            if (switching) return Promise.reject(new Error('正在切換身份'));
-            if (!find(id)) return Promise.reject(new Error('找不到身份 ' + id));
+            if (switching) return Promise.reject(new Error(tr('正在切換身份')));
+            if (!find(id)) return Promise.reject(new Error(tr('找不到身份') + ' ' + id));
             // 先記下新身份（這個頁面寫入的資料庫在載入時就固定了，不受影響）：
             // 這樣鎖住寫入之後就沒有會失敗的步驟，不會卡在「寫入已鎖、頁面卻沒重新載入」
             try {

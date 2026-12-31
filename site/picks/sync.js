@@ -22,6 +22,7 @@ import * as A from './asset-store.js';
 import * as B from './budget-store.js';
 import * as T from './sync-track.js';
 import { getFromDb, putToDb } from './libs/idb-lib.js';
+import { t } from './util.js';
 
 const ENABLED_KEY = 'stockv.sync.enabled';
 const OPEN_SYNC_INTERVAL_MS = 15 * 60 * 1000;
@@ -65,7 +66,7 @@ async function post(body) {
     });
     if (!res.ok) {
         const err = await res.json().catch(() => ({}));
-        throw new Error(`POST /sync 失敗（HTTP ${res.status}）：${err.error ?? res.statusText}。登入若已過期請重新登入`);
+        throw new Error(t('POST /sync 失敗（HTTP {status}）：{msg}。登入若已過期請重新登入', { status: res.status, msg: err.error ?? res.statusText }));
     }
     return res.json();
 }
@@ -104,7 +105,7 @@ async function runSync() {
     let pageSince = since;
     while (page.length >= PULL_LIMIT) {
         const next = maxAt(page) - 1;
-        if (next <= pageSince) throw new Error(`pull 翻頁無法前進（since=${pageSince}，這一頁 ${page.length} 筆的更新時間都相同）`);
+        if (next <= pageSince) throw new Error(t('pull 翻頁無法前進（since={since}，這一頁 {n} 筆的更新時間都相同）', { since: pageSince, n: page.length }));
         pageSince = next;
         const r = await post({ since: next, push: [] });
         page = r.pull;

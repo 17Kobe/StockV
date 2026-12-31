@@ -17,7 +17,7 @@ function script(src) {
         const s = document.createElement('script');
         s.src = src;
         s.onload = resolve;
-        s.onerror = () => reject(new Error(`載入失敗：${src}`));
+        s.onerror = () => reject(new Error(window.I18n ? I18n.t('載入失敗：{msg}', { msg: src }) : `載入失敗：${src}`));
         document.head.appendChild(s);
     });
 }

@@ -40,7 +40,7 @@ let loadError = null;
 export const status = () => state;
 export const lastError = () => loadError;
 function assertReady(op) {
-    if (state !== 'ready') throw new Error(`預算資料尚未成功載入（狀態：${state}），已拒絕「${op}」以免覆蓋 IndexedDB 內既有資料；請重新整理頁面後再試`);
+    if (state !== 'ready') throw new Error(t('預算資料尚未成功載入（狀態：{state}），已拒絕「{op}」以免覆蓋 IndexedDB 內既有資料；請重新整理頁面後再試', { state, op }));
 }
 // 手機沒有 DevTools：載入的開始 / 成功 / 失敗寫進 dbg.js 的紀錄（網址改成 ?dbg 可看到上一次的紀錄）。沒開頭沒結尾 = 讀取卡住
 const dbg = (msg) => window.Dbg?.ev(`[budget] ${msg}`);
@@ -48,7 +48,7 @@ async function readMeta(key) {
     try {
         return await getFromDb('meta', key);
     } catch (e) {
-        throw new Error(`讀取 IndexedDB meta/${key} 失敗：${e?.message ?? e}`, { cause: e });
+        throw new Error(t('讀取 IndexedDB meta/{key} 失敗：{msg}', { key, msg: e?.message ?? e }), { cause: e });
     }
 }
 
@@ -63,7 +63,7 @@ export function init() {
         try {
             await T.load();
             [l, s] = await Promise.all([KEY.list, KEY.salary].map(readMeta));
-            if (l !== undefined && !Array.isArray(l?.list)) throw new Error(`IndexedDB meta/${KEY.list} 的資料格式不正確（list 應為 array，收到 ${typeof l?.list}）`);
+            if (l !== undefined && !Array.isArray(l?.list)) throw new Error(t('IndexedDB meta/{key} 的資料格式不正確（{field} 應為 {type}，收到 {got}）', { key: KEY.list, field: 'list', type: 'array', got: typeof l?.list }));
         } catch (e) {
             state = 'error';
             loadError = e;

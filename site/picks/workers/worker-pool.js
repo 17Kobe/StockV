@@ -4,6 +4,8 @@
  * 專為 iOS Chrome 相容性設計，不使用 Comlink
  * 支援 JS 模組引用和併發數量控制
  */
+import { t } from '../util.js';
+
 export class WorkerPool {
     constructor(workerFactory, maxWorkers = navigator.hardwareConcurrency || 4, name = 'unnamed') {
         this.workerFactory = workerFactory; // Worker 工廠函數
@@ -58,6 +60,8 @@ export class WorkerPool {
      */
     handleWorkerMessage(workerIndex, event) {
         const { messageId, result, error } = event.data;
+        // Worker 裡沒有 window.I18n：錯誤訊息是中文原文，在這裡（主執行緒）翻譯
+        if (typeof result?.error === 'string') result.error = t(result.error);
 
         if (this.pendingMessages.has(messageId)) {
             const { resolve, reject } = this.pendingMessages.get(messageId);
@@ -69,7 +73,7 @@ export class WorkerPool {
             }
 
             if (error) {
-                reject(new Error(error));
+                reject(new Error(t(error)));
             } else {
                 resolve(result);
             }
@@ -83,7 +87,7 @@ export class WorkerPool {
      * 處理 Worker 錯誤
      */
     handleWorkerError(workerIndex, error) {
-        const reason = error?.message || error?.type || 'Worker 載入或執行失敗';
+        const reason = error?.message || error?.type || t('Worker 載入或執行失敗');
         console.error(`❌ Worker ${workerIndex} 發生錯誤:`, error);
 
         // 重點：立即 reject 此 Worker 處理中的任務，避免無回應而硬等到 30 秒超時
@@ -93,7 +97,7 @@ export class WorkerPool {
             const { reject } = this.pendingMessages.get(pendingId);
             this.pendingMessages.delete(pendingId);
             if (workerObj) workerObj.currentMessageId = null;
-            reject(new Error(`Worker 錯誤：${reason}`));
+            reject(new Error(t('Worker 錯誤：{reason}', { reason })));
         }
 
         // 釋放 Worker
@@ -190,7 +194,7 @@ export class WorkerPool {
                 if (this.workers[workerIndex]) {
                     this.workers[workerIndex].currentMessageId = null;
                 }
-                task.reject(new Error(`Worker 任務超時 (${task.timeout}ms)`));
+                task.reject(new Error(t('Worker 任務超時 ({ms}ms)', { ms: task.timeout })));
                 this.releaseWorker(workerIndex);
                 // 注意：逾時不重建 Worker。逾時多半是計算過久（行動裝置 CPU 慢），
                 // 重建會迫使新 Worker 重新載入模組，在慢速裝置上造成「逾時→重建→再逾時」雪崩。
@@ -294,7 +298,7 @@ export class WorkerPool {
 
         // 清除所有待處理的訊息
         for (const [, { reject }] of this.pendingMessages) {
-            reject(new Error('Worker Pool 正在終止'));
+            reject(new Error(t('Worker Pool 正在終止')));
         }
         this.pendingMessages.clear();
 

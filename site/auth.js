@@ -166,7 +166,7 @@
             };
             s.onerror = function () {
                 gisPromise = null;
-                reject(new Error('無法載入 Google 登入服務'));
+                reject(new Error(window.I18n ? I18n.t('無法載入 Google 登入服務') : '無法載入 Google 登入服務'));
             };
             document.head.appendChild(s);
         });

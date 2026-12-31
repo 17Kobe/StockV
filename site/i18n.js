@@ -200,7 +200,7 @@
     if (lang !== 'zh-TW') {
         document.write('<script src="i18n/' + lang + '.js"><\/script>');
         document.write('<script src="i18n/names-' + lang + '.js"><\/script>');
-        // 地圖提示框的字典另外放（量大）；目前只有英文，新增語言時把代碼加進這個陣列
-        if (['en'].indexOf(lang) >= 0) document.write('<script src="i18n/tips-' + lang + '.js"><\/script>');
+        // 地圖提示框的字典另外放（量大）；新增語言時把代碼加進這個陣列
+        if (['en', 'ja', 'ko'].indexOf(lang) >= 0) document.write('<script src="i18n/tips-' + lang + '.js"><\/script>');
     }
 })();

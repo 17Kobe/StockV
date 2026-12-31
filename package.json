@@ -1,0 +1,16 @@
+{
+  "name": "stockv",
+  "version": "1.0.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "description": "股市村 StockV — 可愛遊戲風的世界股市地圖",
+  "scripts": {
+    "dev": "python scripts/serve_local.py",
+    "build": "node scripts/build.mjs"
+  },
+  "devDependencies": {
+    "clean-css": "^5.3.3",
+    "terser": "^5.37.0"
+  }
+}

@@ -427,6 +427,8 @@
         const o = G.opts;
         o.onWin && o.onWin();
         sfx('win');
+        // 按鈕：挑戰下一關（主要）、看明信片收藏 / 回到地圖（並排）
+        const next = o.onNext ? `<button class="mg-btn" data-mg="next">✈️ ${esc($t('挑戰下一關'))}</button>` : '';
         const coin = `<p class="mg-coin"><i class="coin"></i>+${o.coins.toLocaleString(I18n.intl)} <span>${esc($t('村幣'))}</span></p>`;
         if (!o.card) {
             setTimeout(() => sfx('coin'), 900);
@@ -434,7 +436,8 @@
                 '<div class="mg-burst" aria-hidden="true"></div>' +
                     `<h2>${esc($t('過關！'))}</h2>` +
                     coin +
-                    `<button class="mg-btn" data-mg="close">${esc($t('回到地圖'))}</button>`,
+                    next +
+                    `<button class="mg-btn${next ? ' alt' : ''}" data-mg="close">${esc($t('回到地圖'))}</button>`,
             );
             return;
         }
@@ -452,8 +455,9 @@
                 `<div class="mg-prog"><span>${esc($t('{name} 明信片', { name: o.name }))}</span><b>${c.got} / ${c.total}</b></div>` +
                 `<div class="mg-bar"><i style="width:${(100 * (c.got - 1)) / c.total}%"></i></div>` +
                 coin +
-                `<button class="mg-btn" data-mg="album">🎴 ${esc($t('看明信片收藏'))}</button>` +
-                `<button class="mg-btn alt" data-mg="close">${esc($t('回到地圖'))}</button>`,
+                next +
+                `<div class="mg-row"><button class="mg-btn alt" data-mg="album">🎴 ${esc($t('看收藏'))}</button>` +
+                `<button class="mg-btn alt" data-mg="close">${esc($t('回到地圖'))}</button></div>`,
             'reveal',
         );
         const m = root.querySelector('.mg-modal');
@@ -504,7 +508,11 @@
             if (k === 'quit' || k === 'close' || k === 'resume' || k === 'retry' || k === 'album') sfx('ui');
             if (k === 'quit') askQuit();
             else if (k === 'close') close();
-            else if (k === 'album') {
+            else if (k === 'next') {
+                const o = G.opts;
+                close();
+                if (o.onNext) setTimeout(o.onNext, 320); // 等遊戲視窗收起來、回到地圖再開始選國家
+            } else if (k === 'album') {
                 const o = G.opts;
                 close();
                 if (o.onAlbum) setTimeout(o.onAlbum, 280);

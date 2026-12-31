@@ -880,6 +880,8 @@
             card: first
                 ? { name: spotName(s), img: s.img ? `${PC_DIR}${s.img}.webp` : null, got: collected(p, c).length + 1, total: c.spots.length }
                 : null,
+            // 過關畫面按「挑戰下一關」：和按 GO 一樣，準星隨機選一個還沒全破的國家、主角搭飛機過去再開始
+            onNext: window.AdvTrip ? () => AdvTrip.go() : null,
             // 過關畫面按「看明信片收藏」：打開這一國的對話框，大圖直接顯示剛拿到的那張
             onAlbum: () => {
                 open(c.id);

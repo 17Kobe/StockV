@@ -266,3 +266,5 @@
 .mg-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ffd24a,#ff8a2a);transition:width .7s cubic-bezier(.3,1.2,.5,1)}
 .mg-card.reveal .mg-coin{margin:6px 0 4px}
 @media (prefers-reduced-motion:reduce){.mg-rays,.mg-flip{animation:none}.mg-flip-in,.mg-new{transition:none}}
+.mg-row{display:flex;gap:8px}
+.mg-row .mg-btn{flex:1;font-size:15px;padding:10px 6px}

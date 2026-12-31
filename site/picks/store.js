@@ -6,6 +6,7 @@ import { workerPoolManager } from './workers/worker-pool.js';
 import { calcPeriodReturns } from './period-returns.js';
 import { getAllFromDb, getFromDb, putToDb, deleteFromDb, clearDb, replaceAllInDb, DB_NAME } from './libs/idb-lib.js';
 import * as T from './sync-track.js';
+import { t as tr } from './util.js';
 import {
     fetchNewDaily,
     fetchRealtime,
@@ -420,13 +421,13 @@ async function refreshOneNow(id, { force = false } = {}) {
         const settings = s.policy?.settings || null;
         let result = null;
         if (rows.length || force || !rec?.weekly?.length || !s.data?.weeklyKdj?.length) {
-            if (!rows.length && !rec?.daily?.length) throw new Error('沒有股價資料');
+            if (!rows.length && !rec?.daily?.length) throw new Error(tr('沒有股價資料'));
             result = await policyPool.executeTask(
                 'calcSinglePolicy',
                 { stockId: id, newDailyData: rows, policySettings: settings, type: 'priceChange', star: 0 },
                 120000,
             );
-            if (!result?.success) throw new Error(result?.error || '計算失敗');
+            if (!result?.success) throw new Error(result?.error || tr('計算失敗'));
         }
         // 即時價：比最後一根日線新（或同一天但還在盤中）才疊上去，不寫入 stock-data
         const dailyNow = result?.daily || rec?.daily || [];
@@ -460,7 +461,7 @@ async function refreshOneNow(id, { force = false } = {}) {
                 { stockId: id, newDailyData: [], policySettings: settings, type: 'priceChange', star: 0 },
                 120000,
             );
-            if (!result?.success) throw new Error(result?.error || '收盤後重算失敗');
+            if (!result?.success) throw new Error(result?.error || tr('收盤後重算失敗'));
         }
         if (result) applyPolicyResult(s, result, rtTime, rtTs);
         await updatePeriodReturns(s, rec, result);

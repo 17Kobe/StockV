@@ -10,6 +10,7 @@
 //    每台裝置都會建立同一份預設資料，所以沒被改過的不用同步；被刪掉的一律記墓碑（同步開啟前的刪除也記），新裝置同步後就會一起刪掉
 //  - 套用遠端資料：applyRemote 只在遠端比本機新（updated_at 較大）時才寫入；寫入前先 markApplied，存檔就不會被當成本機修改再推回去
 import { getFromDb, putToDb } from './libs/idb-lib.js';
+import { t } from './util.js';
 
 const snaps = { stock: new Map(), asset: new Map(), budget: new Map() }; // 種類 → (id → 上次同步欄位的 JSON)
 let tombs = null; // Map('種類:id' → 刪除時間)
@@ -40,7 +41,7 @@ export function load() {
             },
             (e) => {
                 loading = null; // 讓下次 init 可以重試
-                throw new Error(`讀取 IndexedDB meta/syncTombs 失敗：${e?.message ?? e}`, { cause: e });
+                throw new Error(t('讀取 IndexedDB meta/{key} 失敗：{msg}', { key: 'syncTombs', msg: e?.message ?? e }), { cause: e });
             },
         );
     }
