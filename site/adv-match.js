@@ -14,8 +14,9 @@
 (function () {
     'use strict';
     const $t = I18n.t;
-    const COLS = 7, // 桌面寬 7 個方塊、高 8 個方塊；上層方塊可以錯開半格
-        ROWS = 8,
+    const COLS = 7, // 桌面寬 7 個方塊、高 6～8 個方塊（看畫面高度）；上層方塊可以錯開半格
+        ROWS_MAX = 8,
+        ROWS_MIN = 6,
         TRAY = 7,
         RATIO = 1.12, // 方塊高 / 寬
         STACK_Z = 50; // 下方兩疊牌的層級從這裡起算，一定蓋在桌面方塊上（兩者不重疊，只是排序用）
@@ -98,11 +99,13 @@
         target: Math.min(120, 54 + 8 * n),
         pOpen: Math.min(0.82, 0.74 + 0.02 * n),
     });
-    function genLevel(n, cid) {
-        const { layers, nTypes, target, pOpen } = DIFF(n),
+    // rows：桌面高幾個方塊。手機畫面矮（瀏覽器上下工具列吃掉高度）時少排幾列、改多疊幾層，方塊總數不變，方塊才放得大
+    function genLevel(n, cid, ROWS = ROWS_MAX) {
+        const d = DIFF(n),
+            { nTypes, target, pOpen } = d,
+            layers = Math.min(12, Math.round((d.layers * ROWS_MAX) / ROWS)),
             maxOpen = 3; // 照拿取順序玩時格子最多 6 個，保證解得開
         let tiles = [],
-            prev = [],
             lastOff = null;
         const OFFS = [
             [0, 0],
@@ -110,7 +113,9 @@
             [1, 0],
             [0, 1],
         ];
-        for (let l = 0; l < layers; l++) {
+        const h = n >= 2 ? Math.min(7, n + 2) : 0; // 下方每疊幾張
+        // 疊到預定層數；方塊還不夠（列數少的時候）就再多疊幾層，難度才不會掉
+        for (let l = 0; l < layers || (tiles.length + 2 * h < target && l < 14); l++) {
             const choices = OFFS.filter((o) => o !== lastOff);
             const off = l === 0 ? OFFS[0] : choices[rnd(choices.length)];
             const cols = COLS - off[0],
@@ -123,21 +128,16 @@
                     // 左右對稱：看起來比較像排好的關卡
                     for (const cc of new Set([c, cols - 1 - c])) {
                         const t = { x: off[0] + cc * 2, y: off[1] + r * 2, z: l };
-                        if (l > 0 && !prev.some((q) => Math.abs(q.x - t.x) < 2 && Math.abs(q.y - t.y) < 2)) continue; // 下面要有東西撐著
+                        if (l > 0 && !tiles.some((q) => Math.abs(q.x - t.x) < 2 && Math.abs(q.y - t.y) < 2)) continue; // 下面（任一層）要有東西撐著
                         cur.push(t);
                     }
                 }
             tiles.push(...cur);
-            prev = cur;
             lastOff = off;
         }
-        // 第 2 關起，桌面下方左右各一疊牌（一次只看得到最上面那張）
+        // 第 2 關起，桌面下方左右兩邊各一疊牌（一次只看得到最上面那張）；兩疊中間空出來放「移出」的暫放區，不另佔一列
         const stacks = [];
-        const h = n >= 2 ? Math.min(7, n + 2) : 0;
-        if (h) {
-            const y0 = ROWS * 2 + 0.7;
-            for (const x of [1, COLS * 2 - 5]) for (let i = 0; i < h; i++) stacks.push({ x, y: y0 + (h - 1 - i) * 0.24, z: STACK_Z + i, stack: true });
-        }
+        if (h) for (const x of [0, COLS * 2 - 2]) for (let i = 0; i < h; i++) stacks.push({ x, y: (h - 1 - i) * 0.24, z: STACK_Z + i, stack: true });
         // 太多就隨機拿掉「上面沒壓東西」的方塊（哪一層都可以），層次才保得住；再湊成 3 的倍數
         const trim = (want) => {
             while (tiles.length + stacks.length > want && tiles.length) {
@@ -147,6 +147,11 @@
         };
         trim(target);
         trim(tiles.length + stacks.length - ((tiles.length + stacks.length) % 3));
+        // 桌面只算實際有方塊的列：上面空的列往上收、牌疊接在最後一列下面，畫面高度省下來給方塊放大（手機最有感）
+        const minY = tiles.length ? Math.min(...tiles.map((t) => t.y)) : 0,
+            maxY = tiles.length ? Math.max(...tiles.map((t) => t.y)) - minY + 2 : 0;
+        tiles.forEach((t) => (t.y -= minY));
+        stacks.forEach((t) => (t.y += maxY + 0.7));
         tiles = tiles.concat(stacks);
         // 拿取順序：每次隨機拿一個沒被壓住的
         const rem = tiles.slice(),
@@ -183,7 +188,7 @@
             t.id = i;
             t.at = 'board';
         });
-        return { tiles, kinds, rowsH: h ? ROWS * 2 + 0.7 + 2 + 0.24 * (h - 1) : ROWS * 2 };
+        return { tiles, kinds, rowsH: h ? maxY + 0.7 + 2 + 0.24 * (h - 1) : maxY, stackY: h ? maxY + 0.7 : 0 };
     }
 
     /* ---------- 畫面 ---------- */
@@ -239,11 +244,34 @@
     // 方塊上的圖：國旗、地圖圖示或 emoji
     const face = (k) =>
         k.flag ? `<img class="fl" src="${esc(G.opts.flag)}" alt="">` : `<img class="ic" src="${esc(k.img)}" alt="" draggable="false">`;
+    // 方塊單位大小（半個方塊寬）：寬度受格子 7 格限制，高度受桌面列數 + 暫放區 + 格子限制。
+    // 有牌疊時暫放區和牌疊同一列，不用另外留一列
+    function unitFor(pw, ph, rowsH, stack) {
+        const uw = (pw - 18) / (COLS * 2 + 1),
+            uh = (ph - 30) / (rowsH * RATIO + (stack ? 3.16 : 5.88));
+        return { uw, uh, u: Math.max(8, Math.min(uw, uh)) };
+    }
+    // 從 8 列往下試，挑「方塊不會被高度壓小」的最多列數；都壓得到就用最少的 6 列
+    function fitRows(n) {
+        const play = root.querySelector('.mg-play'),
+            pw = play.clientWidth,
+            ph = play.clientHeight,
+            stack = n >= 2,
+            extra = stack ? 0.7 + 2 + 0.24 * (Math.min(7, n + 2) - 1) : 0;
+        if (!pw || !ph) return ROWS_MAX;
+        for (let r = ROWS_MAX; r > ROWS_MIN; r--) {
+            const { uw, uh } = unitFor(pw, ph, r * 2 + extra, stack);
+            if (uh >= uw * 0.97) return r;
+        }
+        return ROWS_MIN;
+    }
     function start(opts) {
         if (!root) build();
+        root.querySelector('.mg-modal').hidden = true;
+        root.hidden = false; // 先顯示才量得到遊戲區大小（決定桌面排幾列）
         G = {
             opts,
-            ...genLevel(opts.stage, opts.id),
+            ...genLevel(opts.stage, opts.id, fitRows(opts.stage)),
             tray: [], // 格子裡的方塊（依序）
             out: [], // 移出暫放區
             last: null, // 最後一次放進格子的方塊（復原用）
@@ -263,8 +291,6 @@
             play.appendChild(b);
         }
         root.querySelector('.mg-title').textContent = `${opts.name} · ${$t('第 {n} 關', { n: opts.stage })}`;
-        root.querySelector('.mg-modal').hidden = true;
-        root.hidden = false;
         if (window.Adventure) Adventure.renderLives();
         document.documentElement.classList.add('mg-on');
         requestAnimationFrame(() => root.classList.add('show'));
@@ -277,8 +303,9 @@
         const play = root.querySelector('.mg-play'),
             pw = play.clientWidth,
             ph = play.clientHeight;
-        // 寬：桌面 7 塊、格子 7 塊加邊框（格子約 7.5 塊寬 + 兩側木框 8px，剛好塞滿）；高：桌面 + 暫放區（1 塊高）+ 格子（1.3 塊高）
-        const u = Math.max(8, Math.min((pw - 18) / (COLS * 2 + 1), (ph - 34) / ((G.rowsH + 2.1 + 3.2) * RATIO)));
+        // 寬：桌面 7 塊、格子 7 塊加邊框（格子約 7.5 塊寬 + 兩側木框 8px，剛好塞滿）；高：桌面 + 暫放區（1 塊高，有牌疊時和牌疊同列）+ 格子（1.3 塊高）
+        const stack = !!G.stackY,
+            { u } = unitFor(pw, ph, G.rowsH, stack);
         const tw = 2 * u,
             th = tw * RATIO,
             uh = u * RATIO;
@@ -291,9 +318,10 @@
             trayH = th + gap * 2 + tw * 0.12,
             trayX = (pw - trayW) / 2,
             trayY = ph - trayH - 12, // 格子木框往外凸 8px：底下留空間
-            outY = trayY - 14 - th - gap * 2 - tw * 0.22, // 暫放區（虛線框）和格子之間留明顯的距離
             boardH = G.rowsH * uh,
-            by = Math.max(4, (outY - gap * 2 - boardH) / 2);
+            // 暫放區（虛線框）和格子之間留明顯的距離；有牌疊時暫放區放在兩疊中間（和最上面那張對齊）
+            by = Math.max(4, (trayY - 14 - tw * 0.22 - (stack ? 0 : th + gap * 4) - boardH) / 2),
+            outY = stack ? by + G.stackY * uh : trayY - 14 - th - gap * 2 - tw * 0.22;
         const tray = root.querySelector('.mg-tray');
         Object.assign(tray.style, { left: `${trayX}px`, top: `${trayY}px`, width: `${trayW}px`, height: `${trayH}px` });
         // 7 個格位：每一格一個凹槽，看得出總共幾格、還剩幾格
