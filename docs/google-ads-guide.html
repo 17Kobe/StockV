@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>股市村：用 Google 廣告賺錢的完整教學</title>
+<style>
+  :root{--navy:#1a2b47;--navy-d:#0c1628;--gold:#e3bd5c;--gold-l:#ffe7a3;--cream:#fff4dc;--ink:#2a1d07;--line:#d4ac57}
+  *{box-sizing:border-box}
+  body{margin:0;background:#f6f1e6;color:#2b2b2b;font:16px/1.75 'PingFang TC','Microsoft JhengHei','Noto Sans TC',system-ui,sans-serif}
+  header{background:linear-gradient(180deg,#22365a,#101c33);color:var(--cream);padding:36px 20px 30px;border-bottom:4px solid var(--gold)}
+  header .in,main{max-width:900px;margin:0 auto}
+  header h1{margin:0 0 6px;font-size:28px;color:var(--gold-l)}
+  header p{margin:0;opacity:.85}
+  main{padding:24px 20px 60px}
+  nav.toc{background:#fff;border:1px solid #e2d6bb;border-radius:12px;padding:14px 20px;margin-bottom:26px}
+  nav.toc b{color:var(--navy)}
+  nav.toc ol{margin:6px 0 0;padding-left:22px}
+  nav.toc a{color:#2e4a76;text-decoration:none}
+  nav.toc a:hover{text-decoration:underline}
+  section{background:#fff;border:1px solid #e2d6bb;border-radius:14px;padding:22px 24px;margin-bottom:22px;box-shadow:0 2px 6px rgba(60,40,0,.06)}
+  h2{margin:0 0 12px;font-size:22px;color:var(--navy);display:flex;align-items:center;gap:10px}
+  h2 .n{flex:none;display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--navy);color:var(--gold-l);font-size:16px;box-shadow:0 0 0 2px var(--gold)}
+  h3{margin:18px 0 8px;font-size:17px;color:#2e4a76}
+  code{background:#f3ecdc;border-radius:4px;padding:1px 6px;font-family:Consolas,'SF Mono',monospace;font-size:.92em}
+  pre{background:var(--navy-d);color:#e8f0ff;border-radius:10px;padding:14px 16px;overflow:auto;font:13.5px/1.6 Consolas,'SF Mono',monospace;border-left:4px solid var(--gold)}
+  pre .c{color:#8fb3e8}
+  table{width:100%;border-collapse:collapse;margin:8px 0}
+  th,td{border:1px solid #e2d6bb;padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:#f8f1e0;color:var(--navy);white-space:nowrap}
+  .tip,.warn,.ok{border-radius:10px;padding:12px 16px;margin:12px 0}
+  .tip{background:#eef5ff;border-left:4px solid #3a7bd5}
+  .warn{background:#fff1ee;border-left:4px solid #e2453c}
+  .ok{background:#effaf0;border-left:4px solid #2fa15a}
+  .flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+  .flow span{background:var(--navy);color:var(--gold-l);border-radius:999px;padding:4px 14px;font-size:14px}
+  .flow i{color:var(--gold);font-style:normal;font-weight:700}
+  ul.check{list-style:none;padding-left:0}
+  ul.check li{padding-left:28px;position:relative;margin:4px 0}
+  ul.check li::before{content:'☐';position:absolute;left:4px;color:#2e4a76}
+  footer{text-align:center;color:#8a7a5a;font-size:13px;padding:10px 20px 40px}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <h1>💰 股市村：用 Google 廣告賺錢的完整教學</h1>
+  <p>從申請 AdSense、開通遊戲的「獎勵廣告」，到把程式碼加進網站與收款，一步一步照著做。</p>
+</div></header>
+
+<main>
+<nav class="toc"><b>目錄</b>
+  <ol>
+    <li><a href="#s0">先搞懂：股市村要用哪一種 Google 廣告</a></li>
+    <li><a href="#s1">準備自己的網域</a></li>
+    <li><a href="#s2">申請 Google AdSense</a></li>
+    <li><a href="#s3">審核前要準備的東西（隱私權政策、ads.txt）</a></li>
+    <li><a href="#s4">申請 H5 遊戲廣告（獎勵廣告）</a></li>
+    <li><a href="#s5">把廣告程式碼加進網站</a></li>
+    <li><a href="#s6">測試</a></li>
+    <li><a href="#s7">收款設定（PIN、稅務、銀行）</a></li>
+    <li><a href="#s8">一定要遵守的規則</a></li>
+    <li><a href="#s9">大概能賺多少？怎麼賺更多？</a></li>
+    <li><a href="#s10">總檢查清單</a></li>
+  </ol>
+</nav>
+
+<section id="s0">
+  <h2><span class="n">0</span>先搞懂：股市村要用哪一種 Google 廣告</h2>
+  <table>
+    <tr><th>廣告種類</th><th>長什麼樣子</th><th>適合放在股市村哪裡</th></tr>
+    <tr><td><b>獎勵廣告</b>（Rewarded）</td><td>玩家<b>自己選擇</b>看一支影片廣告，看完拿獎勵</td><td>拼拼樂「看影片廣告，馬上 +1 顆愛心」← <b>程式已經寫好</b></td></tr>
+    <tr><td>插頁廣告（Interstitial）</td><td>關卡和關卡之間跳出的全螢幕廣告</td><td>可以放在「過關畫面 → 回到地圖」之間（之後再加）</td></tr>
+    <tr><td>一般展示廣告（橫幅）</td><td>網頁上的長方形廣告</td><td>全球市場、個股等資訊頁面（之後再加）</td></tr>
+  </table>
+  <p>獎勵廣告和插頁廣告屬於 Google 的 <b>「H5 遊戲廣告」（H5 Games Ads）</b>，使用的程式介面叫 <b>Ad Placement API</b>（兩個函式：<code>adBreak()</code>、<code>adConfig()</code>）。</p>
+  <div class="flow"><span>自己的網域</span><i>→</i><span>AdSense 帳號通過</span><i>→</i><span>申請 H5 遊戲廣告通過</span><i>→</i><span>加程式碼</span><i>→</i><span>測試</span><i>→</i><span>正式上線賺錢</span></div>
+  <div class="ok">✅ 股市村的 <code>site/adventure.js</code> 裡的 <code>rewardAd()</code> 已經接好 Ad Placement API：網頁上只要有 Google 的 <code>adBreak</code>，就會自動改播真的廣告；沒有的話播 15 秒示範廣告。<b>所以你主要要做的是「申請＋把 Google 給的程式碼貼上」。</b></div>
+</section>
+
+<section id="s1">
+  <h2><span class="n">1</span>準備自己的網域</h2>
+  <p>AdSense 是「以網站為單位」審核的，你必須能證明網站是你的。<code>xxx.pages.dev</code> 這種免費子網域很難通過，<b>建議買一個自己的網域</b>。</p>
+  <ol>
+    <li>到網域商購買（例如 Cloudflare Registrar、GoDaddy、Gandi、PChome 買網址）。<code>.com</code> 一年約台幣 300～400 元，<code>.tw</code> 約 800 元。</li>
+    <li>在 Cloudflare Pages 的專案 →「Custom domains」→ 加入你買的網域，照畫面設定 DNS。</li>
+    <li>確認用 <code>https://你的網域/</code> 打得開股市村。</li>
+  </ol>
+</section>
+
+<section id="s2">
+  <h2><span class="n">2</span>申請 Google AdSense</h2>
+  <ol>
+    <li>打開 <a href="https://adsense.google.com" target="_blank" rel="noopener">https://adsense.google.com</a>，用 Google 帳號登入（<b>需年滿 18 歲</b>）。</li>
+    <li>按「開始使用」，填入網站網址（你的網域）、國家選「台灣」。</li>
+    <li>AdSense 會給你一段<b>驗證用的程式碼</b>，長這樣：
+<pre>&lt;script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=<b>ca-pub-1234567890123456</b>"
+     crossorigin="anonymous"&gt;&lt;/script&gt;</pre>
+      其中 <code>ca-pub-</code> 後面那串數字就是你的<b>發布商 ID</b>，之後都會用到，請記下來。</li>
+    <li>把這段貼到 <code>site/index.html</code> 的 <code>&lt;head&gt;</code> 裡面（或交給我貼），部署上線。</li>
+    <li>回到 AdSense 按「要求審查」。審核通常需要<b>幾天到 2 週</b>，結果會寄 email 通知。</li>
+  </ol>
+  <div class="tip">💡 審核期間網站要能正常打開，不要一直大改版或關站。</div>
+</section>
+
+<section id="s3">
+  <h2><span class="n">3</span>審核前要準備的東西</h2>
+  <h3>① 隱私權政策頁面（必要）</h3>
+  <p>要清楚寫出：網站使用 Google 廣告、Google 會用 Cookie 依使用者瀏覽紀錄顯示廣告、使用者可以到 Google 廣告設定關閉個人化廣告。頁面放在網站上，並在「設定 → 關於」放連結。</p>
+  <h3>② ads.txt（強烈建議）</h3>
+  <p>在網站根目錄放一個 <code>ads.txt</code>（股市村就是 <code>site/ads.txt</code>），內容只有一行（把數字換成你的發布商 ID）：</p>
+<pre>google.com, pub-1234567890123456, DIRECT, f08c47fec0942fa0</pre>
+  <p>上線後確認 <code>https://你的網域/ads.txt</code> 打得開。</p>
+  <h3>③ 足夠的原創內容</h3>
+  <p>只有一個小遊戲、內容很少的網站容易被拒絕。股市村有全球市場資訊、個股分析與說明文字，這是加分的；確保頁面上有可讀的文字內容、導覽清楚即可。</p>
+  <h3>④ 歐洲使用者的同意視窗</h3>
+  <p>若有歐洲（EEA）、英國、瑞士的訪客，Google 要求顯示 Cookie 同意視窗。在 AdSense 後台 →「隱私權與訊息」可以直接建立 Google 提供的同意訊息，不用自己寫。</p>
+</section>
+
+<section id="s4">
+  <h2><span class="n">4</span>申請 H5 遊戲廣告（獎勵廣告）</h2>
+  <div class="warn">⚠️ <b>一般 AdSense 帳號不能直接播獎勵廣告。</b>要等 AdSense 通過後，另外申請「H5 遊戲廣告」。Google 官方說明：這是<b>需要申請的產品，不保證通過</b>。</div>
+  <ol>
+    <li>AdSense 帳號通過後，打開申請表單：<a href="https://adsense.google.com/start/h5-beta/" target="_blank" rel="noopener">https://adsense.google.com/start/h5-beta/</a></li>
+    <li>填寫網站網址、遊戲介紹（可以寫：「股市村是結合世界股市資訊的冒險網站，內含三消堆疊小遊戲『拼拼樂』，玩家可選擇觀看獎勵廣告補充遊戲愛心」）、每日流量等。</li>
+    <li>等 Google 通知結果。</li>
+  </ol>
+  <div class="tip">💡 沒通過也沒關係：還是可以先用 AdSense 的一般展示廣告（橫幅）賺錢，遊戲裡的愛心就靠時間回復。</div>
+</section>
+
+<section id="s5">
+  <h2><span class="n">5</span>把廣告程式碼加進網站</h2>
+  <p>H5 遊戲廣告通過後，把 <code>site/index.html</code> 的 <code>&lt;head&gt;</code> 裡那段 AdSense 程式碼換成下面這樣（<code>ca-pub-</code> 換成你的）：</p>
+<pre><span class="c">&lt;!-- Google H5 遊戲廣告（Ad Placement API） --&gt;</span>
+&lt;script async
+    data-ad-frequency-hint="30s"
+    <b>data-adbreak-test="on"</b>
+    src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1234567890123456"
+    crossorigin="anonymous"&gt;&lt;/script&gt;
+&lt;script&gt;
+    window.adsbygoogle = window.adsbygoogle || [];
+    var adBreak = adConfig = function (o) { adsbygoogle.push(o); };
+&lt;/script&gt;</pre>
+  <table>
+    <tr><th>設定</th><th>意思</th></tr>
+    <tr><td><code>data-ad-frequency-hint="30s"</code></td><td>兩次廣告之間至少隔多久（建議值，Google 會自己再調整）</td></tr>
+    <tr><td><code>data-adbreak-test="on"</code></td><td><b>測試模式</b>：只會出現 Google 的測試廣告。<b>正式上線前一定要刪掉這行，不然不會有收入</b></td></tr>
+    <tr><td><code>var adBreak = adConfig = …</code></td><td>建立 <code>adBreak()</code>、<code>adConfig()</code> 兩個函式，股市村的程式偵測到就會改用真的廣告</td></tr>
+  </table>
+  <h3>股市村這邊已經寫好的部分（不用改）</h3>
+<pre><span class="c">// site/adventure.js 的 rewardAd()：玩家按「看影片廣告，馬上 +1 顆」</span>
+adBreak({
+    type: 'reward',                        <span class="c">// 獎勵廣告</span>
+    name: 'adv-life',                      <span class="c">// 這個廣告位置的名稱（AdSense 報表看得到）</span>
+    beforeReward: (showAdFn) =&gt; showAdFn(), <span class="c">// Google 確定有廣告可播時才會呼叫</span>
+    adViewed: () =&gt; { got = true; },       <span class="c">// 看完了 → 可以給愛心</span>
+    adDismissed: () =&gt; {},                 <span class="c">// 中途關掉 → 不給</span>
+    adBreakDone: () =&gt; { if (got) 給 1 顆愛心; },
+});</pre>
+  <h3>建議之後補上的小地方（我可以幫你做）</h3>
+  <ul>
+    <li><b>音效同步</b>：股市村設定頁有「音效」開關，可以呼叫 <code>adConfig({ sound: 'on' 或 'off' })</code> 讓廣告的聲音跟著設定。</li>
+    <li><b>預先載入廣告</b>：<code>adConfig({ preloadAdBreaks: 'on' })</code>，按下按鈕後廣告出現得比較快。</li>
+    <li><b>沒有廣告可播時</b>：Google 有時會因頻率限制或沒有合適廣告而不播，這時顯示「目前沒有廣告，請稍後再試」比較友善。</li>
+  </ul>
+  <h3>iKDx「探索」分頁（iframe 嵌入）</h3>
+  <p>Google 規定廣告程式碼要和遊戲在<b>同一個網頁</b>裡，所以程式碼放在股市村的 <code>index.html</code> 就好。iKDx 嵌入股市村的 <code>&lt;iframe&gt;</code> 要加上 <code>allow="autoplay"</code>，否則部分影片廣告在 iKDx 裡會播不出來：</p>
+<pre>&lt;iframe src="https://你的網域/?embed=1" title="股市村" <b>allow="autoplay"</b>&gt;&lt;/iframe&gt;</pre>
+</section>
+
+<section id="s6">
+  <h2><span class="n">6</span>測試</h2>
+  <ol>
+    <li>保留 <code>data-adbreak-test="on"</code>，部署上線。</li>
+    <li>打開網站 → 冒險 → 點概況卡上的愛心 → 按「看影片廣告，馬上 +1 顆」。</li>
+    <li>應該會跳出 Google 的<b>測試廣告</b>；看完關掉後愛心 +1。中途關掉則不加。</li>
+    <li>都正常後，<b>刪掉 <code>data-adbreak-test="on"</code></b> 再部署，開始正式計費。</li>
+  </ol>
+  <div class="warn">⚠️ 正式上線後<b>不要自己一直看、一直點自己的廣告</b>測試，會被判定為無效流量。</div>
+</section>
+
+<section id="s7">
+  <h2><span class="n">7</span>收款設定（PIN、稅務、銀行）</h2>
+  <table>
+    <tr><th>項目</th><th>說明</th></tr>
+    <tr><td>地址驗證 PIN</td><td>收入累積到 <b>US$10</b> 時，Google 會<b>寄一封紙本信</b>到你填的地址，裡面有 PIN 碼，登入 AdSense 輸入即可（約 2～4 週寄到）。</td></tr>
+    <tr><td>稅務資料</td><td>AdSense 後台 →「付款」→「管理設定」→「美國稅務資訊」，個人填 <b>W-8BEN</b>。台灣與美國目前沒有生效的租稅協定，<b>來自美國觀眾的收入可能被預扣最高 30%</b>；其他國家觀眾的收入不扣美國稅。台灣這邊的所得稅請依國稅局規定申報。</td></tr>
+    <tr><td>收款方式</td><td>新增台灣的銀行帳戶（<b>電匯</b>），需要填銀行英文名稱、SWIFT 代碼、英文戶名。</td></tr>
+    <tr><td>付款門檻</td><td>餘額達 <b>US$100</b> 才會付款；每月月初結算上個月，大約 <b>21 號</b>左右匯款。</td></tr>
+    <tr><td>銀行手續費</td><td>台灣銀行收國外電匯通常會收一筆手續費（約台幣 100～500 元），各銀行不同。</td></tr>
+  </table>
+</section>
+
+<section id="s8">
+  <h2><span class="n">8</span>一定要遵守的規則（違反可能被停權）</h2>
+  <ul>
+    <li>❌ <b>不可以點自己的廣告</b>，也不可以請親友點。Google 偵測得到，帳號會被停權、收入沒收。</li>
+    <li>❌ 不可以寫「請點廣告支持我」之類鼓勵點擊的文字。</li>
+    <li>❌ <b>獎勵不能有現實價值</b>：Google 規定獎勵廣告給的東西不能換錢、不能買賣交易。股市村的愛心、村幣只能在遊戲內使用，沒有問題；<b>未來不要讓村幣換成真錢或實體商品</b>。</li>
+    <li>✅ 獎勵廣告必須是<b>玩家自己選擇</b>要看（股市村的設計就是如此）。</li>
+    <li>✅ 廣告要完整蓋住畫面播放，不要把廣告藏起來或縮小（Google 的程式會自己處理）。</li>
+    <li>✅ 網站內容要符合 Google 發布商政策（不能有成人、暴力、侵權內容等）。</li>
+  </ul>
+</section>
+
+<section id="s9">
+  <h2><span class="n">9</span>大概能賺多少？怎麼賺更多？</h2>
+  <p>收入 ≈ <b>廣告被看的次數</b> × <b>每千次曝光收益</b>（eCPM）。獎勵廣告的 eCPM 比橫幅高很多，但真正決定收入的是流量。</p>
+  <table>
+    <tr><th>每天看獎勵廣告的次數</th><th>粗估每月收入（eCPM 以 US$5～15 估）</th></tr>
+    <tr><td>50 次</td><td>約 US$7～22</td></tr>
+    <tr><td>500 次</td><td>約 US$75～225</td></tr>
+    <tr><td>5,000 次</td><td>約 US$750～2,250</td></tr>
+  </table>
+  <p class="tip">💡 上表只是粗估，實際 eCPM 會依觀眾國家（美國、日本高；東南亞低）、季節（年底高）、廣告類型大幅變動。</p>
+  <h3>增加收入的方法</h3>
+  <ul>
+    <li><b>讓更多人想看廣告</b>：除了補愛心，也可以加「看廣告多拿一次道具（移出、復原、洗牌）」、「過關獎勵村幣 ×2」。</li>
+    <li><b>加插頁廣告</b>：在「過關 → 回到地圖」之間放一個 <code>type: 'next'</code> 的插頁廣告（不要太頻繁，避免玩家反感）。</li>
+    <li><b>資訊頁加橫幅廣告</b>：全球市場、個股頁面的流量通常比遊戲穩定。</li>
+    <li><b>增加流量</b>：每日任務、每日登入送愛心、分享到 LINE / FB 送村幣，讓玩家天天回來。</li>
+  </ul>
+</section>
+
+<section id="s10">
+  <h2><span class="n">10</span>總檢查清單</h2>
+  <ul class="check">
+    <li>買好自己的網域，接到 Cloudflare Pages</li>
+    <li>申請 AdSense，記下發布商 ID（<code>ca-pub-…</code>）</li>
+    <li>網站加上 AdSense 驗證程式碼</li>
+    <li>加上隱私權政策頁面</li>
+    <li>加上 <code>site/ads.txt</code></li>
+    <li>AdSense 通過審核</li>
+    <li>申請 H5 遊戲廣告並通過</li>
+    <li>改成 Ad Placement API 程式碼（先開測試模式）</li>
+    <li>iKDx 的 iframe 加上 <code>allow="autoplay"</code></li>
+    <li>測試廣告正常 → 刪掉 <code>data-adbreak-test="on"</code></li>
+    <li>收到 PIN 信並輸入、填好 W-8BEN、設定銀行電匯</li>
+  </ul>
+  <div class="ok">🙋 需要幫忙的步驟告訴我：我可以幫你寫<b>隱私權政策頁面</b>、<b>ads.txt</b>，拿到發布商 ID 後幫你<b>把程式碼加進網站並測試</b>。</div>
+</section>
+</main>
+<footer>資料參考：Google 官方 Ad Placement API 文件（developers.google.com/ad-placement）與 AdSense 說明中心。收款金額門檻、稅率等規定可能變動，請以 AdSense 後台與 Google 官方說明為準。</footer>
+</body>
+</html>

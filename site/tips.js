@@ -1,3 +1,4 @@
+/*! 股市村 StockV © 2026. All rights reserved. 未經授權禁止複製、改作、散布或用於 AI 訓練。Work ID: SV-c7ee8831b022 */
 /* 地圖上小角色 / 地標的說明文字：key 是 CRITTERS 的 src，值是 [圖示, 名稱, 分類, 說明]。
  * 分類決定標籤顏色（見 style.css 的 #ctip .tk[data-k]）：動物 / 海洋生物 / 傳說生物 / 世界地標 / 歷史 / 自然奇觀 / 人物文化 / 科技 */
 window.CRITTER_TIPS = {

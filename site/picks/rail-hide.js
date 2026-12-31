@@ -1,3 +1,4 @@
+/*! 股市村 StockV © 2026. All rights reserved. 未經授權禁止複製、改作、散布或用於 AI 訓練。Work ID: SV-c7ee8831b022 */
 // 手機版個股 / 資產負債：內容往下捲（看下面的資料）時收起底部導覽列，往上捲再顯示（仿 Facebook App）。
 // 只負責偵測捲動方向並切換 <html class="rail-hidden">；導覽列怎麼滑出去、內容底部留多少空間都寫在 CSS（style.css、picks.css）。
 // 導覽列只有在個股 / 資產負債圖層才會浮在內容上（見 style.css 的 data-layer 規則），其它圖層與電腦版完全不動。

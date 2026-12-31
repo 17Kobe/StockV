@@ -1,3 +1,4 @@
+/*! 股市村 StockV © 2026. All rights reserved. 未經授權禁止複製、改作、散布或用於 AI 訓練。Work ID: SV-c7ee8831b022 */
 /* 海面特效（WebGL，一張全螢幕畫布、一次繪製）：
  *   1. 海浪：預先算好的可循環法線貼圖，兩層不同方向捲動 → 水面起伏的明暗
  *   2. 波光：依真實太陽位置算日照，白天金白色反光（晨昏偏橘），夜晚換成淡淡的銀色月光
@@ -530,8 +531,9 @@ void main() {
       d = cpu[o + 2] - cpu[o];
     return d > 62 ? 1 + (cpu[o + 1] > 175 ? 1 : 0) : 0; // 0 陸地 / 1 海 / 2 淺海
   }
+  let cpuBusy = false; // 非同步讀遮罩中（見下方 createImageBitmap）
   function readCpuMask(now) {
-    if (!hasMask || !cpuDirty || now - cpuAt < 450 || now - snapAt < CPU_SETTLE) return;
+    if (cpuBusy || !hasMask || !cpuDirty || now - cpuAt < 450 || now - snapAt < CPU_SETTLE) return;
     cpuAt = now;
     cpuDirty = false;
     const w = Math.max(1, Math.ceil(W * CPU_S)),
@@ -540,15 +542,76 @@ void main() {
       cpuCv = document.createElement('canvas');
       cpuCtx = cpuCv.getContext('2d', { willReadFrequently: true });
     }
+    // snap 是 GPU 畫布：在主執行緒 drawImage 到 CPU 畫布再 getImageData，主執行緒要停下來等 GPU 把排隊中的地形繪圖全部做完
+    //（Intel 內顯實測單次 200～500ms）。改成 createImageBitmap 先縮小，交給 Worker 讀像素（要等 GPU 的是 Worker，不是主執行緒）。
+    // 遮罩只是給生物找海面位置、判斷畫面上有沒有海用，晚幾十毫秒更新看不出差別；環境不支援或 Worker 出錯就退回原本的同步做法
+    const wk = maskWorker();
+    if (wk) {
+      cpuBusy = true;
+      Dbg.at('sea.cpuMask.bitmap');
+      createImageBitmap(snap, { resizeWidth: w, resizeHeight: h, resizeQuality: 'low' }).then(
+        (bmp) => wk.postMessage({ bmp, w, h }, [bmp]),
+        () => {
+          cpuBusy = false;
+          applyCpuMask(snap, w, h);
+        },
+      );
+      return;
+    }
+    applyCpuMask(snap, w, h);
+  }
+  // 讀遮罩像素的 Worker（內嵌成 Blob，不多一個檔案）。null = 不支援或之前出錯過
+  let maskWk;
+  function maskWorker() {
+    if (maskWk !== undefined) return maskWk;
+    maskWk = null;
+    if (!window.Worker || !window.OffscreenCanvas || !window.createImageBitmap) return null;
+    const src = `let c, x;
+onmessage = (e) => {
+  const { bmp, w, h } = e.data;
+  if (!c) { c = new OffscreenCanvas(w, h); x = c.getContext('2d', { willReadFrequently: true }); }
+  if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+  x.clearRect(0, 0, w, h);
+  x.drawImage(bmp, 0, 0, w, h);
+  bmp.close();
+  const d = x.getImageData(0, 0, w, h).data;
+  postMessage({ d, w, h }, [d.buffer]);
+};`;
+    try {
+      const url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
+      maskWk = new Worker(url);
+      URL.revokeObjectURL(url);
+    } catch (e) {
+      return (maskWk = null);
+    }
+    maskWk.onmessage = (e) => {
+      cpuBusy = false;
+      setCpuMask(e.data.d, e.data.w, e.data.h);
+    };
+    maskWk.onerror = (e) => {
+      if (e && e.preventDefault) e.preventDefault();
+      console.warn('海面遮罩 Worker 停用，改回主執行緒讀取：', e && e.message);
+      maskWk.terminate();
+      maskWk = null;
+      cpuBusy = false;
+      cpuDirty = true; // 這次沒讀到，下次用同步做法補讀
+    };
+    return maskWk;
+  }
+  function applyCpuMask(src, w, h) {
     if (cpuCv.width !== w || cpuCv.height !== h) {
       cpuCv.width = w;
       cpuCv.height = h;
     }
     Dbg.at('sea.cpuMask.drawImage');
-    cpuCtx.drawImage(snap, 0, 0, w, h);
+    cpuCtx.drawImage(src, 0, 0, w, h);
     Dbg.at('sea.cpuMask.getImageData');
-    cpu = cpuCtx.getImageData(0, 0, w, h).data;
+    const d = cpuCtx.getImageData(0, 0, w, h).data;
     Dbg.at('sea.cpuMask.done');
+    setCpuMask(d, w, h);
+  }
+  function setCpuMask(d, w, h) {
+    cpu = d;
     cpuW = w;
     cpuH = h;
     let n = 0;

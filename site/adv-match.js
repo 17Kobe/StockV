@@ -1,3 +1,4 @@
+/*! 股市村 StockV © 2026. All rights reserved. 未經授權禁止複製、改作、散布或用於 AI 訓練。Work ID: SV-c7ee8831b022 */
 /* 冒險：拼拼樂（三消堆疊小遊戲，玩法同蝦皮拼拼樂 / 羊了個羊）
  *
  * 桌上有好幾層方塊互相疊著，只有沒被上層壓住的方塊能點。點了會飛進下方的格子（7 格），
@@ -18,79 +19,63 @@
         TRAY = 7,
         RATIO = 1.12, // 方塊高 / 寬
         STACK_Z = 50; // 下方兩疊牌的層級從這裡起算，一定蓋在桌面方塊上（兩者不重疊，只是排序用）
-    // 圖案：通用的旅行小物 + 各國特色（排前面優先用）+ 該國國旗。只挑各平台都有的舊版 emoji
-    const POOL = ['🍎', '🍩', '🎈', '🧸', '🎒', '📷', '🧳', '🍦', '🌵', '🎸', '👒', '🍉', '⚓', '🌻', '🍰', '🚲', '🍓', '🎁'];
-    // 各國特色圖案（優先用）：地圖上那一國的地標、動物、人物圖示（assets/critters，和地圖同一套低多邊形風格），
-    // 依圖示的經緯度落在哪一國自動分好，再人工修掉放錯國家的；不夠的國家再補下面的特色 emoji 與通用小物
-    const LOCAL_ART = {
-        tw: ['kenting-baisha', 'gaomei-wetland', 'luye-balloon', 'liushidan-daylily', 'mr-brown-avenue', 'chihkan-tower', 'anping-fort', 'yushan', 'alishan-train', 'taroko-gorge', 'penghu-bridge', 'qimei-twin-hearts', 'kinmen-deyue-tower', 'evergreen-container-ship', 'jiufen-oldstreet', 'taipei101', 'yilan-traditional-arts', 'taiwan-presidential-office', 'cks-memorial-hall', 'sun-moon-lake', 'pier-2', 'kaohsiung-music-center', 'formosan-sika-deer', 'formosan-black-bear', 'tatara-yami', 'flying-fish', 'matsu-qinbi'],
-        jp: ['capybara-onsen', 'tokyo-tower', 'fuji', 'gassho-house', 'kiyomizudera', 'miharu-takizakura', 'japanese-macaque-onsen', 'shiba-inu', 'itsukushima-torii', 'tateyama-snow-wall', 'shuri-castle', 'kinkakuji', 'fushimi-inari', 'nara-park', 'kaminarimon-lantern', 'aso-volcano', 'kumamoto-castle', 'aomori-apple', 'dogo-onsen', 'sendai-castle', 'dotonbori-glico', 'universal-studios-osaka', 'himeji-castle', 'osaka-castle', 'tokyo-disneyland', 'farm-tomita', 'hakodate-night-view', 'red-crowned-crane', 'shohei-ohtani', 'hokkaido-king-crab', 'otaru-canal'],
-        us: ['statue-liberty', 'golden-gate', 'grand-canyon', 'yellowstone', 'yosemite', 'houston-space', 'rocket-pad', 'tipi', 'rushmore', 'pearl-harbor', 'eagle', 'grizzly-salmon', 'bigfoot', 'empire-state', 'washington-monument', 'hollywood-sign', 'hawaii-volcano', 'central-park', 'denali', 'monument-valley', 'general-sherman-tree', 'wall-street-bull', 'mississippi-steamboat', 'american-bison', 'abraham-lincoln', 'thomas-edison', 'nikola-tesla', 'michael-jordan', 'babe-ruth', 'muhammad-ali', 'wright-brothers', 'steve-jobs', 'bill-gates', 'guggenheim-nyc', 'mesa-verde'],
-        fr: ['eiffel-tower', 'louvre', 'normandy', 'mont-saint-michel', 'rooster', 'mont-blanc', 'arc-de-triomphe', 'montgolfier-balloon', 'provence-lavender', 'napoleon-bonaparte', 'versailles', 'chartres-cathedral', 'villa-savoye', 'pompidou-centre'],
-        kr: ['n-seoul-tower', 'seoraksan', 'gyeongbokgung', 'turtle-ship', 'bulguksa', 'haedong-yonggungsa', 'seongsan-ilchulbong', 'lotte-world-tower', 'kpop-concert'],
-        gb: ['nessie', 'big-ben', 'stonehenge', 'giants-causeway', 'hedgehog', 'tower-bridge', 'edinburgh-castle', 'double-decker-bus', 'william-shakespeare', 'isaac-newton'],
-        cn: ['yeti', 'panda', 'great-wall', 'danxia', 'shanghai', 'tulou', 'terracotta-army', 'everest', 'potala-palace', 'golden-monkey', 'chinese-dragon', 'snow-leopard', 'yalong-bay', 'cotai-strip', 'dragon-dance', 'guilin-karst', 'jiuzhaigou', 'changbai-mountain', 'mogao-crescent-lake', 'leshan-buddha', 'huangshan-pine', 'west-lake-three-pools', 'three-gorges-dam', 'zhangjiajie', 'summer-palace', 'shaolin-temple', 'emei-mountain', 'ruins-of-st-paul', 'lijiang-old-town', 'pingyao-ancient-city', 'temple-of-heaven', 'jiayuguan-pass', 'qinghai-lake', 'canton-tower', 'inner-mongolia-horses', 'hukou-waterfall', 'miao-stilt-houses', 'yak', 'haikou-arcade-street', 'harbin-ice-world', 'siberian-tiger', 'confucius', 'birds-nest', 'forbidden-city'],
-        au: ['eucalyptus', 'koala', 'uluru', 'great-barrier-reef', 'wombat', 'kangaroo', 'platypus', 'sydney-harbour-bridge', 'twelve-apostles', 'dolphin'],
-        it: ['milan-cathedral', 'pompeii', 'goat', 'venice-canal', 'venice-gondola', 'marco-polo', 'leonardo-da-vinci', 'michelangelo', 'pantheon-rome', 'colosseum', 'florence-dome', 'leaning-tower', 'bosco-verticale'],
-        th: ['phuket-longtail', 'asian-elephant', 'grand-palace', 'wat-arun', 'bangkok-floating-market'],
-        br: ['christ-redeemer', 'amazon-boat', 'footballer-brazil', 'jaguar', 'piranha', 'animals/toucan', 'amazon-rainforest', 'lencois'],
-        es: ['sagrada-familia', 'alhambra', 'spanish-bull', 'guggenheim-bilbao'],
-        de: ['berlin-wall', 'badger', 'brandenburg-gate', 'oktoberfest', 'neuschwanstein', 'albert-einstein', 'michael-schumacher'],
-        sg: ['merlion', 'gardens-by-the-bay', 'marina-bay-sands'],
-        in: ['red-fort', 'taj-mahal', 'bengal-tiger', 'peacock', 'golden-temple', 'badshahi-mosque', 'tuk-tuk', 'amber-fort', 'hawa-mahal', 'qutub-minar', 'mahatma-gandhi', 'ganges-diyas', 'dalai-lama'],
-        ca: ['moose', 'banff', 'cn-tower', 'niagara-falls', 'quebec-old-city', 'beaver', 'mountie', 'algonquin-maple', 'people/igloo', 'people/eskimo'],
-        tr: ['hot-balloon', 'noah-ark', 'troy-horse', 'pamukkale', 'turkey', 'hagia-sophia', 'blue-mosque'],
-        nz: ['fiordland', 'waitomo-caves', 'merino-sheep', 'kiwi-bird', 'hobbiton', 'maori-haka'],
-        hk: ['hk-disneyland', 'tian-tan-buddha', 'hk-junk-boat', 'hzmb-bridge', 'hongkong-skyline'],
-        mx: ['cactus-mexico', 'chichen-itza', 'teotihuacan', 'animals/axolotl'],
-        ch: ['cow', 'matterhorn'],
-        id: ['komodo-dragon', 'bromo-volcano', 'borobudur', 'bali', 'orangutan', 'proboscis-monkey', 'tanah-lot'],
-        nl: ['windmill', 'rabbit', 'dutch-tulips'],
-        za: ['kruger', 'table-mountain', 'shark'],
-        my: ['long-tailed-macaque', 'petronas-towers', 'kinabalu', 'malacca-stadthuys'],
-        se: ['deer', 'people/viking'],
-        sa: ['camel', 'edge-of-the-world', 'kingdom-centre', 'diriyah', 'masjid-al-haram', 'prophets-mosque', 'hegra', 'elephant-rock'],
-        ar: ['iguazu', 'penguin', 'perito-moreno', 'aconcagua', 'buenos-aires-obelisk', 'messi-football', 'gaucho'],
-        cl: ['torres-del-paine', 'moai', 'animals/alpaca'],
-        vn: ['halong-bay', 'mekong-floating-market', 'golden-bridge-danang', 'hoi-an'],
-        ph: ['chocolate-hills', 'boracay', 'banaue-terraces', 'el-nido', 'puerto-princesa-underground-river'],
-        ru: ['brown-bear', 'kremlin-moscow', 'st-basil', 'siberian-train', 'arctic-fox', 'puffin', 'elbrus', 'spilled-blood-church', 'moscow-red-square', 'russian-matryoshka', 'lake-baikal-ice-railway'],
-        fi: ['santa-sleigh', 'arctic-fox', 'brown-bear', 'deer'],
-        lk: ['sigiriya'],
-        kh: ['angkor-wat'],
-        cu: ['havana-cars'],
-        co: ['sloth'],
-        ie: [],
-        cz: ['charles-bridge', 'prague-old-town-square'],
-        is: ['iceland-volcano', 'puffin', 'people/viking', 'seal'],
-        np: ['boudhanath', 'buddha-siddhartha'],
-        ke: ['lion', 'maasai', 'african-elephant', 'kilimanjaro'],
-        ma: ['chefchaouen'],
-        no: ['skier', 'norway-fjord', 'fram-polar-ship', 'people/viking', 'arctic-fox'],
-        pt: ['barcelos-rooster', 'belem-tower'],
-        at: ['beethoven'],
-        ae: ['burj-khalifa', 'burj-al-arab'],
-        pe: ['machu-picchu', 'nazca-lines'],
-        gr: ['greek-house', 'minoan-bull', 'colossus-rhodes', 'greek-trireme', 'aristotle', 'plato-aristotle', 'parthenon'],
-        eg: ['pyramid', 'abu-simbel', 'lighthouse-alexandria', 'nile-felucca', 'karnak-temple'],
-    };
-    // 各國特色 emoji（地圖圖示少的國家靠這些補）
+    // 方塊圖案：仿蝦皮拼拼樂的卡通圖示。圖是 Microsoft Fluent Emoji 的 Color 版（MIT 授權，網站「關於」已標註），
+    // 事先畫成 144px 的 webp、外圍加一圈深咖啡色粗外框與淡淡的影子（不用 CSS filter 描邊：方塊多時手機會卡），存在 assets/tiles/<名稱>.webp。
+    // 每一局：國旗 → 該國特色（食物、動物、代表物）→ 不夠再用通用小物補
+    const POOL = ['red-apple', 'doughnut', 'balloon', 'teddy-bear', 'backpack', 'camera', 'luggage', 'soft-ice-cream', 'guitar', 'watermelon', 'anchor', 'sunflower', 'shortcake', 'bicycle', 'strawberry', 'wrapped-gift', 'headphone', 'lipstick', 'video-game', 'ticket', 'kite', 'cherries', 'lollipop', 'cupcake', 'rocket', 'umbrella', 'alarm-clock', 'light-bulb'];
     const LOCAL = {
-        tw: ['🍍', '🏮', '🍵', '🥟'], jp: ['🍣', '🍙', '🍡', '🎎', '🌸'], kr: ['🍜', '🥢', '🍚', '🎤'], us: ['🍔', '🌭', '🏈', '🍟'],
-        fr: ['🥐', '🍷', '🥖', '🧀'], it: ['🍕', '🍝', '🍦', '🛵'], cn: ['🥟', '🐼', '🧧', '🏮'], th: ['🐘', '🥭', '🌶️', '🛕'],
-        gb: ['☕', '💂', '🫖', '🌂'], au: ['🦘', '🐨', '🏄', '🦈'], br: ['⚽', '🦜', '🥥', '🎭'], mx: ['🌮', '🌶️', '🌵', '🪅', '💀'],
-        in: ['🍛', '🐅', '🪔', '🐘'], eg: ['🐫', '🏺', '🦂', '🌴'], ca: ['🍁', '🏒', '🫎', '🥞'], nl: ['🌷', '🧀', '🚲', '🥿'],
-        ch: ['🧀', '⛷️', '🍫', '⌚', '🏔️'], de: ['🥨', '🍺', '🌭', '🏰'], es: ['🥘', '💃', '🐂', '🍊', '🎸'], nz: ['🥝', '🐑', '🏉'],
-        ke: ['🦒', '🦁', '🦓', '☕'], ru: ['🐻', '🪆', '❄️'], gr: ['🏛️', '🫒', '⛵', '🐙'], tr: ['☕', '🧿', '🥙', '🎈'],
-        ae: ['🐪', '🏙️', '🌴', '💎', '🏜️'], sa: ['🐪', '🌴', '🕌'], sg: ['🦁', '🌺', '🍜', '🦀', '🌳'], hk: ['🥮', '⛴️', '🥟', '🚋'],
-        vn: ['🍜', '🛵', '☕', '🎋'], ph: ['🥭', '🏝️', '🐠', '🥥'], id: ['🌋', '🏝️', '🦎'], my: ['🌴', '🐒', '🍢', '🌺'],
-        is: ['🌋', '🐴', '🐋', '♨️', '🧊'], no: ['🐟', '⛵', '🏔️', '❄️', '🦌'], se: ['🦌', '❄️', '🫐', '🛶', '🏒'], fi: ['🎅', '🦌', '🧖', '🫐'],
-        pe: ['🦙', '🏔️', '🌽', '🦅', '🥔'], ar: ['🥩', '🐧', '💃', '⚽', '🧉'], cl: ['🍷', '🗿', '🏔️', '🐧', '🌶️'], pt: ['🐟', '🚋', '🍷', '🐓', '⚓'],
-        at: ['🎻', '🏔️', '🎼', '🍰', '🎿'], ma: ['🐫', '🏜️', '🫖', '🌴', '🧆'], za: ['🦓', '🦏', '🦁', '🐧'], np: ['🏔️', '🐐', '🥟', '🙏', '🐅'],
-        ie: ['🍀', '🐑', '🍺', '🌈', '🏰', '🎻'], cz: ['🍺', '🏰', '🕰️', '🥟', '🎭'], cu: ['🚗', '🎺', '🌴', '💃', '🍹'], co: ['☕', '🌺', '🦜', '🍌', '🎭'],
-        lk: ['🍵', '🐘', '🐒', '🏄', '🥥'], kh: ['🛕', '🐘', '🍚', '🐟', '🌅'],
+        tw: ['bubble-tea', 'pineapple', 'red-paper-lantern', 'dumpling', 'teacup-without-handle', 'mango', 'mountain-railway', 'hot-springs'],
+        jp: ['sushi', 'rice-ball', 'dango', 'japanese-dolls', 'cherry-blossom', 'mount-fuji', 'shinto-shrine', 'japanese-castle', 'bento-box', 'carp-streamer'],
+        kr: ['steaming-bowl', 'chopsticks', 'cooked-rice', 'microphone', 'rice-cracker', 'oden', 'fish-cake-with-swirl', 'ferris-wheel'],
+        us: ['hamburger', 'hot-dog', 'american-football', 'french-fries', 'statue-of-liberty', 'baseball', 'popcorn', 'eagle'],
+        fr: ['croissant', 'baguette-bread', 'cheese-wedge', 'wine-glass', 'artist-palette', 'rooster', 'rose', 'ribbon'],
+        it: ['pizza', 'spaghetti', 'motor-scooter', 'grapes', 'wine-glass', 'classical-building', 'soft-ice-cream', 'cheese-wedge'],
+        cn: ['dumpling', 'panda', 'red-envelope', 'red-paper-lantern', 'fortune-cookie', 'takeout-box', 'dragon-face', 'chopsticks'],
+        th: ['elephant', 'mango', 'hot-pepper', 'coconut', 'fried-shrimp', 'lotus', 'banana', 'hindu-temple'],
+        gb: ['crown', 'teapot', 'hot-beverage', 'closed-umbrella', 'bus', 'top-hat', 'tumbler-glass', 'rose'],
+        au: ['kangaroo', 'koala', 'shark', 'water-wave', 'sun', 'boomerang', 'tropical-fish', 'crocodile'],
+        br: ['soccer-ball', 'parrot', 'coconut', 'performing-arts', 'banana', 'hot-beverage', 'monkey', 'pineapple'],
+        es: ['shallow-pan-of-food', 'ox', 'tangerine', 'guitar', 'sun', 'olive', 'shrimp', 'grapes'],
+        de: ['pretzel', 'beer-mug', 'castle', 'hot-dog', 'automobile', 'christmas-tree', 'teddy-bear', 'soccer-ball'],
+        sg: ['lion', 'hibiscus', 'steaming-bowl', 'crab', 'deciduous-tree', 'ferris-wheel', 'fried-shrimp'],
+        in: ['curry-rice', 'tiger', 'diya-lamp', 'elephant', 'lotus', 'flatbread', 'peacock', 'hindu-temple'],
+        ca: ['maple-leaf', 'ice-hockey', 'moose', 'pancakes', 'beaver', 'snowflake', 'canoe', 'bear'],
+        tr: ['hot-beverage', 'nazar-amulet', 'stuffed-flatbread', 'balloon', 'teacup-without-handle', 'mosque', 'tulip', 'cat'],
+        nz: ['kiwi-fruit', 'ewe', 'rugby-football', 'snow-capped-mountain', 'water-wave', 'bird', 'fish', 'sailboat'],
+        hk: ['moon-cake', 'ferry', 'dumpling', 'tram-car', 'fortune-cookie', 'night-with-stars', 'teacup-without-handle'],
+        mx: ['taco', 'hot-pepper', 'cactus', 'pinata', 'burrito', 'avocado', 'guitar', 'skull'],
+        ch: ['cheese-wedge', 'chocolate-bar', 'watch', 'snow-capped-mountain', 'cow-face', 'skis', 'bell', 'mountain-railway'],
+        id: ['volcano', 'desert-island', 'lizard', 'cooked-rice', 'coconut', 'orangutan', 'hibiscus', 'tropical-fish'],
+        nl: ['tulip', 'cheese-wedge', 'bicycle', 'cow', 'blossom', 'canoe', 'rabbit'],
+        za: ['zebra', 'rhinoceros', 'lion', 'penguin', 'gem-stone', 'giraffe', 'sun', 'leopard'],
+        my: ['palm-tree', 'monkey', 'oden', 'hibiscus', 'coconut', 'banana', 'crab', 'orangutan'],
+        se: ['deer', 'snowflake', 'blueberries', 'canoe', 'ice-hockey', 'fish', 'candle', 'moose'],
+        sa: ['camel', 'palm-tree', 'mosque', 'desert', 'hot-beverage', 'sun', 'kaaba'],
+        ar: ['cut-of-meat', 'penguin', 'soccer-ball', 'mate', 'horse', 'snow-capped-mountain', 'wine-glass', 'guitar'],
+        cl: ['wine-glass', 'moai', 'volcano', 'penguin', 'hot-pepper', 'snow-capped-mountain', 'grapes', 'llama'],
+        vn: ['steaming-bowl', 'motor-scooter', 'hot-beverage', 'cooked-rice', 'lotus', 'sailboat', 'dragon-face'],
+        ph: ['mango', 'desert-island', 'tropical-fish', 'coconut', 'banana', 'volcano', 'sailboat'],
+        ru: ['bear', 'nesting-dolls', 'snowflake', 'locomotive', 'ice-skate', 'ballet-shoes', 'rocket', 'mushroom'],
+        fi: ['deer', 'snowman', 'blueberries', 'snowflake', 'christmas-tree', 'fish', 'moose', 'candle'],
+        lk: ['teacup-without-handle', 'elephant', 'monkey', 'water-wave', 'coconut', 'curry-rice', 'peacock', 'leopard'],
+        kh: ['elephant', 'cooked-rice', 'fish', 'sunrise', 'lotus', 'hindu-temple', 'monkey', 'mango'],
+        cu: ['automobile', 'trumpet', 'palm-tree', 'tropical-drink', 'maracas', 'banana', 'sailboat', 'sun'],
+        co: ['hot-beverage', 'hibiscus', 'parrot', 'banana', 'performing-arts', 'avocado', 'gem-stone', 'sloth'],
+        ie: ['shamrock', 'ewe', 'beer-mug', 'rainbow', 'castle', 'violin', 'four-leaf-clover', 'potato'],
+        cz: ['beer-mug', 'castle', 'mantelpiece-clock', 'performing-arts', 'mushroom', 'crown', 'dumpling', 'teddy-bear'],
+        is: ['volcano', 'horse', 'spouting-whale', 'hot-springs', 'ice', 'snowflake', 'fish', 'snow-capped-mountain'],
+        np: ['snow-capped-mountain', 'goat', 'dumpling', 'tiger', 'hindu-temple', 'kite', 'mountain'],
+        ke: ['giraffe', 'lion', 'zebra', 'hot-beverage', 'elephant', 'hippopotamus', 'sun', 'rhinoceros'],
+        ma: ['camel', 'desert', 'teapot', 'palm-tree', 'falafel', 'tangerine', 'mosque', 'scorpion'],
+        no: ['fish', 'sailboat', 'snow-capped-mountain', 'snowflake', 'deer', 'skis', 'spouting-whale', 'snowman'],
+        pt: ['fish', 'tram-car', 'wine-glass', 'rooster', 'anchor', 'custard', 'sailboat', 'lemon'],
+        at: ['violin', 'snow-capped-mountain', 'shortcake', 'skis', 'castle', 'musical-keyboard', 'chocolate-bar'],
+        ae: ['camel', 'cityscape', 'palm-tree', 'gem-stone', 'desert', 'racing-car', 'crown'],
+        pe: ['llama', 'snow-capped-mountain', 'ear-of-corn', 'eagle', 'potato', 'hot-pepper', 'guitar', 'mountain'],
+        gr: ['classical-building', 'olive', 'sailboat', 'octopus', 'amphora', 'sun', 'grapes', 'water-wave'],
+        eg: ['camel', 'amphora', 'scorpion', 'palm-tree', 'desert', 'crocodile', 'sun', 'cat'],
     };
-    const artSrc = (k) => `assets/${k.includes('/') ? k : 'critters/' + k}.svg`;
+    const tileSrc = (k) => `assets/tiles/${k}.webp`;
     const esc = (s) => String(s).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
     const sfx = (n, a) => window.Sfx && Sfx.play(n, a);
     const rnd = (n) => Math.floor(Math.random() * n);
@@ -173,13 +158,12 @@
             rem.splice(rem.indexOf(t), 1);
         }
         // 圖案：國旗 + 各國特色 + 通用小物，取 nTypes 種
-        // 圖案：國旗 → 該國地圖圖示（隨機挑）→ 該國特色 emoji → 通用小物，取 nTypes 種
+        // 圖案：國旗 → 該國特色 → 通用小物，取 nTypes 種
         const local = [...new Set(LOCAL[cid] || [])];
         const kinds = [
             { flag: true },
-            ...shuffle((LOCAL_ART[cid] || []).slice()).map((a) => ({ img: artSrc(a) })),
-            ...shuffle(local.slice()).map((e) => ({ e })),
-            ...shuffle(POOL.filter((e) => !local.includes(e))).map((e) => ({ e })),
+            ...shuffle(local.slice()).map((k) => ({ img: tileSrc(k) })),
+            ...shuffle(POOL.filter((k) => !local.includes(k))).map((k) => ({ img: tileSrc(k) })),
         ].slice(0, nTypes);
         const kindOrder = shuffle(kinds.map((_, i) => i));
         let next = 0;
@@ -220,7 +204,7 @@
             '<div class="mg-win" role="dialog" aria-modal="true">' +
             `<div class="mg-top"><button class="mg-back" data-mg="quit" aria-label="${esc($t('離開'))}">` +
             '<svg viewBox="0 0 24 24"><path d="M14.5 4L6.5 12l8 8 2.4-2.4L11.3 12l5.6-5.6z" fill="#fff"/></svg></button>' +
-            '<div class="mg-plate"><i class="mg-dots"><b></b><b></b><b></b></i><span class="mg-title"></span></div>' +
+            '<div class="mg-plate"><i class="mg-rope l"></i><i class="mg-rope r"></i><i class="mg-dots"><b></b><b></b><b></b></i><span class="mg-title"></span></div>' +
             '<div class="mg-side"><span class="adv-lives" data-adv-lives></span><span class="mg-left"></span></div></div>' +
             '<div class="mg-play"><div class="mg-out"></div><div class="mg-tray"></div></div>' +
             `<div class="mg-tools">${TOOLS.map(([k, label, svg]) => `<button class="mg-tool" data-mg="${k}" aria-label="${esc($t(label))}">${svg}<i>1</i><span>${esc($t(label))}</span></button>`).join('')}</div>` +
@@ -235,7 +219,7 @@
 
     // 方塊上的圖：國旗、地圖圖示或 emoji
     const face = (k) =>
-        k.flag ? `<img class="fl" src="${esc(G.opts.flag)}" alt="">` : k.img ? `<img class="ar" src="${esc(k.img)}" alt="" draggable="false">` : `<span>${k.e}</span>`;
+        k.flag ? `<img class="fl" src="${esc(G.opts.flag)}" alt="">` : `<img class="ic" src="${esc(k.img)}" alt="" draggable="false">`;
     function start(opts) {
         if (!root) build();
         G = {
@@ -275,7 +259,7 @@
             pw = play.clientWidth,
             ph = play.clientHeight;
         // 寬：桌面 7 塊、格子 7 塊加邊框；高：桌面 + 暫放區（1 塊高）+ 格子（1.3 塊高）
-        const u = Math.max(8, Math.min((pw - 8) / (COLS * 2 + 1.6), (ph - 16) / ((G.rowsH + 2.1 + 2.7) * RATIO)));
+        const u = Math.max(8, Math.min((pw - 24) / (COLS * 2 + 1.6), (ph - 34) / ((G.rowsH + 2.1 + 3.2) * RATIO)));
         const tw = 2 * u,
             th = tw * RATIO,
             uh = u * RATIO;
@@ -287,12 +271,17 @@
             trayW = TRAY * tw + (TRAY + 1) * gap,
             trayH = th + gap * 2 + tw * 0.12,
             trayX = (pw - trayW) / 2,
-            trayY = ph - trayH - 4,
-            outY = trayY - th - gap * 3,
+            trayY = ph - trayH - 12, // 格子木框往外凸 8px：底下留空間
+            outY = trayY - 14 - th - gap * 2 - tw * 0.22, // 暫放區（虛線框）和格子之間留明顯的距離
             boardH = G.rowsH * uh,
             by = Math.max(4, (outY - gap * 2 - boardH) / 2);
         const tray = root.querySelector('.mg-tray');
         Object.assign(tray.style, { left: `${trayX}px`, top: `${trayY}px`, width: `${trayW}px`, height: `${trayH}px` });
+        // 7 個格位：每一格一個凹槽，看得出總共幾格、還剩幾格
+        if (tray.children.length !== TRAY) tray.innerHTML = Array.from({ length: TRAY }, () => '<i class="mg-slot"></i>').join('');
+        [...tray.children].forEach((e, i) =>
+            Object.assign(e.style, { left: `${gap + i * (tw + gap) - 1}px`, top: `${gap - 1}px`, width: `${tw + 2}px`, height: `${th + 2}px` }),
+        );
         const out = root.querySelector('.mg-out');
         Object.assign(out.style, { left: `${(pw - 3 * tw - 4 * gap) / 2}px`, top: `${outY - gap}px`, width: `${3 * tw + 4 * gap}px`, height: `${th + gap * 2}px` });
         G.slot = (i) => [trayX + gap + i * (tw + gap), trayY + gap];
@@ -426,28 +415,57 @@
     }
 
     /* ---------- 結果 / 離開 ---------- */
-    function modal(html) {
+    function modal(html, cls = '') {
         const m = root.querySelector('.mg-modal');
-        m.innerHTML = `<div class="mg-card">${html}</div>`;
+        m.innerHTML = `<div class="mg-card${cls ? ' ' + cls : ''}">${html}</div>`;
         m.hidden = false;
     }
+    // 過關：第一次過這關會拿到明信片 → 播「明信片翻開」：背面（郵票 + 郵戳 + 航空郵件框）掉下來、翻到正面、蓋上 NEW!，
+    // 下面顯示這一國收集進度條往前跑一格；重玩已過的關卡沒有明信片，就只有村幣
     function win() {
         if (!G) return;
         const o = G.opts;
         o.onWin && o.onWin();
         sfx('win');
-        setTimeout(() => sfx('coin'), 900);
-        const card = o.card
-            ? `<div class="mg-pc">${o.card.img ? `<img src="${esc(o.card.img)}" alt="">` : `<span class="mg-pc-wip">✏️ ${esc($t('明信片繪製中'))}</span>`}</div>` +
-              `<p class="mg-got">🎴 ${esc($t('獲得明信片：{name}', { name: o.card.name }))}</p>`
-            : '';
+        const coin = `<p class="mg-coin"><i class="coin"></i>+${o.coins.toLocaleString(I18n.intl)} <span>${esc($t('村幣'))}</span></p>`;
+        if (!o.card) {
+            setTimeout(() => sfx('coin'), 900);
+            modal(
+                '<div class="mg-burst" aria-hidden="true"></div>' +
+                    `<h2>${esc($t('過關！'))}</h2>` +
+                    coin +
+                    `<button class="mg-btn" data-mg="close">${esc($t('回到地圖'))}</button>`,
+            );
+            return;
+        }
+        const c = o.card,
+            front = c.img ? `<img src="${esc(c.img)}" alt="">` : `<span class="mg-pc-wip">✏️ ${esc($t('明信片繪製中'))}</span>`,
+            stars = Array.from({ length: 10 }, (_, i) => `<i style="--a:${i * 36}deg;--d:${(i % 3) * 0.12}s"></i>`).join('');
         modal(
-            '<div class="mg-burst" aria-hidden="true"></div>' +
-                `<h2>${esc($t('過關！'))}</h2>` +
-                card +
-                `<p class="mg-coin"><i class="coin"></i>+${o.coins.toLocaleString(I18n.intl)} <span>${esc($t('村幣'))}</span></p>` +
-                `<button class="mg-btn" data-mg="close">${esc($t('回到地圖'))}</button>`,
+            '<div class="mg-rays" aria-hidden="true"></div>' +
+                `<h2 class="mg-rv-t">${esc($t('過關！獲得新明信片'))}</h2>` +
+                `<div class="mg-flip"><div class="mg-flip-in">` +
+                `<div class="mg-face mg-pcback"><span class="air">AIR MAIL</span><span class="stamp"><img src="${esc(o.flag)}" alt=""></span><i class="mark"></i><i class="ln"></i><i class="ln"></i><i class="ln"></i></div>` +
+                `<div class="mg-face mg-front">${front}<b class="mg-new">NEW!</b></div>` +
+                `</div><div class="mg-stars" aria-hidden="true">${stars}</div></div>` +
+                `<p class="mg-got">🎴 ${esc(c.name)}</p>` +
+                `<div class="mg-prog"><span>${esc($t('{name} 明信片', { name: o.name }))}</span><b>${c.got} / ${c.total}</b></div>` +
+                `<div class="mg-bar"><i style="width:${(100 * (c.got - 1)) / c.total}%"></i></div>` +
+                coin +
+                `<button class="mg-btn" data-mg="album">🎴 ${esc($t('看明信片收藏'))}</button>` +
+                `<button class="mg-btn alt" data-mg="close">${esc($t('回到地圖'))}</button>`,
+            'reveal',
         );
+        const m = root.querySelector('.mg-modal');
+        // 0.75 秒後翻面、星星噴出、進度條往前跑一格
+        setTimeout(() => {
+            if (!m.querySelector('.mg-flip')) return;
+            m.querySelector('.mg-flip').classList.add('open');
+            sfx('pick');
+            const bar = m.querySelector('.mg-bar i');
+            if (bar) setTimeout(() => (bar.style.width = `${(100 * c.got) / c.total}%`), 450);
+        }, 750);
+        setTimeout(() => sfx('coin'), 1600);
     }
     function lose() {
         if (!G) return;
@@ -483,9 +501,14 @@
         const a = e.target.closest('[data-mg]');
         if (a) {
             const k = a.dataset.mg;
-            if (k === 'quit' || k === 'close' || k === 'resume' || k === 'retry') sfx('ui');
+            if (k === 'quit' || k === 'close' || k === 'resume' || k === 'retry' || k === 'album') sfx('ui');
             if (k === 'quit') askQuit();
             else if (k === 'close') close();
+            else if (k === 'album') {
+                const o = G.opts;
+                close();
+                if (o.onAlbum) setTimeout(o.onAlbum, 280);
+            }
             else if (k === 'resume') root.querySelector('.mg-modal').hidden = true;
             else if (k === 'retry') {
                 // 再試一次也要用 1 顆愛心（由 adventure.js 的 play 扣，沒愛心會跳出補愛心的視窗）
@@ -501,5 +524,16 @@
         if (b) pick(G.tiles[+b.dataset.id]);
     }
 
-    window.AdvMatch = { start, active: () => !!G, _gen: genLevel };
+    // _gen：產生關卡（模擬玩家估難度用）；_testWin：直接過關（自動測試過關畫面用）
+    function testWin() {
+        if (!G) return;
+        G.tiles.forEach((t) => {
+            t.at = 'gone';
+            t.el.remove();
+        });
+        G.tray = [];
+        G.out = [];
+        check();
+    }
+    window.AdvMatch = { start, active: () => !!G, _gen: genLevel, _testWin: testWin };
 })();

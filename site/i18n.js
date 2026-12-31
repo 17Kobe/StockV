@@ -1,3 +1,4 @@
+/*! 股市村 StockV © 2026. All rights reserved. 未經授權禁止複製、改作、散布或用於 AI 訓練。Work ID: SV-c7ee8831b022 */
 /* 多語系（i18n）
  *
  * 程式與 markets.json 裡的文字都以「繁體中文原文」當 key：I18n.t('商品') → 目前語言的翻譯。
@@ -199,5 +200,7 @@
     if (lang !== 'zh-TW') {
         document.write('<script src="i18n/' + lang + '.js"><\/script>');
         document.write('<script src="i18n/names-' + lang + '.js"><\/script>');
+        // 地圖提示框的字典另外放（量大）；目前只有英文，新增語言時把代碼加進這個陣列
+        if (['en'].indexOf(lang) >= 0) document.write('<script src="i18n/tips-' + lang + '.js"><\/script>');
     }
 })();

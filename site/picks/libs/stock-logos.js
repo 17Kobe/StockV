@@ -1,3 +1,4 @@
+/*! 股市村 StockV © 2026. All rights reserved. 未經授權禁止複製、改作、散布或用於 AI 訓練。Work ID: SV-c7ee8831b022 */
 // 由 iKDx src/components/stock/StockLogo.vue 的 <script> 區塊抽出（純 JS）
     // 以普通 <script> 區塊定義並匯出 logo 資料與解析邏輯，
     // 供本元件與其他元件（如圓餅圖 PriceDiff.vue）重用。

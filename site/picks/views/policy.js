@@ -1,3 +1,4 @@
+/*! 股市村 StockV © 2026. All rights reserved. 未經授權禁止複製、改作、散布或用於 AI 訓練。Work ID: SV-c7ee8831b022 */
 // 移植 iKDx SheetStockPolicy.vue（投資策略）：持有策略、買進 / 賣出策略、目前策略試算、最佳策略計算
 // 手機照 iKDx 的 ActionSheet；電腦（容器 ≥720px）持有策略在上、買賣策略並排、試算與最佳策略並排
 import { openView, embedView, useCss } from './shell.js';

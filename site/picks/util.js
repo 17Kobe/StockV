@@ -1,3 +1,4 @@
+/*! 股市村 StockV © 2026. All rights reserved. 未經授權禁止複製、改作、散布或用於 AI 訓練。Work ID: SV-c7ee8831b022 */
 // 個股頁共用的小工具：格式化、徽章、名稱 / logo、提示、對話框外殼
 import { getStockLogoSvg } from './libs/stock-logos.js';
 import { stockNameLineBreaks } from './libs/stock-name-line-breaks.js';

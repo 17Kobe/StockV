@@ -1,3 +1,4 @@
+/*! 股市村 StockV © 2026. All rights reserved. 未經授權禁止複製、改作、散布或用於 AI 訓練。Work ID: SV-c7ee8831b022 */
 // 殖利率（移植 iKDx components/stock/DialogDividend.vue）
 // 年度殖利率柱狀圖（含數值標籤）、近 5 年統計、近 12 個月殖利率，以及逐筆配息表（依年份分隔）
 import { openView, embedView, useCss, makeChart } from './shell.js';

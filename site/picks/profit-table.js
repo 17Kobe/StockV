@@ -1,3 +1,4 @@
+/*! 股市村 StockV © 2026. All rights reserved. 未經授權禁止複製、改作、散布或用於 AI 訓練。Work ID: SV-c7ee8831b022 */
 // 價差 / 股利分頁的列表（表格）：欄位、寬度、格式照 iKDx 的 PriceDiff.vue / Dividend.vue。
 // 排序：點表頭第一次降冪（股利為升冪，同 iKDx）、再點一次反向；沒選排序時價差依自選清單順序、歷史依賣出日期、股利依發放日。
 import { esc, t, tn, signalBadgeHtml, logoHtml, nameWrapClass } from './util.js';

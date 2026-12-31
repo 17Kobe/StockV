@@ -1,3 +1,4 @@
+/*! 股市村 StockV © 2026. All rights reserved. 未經授權禁止複製、改作、散布或用於 AI 訓練。Work ID: SV-c7ee8831b022 */
 // 預算的資料（移植 iKDx budget-store.js）：
 //  - 預算清單：{ id, name, amount, category, dayOfMonth, startMonth, endMonth, date（MM-DD）, multiplier, order }
 //    category：fixedIncome 週期性收入 / oneTimeIncome 一次性收入 / fixedExpense 週期性支出 / oneTimeExpense 一次性支出

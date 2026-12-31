@@ -1,3 +1,4 @@
+/*! 股市村 StockV © 2026. All rights reserved. 未經授權禁止複製、改作、散布或用於 AI 訓練。Work ID: SV-c7ee8831b022 */
 // 價差 / 股利分頁列表下方的圖表（移植 iKDx PriceDiff.vue、Dividend.vue、StockHeatmap.vue）：
 // 價差：市值 / 本金 / 價差走勢（近 6 個月；歷史模式為累計已實現）、每月價差、持倉報酬率熱力圖、持股比例、股債金比例、歷年結算；
 // 股利：股利發放紀錄（近 18 個月）。

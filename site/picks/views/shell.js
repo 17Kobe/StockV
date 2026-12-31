@@ -1,3 +1,4 @@
+/*! 股市村 StockV © 2026. All rights reserved. 未經授權禁止複製、改作、散布或用於 AI 訓練。Work ID: SV-c7ee8831b022 */
 // 移植 iKDx 對話框用的外殼：同一份內容可以
 //  1. 開成視窗（openView）：手機是底部滑出的 sheet / 置中 dialog（照 iKDx），電腦是置中的大視窗；
 //  2. 嵌在個股詳情頁的分頁裡（embedView），沒有標題列與關閉鈕（iKDx 的 embedded 模式）。

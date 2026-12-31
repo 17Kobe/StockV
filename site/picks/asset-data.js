@@ -1,3 +1,4 @@
+/*! 股市村 StockV © 2026. All rights reserved. 未經授權禁止複製、改作、散布或用於 AI 訓練。Work ID: SV-c7ee8831b022 */
 // 資產負債分頁的計算（移植 iKDx Asset.vue、Finance.vue、calc-stats-worker 的 calcAssetLiabilityTrendData）：
 // 持股市值當作自動資產、資產分類（股票 / 債券 / 黃金 / 現金）、資產負債走勢、資產配置趨勢、歷年資產負債結算。
 import * as A from './asset-store.js';

@@ -1,3 +1,4 @@
+/*! 股市村 StockV © 2026. All rights reserved. 未經授權禁止複製、改作、散布或用於 AI 訓練。Work ID: SV-c7ee8831b022 */
 // ROE 對話框（移植 iKDx src/components/stock/DialogRoe.vue）
 // 季 ROE / 4 季 ROE / 股價 / FCF 柱狀圖、FCF 自由現金流列表、統計、ROE 表格（累積 ROE、YOY）。
 import { openView, embedView, useCss, makeChart } from './shell.js';

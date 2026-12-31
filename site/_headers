@@ -1,0 +1,29 @@
+# Cloudflare Pages 回應標頭
+# 規則依檔案順序套用；同一個標頭被多條規則套用時，值會以逗號串接，
+# 所以較窄的規則要先用「! 標頭名稱」移除前面規則加的值，再重新設定。
+
+# 全站：
+# - frame-ancestors：只允許自己與 iKDx（網站、預覽部署、本機開發、Tauri App）用 iframe 嵌入，
+#   防止別的網站把股市村整個包進去當成他的。iKDx「探索」分頁靠這條才能嵌入（?embed=1）。
+#   不加 X-Frame-Options，因為它無法列出多個允許的網域，會擋掉 iKDx。
+# - X-Robots-Tag noai / noimageai、tdm-reservation：聲明禁止 AI 訓練與文字資料探勘（TDM）。
+/*
+  Content-Security-Policy: frame-ancestors 'self' https://ikdx.pages.dev https://*.ikdx.pages.dev http://localhost:* http://127.0.0.1:* tauri://localhost http://tauri.localhost https://tauri.localhost
+  X-Robots-Tag: noai, noimageai
+  tdm-reservation: 1
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+# 管理後台：完全不允許被嵌入（防點擊劫持），也不要被搜尋引擎收錄
+/admin.html
+  ! Content-Security-Policy
+  Content-Security-Policy: frame-ancestors 'none'
+  X-Frame-Options: DENY
+  ! X-Robots-Tag
+  X-Robots-Tag: noindex, nofollow, noai, noimageai
+/admin
+  ! Content-Security-Policy
+  Content-Security-Policy: frame-ancestors 'none'
+  X-Frame-Options: DENY
+  ! X-Robots-Tag
+  X-Robots-Tag: noindex, nofollow, noai, noimageai

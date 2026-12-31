@@ -1,3 +1,4 @@
+/*! 股市村 StockV © 2026. All rights reserved. 未經授權禁止複製、改作、散布或用於 AI 訓練。Work ID: SV-c7ee8831b022 */
 // 開發者工具（移植 iKDx 的 #/xd 頁）：網址加上 #/xd 會開啟這個對話框。
 // 重建技術指標、載入預設股票清單（含範例交易）、載入預設資產清單、載入預設預算清單
 import * as store from './store.js';

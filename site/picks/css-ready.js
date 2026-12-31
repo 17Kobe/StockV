@@ -1,3 +1,4 @@
+/*! 股市村 StockV © 2026. All rights reserved. 未經授權禁止複製、改作、散布或用於 AI 訓練。Work ID: SV-c7ee8831b022 */
 // 動態注入的 <link rel="stylesheet"> 載入追蹤。
 // 對話框（openView / embedView / openDialog / openDetail）在樣式還沒下載完時就放進 DOM，
 // 會先畫出沒有風格的純文字，CSS 到了才重排。這裡記錄「還在下載的樣式表」，

@@ -1,3 +1,4 @@
+/*! 股市村 StockV © 2026. All rights reserved. 未經授權禁止複製、改作、散布或用於 AI 訓練。Work ID: SV-c7ee8831b022 */
 // 資產負債分頁的對話框（移植 iKDx Finance.vue 的累計資產明細 Popup、DialogAssetHistory.vue、Asset.vue 的金額鍵盤 / 計算機 / 屬性選單）
 import * as A from './asset-store.js';
 import { nameColor, QUICK_TYPES } from './asset-data.js';

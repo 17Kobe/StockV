@@ -1,3 +1,4 @@
+/*! 股市村 StockV © 2026. All rights reserved. 未經授權禁止複製、改作、散布或用於 AI 訓練。Work ID: SV-c7ee8831b022 */
 /* 管理後台（移植 iKDx 的 pages/Admin.vue + services/admin.js），後端是 ikdx-auth-worker 的 /admin/*：
  * 用 Worker secret 的管理員帳密登入，拿到 role:'admin' 的 JWT（8 小時），之後每個請求帶 Authorization。
  * - 使用者：列表（線上狀態、Pro、到期日、裝置數）、搜尋、只看 Pro、以 Email 新增 Pro 會員（還沒登入過也可以先開通）、

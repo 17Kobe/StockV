@@ -1,3 +1,4 @@
+/*! 股市村 StockV © 2026. All rights reserved. 未經授權禁止複製、改作、散布或用於 AI 訓練。Work ID: SV-c7ee8831b022 */
 // 週線小圖（SVG 字串）：KD、RSI、K 線。配色沿用 iKDx（ChartKdj / ChartRsi / ChartK）
 import { t } from './util.js';
 export const KD = { k: '#4286f5', d: '#e75c9a' };

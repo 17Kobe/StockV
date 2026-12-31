@@ -1,3 +1,4 @@
+/*! 股市村 StockV © 2026. All rights reserved. 未經授權禁止複製、改作、散布或用於 AI 訓練。Work ID: SV-c7ee8831b022 */
 // 開啟從 iKDx 移植的畫面（views/*.js），第一次用到才載入該模組
 const VIEWS = {
     trade: 'trade', // 交易記錄（設定成本）

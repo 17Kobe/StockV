@@ -1,3 +1,4 @@
+/*! 股市村 StockV © 2026. All rights reserved. 未經授權禁止複製、改作、散布或用於 AI 訓練。Work ID: SV-c7ee8831b022 */
 /* 遊戲風（文明帝國式）地形：用 DEM + 衛星影像即時「畫」出卡通地形
  *
  * 每張 256×256 圖磚的處理流程：
@@ -354,11 +355,11 @@ function canopy(g, w, h, lobes, seed, asp) {
     }
     for (const [dx, dy, dr, dc, lit] of D) {
       if (lit < -0.2) continue;
-      q.fillStyle = rgba(shadeC(dc, 0.04 + lit * 0.26)); clump(q, dx - dr * 0.22, dy - dr * asp * 0.26, dr * 0.56, rand, asp); q.fill();
+      q.fillStyle = rgba(shadeC(dc, 0.03 + lit * 0.22)); clump(q, dx - dr * 0.2, dy - dr * asp * 0.24, dr * 0.58, rand, asp); q.fill();
     }
     for (const [dx, dy, dr, dc, lit] of D) {
-      if (lit < 0.3 || rand() < 0.3) continue;
-      q.fillStyle = rgba(shadeC(dc, 0.34 + lit * 0.2)); clump(q, dx - dr * 0.32, dy - dr * asp * 0.36, dr * 0.27, rand, asp); q.fill();
+      if (lit < 0.4 || rand() < 0.45) continue;
+      q.fillStyle = rgba(shadeC(dc, 0.3 + lit * 0.16)); clump(q, dx - dr * 0.32, dy - dr * asp * 0.36, dr * 0.24, rand, asp); q.fill();
     }
   }
   q.globalCompositeOperation = 'source-atop';
@@ -487,6 +488,8 @@ function conifer(g, w, h, o) {
   const yAt = (t) => top + t * H;
   // 兩側的輪廓各自有低頻起伏：不是筆直的三角形，一側鼓、一側凹
   const hwAt = (t, s) => w * o.hw * Math.pow(t, 0.88) * (1 + 0.14 * Math.sin(t * 10 + ph[s < 0 ? 0 : 1]) + 0.08 * Math.sin(t * 21 + ph[s < 0 ? 2 : 3]));
+  // 針葉的亮面往飽和的黃綠提亮（往暖白提亮會發灰）
+  const lc = (cc, k) => (k >= 0 ? mixc(cc, [150, 206, 100], k) : shadeC(cc, k));
   const qpt = (a, b, cc, u) => { const v = 1 - u; return [v * v * a[0] + 2 * v * u * b[0] + u * u * cc[0], v * v * a[1] + 2 * v * u * b[1] + u * u * cc[1]]; };
 
   const sprays = [];
@@ -536,41 +539,47 @@ function conifer(g, w, h, o) {
   poly(q, core); q.fillStyle = rgba(shadeC(col, -0.5)); q.fill();
 
   const snowy = o.snow || o.full, amt = o.full ? 1 : 0.45 + rs() * 0.55;
-  const snowCol = (l, k) => rgba(mixc([252, 254, 255], [176, 196, 222], clamp(0.3 - l * 1.4 + k, 0, 1)));
+  const snowCol = (l, k) => rgba(mixc([252, 254, 255], [184, 204, 228], clamp(0.18 - l * 1.3 + k, 0, 1)));
   const snowOn = (sp) => {
-    const f0 = o.full ? 0 : rs() * 0.25, f1 = o.full ? 1.02 : 0.68 + rs() * 0.34, n = 6;
+    const f0 = o.full ? -0.12 : rs() * 0.25, f1 = o.full ? 1.02 : 0.68 + rs() * 0.34, n = 6;
     const T0 = sp.th * (o.full ? 1.5 : 0.65 + amt * 0.65) * (0.75 + rs() * 0.5);
     const tp = [], lo = [];
     for (let i = 0; i <= n; i++) {
-      const u = f0 + ((f1 - f0) * i) / n, p = qpt(sp.root, sp.up, sp.tip, Math.min(u, 1)), hump = Math.sin(Math.PI * (0.15 + (0.7 * i) / n));
+      const u = f0 + ((f1 - f0) * i) / n, p = qpt(sp.root, sp.up, sp.tip, clamp(u, -0.15, 1)), hump = Math.sin(Math.PI * (0.15 + (0.7 * i) / n));
       const T = T0 * (0.45 + hump * 0.75);
       tp.push([p[0], p[1] - T * 0.35 * hump - H * 0.004]);
       lo.push([p[0] + sp.s * T * 0.12, p[1] + T * (0.35 + rs() * 0.55)]);
     }
     const P = tp.concat(lo.reverse());
     // 雪的下緣先墊一道藍灰的陰影，雪團才有厚度
-    q.fillStyle = 'rgba(122,146,176,0.7)'; lumpy(q, P.map((p) => [p[0] + sp.s * T0 * 0.08, p[1] + T0 * 0.28])); q.fill();
+    q.fillStyle = 'rgba(126,150,182,0.5)'; lumpy(q, P.map((p) => [p[0] + sp.s * T0 * 0.08, p[1] + T0 * 0.28])); q.fill();
     const gr = q.createLinearGradient(0, tp[3][1] - T0 * 0.4, 0, tp[3][1] + T0 * 1.1);
-    gr.addColorStop(0, snowCol(sp.lit, -0.2)); gr.addColorStop(1, snowCol(sp.lit, 0.22));
+    gr.addColorStop(0, snowCol(sp.lit, -0.25)); gr.addColorStop(1, snowCol(sp.lit, 0.18));
     q.fillStyle = gr; lumpy(q, P); q.fill();
   };
 
   for (const sp of sprays) {
     // 投在下面枝叢上的陰影
     q.globalCompositeOperation = 'source-atop';
-    path(sp, sp.s * w * 0.012, sp.th * 0.6); q.fillStyle = rgba(DEEP, 0.32); q.fill();
+    path(sp, sp.s * w * 0.012, sp.th * 0.6); q.fillStyle = rgba(DEEP, 0.26); q.fill();
     q.globalCompositeOperation = 'source-over';
     path(sp, 0, 0);
     const y0 = Math.min(sp.root[1], sp.up[1]), y1 = sp.tip[1] + sp.th;
     const gr = q.createLinearGradient(0, y0, 0, y1);
-    gr.addColorStop(0, rgba(shadeC(sp.col, sp.lit + 0.1 - (o.full ? 0.2 : 0))));
-    gr.addColorStop(1, rgba(shadeC(sp.col, sp.lit * 0.5 - 0.38)));
+    gr.addColorStop(0, rgba(lc(sp.col, sp.lit * 0.7 + 0.04 - (o.full ? 0.2 : 0))));
+    gr.addColorStop(1, rgba(lc(sp.col, sp.lit * 0.6 - 0.26)));
     q.fillStyle = gr; q.fill();
     // 上緣受光（受光那側明顯、背光那側淡淡一抹）
     q.save(); path(sp, 0, 0); q.clip();
     q.beginPath(); q.moveTo(sp.root[0], sp.root[1]); q.quadraticCurveTo(sp.up[0], sp.up[1], sp.tip[0], sp.tip[1]);
-    q.lineWidth = sp.th * 0.45; q.strokeStyle = rgba(shadeC(sp.col, 0.4), clamp(0.2 + sp.lit, 0.06, 0.42)); q.stroke();
+    q.lineWidth = sp.th * 0.45; q.strokeStyle = rgba(lc(sp.col, 0.4), clamp(0.15 + sp.lit * 1.3, 0.05, 0.38)); q.stroke();
     q.restore();
+    // 枝梢外緣幾根翹起 / 垂下的針葉，輪廓才毛毛的
+    q.strokeStyle = rgba(lc(sp.col, sp.lit * 0.8 - 0.05)); q.lineWidth = w * 0.014;
+    for (let k = 0; k < 2; k++) {
+      const p = qpt(sp.root, sp.up, sp.tip, 0.55 + rand() * 0.45), a = sp.s > 0 ? -0.5 - rand() * 0.9 : -Math.PI + 0.5 + rand() * 0.9, l = sp.th * (0.4 + rand() * 0.4);
+      q.beginPath(); q.moveTo(p[0], p[1] + sp.th * 0.15); q.lineTo(p[0] + Math.cos(a) * l, p[1] + Math.sin(a) * l); q.stroke();
+    }
     if (snowy && (o.full || rs() < 0.4 + amt * 0.55)) snowOn(sp);
   }
   // 樹梢：細細的頂芽
@@ -579,13 +588,13 @@ function conifer(g, w, h, o) {
   // 整棵再壓一層左亮右暗，統一明暗
   q.globalCompositeOperation = 'source-atop';
   const sh = q.createLinearGradient(xAt(0.5) - w * o.hw, 0, xAt(0.5) + w * o.hw, 0);
-  sh.addColorStop(0, rgba(LITE, 0.1)); sh.addColorStop(0.5, 'rgba(0,0,0,0)'); sh.addColorStop(1, rgba(DEEP, 0.2));
+  sh.addColorStop(0, 'rgba(0,0,0,0)'); sh.addColorStop(0.5, 'rgba(0,0,0,0)'); sh.addColorStop(1, rgba(DEEP, 0.18));
   q.fillStyle = sh; q.fillRect(0, 0, w, h);
   g.drawImage(c, 0, 0);
 }
 // 落葉後的枝幹：遞迴分枝，每段微微彎曲、越分越細、略往上長，枝梢再分出細細的小枝；
 // 枝梢外圍一層淡淡的灰紫色細枝霧（冬天遠看落葉林的樣子），縮小到地圖上才看得出是一棵樹。
-// snow：較平的枝條上緣、枝椏分叉處積雪，樹下一片不規則的雪
+// snow：較平的枝條上緣積雪，樹下一片邊緣淡出的雪
 function bareTree(g, w, h, snow, seed) {
   const rand = prng(seed);
   shadow(g, w * 0.56, h * 0.92, w * 0.32, h * 0.05);
@@ -595,20 +604,20 @@ function bareTree(g, w, h, snow, seed) {
     const x2 = clamp(x + Math.cos(a2) * len, w * 0.08, w * 0.92), y2 = Math.max(y + Math.sin(a2) * len, h * 0.06);
     segs.push([x, y, x + Math.cos(a) * len * 0.5, y + Math.sin(a) * len * 0.5, x2, y2, lw, d]);
     if (!d) return;
-    const n = d >= 4 ? 2 : 2 + (rand() < 0.45 ? 1 : 0), spread = (d === 5 ? 0.75 : 0.5) + rand() * 0.3;
+    const n = d >= 4 ? 2 + (d === 5 && rand() < 0.4 ? 1 : 0) : 2 + (rand() < 0.45 ? 1 : 0), spread = (d === 5 ? 0.62 : 0.5) + rand() * 0.28;
     for (let k = 0; k < n; k++) {
       let na = a2 + (k - (n - 1) / 2) * spread * (0.7 + rand() * 0.6) + (rand() - 0.5) * 0.3;
-      na += (-Math.PI / 2 - na) * 0.1;
-      grow(x2, y2, na, len * (0.7 + rand() * 0.16), lw * (0.58 + rand() * 0.12), d - 1);
+      na += (-Math.PI / 2 - na) * 0.13;
+      grow(x2, y2, na, len * (0.74 + rand() * 0.14), lw * (0.6 + rand() * 0.12), d - 1);
     }
   };
-  grow(w * 0.5, h * 0.92, -Math.PI / 2 + (rand() - 0.5) * 0.12, h * 0.2, w * 0.085, 5);
+  grow(w * 0.5, h * 0.92, -Math.PI / 2 + (rand() - 0.5) * 0.12, h * 0.19, w * 0.085, 5);
   const col = [104, 80, 64];
   // 細枝霧
-  for (const [, , , , x1, y1, , d] of segs) {
-    if (d > 1) continue;
-    g.fillStyle = snow ? 'rgba(128,116,112,0.1)' : 'rgba(110,90,80,0.13)';
-    g.beginPath(); g.ellipse(x1, y1 + h * 0.01, w * (0.04 + rand() * 0.03), h * (0.03 + rand() * 0.02), 0, 0, PI2); g.fill();
+  for (const [x0, y0, , , x1, y1, , d] of segs) {
+    if (d > 2) continue;
+    g.fillStyle = snow ? 'rgba(128,116,112,0.09)' : 'rgba(110,90,80,0.12)';
+    g.beginPath(); g.ellipse((x0 + x1) / 2, (y0 + y1) / 2, w * (0.05 + rand() * 0.04), h * (0.04 + rand() * 0.03), 0, 0, PI2); g.fill();
   }
   const seg = (s, o, lw) => { g.lineWidth = lw; g.beginPath(); g.moveTo(s[0] + o, s[1]); g.quadraticCurveTo(s[2] + o, s[3], s[4] + o, s[5]); g.stroke(); };
   g.strokeStyle = rgba(shadeC(col, -0.25));
@@ -632,12 +641,13 @@ function bareTree(g, w, h, snow, seed) {
     g.lineWidth = s[6] * 0.55 + w * 0.01;
     g.beginPath(); g.moveTo(s[0], s[1] - s[6] * 0.45); g.quadraticCurveTo(s[2], s[3] - s[6] * 0.45, s[4], s[5] - s[6] * 0.45); g.stroke();
   }
-  g.fillStyle = '#f5f9ff';
-  for (const s of segs) if (s[7] >= 2 && s[7] < 5 && rand() < 0.6) { g.beginPath(); g.ellipse(s[4], s[5] - s[6] * 0.3, s[6] * 0.9, s[6] * 0.55, 0, 0, PI2); g.fill(); }
-  const P = [];
-  for (let k = 0; k < 9; k++) { const a = (k / 9) * PI2; P.push([w * 0.5 + Math.cos(a) * w * (0.24 + rand() * 0.1), h * 0.905 + Math.sin(a) * h * (0.035 + rand() * 0.02)]); }
-  g.fillStyle = 'rgba(176,196,220,0.9)'; lumpy(g, P.map((p) => [p[0] + w * 0.02, p[1] + h * 0.008])); g.fill();
-  g.fillStyle = '#f5f9ff'; lumpy(g, P); g.fill();
+  // 樹下的雪：邊緣淡出的一片，不是一個白色圓盤
+  g.save(); g.translate(w * 0.5, h * 0.9); g.scale(1, (h * 0.055) / (w * 0.3));
+  const sg = g.createRadialGradient(0, 0, 0, 0, 0, w * 0.3);
+  sg.addColorStop(0, 'rgba(246,250,255,0.92)'); sg.addColorStop(0.55, 'rgba(246,250,255,0.6)'); sg.addColorStop(1, 'rgba(246,250,255,0)');
+  g.fillStyle = sg;
+  g.beginPath(); g.arc(0, 0, w * 0.3, 0, PI2); g.fill();
+  g.restore();
 }
 // 椰子樹：微彎的樹幹 + 一叢往外下垂的寬葉片 + 椰子。地圖上只有十幾 px，葉子要畫得粗，縮小後才看得出是椰子樹
 function palm(g, w, h) {

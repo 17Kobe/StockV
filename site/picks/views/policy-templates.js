@@ -1,3 +1,4 @@
+/*! 股市村 StockV © 2026. All rights reserved. 未經授權禁止複製、改作、散布或用於 AI 訓練。Work ID: SV-c7ee8831b022 */
 // 簡易策略範本（類似派網 / 幣安的策略機器人）。
 // 每個範本只是「產生 policySettings 的函式」：build(params) → { operationType, sell1_ratio, sell2_ratio, buy, sell }，
 // 所以回測、訊號、徽章全部沿用同一套 worker 管線，不另寫引擎。

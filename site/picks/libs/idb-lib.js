@@ -1,3 +1,4 @@
+/*! 股市村 StockV © 2026. All rights reserved. 未經授權禁止複製、改作、散布或用於 AI 訓練。Work ID: SV-c7ee8831b022 */
 // 個股頁的 IndexedDB（主執行緒與 Worker 共用，不依賴 idb 套件）。
 // 與 iKDx 的 ikdx-db 分開，避免兩個網站同網域時互相升級版本
 // - stock-info：自選股清單（id、名稱、類型、排序、策略設定、交易記錄、備註、最後報價與計算結果）

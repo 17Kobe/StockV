@@ -1,3 +1,4 @@
+/*! 股市村 StockV © 2026. All rights reserved. 未經授權禁止複製、改作、散布或用於 AI 訓練。Work ID: SV-c7ee8831b022 */
 /* 市場小人的 2.5D 統一風格版本（由 gen_folk.py / gen_folk2.py / gen_folk3.py 產生，不要手改）：每個造型每個姿勢一段 SVG。
  * 造型：cn / cn_f / cn_c（中國爸爸、媽媽、小朋友），tw / jp / kr / in / uk / de / fr 同樣三人一組（_f 媽媽、_c 小朋友）。
  * 座標系和 natives.js 一樣（viewBox 0 -16 128 144，腳底在 64,124）。光源左上、三階明暗、不描邊。

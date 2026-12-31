@@ -1,3 +1,4 @@
+/*! 股市村 StockV © 2026. All rights reserved. 未經授權禁止複製、改作、散布或用於 AI 訓練。Work ID: SV-c7ee8831b022 */
 // 週線小圖（KD / RSI / K 線）的點擊提示框，照 iKDx（ChartKdj / ChartRsi / ChartK 的 external tooltip）：
 //  日期(星期)、數值、股價、策略標籤。點圖上任一處 → 抓最近的那一週；提示框掛在 body、z-index 最高，不會被卡片上的 EPS / 本益比 / ROE / 殖利率 標籤蓋住。
 //  卡片上的小圖：點右下角的「K: D:」「RSI:」「MA60 收」文字才開大圖對話框（labelHit），其它地方只出提示框；對話框裡的圖也一樣。

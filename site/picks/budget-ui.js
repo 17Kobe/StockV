@@ -1,3 +1,4 @@
+/*! 股市村 StockV © 2026. All rights reserved. 未經授權禁止複製、改作、散布或用於 AI 訓練。Work ID: SV-c7ee8831b022 */
 // 資產負債圖層的「預算」分頁（移植 iKDx Budget.vue / BudgetCategoryList.vue / Finance.vue 的年度預算預估明細）。
 // 和資產分頁共用 #picks 與 .as-* 樣式（卡片、金額欄、數字鍵盤 asset-keypad.js、右滑動作），差異在 budget.css：
 //  - 手機（同 iKDx）：收入預算 → 支出預算，一列一張；右滑露出 類型 / 倍數 / 刪除；長按拖曳排序。

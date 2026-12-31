@@ -1,3 +1,4 @@
+/*! 股市村 StockV © 2026. All rights reserved. 未經授權禁止複製、改作、散布或用於 AI 訓練。Work ID: SV-c7ee8831b022 */
 // 移植 iKDx SheetStockTrade.vue（交易記錄 / 設定成本）
 // 手機（pointer: coarse）照 iKDx 用自製數字鍵盤輸入；電腦（pointer: fine）直接在欄位打字。
 // 容器 ≥720px 時買進、賣出兩欄並排。存檔走 store.setTrade（會用 calc-trade-worker 重算 holdingStats）。

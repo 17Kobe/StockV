@@ -1,3 +1,4 @@
+/*! 股市村 StockV © 2026. All rights reserved. 未經授權禁止複製、改作、散布或用於 AI 訓練。Work ID: SV-c7ee8831b022 */
 /* 除錯紀錄（暫時）：查「切 tab 回來整個頁面卡住」用，查完就拿掉。
  * 卡住時 DevTools 看不到東西，所以把「目前執行到哪一步」一直寫進 localStorage：
  *   - Dbg.at(步驟)：每幀的各步驟、地形重畫、海面讀遮罩等。只覆寫一個小字串（stockv-dbg-cur），開銷很小

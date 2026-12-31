@@ -59,7 +59,7 @@
   background-size:72px 72px;transform:scale(1.04);transition:transform .25s;
 }
 #advgame.show .mg-win{transform:none}
-.mg-top{position:relative;z-index:1;flex:none;display:flex;align-items:center;justify-content:center;width:min(560px,100%);height:58px}
+.mg-top{position:relative;z-index:1;flex:none;overflow:visible;display:flex;align-items:center;justify-content:center;width:min(560px,100%);height:58px}
 .mg-back{position:absolute;left:0;top:6px;width:46px;height:46px;border-radius:12px;border:0;padding:8px;
   background:linear-gradient(#ffcf5a,#f0a21f);box-shadow:0 0 0 2px #a8600d,inset 0 -4px 0 rgba(150,70,0,.35),0 3px 0 #8a4c08}
 .mg-back svg{display:block;width:100%;height:100%;filter:drop-shadow(0 1px 0 rgba(120,50,0,.6))}
@@ -69,15 +69,21 @@
 .mg-plate::before,.mg-plate::after{content:'';position:absolute;top:50%;width:7px;height:7px;margin-top:-3px;border-radius:50%;background:#e6c9a0;box-shadow:inset 0 -1px 0 #7a4a20}
 .mg-plate::before{left:8px}.mg-plate::after{right:8px}
 .mg-dots{display:flex;gap:4px;margin-bottom:2px}
+/* 招牌兩條繩子（往上拉到畫面頂端） */
+.mg-plate>.mg-rope{position:absolute;bottom:100%;width:4px;height:14px;background:repeating-linear-gradient(160deg,#c9a46a 0 3px,#8a6234 3px 6px);border-radius:2px}
+.mg-plate>.mg-rope.l{left:26px}.mg-plate>.mg-rope.r{right:26px}
 .mg-dots b{width:6px;height:6px;border-radius:50%;background:#7a4318}
 .mg-dots b:last-child{background:#ffd24a}
 .mg-title{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff6e0;font-size:18px;font-weight:700;text-shadow:0 2px 0 #6b3a12}
 .mg-side{position:absolute;right:0;top:4px;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
-.mg-left{padding:2px 10px;border-radius:999px;background:rgba(255,255,255,.55);font-size:12px;font-weight:700}
+.mg-left{padding:3px 12px;border-radius:999px;background:rgba(255,255,255,.7);font-size:15px;font-weight:700;box-shadow:0 0 0 1px rgba(120,60,20,.25)}
 .mg-play{position:relative;z-index:0;isolation:isolate;flex:1;min-height:0;width:min(560px,100%);margin-top:6px}
-.mg-tray{position:absolute;border-radius:14px;background:linear-gradient(#b9783d,#94551f);
-  box-shadow:0 0 0 3px #6b3a12,inset 0 0 0 4px rgba(255,220,170,.25),inset 0 6px 10px rgba(60,25,0,.45),0 4px 0 #5a2f0c}
+.mg-tray{position:absolute;border-radius:14px;
+  background:repeating-linear-gradient(45deg,rgba(150,95,45,.18) 0 4px,transparent 4px 8px),repeating-linear-gradient(-45deg,rgba(150,95,45,.18) 0 4px,transparent 4px 8px),#e9c896;
+  box-shadow:0 0 0 5px #c98a4b,0 0 0 8px #6b3a12,inset 0 4px 8px rgba(90,50,10,.35),0 6px 0 #5a2f0c}
 .mg-out{position:absolute;border-radius:10px;border:2px dashed rgba(120,60,20,.35)}
+/* 格子裡的 7 個格位凹槽 */
+.mg-slot{position:absolute;border-radius:calc(var(--tw)*.16);background:rgba(110,62,20,.2);box-shadow:inset 0 3px 5px rgba(80,40,5,.35),0 1px 0 rgba(255,240,210,.7)}
 .mg-tools{position:relative;z-index:1;flex:none;display:flex;gap:22px;justify-content:center;margin-top:12px}
 .mg-tool{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;width:62px;padding:0;border:0;background:none;font-size:12px;font-weight:700;color:#6b3a12}
 .mg-tool svg{display:block;width:56px;height:52px;padding:10px;border-radius:14px;background:linear-gradient(#a6e05a,#5fb52a);
@@ -85,18 +91,15 @@
 .mg-tool i{position:absolute;right:0;top:-6px;min-width:22px;height:22px;padding:0 5px;border-radius:999px;background:#ff8a2a;color:#fff;font:700 13px/22px var(--num);font-style:normal;box-shadow:0 0 0 2px #fff}
 .mg-tool:active svg{transform:translateY(2px)}
 .mg-tool:disabled{filter:grayscale(1) opacity(.55);cursor:default}
-/* 方塊：奶油色、底下一截深色側邊當厚度；被壓住的變暗 */
-.mg-t{position:absolute;left:0;top:0;width:var(--tw);height:var(--th);padding:0;border:0;border-radius:calc(var(--tw)*.14);
-  display:flex;align-items:center;justify-content:center;background:linear-gradient(#fffdf6,#f6ecd8);
-  box-shadow:0 0 0 1px rgba(90,50,20,.45),inset 0 calc(var(--tw)*-.09) 0 #d9c7a6,0 calc(var(--tw)*.06) 0 #8a6a48,0 calc(var(--tw)*.08) calc(var(--tw)*.1) rgba(60,30,0,.35);
+/* 方塊（仿蝦皮拼拼樂）：奶油白的面、粗深咖啡色外框、底下一截淺咖啡色厚度；圖示的外框已經畫在圖裡 */
+.mg-t{position:absolute;left:0;top:0;width:var(--tw);height:var(--th);padding:0;border:0;border-radius:calc(var(--tw)*.16);
+  display:flex;align-items:center;justify-content:center;background:#fffaf0;
+  box-shadow:inset 0 0 0 calc(var(--tw)*.035) #5a3a1c,inset 0 calc(var(--tw)*-.13) 0 #5a3a1c,inset 0 calc(var(--tw)*-.165) 0 #e6d3b0,inset 0 calc(var(--tw)*.06) 0 #fff,0 calc(var(--tw)*.04) calc(var(--tw)*.06) rgba(70,30,0,.3);
   transition:transform .24s cubic-bezier(.3,1.2,.5,1),filter .2s;will-change:transform}
-.mg-t span{font-family:var(--emoji);font-size:calc(var(--tw)*.56);line-height:1;margin-top:calc(var(--tw)*-.07)}
 .mg-t img{pointer-events:none;-webkit-user-drag:none}
-.mg-t img.fl{width:62%;height:auto;margin-top:calc(var(--tw)*-.07);border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
-/* 該國的地圖圖示（地標、動物）：放大一點填滿方塊，底下的影子剛好落在方塊上 */
-.mg-t:has(img.ar){overflow:hidden}
-.mg-t img.ar{width:100%;height:94%;object-fit:contain;margin-top:calc(var(--tw)*-.1);transform:scale(1.1)}
-.mg-t.dim{filter:brightness(.52) saturate(.6);cursor:default}
+.mg-t img.ic{width:84%;height:80%;object-fit:contain;margin-top:calc(var(--tw)*-.1)}
+.mg-t img.fl{width:64%;height:auto;margin-top:calc(var(--tw)*-.1);border-radius:3px;box-shadow:0 0 0 1.5px #4a2a12}
+.mg-t.dim{filter:brightness(.5) sepia(.25) saturate(.7);cursor:default}
 .mg-t:disabled{cursor:default}
 .mg-t:not(:disabled):hover{filter:brightness(1.06)}
 .mg-t.fly{transition:transform .22s cubic-bezier(.4,0,.2,1)}
@@ -158,6 +161,12 @@
 /* 遊戲裡（奶油色背景）：白底 */
 #advgame .adv-lives{background:rgba(255,255,255,.7);box-shadow:0 0 0 1px rgba(200,60,80,.35);color:#6b3a12;cursor:default}
 #advgame .adv-lives b{color:#d93250}
+/* 遊戲右上角：愛心與剩幾塊字放大，手機上也看得清楚 */
+#advgame .adv-lives{padding:3px 12px 3px 6px;gap:5px}
+#advgame .adv-lives .lv-ic{width:24px;height:24px}
+#advgame .adv-lives b{font-size:20px}
+#advgame .adv-lives span{font-size:14px;opacity:1;color:#8a4c18}
+.mg-side{gap:6px}
 /* 愛心用完 / 看廣告的視窗 */
 #advlives{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(5,10,20,.6);font-family:var(--font);color:#5a2f12;animation:advFade .2s}
 #advlives[hidden]{display:none}
@@ -177,3 +186,83 @@
 .lv-bar i{display:block;height:100%;background:linear-gradient(90deg,#ffd24a,#ff8a2a);transition:width 1s linear}
 .mg-lv{font-weight:700;color:#d93250}
 @media (prefers-reduced-motion:reduce){.lv-hearts i.on .lv-ic,.lv-ad-art{animation:none}}
+
+/* ---------- GO 按鈕（覆蓋 style.css 原本的橘色版）：網站主色的羅盤勳章 ----------
+   深藍圓面 + 金屬金框（同介面金框的漸層）+ 一圈慢慢轉的金色羅盤刻度 + 四個金色方位箭頭 + 金色呼吸光暈 */
+#goBtn{width:116px;height:116px}
+#goBtn::before{
+  inset:4px;background:radial-gradient(closest-side,rgba(255,231,163,0) 60%,rgba(255,214,120,.55) 78%,rgba(227,189,92,.25) 90%,rgba(227,189,92,0) 100%);
+  animation:goGlow 2.2s ease-in-out infinite;
+}
+/* 羅盤刻度環：金色細刻度，慢慢轉 */
+#goBtn::after{
+  content:'';position:absolute;inset:13px;border-radius:50%;pointer-events:none;
+  background:repeating-conic-gradient(from 0deg,rgba(255,231,163,.95) 0 2.2deg,transparent 2.2deg 15deg);
+  -webkit-mask:radial-gradient(closest-side,transparent 86%,#000 87%,#000 99%,transparent 100%);mask:radial-gradient(closest-side,transparent 86%,#000 87%,#000 99%,transparent 100%);
+  animation:goSpin 24s linear infinite;
+}
+@keyframes goSpin{to{transform:rotate(360deg)}}
+#goBtn .go-face{
+  width:78px;height:78px;border:5px solid transparent;
+  background:
+    radial-gradient(circle at 50% 30%,#4a74b4 0%,#2e4a76 38%,#1a2b47 70%,#0c1628 100%) padding-box,
+    conic-gradient(from 200deg,#fff3c8,#d9b05a,#8a6526,#e3bd5c,#fff0bd,#9a7630,#d9b05a,#fff3c8) border-box;
+  box-shadow:0 0 0 2px #060b15,0 0 0 4px rgba(255,231,163,.35),0 7px 12px rgba(0,0,0,.55),inset 0 0 0 2px rgba(227,189,92,.55),inset 0 -8px 12px rgba(0,0,0,.45),inset 0 4px 8px rgba(120,170,255,.25);
+}
+#goBtn .go-face::before{left:14%;right:14%;top:6%;height:36%;background:linear-gradient(rgba(255,255,255,.34),rgba(255,255,255,0))}
+/* 中間淡淡的四角星（羅盤玫瑰） */
+#goBtn .go-face::after{
+  content:'';position:absolute;inset:14%;pointer-events:none;opacity:.28;
+  background:linear-gradient(#ffe7a3,#e3bd5c);clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%);
+}
+#goBtn .go-face b{
+  font-size:30px;letter-spacing:1px;color:#ffe08a;
+  -webkit-text-stroke:6px #2a1806;paint-order:stroke fill;text-shadow:0 3px 0 #2a1806,0 0 14px rgba(255,214,120,.7);
+}
+/* 方位箭頭：金色漸層小三角（北方大一點） */
+#goBtn .go-ar{background:linear-gradient(135deg,#fff3c8,#e3bd5c 55%,#9a7630);filter:drop-shadow(0 0 1px #060b15) drop-shadow(0 1px 2px rgba(0,0,0,.6))}
+#goBtn .go-ar.n{top:0;width:18px;height:16px;margin-left:-9px}
+#goBtn .go-ar.n::after{content:'';position:absolute;inset:0}
+#goBtn:hover .go-face{filter:brightness(1.12)}
+#goBtn:active .go-face{box-shadow:0 0 0 2px #060b15,0 0 0 4px rgba(255,231,163,.35),0 2px 4px rgba(0,0,0,.5),inset 0 0 0 2px rgba(227,189,92,.55),inset 0 -4px 8px rgba(0,0,0,.45)}
+#goBtn:focus-visible .go-face{box-shadow:0 0 0 2px #060b15,0 0 0 6px var(--gold-l),0 7px 12px rgba(0,0,0,.55),inset 0 0 0 2px rgba(227,189,92,.55)}
+@media (prefers-reduced-motion:reduce){#goBtn::after{animation:none}}
+
+/* ---------- 過關：明信片翻開 ---------- */
+.mg-card.reveal{width:min(360px,100%);overflow:visible;padding-top:18px}
+.mg-rays{position:absolute;left:50%;top:150px;width:520px;height:520px;margin:-260px 0 0 -260px;pointer-events:none;z-index:-1;border-radius:50%;
+  background:repeating-conic-gradient(rgba(255,214,90,.55) 0 9deg,transparent 9deg 24deg);
+  -webkit-mask:radial-gradient(circle,#000 18%,transparent 68%);mask:radial-gradient(circle,#000 18%,transparent 68%);animation:mgRays 14s linear infinite}
+.mg-rv-t{font-size:23px!important}
+.mg-flip{position:relative;width:88%;margin:4px auto 6px;aspect-ratio:3/2;perspective:900px;animation:mgDrop .7s cubic-bezier(.3,1.5,.5,1) backwards}
+.mg-flip-in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,1.3,.5,1)}
+.mg-flip.open .mg-flip-in{transform:rotateY(180deg) rotate(-2deg)}
+.mg-face{position:absolute;inset:0;border:6px solid #fff;border-radius:7px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#f6ecd5;
+  box-shadow:0 0 0 1px #c9b48c,0 10px 22px rgba(60,30,0,.35)}
+.mg-front{transform:rotateY(180deg)}
+.mg-front img{display:block;width:100%;height:100%;object-fit:cover}
+/* 背面：航空郵件紅藍斜紋框 + 郵票（國旗）+ 郵戳 + 地址線 */
+.mg-pcback{border:0;padding:7px;background:repeating-linear-gradient(135deg,#e2453c 0 10px,#fff 10px 16px,#2f6fd6 16px 26px,#fff 26px 32px)}
+.mg-pcback::before{content:'';position:absolute;inset:7px;background:#fbf3df;border-radius:3px}
+.mg-pcback .air{position:absolute;left:18px;top:16px;font:800 13px var(--num);letter-spacing:2px;color:#2f6fd6}
+.mg-pcback .stamp{position:absolute;right:18px;top:16px;width:22%;aspect-ratio:5/4;padding:3px;background:#fff;outline:2px dashed #c9b48c;outline-offset:-1px}
+.mg-pcback .stamp img{display:block;width:100%;height:100%;object-fit:cover}
+.mg-pcback .mark{position:absolute;right:30%;top:14%;width:22%;aspect-ratio:1;border-radius:50%;border:2px solid rgba(176,72,58,.55)}
+.mg-pcback .ln{position:absolute;left:46%;right:9%;border-top:2px dashed #cfb68c}
+.mg-pcback .ln:nth-of-type(2){top:56%}.mg-pcback .ln:nth-of-type(3){top:68%}.mg-pcback .ln:nth-of-type(4){top:80%}
+.mg-new{position:absolute;right:-6px;top:10px;padding:3px 12px 3px 10px;background:#ff4d6a;color:#fff;font:800 14px var(--num);letter-spacing:1px;
+  border-radius:4px 0 0 4px;box-shadow:0 2px 4px rgba(0,0,0,.3);transform:scale(0);transition:transform .35s cubic-bezier(.3,1.8,.5,1) .7s}
+.mg-flip.open .mg-new{transform:scale(1)}
+/* 翻面時噴出的星星 */
+.mg-stars{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none}
+.mg-stars i{position:absolute;left:-8px;top:-8px;width:16px;height:16px;background:#ffd24a;opacity:0;
+  clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+.mg-flip.open .mg-stars i{animation:mgStar .9s ease-out var(--d) forwards}
+@keyframes mgStar{0%{opacity:1;transform:rotate(var(--a)) translateY(0) scale(.4)}100%{opacity:0;transform:rotate(var(--a)) translateY(-150px) scale(1.2)}}
+@keyframes mgDrop{from{transform:translateY(-120px) rotate(-14deg);opacity:0}}
+.mg-prog{display:flex;justify-content:space-between;margin:6px 4px 4px;font-size:13px;font-weight:700;color:#6b3a12}
+.mg-prog b{font:800 15px var(--num);color:#e8671a}
+.mg-bar{height:10px;margin:0 4px 6px;border-radius:99px;background:#ead9bb;box-shadow:inset 0 1px 2px rgba(80,40,5,.3);overflow:hidden}
+.mg-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ffd24a,#ff8a2a);transition:width .7s cubic-bezier(.3,1.2,.5,1)}
+.mg-card.reveal .mg-coin{margin:6px 0 4px}
+@media (prefers-reduced-motion:reduce){.mg-rays,.mg-flip{animation:none}.mg-flip-in,.mg-new{transition:none}}

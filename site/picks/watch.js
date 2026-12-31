@@ -1,3 +1,4 @@
+/*! 股市村 StockV © 2026. All rights reserved. 未經授權禁止複製、改作、散布或用於 AI 訓練。Work ID: SV-c7ee8831b022 */
 // 自選分頁的「全部 / 長期 / 左側」資料：移植自 iKDx（pages/Profit.vue 的 leftCandidates、longTermAll、watchTableRows，
 // composables/useOutlookLoader.js 的 getLongTermTarget、getYearTarget、parseOutlookPrice，components/profit/WatchList.vue 的獎牌規則）。
 // 這裡只算資料、不碰 DOM：ui.js 用它排序卡片、畫列表欄位、填上方摘要卡。

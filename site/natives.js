@@ -1,8 +1,11 @@
+/*! 股市村 StockV © 2026. All rights reserved. 未經授權禁止複製、改作、散布或用於 AI 訓練。Work ID: SV-c7ee8831b022 */
 /* 各國的原住民小人：該國主要指數上漲時歡呼跳舞、下跌時沮喪哭泣，平盤時散步、揮手、眨眼。
  *
  * 由 app.js 呼叫：
  *   Natives.FOLK        角色清單（每個角色一筆：market 是看哪個指數的漲跌，lon/lat 是位置，look 是外觀）
  *   Natives.markup(look, uid)  畫出一個角色的所有姿勢（SVG 字串，每個姿勢是一個 <g data-pose="…">）
+ *   Natives.shell(look, uid, pose) / Natives.poseHtml(look, uid, pose)
+ *                       只先畫一個姿勢、其它姿勢用到時再補（app.js 用這組，頁面節點少很多）
  *   Natives.VIEWBOX     角色 SVG 的 viewBox
  *
  * 姿勢：idle / idleBlink（站著、眨眼）、wave1 / wave2（揮手）、cheerA / cheerB（歡呼，左右手交替）、
@@ -807,6 +810,36 @@
             .join('');
         return `${defs}<g transform="translate(64 124) scale(${k}) translate(-64 -124)">${body}</g>`;
     }
+    // 只畫一個姿勢的版本（app.js 用）：每個角色 8 個姿勢、2.5D 版每個姿勢約 20KB 的 SVG，全部放進頁面會佔掉全頁一半以上的節點，
+    // 但同一時間只顯示一個。所以先只放 first，其它姿勢第一次要用時再用 poseHtml 補進 [data-pose-host] 裡。
+    // 畫出來的圖形和 markup 完全相同（同樣的漸層定義、同樣的縮放），只是多一層沒有 transform 的 <g>
+    function shell(look, uid, first) {
+        const k = look.k || 1;
+        const tf = `translate(64 124) scale(${k}) translate(-64 -124)`;
+        if (look.iso) return `<g data-pose-host${k === 1 ? '' : ` transform="${tf}"`}>${poseHtml(look, uid, first)}</g>`;
+        const id = `nv-${uid}`;
+        const lin = (n, c) =>
+            `<linearGradient id="${id}-${n}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient>`;
+        const defs =
+            '<defs>' +
+            lin('top', look.top) +
+            lin('pants', look.pants) +
+            lin('hair', look.hair) +
+            (look.sleeve ? lin('sleeve', look.sleeve) : '') +
+            Object.keys(TORSOS)
+                .map((t) => `<clipPath id="${id}-tc-${t}"><path d="${TORSOS[t]}"/></clipPath>`)
+                .join('') +
+            `<radialGradient id="${id}-skin" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="${look.skin[0]}"/><stop offset="1" stop-color="${look.skin[1]}"/></radialGradient></defs>`;
+        return `${defs}<g data-pose-host transform="${tf}">${poseHtml(look, uid, first)}</g>`;
+    }
+    // 一個姿勢的 <g data-pose="…" style="display:none">（同 markup 裡的那一段）
+    function poseHtml(look, uid, p) {
+        if (look.iso) {
+            const P = (window.FOLK25 || {})[look.iso] || {};
+            return `<g data-pose="${p}" style="display:none">${P[p] || P.idle || ''}</g>`;
+        }
+        return pose(look, p, `nv-${uid}`);
+    }
 
-    window.Natives = { FOLK, LOOKS, VIEWBOX, markup, POSES: Object.keys(POSES) };
+    window.Natives = { FOLK, LOOKS, VIEWBOX, markup, shell, poseHtml, POSES: Object.keys(POSES) };
 })();

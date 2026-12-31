@@ -1,3 +1,4 @@
+/*! 股市村 StockV © 2026. All rights reserved. 未經授權禁止複製、改作、散布或用於 AI 訓練。Work ID: SV-c7ee8831b022 */
 // 自選分頁上方摘要卡點開的推薦對話框（移植 iKDx Profit.vue 的 showRecommendedDialog）：
 //  - 全部：📊 今日漲跌幅排行（點個股 → 個股詳情）
 //  - 長期：🔭 長期展望推薦（點個股 → 個股詳情的「未來展望」分頁，對應 iKDx 的 DialogOutlook）

@@ -1,3 +1,4 @@
+/*! 股市村 StockV © 2026. All rights reserved. 未經授權禁止複製、改作、散布或用於 AI 訓練。Work ID: SV-c7ee8831b022 */
 // 資產負債分頁列表下方的圖表（移植 iKDx Asset.vue 的 6 張 Chart.js 圖）：
 // 資產負債直方圖、資產負債走勢（近 6 個月）、資產配置圓餅、資產分類金額、資產配置趨勢（近 6 個月）、歷年資產負債結算。
 import { loadChart, dayjs } from './libs/chart-lib.js';

@@ -1,3 +1,4 @@
+/*! 股市村 StockV © 2026. All rights reserved. 未經授權禁止複製、改作、散布或用於 AI 訓練。Work ID: SV-c7ee8831b022 */
 // 價差 / 股利分頁的資料（移植 iKDx Profit.vue 的 priceDiffTableData、dividendTableData、todayChange、今年股利，
 // Dividend.vue 的 settleHistoryDividends，以及 user-stock-list-store 呼叫 calc-stats-worker 算圖表資料的流程）。
 // 列表資料在主執行緒即時算（跟著股價更新），圖表資料（走勢、每月、歷年結算、股利直方圖）交給 calc-stats-worker，

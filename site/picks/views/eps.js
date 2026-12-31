@@ -1,3 +1,4 @@
+/*! 股市村 StockV © 2026. All rights reserved. 未經授權禁止複製、改作、散布或用於 AI 訓練。Work ID: SV-c7ee8831b022 */
 // EPS 對話框（移植 iKDx src/components/stock/DialogEps.vue）
 // 季 EPS / 4 季 EPS / 股價走勢、營收 & 利率趨勢、最新月（季）營收、年度營收、統計與可編輯的 EPS 表格。
 // iKDx 的編輯會寫回 IndexedDB stock-data 並重算指標；這裡改存在 localStorage（LS：ikx-eps-edits:<id>），

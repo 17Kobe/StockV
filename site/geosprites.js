@@ -1,3 +1,4 @@
+/*! 股市村 StockV © 2026. All rights reserved. 未經授權禁止複製、改作、散布或用於 AI 訓練。Work ID: SV-c7ee8831b022 */
 /* 地緣動畫場景（geoscenes.js）用的 2.5D 零件，由 gen_geosprites.py 產生，不要手改。
  * 每個值是一段 SVG 片段（座標單位和 geoscenes.js 原本的圖形相同：船長約 32、原點在水線正中央、船頭朝右）。
  * 光源左上、亮／中／暗三階色塊、不描邊；data-r 標記的面由 geoscenes.js 依局勢換色

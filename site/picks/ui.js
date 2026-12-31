@@ -1,3 +1,4 @@
+/*! 股市村 StockV © 2026. All rights reserved. 未經授權禁止複製、改作、散布或用於 AI 訓練。Work ID: SV-c7ee8831b022 */
 // 個股（自選股）圖層的主程式：由 app.js 切換圖層時透過 'stockv:layer' 事件啟用。
 // 手機：一列一張卡片（左：名稱 / 股價，右：KD 圖），右滑露出 交易記錄 / 策略 / 刪除 / 更多，左滑切換 KD → RSI → K 線；
 // 電腦：卡片像監視器牆一樣由上而下、由左而右排列，動作與切換圖表改用卡片上方的按鈕，左上角是 Google 地圖式搜尋框。
@@ -28,7 +29,7 @@ import * as B from './budget-store.js';
 import * as AD from './asset-data.js';
 import * as ADlg from './asset-dialogs.js';
 import { openXd, XD_HASH } from './xd.js';
-import './sync.js?v=20261229a'; // 跨裝置同步（設定面板的開關在 app.js，透過 window.Sync 操作）
+import './sync.js?v=20261231a'; // 跨裝置同步（設定面板的開關在 app.js，透過 window.Sync 操作）
 import { initRailHide, railReserve, showRail } from './rail-hide.js';
 import { beastHtml, initBeasts } from './beasts.js?v=20261230a';
 import {

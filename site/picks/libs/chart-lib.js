@@ -1,3 +1,4 @@
+/*! 股市村 StockV © 2026. All rights reserved. 未經授權禁止複製、改作、散布或用於 AI 訓練。Work ID: SV-c7ee8831b022 */
 // Chart.js（iKDx 對話框的圖表都用它）：第一次需要時才載入 vendor/ 下的 UMD 檔，並註冊 dayjs 時間軸轉接器
 // （等同 chartjs-adapter-dayjs-4）與 datalabels 外掛（不全域啟用，要用的圖自己在 plugins 加 ChartDataLabels）。
 // 用法：const { Chart, ChartDataLabels } = await loadChart();

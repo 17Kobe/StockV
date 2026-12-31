@@ -91,3 +91,10 @@ scripts/serve_local.py            本機預覽伺服器（8000 埠被占用時�
 - **來源是非官方介面**（Yahoo、CNBC），偶爾限流或改版。每個代碼有多個來源備援，全部失敗才會沿用上一版並標 ⚠️。智利指數用 Yahoo 的 MSCI IPSA（`MXIPSAPC.SN`），點數與 S&P CLX IPSA 不同。
 - **假日**：開盤狀態按常規時段推算；遇到假日，資料 3 小時沒更新就會自動顯示休市。
 - 僅供娛樂參考，不構成投資建議。
+
+## 版權與防盜
+
+- **版權**：程式碼、圖示與文字都保留一切權利（`LICENSE`），禁止複製、改作與用於 AI 訓練；第三方素材依原授權。
+- **擋 AI 爬蟲**：`site/robots.txt` 禁止 GPTBot、ClaudeBot、CCBot、Google-Extended 等 AI 爬蟲抓全站，一般搜尋引擎照常收錄（只擋 `admin.html`）。`index.html` 的 `<meta name="robots" content="noai, noimageai">`、`tdm-reservation`，以及 `site/_headers` 的 `X-Robots-Tag`、`tdm-reservation` 也做同樣聲明。這些只對守規矩的爬蟲有效，要硬擋請在 Cloudflare 後台開啟「Block AI bots」。
+- **禁止被別人嵌入**：`site/_headers` 的 `frame-ancestors` 只允許自己與 iKDx（`ikdx.pages.dev`、預覽部署、本機、Tauri App）用 iframe 嵌入；`admin.html` 完全禁止嵌入。iKDx 換網域時要同步改這裡，不然「探索」分頁會變空白。
+- **作品指紋**：每個自寫的 JS 檔第一行都有版權註解與 Work ID `SV-c7ee8831b022`（`index.html`、`LICENSE` 也有）。在 Google / GitHub 搜尋這組字串就能找到整份複製的網站。新增 JS 檔時請一起加上這行。

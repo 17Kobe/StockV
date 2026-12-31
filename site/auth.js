@@ -1,3 +1,4 @@
+/*! 股市村 StockV © 2026. All rights reserved. 未經授權禁止複製、改作、散布或用於 AI 訓練。Work ID: SV-c7ee8831b022 */
 /* 登入與會員（對應 iKDx 的 stores/auth.js，後端沿用 iKDx 的 Cloudflare Worker：ikdx-auth-worker）。
  *
  * - 用 Google Identity Services（GIS）登入：拿到 Google 的 ID token，送到 POST /auth/google 換成自己的 JWT（效期 7 天）。
@@ -157,7 +158,8 @@
         if (gisPromise) return gisPromise;
         gisPromise = new Promise(function (resolve, reject) {
             var s = document.createElement('script');
-            s.src = 'https://accounts.google.com/gsi/client';
+            // 按鈕文字的語言要靠網址的 hl，只傳 renderButton 的 locale 不一定生效
+            s.src = 'https://accounts.google.com/gsi/client?hl=' + ((window.I18n && I18n.lang) || 'zh-TW');
             s.async = true;
             s.onload = function () {
                 resolve();

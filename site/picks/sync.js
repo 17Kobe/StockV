@@ -1,3 +1,4 @@
+/*! 股市村 StockV © 2026. All rights reserved. 未經授權禁止複製、改作、散布或用於 AI 訓練。Work ID: SV-c7ee8831b022 */
 // 跨裝置同步（移植 iKDx 的 stores/sync.js）。
 //
 // 後端沿用 iKDx 的 ikdx-auth-worker 的 POST /sync（D1 的 sync_data 表，同一個 Google 帳號和 iKDx 共用同一張表）。
@@ -52,7 +53,7 @@ function parseEid(eid) {
 async function loadState(userId) {
     const rec = await getFromDb('meta', 'syncState');
     // 換了 Google 帳號：上次同步的進度是別人的，從頭合併一次
-    st.lastSyncAt = rec?.userId === userId ? rec.lastSyncAt : 0;
+    st.lastSyncAt = rec && rec.userId === userId ? rec.lastSyncAt : 0;
 }
 const saveState = (userId) => putToDb('meta', { key: 'syncState', lastSyncAt: st.lastSyncAt, userId });
 
@@ -222,7 +223,8 @@ window.Sync = {
 // 頁面載入：讀出上次同步時間（設定畫面要顯示），可以同步就同步一次
 getFromDb('meta', 'syncState').then(
     (rec) => {
-        if (rec?.userId === window.Auth?.user()?.id) st.lastSyncAt = rec.lastSyncAt;
+        // 沒登入時兩邊都是 undefined 也會相等：還沒存過同步進度（rec 是 undefined）就不要讀
+        if (rec && rec.userId === window.Auth?.user()?.id) st.lastSyncAt = rec.lastSyncAt;
         onAuth();
         emitState();
     },

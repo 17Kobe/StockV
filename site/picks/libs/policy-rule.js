@@ -1,3 +1,4 @@
+/*! 股市村 StockV © 2026. All rights reserved. 未經授權禁止複製、改作、散布或用於 AI 訓練。Work ID: SV-c7ee8831b022 */
 // 自訂策略（custom method）的條件樹：格式定義、驗證、逐週評估。
 // 純函式、只解讀 JSON（不用 eval / new Function），worker 與畫面共用。
 //
@@ -56,45 +57,49 @@ const isGroup = (node) => !!node && typeof node === 'object' && (Array.isArray(n
  * 檢查 rule 是否合法（安全邊界：只接受白名單內的指標與比較方式）
  * @returns {string[]} 錯誤訊息，空陣列代表合法
  */
-export function validateRule(rule) {
+const fillParams = (s, p) => s.replace(/\{(\w+)\}/g, (m, k) => p?.[k] ?? m);
+
+// tr：翻譯函式（畫面上顯示時傳 t）；Worker 只看有沒有錯誤，用預設值即可
+export function validateRule(rule, tr = fillParams) {
     const errors = [];
     let nodes = 0;
+    const fail = (key, params) => errors.push(tr(key, params));
     const operand = (o, where) => {
         if (isNum(o)) return;
         if (!o || typeof o !== 'object' || !IND_KEYS.has(o.ind)) {
-            errors.push(`${where}：不支援的指標`);
+            fail('{where}：不支援的指標', { where });
             return;
         }
-        if (o.ind === 'MA' && !(Number.isInteger(o.n) && o.n >= 2 && o.n <= MAX_MA)) errors.push(`${where}：均線週數需為 2～${MAX_MA}`);
+        if (o.ind === 'MA' && !(Number.isInteger(o.n) && o.n >= 2 && o.n <= MAX_MA)) fail('{where}：均線週數需為 2～{max}', { where, max: MAX_MA });
     };
     const walk = (node, depth, where) => {
         if (++nodes > MAX_NODES) {
-            if (nodes === MAX_NODES + 1) errors.push(`條件太多（最多 ${MAX_NODES} 個）`);
+            if (nodes === MAX_NODES + 1) fail('條件太多（最多 {max} 個）', { max: MAX_NODES });
             return;
         }
         if (isGroup(node)) {
-            if (depth >= MAX_DEPTH) errors.push(`${where}：群組最多兩層`);
+            if (depth >= MAX_DEPTH) fail('{where}：群組最多兩層', { where });
             const list = node.all || node.any;
-            if (list.length === 0) errors.push(`${where}：群組沒有條件`);
+            if (list.length === 0) fail('{where}：群組沒有條件', { where });
             list.forEach((c, i) => walk(c, depth + 1, `${where}.${i + 1}`));
             return;
         }
         if (!node || typeof node !== 'object' || !OP_KEYS.has(node.op)) {
-            errors.push(`${where}：不支援的比較方式`);
+            fail('{where}：不支援的比較方式', { where });
             return;
         }
-        operand(node.left, `${where} 左邊`);
+        operand(node.left, tr('{where} 左邊', { where }));
         if (node.op === 'between') {
-            if (!Array.isArray(node.right) || node.right.length !== 2 || !node.right.every(isNum)) errors.push(`${where}：介於需要兩個數字`);
-        } else if (!UNARY.has(node.op)) operand(node.right, `${where} 右邊`);
+            if (!Array.isArray(node.right) || node.right.length !== 2 || !node.right.every(isNum)) fail('{where}：介於需要兩個數字', { where });
+        } else if (!UNARY.has(node.op)) operand(node.right, tr('{where} 右邊', { where }));
         for (const k of ['within', 'consecutive']) {
-            if (node[k] != null && !(Number.isInteger(node[k]) && node[k] >= 1 && node[k] <= MAX_WINDOW)) errors.push(`${where}：${k} 需為 1～${MAX_WINDOW}`);
+            if (node[k] != null && !(Number.isInteger(node[k]) && node[k] >= 1 && node[k] <= MAX_WINDOW)) fail('{where}：{k} 需為 1～{max}', { where, k, max: MAX_WINDOW });
         }
     };
-    if (!rule || typeof rule !== 'object') return ['rule 不是物件'];
-    if (rule.v != null && rule.v !== RULE_VERSION) errors.push(`不支援的 rule 版本 ${rule.v}`);
-    if (!isGroup(rule)) return [...errors, '最外層需為 all 或 any'];
-    walk(rule, 1, '條件');
+    if (!rule || typeof rule !== 'object') return [tr('rule 不是物件')];
+    if (rule.v != null && rule.v !== RULE_VERSION) fail('不支援的 rule 版本 {v}', { v: rule.v });
+    if (!isGroup(rule)) return [...errors, tr('最外層需為 all 或 any')];
+    walk(rule, 1, tr('條件'));
     return errors;
 }
 

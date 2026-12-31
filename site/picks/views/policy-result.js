@@ -1,3 +1,4 @@
+/*! 股市村 StockV © 2026. All rights reserved. 未經授權禁止複製、改作、散布或用於 AI 訓練。Work ID: SV-c7ee8831b022 */
 // 移植 iKDx src/components/stock/DialogPolicyResult.vue：策略結果（操作類型、回測統計、買賣規則、策略回測歷史）
 // 手機照 iKDx（左統計 / 右規則、下方 5 欄歷史列表，點列可展開成本 / 持有期間）；
 // 電腦（容器 ≥720px）上方改三欄、歷史表加欄位標題與「平均成本 / 持有期間」欄。
@@ -44,6 +45,13 @@ const SELL_ORDER = [
 ];
 
 /** 策略理由中英對照表 */
+// 自訂策略的理由尾端帶「(連續 N 週)」「(N 週內)」，拆開翻譯
+const reasonText = (r) => {
+    const s = REASON_MAP[r] || r;
+    const m = /^(.*) \((連續 )?(\d+) 週內?\)$/.exec(s);
+    return m ? `${t(m[1])} (${t(m[2] ? '連續 {n} 週' : '{n} 週內', { n: m[3] })})` : t(s);
+};
+
 const REASON_MAP = {
     kd_gold: 'KD 黃金交叉',
     kd_turn_up: 'KD 往上轉折',
@@ -262,9 +270,9 @@ function formatReasonTags(reason) {
     if (Array.isArray(reason)) {
         if (!reason.length) return '-';
         const sorted = reason.includes('rsi_m') ? ['rsi_m', ...reason.filter((r) => r !== 'rsi_m')] : reason;
-        return sorted.map((r) => t(REASON_MAP[r] || r)).join('\n');
+        return sorted.map(reasonText).join('\n');
     }
-    return t(REASON_MAP[reason] || reason);
+    return reasonText(reason);
 }
 /** 天數 → 年 + 月 + 天 */
 function formatPeriod(days) {

@@ -1,3 +1,4 @@
+/*! 股市村 StockV © 2026. All rights reserved. 未經授權禁止複製、改作、散布或用於 AI 訓練。Work ID: SV-c7ee8831b022 */
 // 本益比河流圖（移植 iKDx components/stock/DialogPeRiver.vue）
 // 河流：近 5 年每月最後一週收盤，依當時近 4 季 EPS × 各本益比倍數畫出 6 條色帶；白線為實際股價。
 // 有 outlook.json 的個股再用下一年度預估 EPS 延伸一段淡色河流與股價虛線。

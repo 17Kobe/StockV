@@ -1,3 +1,4 @@
+/*! 股市村 StockV © 2026. All rights reserved. 未經授權禁止複製、改作、散布或用於 AI 訓練。Work ID: SV-c7ee8831b022 */
 // 自選股的狀態與計算流程（對應 iKDx 的 user-stock-list-store）：
 // 清單存在 IndexedDB 的 stock-info；股價歷史與週線指標由 calc-weekly-policy-worker 讀寫 stock-data；
 // 交易損益、基本面指標分別交給 calc-trade-worker、calc-stats-worker 計算

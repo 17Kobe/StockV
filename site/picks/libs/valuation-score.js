@@ -1,3 +1,4 @@
+/*! 股市村 StockV © 2026. All rights reserved. 未經授權禁止複製、改作、散布或用於 AI 訓練。Work ID: SV-c7ee8831b022 */
 // 移植自 iKDx src/composables/valuationScore.js（原樣）
 /**
  * 估值分數（0–100，越高越便宜）

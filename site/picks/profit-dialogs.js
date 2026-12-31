@@ -1,3 +1,4 @@
+/*! 股市村 StockV © 2026. All rights reserved. 未經授權禁止複製、改作、散布或用於 AI 訓練。Work ID: SV-c7ee8831b022 */
 // 價差 / 股利摘要卡點擊後的對話框（移植 iKDx Profit.vue、DialogTodayChange.vue）：
 //  - sumDialog：點累計價差 → 📊 累計損益統計（KPI、市值佔比、本金 vs 獲利、各股報酬率 / 價差 / PE 估值、個股明細）
 //  - todayDialog：點「今」→ 📅 今日價差明細；點「今年」→ 💰 今年股利明細（同一個元件）

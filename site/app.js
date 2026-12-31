@@ -1,3 +1,4 @@
+/*! 股市村 StockV © 2026. All rights reserved. 未經授權禁止複製、改作、散布或用於 AI 訓練。Work ID: SV-c7ee8831b022 */
 /* 股市村 */
 (function () {
     'use strict';
@@ -818,10 +819,11 @@
             mode: 'still',
             face: 'F',
             iso: 'nature',
+            isoK: 1.4,
             sea: true,
             deco: true,
             landmark: true,
-        }, // 大堡礁
+        }, // 大堡礁（isoK 1.4 放大）
         {
             src: 'critters/everest.svg',
             lon: 86.93,
@@ -3815,6 +3817,7 @@
     };
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)'); // 系統要求減少動態時，動物就待在原地
     let walkRaf = 0,
+        walkWakeT = 0, // 個股圖層停掉主迴圈後，下一個整分鐘叫醒它更新晨昏線的計時器
         walkLast = 0,
         walkT = performance.now() / 1000; // 主迴圈的動畫時間（秒）；個股圖層時停住不前進
     // 效能：PC 高更新率螢幕（120/144Hz）上主迴圈會跟著跑到 144fps，每幀都重畫全螢幕的雲/煙火 canvas，
@@ -4382,7 +4385,11 @@
         const bgOnly = isPicksLayer(state.layer);
         if (bgOnly && !fxViewMoved) {
             walkLast = now;
-            if (!document.hidden) walkRaf = requestAnimationFrame(walkStep);
+            // 畫面沒動就整個停掉主迴圈，不要每幀空轉（一直要 rAF 會讓瀏覽器每個 vsync 都跑一次畫面更新，手機很耗電）。
+            // 地圖被拖動 / 縮放（onTransform）、換尺寸（layoutGeometry）、換圖層（switchLayer）、切回分頁時會再 startWalk；
+            // 晨昏線每分鐘要更新一次，所以在下一個整分鐘也叫醒一次
+            clearTimeout(walkWakeT);
+            walkWakeT = setTimeout(startWalk, 60000 - (now % 60000) + 50); // 和上面的 now / 60000 同一個時間軸
             return;
         }
         const dt = bgOnly ? 0 : Math.min(0.1, (now - walkLast) / 1000);
@@ -4517,11 +4524,10 @@
                     .attr('viewBox', Natives.VIEWBOX)
                     .attr('preserveAspectRatio', 'xMidYMax meet')
                     .attr('overflow', 'visible');
-                img.node().innerHTML = Natives.markup(d.look, d.id);
-                poses = {};
-                img.node()
-                    .querySelectorAll('[data-pose]')
-                    .forEach((p) => (poses[p.getAttribute('data-pose')] = p));
+                // 先只放 idle 姿勢，其它姿勢第一次用到時才補（見 folkPose）：8 個姿勢全放的話，
+                // 30 個小人約 1.8 萬個節點、佔全頁一半以上，但同一時間只顯示一個
+                img.node().innerHTML = Natives.shell(d.look, d.id, 'idle');
+                poses = { idle: img.node().querySelector('[data-pose]') };
                 poses.idle.style.display = '';
             } else {
                 img = body.append('image').attr('preserveAspectRatio', 'xMidYMax meet');
@@ -4691,6 +4697,16 @@
     //  跌（≤ −0.15%）：低頭哭泣，一下垂手一下擦眼淚，身體微微顫抖（跌超過 2% 頭上打雷）
     //  平盤：慢慢散步、偶爾揮手、眨眼
     // 休市時動作放慢。動畫關閉 / 系統要求減少動態時只擺一個靜態姿勢
+    // 小人的某個姿勢（<g data-pose>）：第一次用到才建立，之後重複使用（圖形和一次全畫出來時一樣）
+    function folkPose(c, pose) {
+        let el = c.poses[pose];
+        if (!el) {
+            const host = c.img.querySelector('[data-pose-host]');
+            host.insertAdjacentHTML('beforeend', Natives.poseHtml(c.d.look, c.d.id, pose));
+            el = c.poses[pose] = host.lastElementChild;
+        }
+        return el;
+    }
     function folkStep(c, dt, t, still) {
         const q = state.quotes[c.d.market];
         const pct = q ? q.pct : 0;
@@ -4743,7 +4759,7 @@
         }
         if (pose !== c.pose) {
             c.poses[c.pose].style.display = 'none';
-            c.poses[pose].style.display = '';
+            folkPose(c, pose).style.display = '';
             c.pose = pose;
         }
         if (big !== c.big) {
@@ -6678,6 +6694,7 @@
         ]);
         setZoomLimits();
         paintLand();
+        startWalk(); // 尺寸變了，個股圖層停著的主迴圈也要補畫一幀
     }
     /* ---------- 邊界線的細緻度分級（LOD，世界國界用） ----------
      * 邊界線有大量折點，拖曳 / 縮放時瀏覽器每一幀都要重畫全部，是最主要的卡頓來源。
@@ -7103,6 +7120,7 @@
     // 所以動畫時改成在同一個更新裡同步重畫；拖曳是使用者事件，本來就在幀與幀之間處理，維持排到下一幀合併重畫。
     function onTransform(sync) {
         gZoom.attr('transform', state.t.toString());
+        startWalk(); // 個股圖層畫面靜止時主迴圈是停的（見 walkStep 的 bgOnly），地圖一動就叫醒它補畫雲、天氣
         folkRefreshSoon();
         // 放大到城市 / 街道等級時，國界（50m 精度）會和真實海岸線對不齊，逐漸淡出
         const op = Math.max(0, Math.min(1, 1 - (Math.log2(state.t.k) - 5) / 2));
@@ -7122,6 +7140,18 @@
     }
 
     /* ---------- 標記佈局（螢幕座標，自動避讓） ---------- */
+    // ShadowFit 每分析完一張圖就回呼一次（開場有上百張，一張接一張做完）。原本直接 scheduleLayout，
+    // 開場那十幾秒每 80~400ms 就整個重新排版一次（每次約 40~70ms，主執行緒一半時間在排版）。
+    // 改成合併：第一張做完後等 SHADOW_LAYOUT_MS 再排一次，期間做完的影子一起套上
+    const SHADOW_LAYOUT_MS = 300;
+    let shadowT = 0;
+    function shadowReady() {
+        if (!shadowT)
+            shadowT = setTimeout(() => {
+                shadowT = 0;
+                scheduleLayout();
+            }, SHADOW_LAYOUT_MS);
+    }
     let raf = 0;
     function scheduleLayout() {
         if (raf) return;
@@ -7228,7 +7258,7 @@
         const sh = g.select('.shadow'),
             bn = img.node();
         if (bn && bn._src) {
-            const fit = ShadowFit.get(bn._src, scheduleLayout); // undefined = 還在分析、null = 分析失敗：都先不畫
+            const fit = ShadowFit.get(bn._src, shadowReady); // undefined = 還在分析、null = 分析失敗：都先不畫
             const e = fit && !fit.baked && !fit.ground ? ShadowFit.ellipse(fit, z) : null;
             sh.each(function () {
                 this._off = !e; // 每幀更新透明度的地方（walkStep）會看這個
@@ -7996,7 +8026,7 @@
             // 影子依圖示的實際像素定位（ShadowFit）；圖示自己畫了影子、底部本身就是一塊地、還在分析、或 lm.noShadow 就不畫
             // （lm.noShadow：這個地標不要圓形陰影，例如白宮、聯準會的圖示本身底部帶陰影，另外疊一個圓影子看起來像浮空）
             {
-                const fit = lm.url ? ShadowFit.get(lm.url, scheduleLayout) : null,
+                const fit = lm.url ? ShadowFit.get(lm.url, shadowReady) : null,
                     e = fit && !fit.baked && !fit.ground && !lm.noShadow ? ShadowFit.ellipse(fit, z) : null;
                 g.select('.lm-sh')
                     .attrQ('rx', e ? e.rx.toFixed(2) : 0)
@@ -9557,7 +9587,7 @@
             // 海上生物的白色水波影子（softWake）只貼在船身正下方一小塊，不蓋過 WebGL 的水波；陸上陰影維持原本比例
             if (c.boat) {
                 // 船：橢圓的位置與傾斜角每幀依面向（c.dir）決定，這裡只存「面向右」時的幾何與大小
-                const fit = ShadowFit.get(c.href, scheduleLayout);
+                const fit = ShadowFit.get(c.href, shadowReady);
                 if (fit) {
                     const e = ShadowFit.hullEllipse(fit, z, 1);
                     // 素材本身畫死斜角的船（d.axisDeg，例如達悟族拼板舟）只沿那條線走，影子也照那個角度
@@ -9573,7 +9603,7 @@
             } else {
                 // 陸上的圖：影子依圖片實際像素定位。圖自己畫了影子（建築、地形、場景）或底部本身就是一塊地，就不再疊橢圓；
                 // 還在分析（undefined）或分析失敗（null）也先不畫
-                const fit = ShadowFit.get(c.href, scheduleLayout),
+                const fit = ShadowFit.get(c.href, shadowReady),
                     e = fit && !fit.baked && !fit.ground ? ShadowFit.ellipse(fit, z) : null;
                 c.shadow._off = !e;
                 if (e) {
@@ -10580,6 +10610,16 @@
         }
         for (const l of cfg.landmarks || []) loc(l, ['label']);
     }
+    // folk25.js 在 index.html 是 async 載入（約 4MB，不讓它擋住 app.js 與行情下載）。建小人（buildSvg）之前等它執行完：
+    // 載入失敗也照常繼續，和以前檔案缺少時一樣（2.5D 小人畫不出來，其它不受影響）
+    function folk25Ready() {
+        const s = document.getElementById('folk25Js');
+        if (window.FOLK25 || !s || s.dataset.done) return Promise.resolve();
+        return new Promise((res) => {
+            s.addEventListener('load', res, { once: true });
+            s.addEventListener('error', res, { once: true });
+        });
+    }
     async function init() {
         document.body.classList.toggle('noanim', !state.anim);
         applyStill();
@@ -10653,6 +10693,7 @@
         if (layer === 'adventure') state.activeRegion = 'game';
         else if (isPicksLayer(layer)) state.activeRegion = PICKS_REGION;
 
+        await folk25Ready(); // 小人圖形通常早就下載完了；網路慢時才會在這裡等
         buildSvg();
         buildRail();
         setLayer(layer);

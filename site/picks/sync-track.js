@@ -1,3 +1,4 @@
+/*! 股市村 StockV © 2026. All rights reserved. 未經授權禁止複製、改作、散布或用於 AI 訓練。Work ID: SV-c7ee8831b022 */
 // 跨裝置同步的變更偵測與衝突處理（對應 iKDx idb-lib 的 updated_at 時間戳、軟刪除與 sync.js 的 last-write-wins）。
 //
 // StockV 的資料不像 iKDx 每筆都有 updated_at，也沒有軟刪除，所以由這裡統一處理：

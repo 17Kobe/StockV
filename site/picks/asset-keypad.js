@@ -1,3 +1,4 @@
+/*! 股市村 StockV © 2026. All rights reserved. 未經授權禁止複製、改作、散布或用於 AI 訓練。Work ID: SV-c7ee8831b022 */
 // 資產負債列的金額編輯（移植 iKDx Asset.vue 的 editAssetAmount / NumberKeyboard，行為同個股「交易記錄」的成交價 / 股數欄位）
 //  - 手機（pointer: coarse）：點金額欄 → 從畫面下方滑出自製數字鍵盤（不叫出系統鍵盤），金額欄全選、捲到鍵盤上方；
 //    按鍵盤會即時改欄位內的值（全選狀態下第一個鍵取代整個值），按「完成」或點鍵盤外面才存

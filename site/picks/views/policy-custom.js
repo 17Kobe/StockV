@@ -1,3 +1,4 @@
+/*! 股市村 StockV © 2026. All rights reserved. 未經授權禁止複製、改作、散布或用於 AI 訓練。Work ID: SV-c7ee8831b022 */
 // 投資策略「自訂」分頁：造句式條件編輯器。
 //   當 [週K] [向上穿越] [週D]
 //   且 [週K] [小於] [25]
@@ -83,7 +84,7 @@ export function createCustomTab(el, ctx) {
                     <button type="button" class="cr-add-or" data-act="cr-add-or">+ ${t('或')}</button></div>`;
             })
             .join('');
-        const errors = validateRule(item.rule);
+        const errors = validateRule(item.rule, t);
         return `<div class="cr-item ${side}" data-side="${side}" data-idx="${idx}">
             <div class="cr-top">
               <input class="cr-name" data-f="name" maxlength="40" value="${esc(item.name || '')}" placeholder="${t('條件名稱')}">
@@ -228,7 +229,7 @@ export function createCustomTab(el, ctx) {
     function refreshErrors(loc) {
         const box = el.querySelector(`.cr-item[data-side="${loc.side}"][data-idx="${loc.idx}"]`);
         if (!box) return;
-        const errors = validateRule(loc.item.rule);
+        const errors = validateRule(loc.item.rule, t);
         let err = box.querySelector('.cr-err');
         if (!errors.length) return err?.remove();
         if (!err) {

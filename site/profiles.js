@@ -1,3 +1,4 @@
+/*! 股市村 StockV © 2026. All rights reserved. 未經授權禁止複製、改作、散布或用於 AI 訓練。Work ID: SV-c7ee8831b022 */
 /* 身份（Profile）：每個身份各自一套自選股、交易記錄、資產負債、預算（對應 iKDx 的 profile-store）。
  *
  * 隔離方式：每個身份一個獨立的 IndexedDB 資料庫（picks/libs/idb-lib.js 用 Profiles.dbName() 決定開哪一個），

@@ -1,3 +1,4 @@
+/*! 股市村 StockV © 2026. All rights reserved. 未經授權禁止複製、改作、散布或用於 AI 訓練。Work ID: SV-c7ee8831b022 */
 // 自選分頁的列表（表格）：欄位、寬度、數字格式、顏色全部照 iKDx 的 WatchList.vue。
 import { esc, t, tn, fmtDay, signalBadgeHtml, logoHtml, nameWrapClass, nameLines } from './util.js';
 import { isUS } from './data.js';

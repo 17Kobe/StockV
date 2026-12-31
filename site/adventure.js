@@ -1,3 +1,4 @@
+/*! 股市村 StockV © 2026. All rights reserved. 未經授權禁止複製、改作、散布或用於 AI 訓練。Work ID: SV-c7ee8831b022 */
 /* 冒險：各國的國家卡片 + 國家對話框
  *
  * 卡片和全球市場的城市旗幟同一套外觀（深藍底 + 金框 + 色帶 + 國旗 + 國名），body 不是指數，
@@ -223,6 +224,7 @@
         }
         lvThen = then || null;
         lvAd = null;
+        lvBox._key = '';
         lvBox.hidden = false;
         renderLvBox();
         if (window.Sfx) Sfx.play('open');
@@ -232,34 +234,42 @@
         lvThen = null;
         lvAd = null;
     }
+    // 視窗結構（顆數、是否在看廣告、廣告是否看完）變了才整個重畫；倒數每秒只改文字和進度條。
+    // 以前每秒整個 innerHTML 重寫，卡片的彈出動畫每秒重播一次，看起來就是一直消失又出現
     function renderLvBox() {
         const l = lives();
-        let body;
-        if (lvAd) {
-            const left = Math.max(0, lvAd.end - Date.now());
-            const done = left <= 0;
-            body =
-                `<div class="lv-ad"><span class="lv-tag">${esc($t('廣告'))}</span><div class="lv-ad-art">🎬</div>` +
-                `<p>${esc($t('影片廣告播放中…'))}</p><p class="small">${esc($t('（示範：還沒接上廣告平台，接上後這裡會播放真正的影片廣告）'))}</p>` +
-                `<div class="lv-bar"><i style="width:${(100 * (1 - left / lvAd.dur)).toFixed(1)}%"></i></div></div>` +
-                (done
-                    ? `<button class="mg-btn" data-lv="claim">${HEART} ${esc($t('領取 +1 顆愛心'))}</button>`
-                    : `<button class="mg-btn alt" disabled>${esc($t('{n} 秒後可以領取', { n: Math.ceil(left / 1000) }))}</button>`);
-        } else {
-            const hearts = Array.from({ length: MAX_LIVES }, (_, i) => `<i class="${i < l.n ? 'on' : ''}">${HEART}</i>`).join('');
-            body =
-                `<h2 class="${l.n ? '' : 'sad'}">${esc(l.n ? $t('愛心') : $t('愛心用完了！'))}</h2><div class="lv-hearts">${hearts}</div>` +
-                (l.n >= MAX_LIVES
-                    ? `<p>${esc($t('愛心是滿的，去挑戰吧！'))}</p>`
-                    : `<p>${esc($t('下一顆愛心：{t}', { t: fmtWait(l.next) }))}</p><p class="small">${esc($t('每 {h} 小時回復 1 顆，最多 {n} 顆；每次挑戰用 1 顆，過關會還給你。', { h: LIFE_MS / 3600000, n: MAX_LIVES }))}</p>` +
-                      `<button class="mg-btn" data-lv="ad">▶ ${esc($t('看影片廣告，馬上 +1 顆'))}</button>`) +
-                `<button class="mg-btn alt" data-lv="close">${esc(l.n ? $t('關閉') : $t('稍後再來'))}</button>`;
+        const left = lvAd ? Math.max(0, lvAd.end - Date.now()) : 0;
+        const key = lvAd ? `ad|${left <= 0}` : `lv|${l.n}`;
+        if (lvBox._key !== key) {
+            lvBox._key = key;
+            let body;
+            if (lvAd) {
+                body =
+                    `<div class="lv-ad"><span class="lv-tag">${esc($t('廣告'))}</span><div class="lv-ad-art">🎬</div>` +
+                    `<p>${esc($t('影片廣告播放中…'))}</p><p class="small">${esc($t('（示範：還沒接上廣告平台，接上後這裡會播放真正的影片廣告）'))}</p>` +
+                    `<div class="lv-bar"><i data-lv-bar></i></div></div>` +
+                    (left <= 0
+                        ? `<button class="mg-btn" data-lv="claim">${HEART} ${esc($t('領取 +1 顆愛心'))}</button>`
+                        : `<button class="mg-btn alt" disabled data-lv-t></button>`);
+            } else {
+                const hearts = Array.from({ length: MAX_LIVES }, (_, i) => `<i class="${i < l.n ? 'on' : ''}">${HEART}</i>`).join('');
+                body =
+                    `<h2 class="${l.n ? '' : 'sad'}">${esc(l.n ? $t('愛心') : $t('愛心用完了！'))}</h2><div class="lv-hearts">${hearts}</div>` +
+                    (l.n >= MAX_LIVES
+                        ? `<p>${esc($t('愛心是滿的，去挑戰吧！'))}</p>`
+                        : `<p data-lv-t></p><p class="small">${esc($t('每 {h} 小時回復 1 顆，最多 {n} 顆；每次挑戰用 1 顆，過關會還給你。', { h: LIFE_MS / 3600000, n: MAX_LIVES }))}</p>` +
+                          `<button class="mg-btn" data-lv="ad">▶ ${esc($t('看影片廣告，馬上 +1 顆'))}</button>`) +
+                    `<button class="mg-btn alt" data-lv="close">${esc(l.n ? $t('關閉') : $t('稍後再來'))}</button>`;
+            }
+            lvBox.innerHTML = `<div class="mg-card lv-card">${body}</div>`;
         }
-        const html = `<div class="mg-card lv-card">${body}</div>`;
-        if (lvBox._h !== html) {
-            lvBox._h = html;
-            lvBox.innerHTML = html;
+        const t = lvBox.querySelector('[data-lv-t]');
+        if (t) {
+            const txt = lvAd ? $t('{n} 秒後可以領取', { n: Math.ceil(left / 1000) }) : $t('下一顆愛心：{t}', { t: fmtWait(l.next) });
+            if (t.textContent !== txt) t.textContent = txt;
         }
+        const bar = lvBox.querySelector('[data-lv-bar]');
+        if (bar) bar.style.width = `${(100 * (1 - left / lvAd.dur)).toFixed(1)}%`;
     }
     // 看廣告拿愛心。網站接上 Google 的 H5 遊戲廣告（Ad Placement API，頁面上有 adBreak）時播真的獎勵廣告；
     // 還沒接上就播一段 15 秒的示範廣告（倒數完才能領取）
@@ -866,7 +876,15 @@
             flag: flagSrc(c.id),
             stage: n,
             coins: stageReward(n),
-            card: first ? { name: spotName(s), img: s.img ? `${PC_DIR}${s.img}.webp` : null } : null,
+            // 第一次過這關才拿得到明信片：過關畫面會播「明信片翻開」的動畫，並顯示這一國收集到第幾張
+            card: first
+                ? { name: spotName(s), img: s.img ? `${PC_DIR}${s.img}.webp` : null, got: collected(p, c).length + 1, total: c.spots.length }
+                : null,
+            // 過關畫面按「看明信片收藏」：打開這一國的對話框，大圖直接顯示剛拿到的那張
+            onAlbum: () => {
+                open(c.id);
+                showSpot(n - 1);
+            },
             onWin: () => grantStage(c.id, n),
             onRetry: () => play(id, onDone),
             lives: () => lives().n,

@@ -1,3 +1,4 @@
+/*! 股市村 StockV © 2026. All rights reserved. 未經授權禁止複製、改作、散布或用於 AI 訓練。Work ID: SV-c7ee8831b022 */
 // 訊號回顧：自選 / 價差分頁子篩選列最前面的訊號按鈕點開的對話框，一次看「上週」與「本週」哪些股票有買賣訊號（買 / 賣 / 準買 / 準賣…）。
 //  - 本週 = 目前的即時訊號（stock.signalBadge，卡片上看到的那個）
 //  - 上週 = 上週最後一個交易日收盤當下的訊號：交給 calc-weekly-policy-worker 的 calcSignalAsOf，

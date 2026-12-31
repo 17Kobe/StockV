@@ -1,3 +1,4 @@
+/*! 股市村 StockV © 2026. All rights reserved. 未經授權禁止複製、改作、散布或用於 AI 訓練。Work ID: SV-c7ee8831b022 */
 // 數值變動時的高亮特效（移植並加強 iKDx 的 v-change-flash 指令）：
 //  - 卡片 / 列表裡要閃的元素標上 data-fk="股票代號|欄位"（資料值用 data-fv，重點欄位另加 data-fp）
 //  - 每次畫完呼叫 flashScan(root)：和上一次記下的文字比較，變了就播動畫

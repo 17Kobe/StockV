@@ -1,3 +1,4 @@
+/*! 股市村 StockV © 2026. All rights reserved. 未經授權禁止複製、改作、散布或用於 AI 訓練。Work ID: SV-c7ee8831b022 */
 // 個股頁的小對話框（刪除、更多、訊號、圖表數值、說明、搜尋新增）。
 // 交易記錄、策略、策略回測、持倉明細、EPS / 本益比 / ROE / 殖利率改用從 iKDx 移植的 views/*.js
 import * as store from './store.js';
