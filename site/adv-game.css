@@ -252,7 +252,13 @@
 /* 風景：先放大一點再慢慢拉近（像眼睛適應），拍完縮成一張明信片大小的照片（位置由 adv-match.js 的 photo 算好） */
 .mg-shot .sc{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;opacity:0;
   transition:opacity .5s,left .6s cubic-bezier(.3,1.15,.5,1),top .6s cubic-bezier(.3,1.15,.5,1),width .6s cubic-bezier(.3,1.15,.5,1),height .6s cubic-bezier(.3,1.15,.5,1),box-shadow .3s,transform .6s}
-.mg-shot .sc img{display:block;width:100%;height:100%;object-fit:cover;transform:scale(1.2);transition:transform 2.6s cubic-bezier(.2,.6,.3,1)}
+/* 拍的是風景：明信片圖四周有米色邊框、底下有一條景點名稱字帶，只取中間的畫（上 5.5%、下到 88%、左右各 3.5%），
+   用同一張圖，放大到這塊畫剛好蓋滿取景框再置中（container query 單位，取景框縮成明信片時也跟著算） */
+.mg-shot .sc{container-type:size}
+.mg-shot .sc img{--iw:max(calc(100cqw / .93),calc(100cqh * 1.5 / .825));position:absolute;display:block;max-width:none;
+  width:var(--iw);height:calc(var(--iw) / 1.5);
+  left:calc((100cqw - var(--iw) * .93) / 2 - var(--iw) * .035);top:calc((100cqh - var(--iw) / 1.5 * .825) / 2 - var(--iw) / 1.5 * .055);
+  transform:scale(1.2);transition:transform 2.6s cubic-bezier(.2,.6,.3,1)}
 .mg-shot.in .sc{opacity:1}
 .mg-shot.in .sc img{transform:scale(1.04)}
 .mg-shot.print .sc{border-radius:4px;box-shadow:0 0 0 7px #fffdf6,0 0 0 8px #d8c6a2,0 18px 36px rgba(0,0,0,.5);transform:rotate(-2deg)}
