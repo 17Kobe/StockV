@@ -113,12 +113,11 @@
   display:flex;align-items:center;justify-content:center;background:#fffdf6;
   box-shadow:inset 0 0 0 calc(var(--tw)*.03) #4a3322,inset 0 calc(var(--tw)*-.075) 0 #4a3322,inset 0 calc(var(--tw)*-.1) 0 #eadcc2,inset 0 calc(var(--tw)*.05) 0 #fff,0 calc(var(--tw)*.03) calc(var(--tw)*.05) rgba(70,30,0,.3);
   transition:transform .24s cubic-bezier(.3,1.2,.5,1),filter .2s;will-change:transform}
-.mg-t img{pointer-events:none;-webkit-user-drag:none;transition:opacity .25s}
+.mg-t img{pointer-events:none;-webkit-user-drag:none}
 .mg-t img.ic{width:84%;height:80%;object-fit:contain;margin-top:calc(var(--tw)*-.06)}
 .mg-t img.fl{width:64%;height:auto;margin-top:calc(var(--tw)*-.06);border-radius:3px;box-shadow:0 0 0 1.5px #4a2a12}
-/* 被壓住：像蝦皮一樣整塊變成深灰，圖案還看得出來；「看不清楚」的（fog）圖案幾乎全黑，要等上面的拿開才知道是什麼 */
-.mg-t.dim{filter:brightness(.48) saturate(.45);cursor:default}
-.mg-t.fog img{opacity:.07}
+/* 被壓住：整塊變暗，圖案仍看得清楚是什麼 */
+.mg-t.dim{filter:brightness(.6) saturate(.75);cursor:default}
 .mg-t:disabled{cursor:default}
 .mg-t:not(:disabled):hover{filter:brightness(1.06)}
 .mg-t.fly{transition:transform .22s cubic-bezier(.4,0,.2,1)}

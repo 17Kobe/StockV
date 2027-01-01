@@ -4,7 +4,7 @@
  * 桌上有好幾層方塊互相疊著，只有沒被上層壓住的方塊能點。點了會飛進下方的格子（7 格），
  * 同一種湊滿 3 個就消掉；桌上全部消完過關，格子塞滿 7 個還湊不出 3 個就失敗。
  * 道具各一次：移出（格子最前面 3 個移到上方暫放區，之後還能點回來）、復原（最後放進格子的那個放回原位）、洗牌（桌上方塊重新分配圖案）。
- * 方塊做得薄（像蝦皮），可以疊很多層；被壓住的變深灰，其中一部分「看不清楚」（圖案幾乎全黑），要等上面的拿開才知道是什麼。
+ * 方塊做得薄（像蝦皮），可以疊很多層；被壓住的方塊變暗，圖案照常顯示（只有實際被蓋住的部分看不到）。
  *
  * 一定解得開：先依「隨機挑一個沒被壓住的方塊拿走」排出一個拿取順序，再沿著這個順序分配圖案，
  * 同時進行中的圖案最多 maxOpen 種（格子最多同時放 2×maxOpen 個），照這個順序玩不會塞滿格子。
@@ -97,14 +97,13 @@
     /* ---------- 產生關卡 ---------- */
     // 難度（第 n 關）：每一關的每個參數都比前一關高（一直到第 10 關都不會撞到上限），同一國重玩以前的關卡也分得出難易。
     // layers 層數、nTypes 圖案種類、target 方塊數、pOpen 拿取順序裡「另開新圖案」的機率（越高越容易塞滿格子）、
-    // stack 下方左右兩疊各幾張、fog 被壓住的方塊裡有多少比例「看不清楚」（圖案幾乎全黑，要等上面拿開才知道是什麼）
+    // stack 下方左右兩疊各幾張
     const DIFF = (n) => ({
         layers: Math.min(14, 4 + n),
         nTypes: Math.min(18, 9 + n),
         target: Math.min(186, 66 + 12 * n),
         pOpen: Math.min(0.95, 0.77 + 0.02 * n),
         stack: n >= 2 ? Math.min(14, n + 4) : 0,
-        fog: n >= 2 ? Math.min(0.5, 0.08 * n) : 0,
     });
     // 難度名稱（國家對話框的關卡按鈕、遊戲招牌上顯示）；超過的關卡都算最後一級
     const LEVELS = ['簡單', '普通', '進階', '困難', '很難', '超難', '地獄', '傳說'];
@@ -201,11 +200,9 @@
         tiles.forEach((t, i) => {
             t.id = i;
             t.at = 'board';
-            // 看不清楚的方塊：被壓住時圖案幾乎全黑（牌疊本來就只看得到最上面那張，不用）
-            t.fog = !t.stack && Math.random() < d.fog;
         });
         const maxZ = tiles.reduce((m, t) => (t.stack ? m : Math.max(m, t.z)), 0);
-        return { tiles, kinds, maxZ, fogDeep: n >= 2, rowsH: h ? maxY + 0.7 + 2 + STACK_GAP * (h - 1) : maxY, stackY: h ? maxY + 0.7 : 0 };
+        return { tiles, kinds, maxZ, rowsH: h ? maxY + 0.7 + 2 + STACK_GAP * (h - 1) : maxY, stackY: h ? maxY + 0.7 : 0 };
     }
 
     /* ---------- 畫面 ---------- */
@@ -375,31 +372,26 @@
         t.el.style.zIndex = z;
     }
     function render() {
-        const on = boardTiles();
         for (const t of G.tiles) {
             if (t.at === 'gone') continue;
             if (t.at === 'board') {
                 const [x, y] = G.boardXY(t);
                 place(t, x, y, t.z * 20 + Math.round(t.y));
-                // 被幾層壓住：1 層只是變暗看得到圖案；「看不清楚」的方塊、或被壓 3 層以上（第 2 關起），圖案幾乎全黑
-                const zs = new Set();
-                for (const o of on) if (covers(o, t)) zs.add(o.z);
-                const free = !zs.size;
+                const free = isFree(t);
                 t.el.classList.toggle('dim', !free);
-                t.el.classList.toggle('fog', !free && !t.stack && (t.fog || (G.fogDeep && zs.size >= 3)));
                 t.el.disabled = !free;
             }
         }
         G.out.forEach((t, i) => {
             const [x, y] = G.outSlot(i);
             place(t, x, y, 900);
-            t.el.classList.remove('dim', 'fog');
+            t.el.classList.remove('dim');
             t.el.disabled = false;
         });
         G.tray.forEach((t, i) => {
             const [x, y] = G.slot(i);
             place(t, x, y, 1000 + i);
-            t.el.classList.remove('dim', 'fog');
+            t.el.classList.remove('dim');
             t.el.disabled = true;
         });
         const left = G.tiles.filter((t) => t.at !== 'gone').length;
