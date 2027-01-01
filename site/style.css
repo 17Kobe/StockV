@@ -738,8 +738,8 @@ body.noanim .corps .bk,body.noanim .corps .flame{animation:none}
 .adv-coins .coin{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6cf 0%,#f0c75e 45%,#b07c22 100%);box-shadow:0 0 0 1px #6e5120,inset 0 0 0 3px rgba(255,240,190,.5)}
 .adv-hero{position:relative;margin:14px 2px 4px;aspect-ratio:3/2;border:5px solid #fbf3df;border-radius:6px;background:#f6ecd5;overflow:hidden;box-shadow:0 0 0 1px var(--outline),0 6px 14px rgba(0,0,0,.5)}
 .adv-hero .adv-art{display:block;width:100%;height:100%;object-fit:cover;animation:advFade .35s ease-out}
-/* 還沒拿到的明信片：去色變暗（同下方縮圖），中間一顆大鎖 */
-.adv-hero .adv-art.lk{filter:grayscale(.7) brightness(.8)}
+/* 還沒拿到的明信片：「模糊的印象」（見下方 .adv-haze 一段），中間一顆大鎖 */
+.adv-hero .adv-art.lk{filter:blur(4px) sepia(.45) saturate(.8) contrast(.9) brightness(1.02);transform:scale(1.06)}
 .adv-lock svg{display:block;width:52px;height:52px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.55))}
 .adv-slot .lock svg{display:block;width:24px;height:24px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.55))}
 .adv-lock{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:84px;height:84px;border-radius:50%;font-style:normal;background:rgba(6,11,21,.62);box-shadow:0 0 0 2px rgba(255,231,163,.85),0 4px 14px rgba(0,0,0,.6);pointer-events:none}
@@ -769,8 +769,7 @@ body.noanim .corps .bk,body.noanim .corps .flame{animation:none}
 .adv-slot{display:flex;flex-direction:column;gap:4px;min-width:0;padding:0;border:0;background:none;text-align:center}
 .adv-slot .th{position:relative;display:block;aspect-ratio:3/2;border:3px solid #fbf3df;border-radius:4px;overflow:hidden;background:#f6ecd5;box-shadow:0 0 0 1px var(--outline),0 2px 5px rgba(0,0,0,.45);transition:box-shadow .15s,transform .15s}
 .adv-slot .th img{display:block;width:100%;height:100%;object-fit:cover}
-.adv-slot:not(.got) .th img{filter:grayscale(.7) brightness(.85)}
-.adv-slot .lock{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:38px;height:38px;border-radius:50%;font-style:normal;background:rgba(6,11,21,.62);box-shadow:0 0 0 1.5px rgba(255,231,163,.85),0 2px 6px rgba(0,0,0,.55)}
+.adv-slot .lock{position:absolute;left:50%;top:50%;z-index:1;transform:translate(-50%,-50%);display:grid;place-items:center;width:38px;height:38px;border-radius:50%;font-style:normal;background:rgba(6,11,21,.62);box-shadow:0 0 0 1.5px rgba(255,231,163,.85),0 2px 6px rgba(0,0,0,.55)}
 .adv-slot .sn{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .adv-slot:hover .th{transform:translateY(-1px)}
 .adv-slot.on .th{box-shadow:0 0 0 2px var(--gold-l),0 0 10px rgba(255,210,100,.6)}
@@ -790,11 +789,23 @@ body.noanim .corps .bk,body.noanim .corps .flame{animation:none}
 /* 明信片縮圖下面的難度（星星 + 名稱）；下一關還沒拿到的明信片不放鎖，改成「🧩 挑戰」；開始按鈕要玩的那一關（sel）金框發亮 */
 .adv-slot .lv{display:flex;justify-content:center;align-items:center;gap:3px;margin-top:-2px;font-size:10px;font-weight:700;color:var(--cream);opacity:.8;white-space:nowrap}
 .adv-slot .lv b{font-size:9px;letter-spacing:-1px;color:#ffd24a}
-.adv-slot .nx{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:3px 10px;border-radius:999px;font-style:normal;font-size:12px;font-weight:800;white-space:nowrap;color:#4a2c06;
+.adv-slot .nx{position:absolute;left:50%;top:50%;z-index:1;transform:translate(-50%,-50%);padding:3px 10px;border-radius:999px;font-style:normal;font-size:12px;font-weight:800;white-space:nowrap;color:#4a2c06;
   background:linear-gradient(#fff0bf,#f6d36e 45%,#e0a93a);box-shadow:0 0 0 1.5px #8a6526,0 2px 6px rgba(0,0,0,.5)}
-.adv-slot.next .th img{filter:grayscale(.35) brightness(.9)}
 .adv-slot.sel .th{box-shadow:0 0 0 2px #ffd24a,0 0 12px rgba(255,210,74,.65)}
 .adv-slot.sel .sn{color:var(--gold-l)}
+/* 還沒拿到的明信片＝「模糊的印象」：像很久以前去過、只記得大概的樣子——柔焦、泛黃褪色、對比變淡，四周再蒙一層米色霧氣；
+   看得出是哪種風景（山、海、城市），但看不清細節，過關拿到才是清楚漂亮的明信片。
+   模糊會讓邊緣變透明，圖片放大一點把糊掉的邊推到框外。下一關（可以挑戰）糊得少一點，像「快想起來了」 */
+.adv-slot:not(.got) .th img,.alb-t:not(.got) .th img{filter:blur(1.8px) sepia(.45) saturate(.8) contrast(.9) brightness(1.02);transform:scale(1.1)}
+.adv-slot.next .th img{filter:blur(1.1px) sepia(.35) saturate(.9) contrast(.92) brightness(1.02)}
+.adv-slot:not(.got) .th::after,.alb-t:not(.got) .th::after,.adv-haze{content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse 80% 75% at 50% 48%,rgba(251,243,223,0) 50%,rgba(246,234,205,.35) 85%,rgba(240,226,192,.7) 100%)}
+/* 大圖：霧氣慢慢飄，像回憶在晃動 */
+.adv-haze{background:radial-gradient(ellipse 80% 75% at 50% 48%,rgba(251,243,223,0) 52%,rgba(246,234,205,.32) 85%,rgba(240,226,192,.65) 100%),
+    radial-gradient(ellipse 38% 26% at 30% 40%,rgba(255,250,235,.2),transparent 70%),radial-gradient(ellipse 42% 28% at 72% 62%,rgba(255,250,235,.16),transparent 70%);
+  background-size:100% 100%,180% 180%,180% 180%;animation:advHaze 14s ease-in-out infinite alternate}
+@keyframes advHaze{from{background-position:50% 50%,0% 30%,100% 70%}to{background-position:50% 50%,100% 60%,0% 40%}}
+@media (prefers-reduced-motion:reduce){.adv-haze{animation:none}}
 
 /* HTML 裡的國旗圖（詳情卡標題、其它指數面板） */
 .flg{display:inline-block;height:.9em;width:auto;vertical-align:-.08em;border-radius:2px;box-shadow:0 0 0 1px rgba(255,231,163,.7),0 1px 2px rgba(0,0,0,.5)}

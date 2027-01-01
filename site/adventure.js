@@ -843,7 +843,7 @@
             : `<b>${esc($t(c.zh))}</b><span>${esc(c.spots.map(spotName).join('・'))}</span>`;
         // 預覽明信片時，左上角給一顆「‹ 國名」按鈕回到國家插畫（原本只能再點一次同一張縮圖，沒有人看得出來）
         const back = s ? `<button class="adv-hero-back" data-adv-act="back" aria-label="${esc($t(c.zh))}">‹ ${esc($t(c.zh))}</button>` : '';
-        return `${face}${locked ? `<i class="adv-lock" aria-hidden="true">${LOCK_SVG}</i>` : ''}${back}<div class="adv-hero-cap">${cap}</div>`;
+        return `${face}${locked && src ? '<i class="adv-haze" aria-hidden="true"></i>' : ''}${locked ? `<i class="adv-lock" aria-hidden="true">${LOCK_SVG}</i>` : ''}${back}<div class="adv-hero-cap">${cap}</div>`;
     }
     function backHtml(c, size, wip) {
         return (
