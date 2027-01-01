@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80">
+  <!-- 黃金獵犬（低多邊形，朝左）：金色長毛三階、奶油色胸口與口鼻、下垂的大耳朵、紅項圈金吊牌、吐舌頭笑臉；尾巴輕輕搖 -->
+  <polygon points="22,74.2 64,74.2 70,77.4 27,77.4" fill="#000" opacity="0.2"/>
+  <!-- 尾巴（羽狀長毛，搖擺） -->
+  <g>
+    <animateTransform attributeName="transform" type="rotate" values="-6 58 43;10 58 43;-6 58 43" dur="1.2s" repeatCount="indefinite"/>
+    <polygon points="57,42 63,38 69,30 73,22 74.5,27 71,35 65,43 60,46" fill="#e2a14f"/>
+    <polygon points="63,38 69,30 73,22 70,31" fill="#f6cf86"/>
+    <polygon points="65,43 71,35 74.5,27 75.5,33 72,40 67,45" fill="#c4813a"/>
+    <polygon points="71,35 74.5,27 76.5,30 75,36" fill="#a9692c"/>
+  </g>
+  <!-- 遠側的腿 -->
+  <polygon points="33,52 37,52 37,72 38.6,75.4 33.2,75.4 33.6,72" fill="#a9692c"/>
+  <polygon points="53,50 58.5,51 57.6,62 58.6,72 60,75.4 54.6,75.4 55,72 53.4,62" fill="#a9692c"/>
+  <!-- 身體 -->
+  <polygon points="26,42 30,39.5 34,45" fill="#f6cf86"/>
+  <polygon points="30,39.5 44,37.5 34,45" fill="#f6cf86"/>
+  <polygon points="44,37.5 47,44.5 34,45" fill="#f0bd6a"/>
+  <polygon points="44,37.5 57,39.5 47,44.5" fill="#f6cf86"/>
+  <polygon points="57,39.5 61,46 47,44.5" fill="#e2a14f"/>
+  <polygon points="34,45 47,44.5 36,52" fill="#e2a14f"/>
+  <polygon points="47,44.5 50,53 36,52" fill="#d4923f"/>
+  <polygon points="47,44.5 61,46 50,53" fill="#c4813a"/>
+  <polygon points="61,46 58,54 50,53" fill="#a9692c"/>
+  <polygon points="36,52 50,53 49,57.5 37,57.5" fill="#c4813a"/>
+  <polygon points="37,57.5 40,60 43,57.5 46,60.2 49,57.5" fill="#a9692c"/>
+  <!-- 胸口（奶油色長毛） -->
+  <polygon points="26,42 34,45 24,48.5" fill="#fbe6bd"/>
+  <polygon points="24,48.5 34,45 36,52 28,55" fill="#f3d39c"/>
+  <polygon points="28,55 36,52 37,57.5 31,59.5" fill="#e6bd7c"/>
+  <polygon points="24,48.5 28,55 25.5,56.5 23,52" fill="#f3d39c"/>
+  <!-- 近側後腿 -->
+  <polygon points="50,47 60.5,46.5 61.5,55 56,61" fill="#e2a14f"/>
+  <polygon points="50,47 56,61 51,57" fill="#f0bd6a"/>
+  <polygon points="60.5,46.5 63,53 61.5,55" fill="#c4813a"/>
+  <polygon points="56,61 61.5,55 62,60 59,63" fill="#c4813a"/>
+  <polygon points="54,59 58.4,60 56.8,72 58.6,75.8 51.8,75.8 52.6,72" fill="#d4923f"/>
+  <polygon points="54,59 56,59.5 54.2,72 52.6,72" fill="#e2a14f"/>
+  <polygon points="51.8,75.8 58.6,75.8 58.2,74.2 52.2,74.2" fill="#a9692c"/>
+  <!-- 近側前腿 -->
+  <polygon points="27,53 32.5,53.5 32,72 33.8,75.8 27,75.8 27.6,72" fill="#e2a14f"/>
+  <polygon points="27,53 29.6,53.2 29.4,72 27.6,72" fill="#f0bd6a"/>
+  <polygon points="32.5,53.5 34.2,57 32.6,64" fill="#c4813a"/>
+  <polygon points="27,75.8 33.8,75.8 33.4,74.2 27.4,74.2" fill="#c4813a"/>
+  <!-- 脖子 -->
+  <polygon points="19,38 24,31 31,33 28,41 22,44.5" fill="#e2a14f"/>
+  <polygon points="24,31 31,33 28,41" fill="#c4813a"/>
+  <!-- 項圈 + 吊牌 -->
+  <polygon points="18.6,38.6 28.2,35.4 29.6,38.8 20.6,42.6" fill="#d93a30"/>
+  <polygon points="25,36.5 28.2,35.4 29.6,38.8 26.2,40.2" fill="#a8281f"/>
+  <polygon points="21.6,42 23.4,41.4 24.2,43.6 23.2,45.2 21.6,44.6" fill="#ffd24a"/>
+  <polygon points="21.6,42 23.4,41.4 22.6,43.2" fill="#fff0a8"/>
+  <!-- 頭 -->
+  <polygon points="16,24 24,21 24,35" fill="#f6cf86"/>
+  <polygon points="24,21 31,25 24,35" fill="#f0bd6a"/>
+  <polygon points="31,25 31,32 24,35" fill="#e2a14f"/>
+  <polygon points="16,24 24,35 15,32" fill="#f0bd6a"/>
+  <!-- 口鼻（奶油色） -->
+  <polygon points="15,29.6 20.5,33.5 12,35 6.6,33" fill="#fbe6bd"/>
+  <polygon points="15,29.6 6.6,33 8.5,31" fill="#fff3d8"/>
+  <polygon points="6.6,33 12,35 20.5,33.5 17.5,39.6 9.2,39.4 6,36.8" fill="#f3d39c"/>
+  <polygon points="9.2,39.4 17.5,39.6 15.5,41.4 11,41.2" fill="#e6bd7c"/>
+  <!-- 舌頭 -->
+  <polygon points="10.4,39.6 14.2,39.8 13.6,43.4 11.8,44.2 10.6,42.8" fill="#ef7f92"/>
+  <polygon points="12.2,40 14.2,39.8 13.6,43.4" fill="#d45f75"/>
+  <!-- 鼻子 -->
+  <polygon points="4.6,32.4 8.2,31.6 9,34.6 6.4,35.6 4.4,34.6" fill="#2b1d14"/>
+  <polygon points="5.2,32.6 7.4,32.2 6.2,33.4" fill="#6a5448"/>
+  <!-- 嘴線 -->
+  <polygon points="6.2,36.6 9.4,39 17.4,39.4 17.4,39.9 9.2,39.6 6,37" fill="#7a4a2a"/>
+  <!-- 眼睛與眉毛 -->
+  <circle cx="17.6" cy="28.6" r="1.55" fill="#2b1d14"/>
+  <circle cx="17.1" cy="28.1" r=".5" fill="#fff"/>
+  <polygon points="15.4,26 19,25 19.4,25.8 15.8,26.8" fill="#c4813a"/>
+  <!-- 下垂的大耳朵 -->
+  <polygon points="21,24.6 27.6,22.6 29.8,30 27.6,40.6 22.4,41.2 20.4,34" fill="#c4813a"/>
+  <polygon points="21,24.6 27.6,22.6 24.4,31 20.4,34" fill="#d4923f"/>
+  <polygon points="27.6,22.6 29.8,30 27.6,40.6 25.4,33" fill="#a9692c"/>
+  <polygon points="22.4,41.2 27.6,40.6 26.6,43 23.4,43.2" fill="#a9692c"/>
+</svg>

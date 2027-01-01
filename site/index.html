@@ -25,7 +25,7 @@
         />
         <link rel="stylesheet" href="style.css?v=20270101b" />
         <link rel="stylesheet" href="picks/picks.css?v=20261230a" />
-        <link rel="stylesheet" href="adv-game.css?v=20270101a" />
+        <link rel="stylesheet" href="adv-game.css?v=20270101b" />
     </head>
     <body>
         <!-- 左側直式圖層列（手機版變成底部導覽列），內容由 app.js 的 LAYERS 產生 -->
@@ -77,6 +77,11 @@
                 <i class="go-ar n"></i><i class="go-ar e"></i><i class="go-ar s"></i><i class="go-ar w"></i>
                 <span class="go-face"><b>GO</b></span>
             </button>
+            <!-- 冒險圖層：GO 上方的商店（買房子、寵物、交通工具）與明信片收藏（adv-shop.js，圖示由 JS 填入） -->
+            <div id="advBtns">
+                <button id="advShopBtn" class="adv-fab" aria-label="商店" data-i18n-aria="商店"><span class="ic"></span><b data-i18n="商店">商店</b></button>
+                <button id="advCardsBtn" class="adv-fab" aria-label="明信片" data-i18n-aria="明信片"><span class="ic"></span><b data-i18n="明信片">明信片</b></button>
+            </div>
 
             <!-- 浮在地圖上的介面（仿 Google 地圖的位置） -->
             <div id="side">
@@ -133,10 +138,12 @@
         <script src="tip-ui.js?v=20261222a"></script>
         <!-- 音效（Web Audio 即時合成）：全站按鈕點擊聲、拼拼樂與冒險動畫的音效；設定頁可以關掉 -->
         <script src="sfx.js?v=20270101a"></script>
-        <script src="adventure.js?v=20270101b"></script>
+        <script src="adventure.js?v=20270101c"></script>
         <script src="adv-match.js?v=20270101a"></script>
-        <script src="adv-trip.js?v=20270101a"></script>
-        <script src="app.js?v=20261231i"></script>
+        <script src="adv-trip.js?v=20270101b"></script>
+        <script src="adv-towns.js?v=20270101a"></script>
+        <script src="adv-shop.js?v=20270101a"></script>
+        <script src="app.js?v=20270101a"></script>
         <!-- 個股（自選股）圖層：原生 ES module + Web Worker + IndexedDB，見 site/picks/ -->
         <script type="module" src="picks/ui.js?v=20261231g"></script>
     </body>

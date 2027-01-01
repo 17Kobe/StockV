@@ -216,7 +216,8 @@
         gPlaneSh.innerHTML = `<g>${PLANE_SHAPE}</g>`;
         gHero = el('g', { class: 'tp-hero' }, svg);
         heroIn = el('g', {}, gHero);
-        heroIn.innerHTML = HERO_SVG;
+        // 寵物在主角後面、交通工具蓋在主角前面（主角坐進敞篷車裡只露出上半身），見 gear
+        heroIn.innerHTML = `<g class="hr-pet"></g><g class="hr-body">${HERO_SVG}</g><g class="hr-ride"></g>`;
         tag = el('g', { class: 'tp-tag' }, gHero);
         tagB = el('rect', { rx: 8, height: 17, y: -68 }, tag);
         tagT = el('text', { y: -55.5 }, tag);
@@ -235,6 +236,7 @@
         gTrail.style.display = 'none';
         aim(0, 0, false);
         setTag(at());
+        gear();
         const go = document.getElementById('goBtn');
         if (go) {
             go.addEventListener('click', goRandom);
@@ -261,6 +263,28 @@
     }
 
     /* ---------- 畫面上的各部件 ---------- */
+    // 商店買的寵物與交通工具（圖檔朝左畫，主角朝右，所以鏡像）。單位是主角 SVG 的座標（腳底為原點）
+    const RIDE_LIFT = 14; // 坐上車時主角往上抬，腿藏在車門後面
+    function gear() {
+        const p = A.progress(),
+            S = window.AdvShop;
+        const pet = S && p.pet && S.src(p.pet),
+            ride = S && p.ride && S.src(p.ride);
+        const gPet = heroIn.querySelector('.hr-pet'),
+            gBody = heroIn.querySelector('.hr-body'),
+            gRide = heroIn.querySelector('.hr-ride');
+        const key = `${pet}|${ride}`;
+        if (gHero._gear === key) return;
+        gHero._gear = key;
+        // 坐車時寵物跟在車子後面跑，沒坐車時跟在主角背後
+        gPet.innerHTML = pet ? `<g transform="translate(${ride ? -60 : -44},0) scale(-1,1)"><g class="pt-hop"><image href="${pet}" x="-19" y="-35" width="38" height="38"/></g></g>` : '';
+        gRide.innerHTML = ride ? `<g transform="scale(-1,1)"><g class="rd-bob"><image href="${ride}" x="-39" y="-73.6" width="78" height="78"/></g></g>` : '';
+        gBody.setAttribute('transform', ride ? `translate(0,${-RIDE_LIFT})` : '');
+        // 國名牌跟著抬高，不要壓到頭
+        const dy = ride ? -RIDE_LIFT * HERO_K : 0;
+        tagB.setAttribute('y', -68 + dy);
+        tagT.setAttribute('y', -55.5 + dy);
+    }
     function setTag(id) {
         const name = A.name(id);
         if (tagT.textContent === name) return;
@@ -332,6 +356,7 @@
         busy = on;
         block.hidden = !on;
         document.getElementById('goBtn')?.classList.toggle('busy', on);
+        document.getElementById('advBtns')?.classList.toggle('busy', on);
     }
     function pickTarget() {
         const p = A.progress(),
@@ -563,5 +588,5 @@
         await wait(120);
     }
 
-    window.AdvTrip = { init, setVisible, travelTo, go: goRandom, busy: () => busy };
+    window.AdvTrip = { init, setVisible, travelTo, go: goRandom, busy: () => busy, gear };
 })();

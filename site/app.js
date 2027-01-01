@@ -6155,6 +6155,7 @@
                 toast,
                 xy: screenXY,
                 fit: advFit,
+                relayout: scheduleLayout,
                 coins: (n) => {
                     state.adv.cash = n;
                     if (state.layer === 'adventure') renderAdv();
@@ -9241,7 +9242,7 @@
                     W,
                     H,
                     xy: screenXY,
-                    avoid: uiRects(['#hud', '#diceBtn', '#goBtn']),
+                    avoid: uiRects(['#hud', '#diceBtn', '#goBtn', '#advBtns']),
                     visible: state.layer === 'adventure',
                     k,
                     mobile: !desktopMQ.matches,
@@ -9821,7 +9822,8 @@
     }
     // 冒險的主角要飛去別國：出發地與目的地都已經在畫面內（離邊緣留點空間）就不動鏡頭，
     // 否則飛到能同時看到兩地的視角（最多放大 3 倍）。回傳要等多久（毫秒）鏡頭才停好
-    function advFit(pts) {
+    // zoom：指定放大倍數（例如商店「在地圖上看」房子），不論在不在畫面內都會把鏡頭移過去
+    function advFit(pts, zoom) {
         if (!projection || !W) return 0;
         const ins = overlayInsets(),
             m = 60;
@@ -9829,7 +9831,7 @@
             const [x, y] = screenXY(lon, lat);
             return x > m && x < W - m && y > ins.t + m + 30 && y < H - m;
         });
-        if (inView) return 0;
+        if (inView && !zoom) return 0;
         // 經度差超過半圈就走換日線那一邊（世界左右循環，挑近的那份）
         const p0 = projection(pts[0]);
         const ps = pts.map((q) => {
@@ -9848,7 +9850,9 @@
             pb = 70;
         const aw = Math.max(80, W - px * 2),
             ah = Math.max(80, H - ins.t - pt - pb);
-        const k = Math.max(1, Math.min(3, aw / Math.max(1e-9, x1 - x0), ah / Math.max(1e-9, y1 - y0)));
+        const k = zoom
+            ? Math.min(maxK, zoom)
+            : Math.max(1, Math.min(3, aw / Math.max(1e-9, x1 - x0), ah / Math.max(1e-9, y1 - y0)));
         const tr = d3.zoomIdentity.translate(px + aw / 2 - (k * (x0 + x1)) / 2, ins.t + pt + ah / 2 - (k * (y0 + y1)) / 2).scale(k);
         animateTo(nearestCopy(constrainT(tr)), true);
         return state.anim ? 950 : 0;
@@ -9914,7 +9918,7 @@
     const NAV_MS = 300;
     const NAV_EASE = 'cubic-bezier(.25,.8,.25,1)';
     const NAV_NODES = {
-        adventure: '#hud, #diceBtn, #goBtn',
+        adventure: '#hud, #diceBtn, #goBtn, #advBtns',
         stocks: '#hud, #chips',
         picks: '#picks',
         balance: '#picks',

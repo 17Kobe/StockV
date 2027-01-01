@@ -137,6 +137,12 @@
             at: byId[p.at] ? p.at : 'tw',
             lives: p.lives,
             lifeAt: p.lifeAt,
+            // 商店（adv-shop.js）：房子 {代碼: 鄉鎮代碼（還沒選是 ''）}、擁有的寵物 / 交通工具、目前帶著的寵物與乘坐的交通工具
+            homes: p.homes && typeof p.homes === 'object' && !Array.isArray(p.homes) ? p.homes : {},
+            pets: Array.isArray(p.pets) ? p.pets : [],
+            rides: Array.isArray(p.rides) ? p.rides : [],
+            pet: p.pet || null,
+            ride: p.ride || null,
         };
     }
     function saveProgress(p) {
@@ -411,6 +417,7 @@
 
     let host = null,
         root = null,
+        gHomes = null,
         gLeads = null,
         gPins = null,
         gCards = null,
@@ -507,6 +514,7 @@
         root = opts.layer;
         root.setAttribute('class', 'advcards');
         defs = el('defs', {}, root);
+        gHomes = el('g', { class: 'adv-homes' }, root); // 玩家買的房子（adv-shop.js），在圖釘與卡片底下
         gLeads = el('g', { class: 'adv-leads' }, root);
         gPins = el('g', { class: 'adv-pins' }, root);
         gCards = el('g', { class: 'adv-cards' }, root);
@@ -517,6 +525,8 @@
             if (e.target instanceof Element && e.target.closest('#hpAdv [data-adv-lives],#advgame [data-adv-lives]')) lifeBox();
         });
         renderLives();
+        // 商店、明信片收藏、地圖上的房子（adv-shop.js）；要在主角之前，主角的寵物與交通工具圖檔由它提供
+        if (window.AdvShop) AdvShop.init({ layer: gHomes });
         // 主角、飛機、GO 按鈕（adv-trip.js）
         if (window.AdvTrip) AdvTrip.init();
         const pick = (e) => e.target.closest('[data-adv]');
@@ -815,6 +825,7 @@
                 setA(c.pin, 'transform', `translate(${Math.round(a[0])},${Math.round(a[1])})`);
             }
         }
+        if (window.AdvShop) out.push(...AdvShop.layoutHomes({ xy, W, H, ps }));
         return out;
     }
 
@@ -1008,5 +1019,11 @@
         flagSrc,
         name: (id) => $t(byId[id].zh),
         countries: COUNTRIES,
+        // 明信片收藏（adv-shop.js）共用的小工具
+        collected,
+        spotName,
+        backHtml,
+        lockSvg: LOCK_SVG,
+        pcDir: PC_DIR,
     };
 })();
