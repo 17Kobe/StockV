@@ -3,7 +3,8 @@
  *
  * Sfx.play(名稱, 參數)：
  *   介面   ui（一般按鈕）、open / close（開關視窗）
- *   拼拼樂 tap（點方塊）、match（湊滿 3 個消掉）、deny（點到被壓住的方塊）、tool / undo / shuffle（道具）、win、lose、coin
+ *   拼拼樂 tap（點方塊）、match（湊滿 3 個消掉）、deny（點到被壓住的方塊）、tool / undo / shuffle（道具）、win、lose、coin、coinTick（村幣飛回主頁）
+ *   過關拍照 focus（對焦嗶嗶）、shutter（快門喀嚓）
  *   冒險   go（按 GO）、tick（輪盤跳一格）、pick（輪盤選中）、step（走路）、board（跳上飛機）、plane（飛行引擎聲，參數是毫秒）、land、arrive
  * 開關存在 localStorage 的 'sfx'（設定頁「音效」），預設開啟。
  * 瀏覽器規定要使用者先點過頁面才能出聲：AudioContext 在第一次播放（一定是在點擊裡）時才建立。
@@ -104,6 +105,21 @@
         coin: () => {
             tone('square', NOTE(83), NOTE(83), 0.08, 0.06);
             tone('square', NOTE(88), NOTE(88), 0.28, 0.06, 0.08);
+        },
+        // 村幣飛進主頁的計數器：每枚一聲短短的「叮」
+        coinTick: () => tone('square', NOTE(95), NOTE(95), 0.05, 0.035),
+        // 相機對焦：兩聲短嗶
+        focus: () => {
+            tone('sine', 2100, 2100, 0.05, 0.06);
+            tone('sine', 2100, 2100, 0.05, 0.06, 0.1);
+        },
+        // 快門「喀嚓」：前簾一聲、後簾一聲（高頻雜訊 + 短促的機械聲），中間夾一點捲片聲
+        shutter: () => {
+            noise(0.035, 0.35, 5200, 2400, 0, 0.9, 'highpass');
+            tone('square', 1400, 380, 0.03, 0.12);
+            noise(0.05, 0.12, 1800, 900, 0.045, 2);
+            noise(0.04, 0.3, 4600, 2000, 0.11, 0.9, 'highpass');
+            tone('square', 1100, 300, 0.035, 0.1, 0.11);
         },
         win: () => {
             [72, 76, 79, 84].forEach((n, i) => tone('triangle', NOTE(n), NOTE(n), 0.22, 0.16, i * 0.12));

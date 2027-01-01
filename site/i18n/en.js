@@ -1960,5 +1960,18 @@ I18n.add('en', {
   "挑戰下一關": "Next challenge",
   "看收藏": "Album",
   "歷史紀錄": "History",
-  "愛心已滿": "Hearts are full"
+  "愛心已滿": "Hearts are full",
+  "重玩 第 {n} 關": "Replay stage {n}",
+  "繼續挑戰 第 {n} 關": "Continue: stage {n}",
+  "飛往下一國": "Fly to next country",
+  "點一下跳過": "Tap to skip",
+  "景點介紹": "About this place",
+  "簡單": "Easy",
+  "普通": "Normal",
+  "困難": "Hard",
+  "很難": "Very hard",
+  "超難": "Super hard",
+  "地獄": "Hellish",
+  "傳說": "Legendary",
+  "每過一關可得村幣與一張該國的景點明信片；點上面的關卡可以回頭重玩已過的關卡賺村幣，越後面的關卡越難、村幣越多。村幣之後可以在全球市場與個股買股票。": "Each stage you clear earns Village Coins and a postcard of one of this country's sights. Tap a cleared stage above to replay it for more coins; later stages are harder and pay more. Coins will later buy stocks in Global Markets and Stocks."
 });

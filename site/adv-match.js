@@ -4,12 +4,14 @@
  * 桌上有好幾層方塊互相疊著，只有沒被上層壓住的方塊能點。點了會飛進下方的格子（7 格），
  * 同一種湊滿 3 個就消掉；桌上全部消完過關，格子塞滿 7 個還湊不出 3 個就失敗。
  * 道具各一次：移出（格子最前面 3 個移到上方暫放區，之後還能點回來）、復原（最後放進格子的那個放回原位）、洗牌（桌上方塊重新分配圖案）。
+ * 方塊做得薄（像蝦皮），可以疊很多層；被壓住的變深灰，其中一部分「看不清楚」（圖案幾乎全黑），要等上面的拿開才知道是什麼。
  *
  * 一定解得開：先依「隨機挑一個沒被壓住的方塊拿走」排出一個拿取順序，再沿著這個順序分配圖案，
  * 同時進行中的圖案最多 maxOpen 種（格子最多同時放 2×maxOpen 個），照這個順序玩不會塞滿格子。
  *
- * 用法：AdvMatch.start({ id, name, flag, stage, coins, card, onWin, onClose })
- *   card：第一次過這關才有 { name, img }（過關畫面秀出拿到的明信片）；onWin 過關時呼叫一次（發獎勵），onClose(won) 關掉遊戲時呼叫
+ * 用法：AdvMatch.start({ id, name, flag, stage, coins, card, stay, onWin, onNext, onStay, onAlbum, onClose })
+ *   card：第一次過這關才有 { name, en, desc, img, got, total }（過關時拍照 → 明信片對話框）；stay：本國還有下一關時 { n }（「繼續挑戰」按鈕）
+ *   onWin 過關時呼叫一次（發獎勵）；onClose(won, coinRect) 關掉遊戲時呼叫，回傳毫秒數＝村幣飛回主頁要多久，onNext / onStay / onAlbum 會等它飛完
  */
 (function () {
     'use strict';
@@ -18,7 +20,9 @@
         ROWS_MAX = 8,
         ROWS_MIN = 6,
         TRAY = 7,
-        RATIO = 1.12, // 方塊高 / 寬
+        RATIO = 1.1, // 方塊高 / 寬（蝦皮拼拼樂的方塊接近正方形）
+        LIFT = 0.05, // 每高一層往上抬幾個方塊寬：方塊做得薄，疊很多層時看得出一層一層的厚度
+        STACK_GAP = 0.16, // 下方牌疊每張往下錯開幾個半格（薄薄一片一片疊上去）
         STACK_Z = 50; // 下方兩疊牌的層級從這裡起算，一定蓋在桌面方塊上（兩者不重疊，只是排序用）
     // 方塊圖案：仿蝦皮拼拼樂的卡通圖示。圖是 Microsoft Fluent Emoji 的 Color 版（MIT 授權，網站「關於」已標註），
     // 事先畫成 144px 的 webp、外圍加一圈深咖啡色粗外框與淡淡的影子（不用 CSS filter 描邊：方塊多時手機會卡），存在 assets/tiles/<名稱>.webp。
@@ -91,19 +95,29 @@
     const covers = (b, a) => b.z > a.z && Math.abs(b.x - a.x) < 1.9 && Math.abs(b.y - a.y) < 1.9;
 
     /* ---------- 產生關卡 ---------- */
-    // 難度（第 n 關）：層數、圖案種類、方塊數、拿取順序裡「另開新圖案」的機率（越高越容易塞滿格子）。
-    // 用模擬玩家估過（不用道具、只看得到最上層）：第 1 關約 3～4 成過關，之後每關遞減；真人看得到下層、還有三種道具，過關率會高一些
+    // 難度（第 n 關）：每一關的每個參數都比前一關高（一直到第 10 關都不會撞到上限），同一國重玩以前的關卡也分得出難易。
+    // layers 層數、nTypes 圖案種類、target 方塊數、pOpen 拿取順序裡「另開新圖案」的機率（越高越容易塞滿格子）、
+    // stack 下方左右兩疊各幾張、fog 被壓住的方塊裡有多少比例「看不清楚」（圖案幾乎全黑，要等上面拿開才知道是什麼）
     const DIFF = (n) => ({
-        layers: Math.min(8, 3 + n),
-        nTypes: Math.min(14, 8 + n),
-        target: Math.min(120, 54 + 8 * n),
-        pOpen: Math.min(0.82, 0.74 + 0.02 * n),
+        layers: Math.min(14, 4 + n),
+        nTypes: Math.min(18, 9 + n),
+        target: Math.min(186, 66 + 12 * n),
+        pOpen: Math.min(0.95, 0.77 + 0.02 * n),
+        stack: n >= 2 ? Math.min(14, n + 4) : 0,
+        fog: n >= 2 ? Math.min(0.5, 0.08 * n) : 0,
     });
+    // 難度名稱（國家對話框的關卡按鈕、遊戲招牌上顯示）；超過的關卡都算最後一級
+    const LEVELS = ['簡單', '普通', '進階', '困難', '很難', '超難', '地獄', '傳說'];
+    const level = (n) => ({ name: LEVELS[Math.max(0, Math.min(LEVELS.length, n) - 1)], stars: Math.max(1, Math.min(5, Math.ceil(n / 1.5))) });
+    const lvlHtml = (n) => {
+        const l = level(n);
+        return `<b>${'★'.repeat(l.stars)}<s>${'★'.repeat(5 - l.stars)}</s></b>${esc($t(l.name))}`;
+    };
     // rows：桌面高幾個方塊。手機畫面矮（瀏覽器上下工具列吃掉高度）時少排幾列、改多疊幾層，方塊總數不變，方塊才放得大
     function genLevel(n, cid, ROWS = ROWS_MAX) {
         const d = DIFF(n),
             { nTypes, target, pOpen } = d,
-            layers = Math.min(12, Math.round((d.layers * ROWS_MAX) / ROWS)),
+            layers = Math.min(16, Math.round((d.layers * ROWS_MAX) / ROWS)),
             maxOpen = 3; // 照拿取順序玩時格子最多 6 個，保證解得開
         let tiles = [],
             lastOff = null;
@@ -113,9 +127,9 @@
             [1, 0],
             [0, 1],
         ];
-        const h = n >= 2 ? Math.min(7, n + 2) : 0; // 下方每疊幾張
+        const h = d.stack; // 下方每疊幾張
         // 疊到預定層數；方塊還不夠（列數少的時候）就再多疊幾層，難度才不會掉
-        for (let l = 0; l < layers || (tiles.length + 2 * h < target && l < 14); l++) {
+        for (let l = 0; l < layers || (tiles.length + 2 * h < target && l < 18); l++) {
             const choices = OFFS.filter((o) => o !== lastOff);
             const off = l === 0 ? OFFS[0] : choices[rnd(choices.length)];
             const cols = COLS - off[0],
@@ -137,7 +151,7 @@
         }
         // 第 2 關起，桌面下方左右兩邊各一疊牌（一次只看得到最上面那張）；兩疊中間空出來放「移出」的暫放區，不另佔一列
         const stacks = [];
-        if (h) for (const x of [0, COLS * 2 - 2]) for (let i = 0; i < h; i++) stacks.push({ x, y: (h - 1 - i) * 0.24, z: STACK_Z + i, stack: true });
+        if (h) for (const x of [0, COLS * 2 - 2]) for (let i = 0; i < h; i++) stacks.push({ x, y: (h - 1 - i) * STACK_GAP, z: STACK_Z + i, stack: true });
         // 太多就隨機拿掉「上面沒壓東西」的方塊（哪一層都可以），層次才保得住；再湊成 3 的倍數
         const trim = (want) => {
             while (tiles.length + stacks.length > want && tiles.length) {
@@ -187,8 +201,11 @@
         tiles.forEach((t, i) => {
             t.id = i;
             t.at = 'board';
+            // 看不清楚的方塊：被壓住時圖案幾乎全黑（牌疊本來就只看得到最上面那張，不用）
+            t.fog = !t.stack && Math.random() < d.fog;
         });
-        return { tiles, kinds, rowsH: h ? maxY + 0.7 + 2 + 0.24 * (h - 1) : maxY, stackY: h ? maxY + 0.7 : 0 };
+        const maxZ = tiles.reduce((m, t) => (t.stack ? m : Math.max(m, t.z)), 0);
+        return { tiles, kinds, maxZ, fogDeep: n >= 2, rowsH: h ? maxY + 0.7 + 2 + STACK_GAP * (h - 1) : maxY, stackY: h ? maxY + 0.7 : 0 };
     }
 
     /* ---------- 畫面 ---------- */
@@ -228,7 +245,7 @@
             '<div class="mg-win" role="dialog" aria-modal="true">' +
             `<div class="mg-top"><button class="mg-back" data-mg="quit" aria-label="${esc($t('離開'))}">` +
             '<svg viewBox="0 0 24 24"><path d="M14.5 4L6.5 12l8 8 2.4-2.4L11.3 12l5.6-5.6z" fill="#fff"/></svg></button>' +
-            '<div class="mg-plate"><i class="mg-rope l"></i><i class="mg-rope r"></i><i class="mg-dots"><b></b><b></b><b></b></i><span class="mg-title"></span></div>' +
+            '<div class="mg-plate"><i class="mg-rope l"></i><i class="mg-rope r"></i><i class="mg-lvl"></i><span class="mg-title"></span></div>' +
             '<div class="mg-side"><button class="adv-lives" data-adv-lives></button><span class="mg-left"></span></div></div>' +
             '<div class="mg-play"><div class="mg-out"></div><div class="mg-tray"></div></div>' +
             `<div class="mg-tools">${TOOLS.map(([k, label, svg]) => `<button class="mg-tool" data-mg="${k}" aria-label="${esc($t(label))}"><b class="ic">${svg}</b><i>1</i><span>${esc($t(label))}</span></button>`).join('')}</div>` +
@@ -248,22 +265,26 @@
     const face = (k) =>
         k.flag ? `<img class="fl" src="${esc(G.opts.flag)}" alt="">` : `<img class="ic" src="${esc(k.img)}" alt="" draggable="false">`;
     // 方塊單位大小（半個方塊寬）：寬度受格子 7 格限制，高度受桌面列數 + 暫放區 + 格子限制。
-    // 有牌疊時暫放區和牌疊同一列，不用另外留一列
+    // 有牌疊時暫放區和牌疊同一列，不用另外留一列。手機（窄螢幕）再縮小一點，方塊大小接近蝦皮拼拼樂
     function unitFor(pw, ph, rowsH, stack) {
-        const uw = (pw - 18) / (COLS * 2 + 1),
+        const uw = Math.min((pw - 18) / (COLS * 2 + 1), pw < 520 ? pw / 17.5 : Infinity),
             uh = (ph - 30) / (rowsH * RATIO + (stack ? 3.16 : 5.88));
         return { uw, uh, u: Math.max(8, Math.min(uw, uh)) };
     }
+    // 疊越多層、每層往上抬得越多，桌面要多留的高度（以列高為單位）
+    const liftRows = (maxZ) => (maxZ * LIFT * 2) / RATIO;
     // 從 8 列往下試，挑「方塊不會被高度壓小」的最多列數；都壓得到就用最少的 6 列
     function fitRows(n) {
         const play = root.querySelector('.mg-play'),
             pw = play.clientWidth,
             ph = play.clientHeight,
-            stack = n >= 2,
-            extra = stack ? 0.7 + 2 + 0.24 * (Math.min(7, n + 2) - 1) : 0;
+            d = DIFF(n),
+            stack = !!d.stack,
+            extra = stack ? 0.7 + 2 + STACK_GAP * (d.stack - 1) : 0;
         if (!pw || !ph) return ROWS_MAX;
         for (let r = ROWS_MAX; r > ROWS_MIN; r--) {
-            const { uw, uh } = unitFor(pw, ph, r * 2 + extra, stack);
+            const z = Math.min(16, Math.round((d.layers * ROWS_MAX) / r)) - 1;
+            const { uw, uh } = unitFor(pw, ph, r * 2 + extra + liftRows(z), stack);
             if (uh >= uw * 0.97) return r;
         }
         return ROWS_MIN;
@@ -294,6 +315,7 @@
             play.appendChild(b);
         }
         root.querySelector('.mg-title').textContent = `${opts.name} · ${$t('第 {n} 關', { n: opts.stage })}`;
+        root.querySelector('.mg-lvl').innerHTML = lvlHtml(opts.stage);
         if (window.Adventure) Adventure.renderLives();
         document.documentElement.classList.add('mg-on');
         requestAnimationFrame(() => root.classList.add('show'));
@@ -308,10 +330,12 @@
             ph = play.clientHeight;
         // 寬：桌面 7 塊、格子 7 塊加邊框（格子約 7.5 塊寬 + 兩側木框 8px，剛好塞滿）；高：桌面 + 暫放區（1 塊高，有牌疊時和牌疊同列）+ 格子（1.3 塊高）
         const stack = !!G.stackY,
-            { u } = unitFor(pw, ph, G.rowsH, stack);
+            lr = liftRows(G.maxZ),
+            { u } = unitFor(pw, ph, G.rowsH + lr, stack);
         const tw = 2 * u,
             th = tw * RATIO,
-            uh = u * RATIO;
+            uh = u * RATIO,
+            lift = tw * LIFT;
         play.style.setProperty('--tw', `${tw}px`);
         play.style.setProperty('--th', `${th}px`);
         const bw = COLS * tw,
@@ -321,9 +345,9 @@
             trayH = th + gap * 2 + tw * 0.12,
             trayX = (pw - trayW) / 2,
             trayY = ph - trayH - 12, // 格子木框往外凸 8px：底下留空間
-            boardH = G.rowsH * uh,
+            boardH = (G.rowsH + lr) * uh,
             // 暫放區（虛線框）和格子之間留明顯的距離；有牌疊時暫放區放在兩疊中間（和最上面那張對齊）
-            by = Math.max(4, (trayY - 14 - tw * 0.22 - (stack ? 0 : th + gap * 4) - boardH) / 2),
+            by = Math.max(4, (trayY - 14 - tw * 0.22 - (stack ? 0 : th + gap * 4) - boardH) / 2) + lr * uh,
             outY = stack ? by + G.stackY * uh : trayY - 14 - th - gap * 2 - tw * 0.22;
         const tray = root.querySelector('.mg-tray');
         Object.assign(tray.style, { left: `${trayX}px`, top: `${trayY}px`, width: `${trayW}px`, height: `${trayH}px` });
@@ -336,7 +360,7 @@
         Object.assign(out.style, { left: `${(pw - 3 * tw - 4 * gap) / 2}px`, top: `${outY - gap}px`, width: `${3 * tw + 4 * gap}px`, height: `${th + gap * 2}px` });
         G.slot = (i) => [trayX + gap + i * (tw + gap), trayY + gap];
         G.outSlot = (i) => [(pw - 3 * tw - 4 * gap) / 2 + gap + i * (tw + gap), outY];
-        G.boardXY = (t) => [bx + t.x * u, by + t.y * uh];
+        G.boardXY = (t) => [bx + t.x * u, by + t.y * uh - (t.stack ? 0 : t.z * lift)];
         render();
     }
 
@@ -351,26 +375,31 @@
         t.el.style.zIndex = z;
     }
     function render() {
+        const on = boardTiles();
         for (const t of G.tiles) {
             if (t.at === 'gone') continue;
             if (t.at === 'board') {
                 const [x, y] = G.boardXY(t);
                 place(t, x, y, t.z * 20 + Math.round(t.y));
-                const free = isFree(t);
+                // 被幾層壓住：1 層只是變暗看得到圖案；「看不清楚」的方塊、或被壓 3 層以上（第 2 關起），圖案幾乎全黑
+                const zs = new Set();
+                for (const o of on) if (covers(o, t)) zs.add(o.z);
+                const free = !zs.size;
                 t.el.classList.toggle('dim', !free);
+                t.el.classList.toggle('fog', !free && !t.stack && (t.fog || (G.fogDeep && zs.size >= 3)));
                 t.el.disabled = !free;
             }
         }
         G.out.forEach((t, i) => {
             const [x, y] = G.outSlot(i);
             place(t, x, y, 900);
-            t.el.classList.remove('dim');
+            t.el.classList.remove('dim', 'fog');
             t.el.disabled = false;
         });
         G.tray.forEach((t, i) => {
             const [x, y] = G.slot(i);
             place(t, x, y, 1000 + i);
-            t.el.classList.remove('dim');
+            t.el.classList.remove('dim', 'fog');
             t.el.disabled = true;
         });
         const left = G.tiles.filter((t) => t.at !== 'gone').length;
@@ -473,59 +502,167 @@
     /* ---------- 結果 / 離開 ---------- */
     function modal(html, cls = '') {
         const m = root.querySelector('.mg-modal');
+        m.className = 'mg-modal';
         m.innerHTML = `<div class="mg-card${cls ? ' ' + cls : ''}">${html}</div>`;
         m.hidden = false;
     }
-    // 過關：第一次過這關會拿到明信片 → 播「明信片翻開」：背面（郵票 + 郵戳 + 航空郵件框）掉下來、翻到正面、蓋上 NEW!，
-    // 下面顯示這一國收集進度條往前跑一格；重玩已過的關卡沒有明信片，就只有村幣
+    // 主角背影（拍照用）：和地圖上的小童軍同一套配色（卡其上衣、綠背包、藍睡墊、橘領巾、童軍帽），
+    // 背對畫面、雙手舉相機對著風景；腳底中央為原點
+    const HERO_BACK =
+        '<svg class="mg-hero" viewBox="-46 -162 92 168" aria-hidden="true">' +
+        '<ellipse cx="0" cy="0" rx="26" ry="4.5" fill="#000" opacity=".22"/>' +
+        '<g class="hb-body">' +
+        // 腿、襪子、鞋子
+        '<rect x="-13" y="-42" width="9" height="32" rx="3" fill="#f1ba88"/><rect x="4" y="-42" width="9" height="32" rx="3" fill="#e9ab7f"/>' +
+        '<rect x="-13.5" y="-22" width="10" height="13" fill="#fff"/><rect x="3.5" y="-22" width="10" height="13" fill="#e3ddd2"/>' +
+        '<rect x="-13.5" y="-22" width="10" height="2.6" fill="#e2603a"/><rect x="3.5" y="-22" width="10" height="2.6" fill="#b84a2a"/>' +
+        '<rect x="-15" y="-11" width="13" height="11" rx="4.5" fill="#4a2a14"/><rect x="2" y="-11" width="13" height="11" rx="4.5" fill="#4a2a14"/>' +
+        '<rect x="-15" y="-3" width="13" height="3" rx="1.5" fill="#331c0c"/><rect x="2" y="-3" width="13" height="3" rx="1.5" fill="#331c0c"/>' +
+        // 短褲
+        '<path d="M-21 -64H21L23 -38Q14 -35 3 -38L0 -48-3 -38Q-14 -35-23 -38Z" fill="#766040"/>' +
+        '<path d="M-21 -64H-8L-10 -37Q-17 -35.5-23 -38Z" fill="#927a51"/>' +
+        // 相機（在頭後面，只看得到兩側和快門鈕）+ 背帶
+        '<rect x="-29" y="-135" width="58" height="18" rx="4.5" fill="#2f3036"/><rect x="-29" y="-135" width="58" height="4.5" rx="2.2" fill="#4a4c55"/>' +
+        '<rect x="15" y="-139.5" width="8" height="5" rx="1.6" fill="#e2603a"/>' +
+        '<path d="M-27 -119Q-31 -108-20 -103M27 -119Q31 -108 20 -103" fill="none" stroke="#6b3f1d" stroke-width="2"/>' +
+        // 上衣
+        '<path d="M-23 -100Q-27 -80-22 -60H22Q27 -80 23 -100Q14 -107 0 -107Q-14 -107-23 -100Z" fill="#e2c88c"/>' +
+        '<path d="M23 -100Q27 -80 22 -60H15Q19 -80 16 -103Z" fill="#c4a464"/>' +
+        '<rect x="-22" y="-64" width="44" height="5" fill="#6b3f17"/>' +
+        // 舉起的雙手：上臂往外、前臂往內扶著相機兩側
+        '<g class="hb-arms" fill="none" stroke-linecap="round">' +
+        '<path d="M-20 -100L-34 -112L-27 -125M20 -100L34 -112L27 -125" stroke="#f1ba88" stroke-width="8.5" stroke-linejoin="round"/>' +
+        '<path d="M-19 -99L-26 -105M19 -99L26 -105" stroke="#e2c88c" stroke-width="12"/>' +
+        '<circle cx="-27" cy="-126" r="5.2" fill="#f3c08e"/><circle cx="27" cy="-126" r="5.2" fill="#f3c08e"/></g>' +
+        // 背包 + 頂上的藍色睡墊
+        '<rect x="-15" y="-104" width="5" height="10" fill="#788a30"/><rect x="10" y="-104" width="5" height="10" fill="#788a30"/>' +
+        '<rect x="-18" y="-98" width="36" height="40" rx="9" fill="#a2a253"/><rect x="11" y="-95" width="6" height="34" rx="3" fill="#788a30" opacity=".75"/>' +
+        '<path d="M-18 -89Q-18 -98-9 -98H9Q18 -98 18 -89V-80Q0 -74-18 -80Z" fill="#c6d36a" stroke="#788a30" stroke-width="1.2"/>' +
+        '<rect x="-3" y="-81" width="6" height="6" rx="1.2" fill="#ffd24a" stroke="#a8650a" stroke-width=".8"/>' +
+        '<rect x="-11" y="-71" width="22" height="11" rx="4" fill="#8a9c3a"/><rect x="-11" y="-71" width="22" height="2.6" rx="1.3" fill="#b2c25a"/>' +
+        '<rect x="-21" y="-107" width="42" height="9" rx="4.5" fill="#6fb3dc"/><path d="M-9 -107V-98M9 -107V-98" stroke="#3f86b8" stroke-width="1.6"/>' +
+        '<ellipse cx="-20" cy="-102.5" rx="2.4" ry="4.5" fill="#a9d6f0"/><ellipse cx="20" cy="-102.5" rx="2.4" ry="4.5" fill="#3f86b8"/>' +
+        // 脖子、領巾、耳朵、後腦勺
+        '<rect x="-5" y="-117" width="10" height="9" fill="#e9ab7f"/>' +
+        '<path d="M-9 -111Q0 -106 9 -111L8 -106.5Q0 -102-8 -106.5Z" fill="#ed6819"/>' +
+        '<ellipse cx="-16.2" cy="-125" rx="3.6" ry="5.2" fill="#f1ba88"/><ellipse cx="16.2" cy="-125" rx="3.6" ry="5.2" fill="#e9ab7f"/>' +
+        '<ellipse cx="0" cy="-128" rx="16.5" ry="15.5" fill="#29211c"/>' +
+        '<path d="M-9 -139Q0 -143 9 -139Q0 -140.5-9 -136.5Z" fill="#403027"/>' +
+        // 童軍帽
+        '<ellipse cx="0" cy="-138" rx="25.5" ry="6.6" fill="#bd852d"/><ellipse cx="0" cy="-139.6" rx="24.5" ry="6" fill="#e6b955"/>' +
+        '<path d="M-12 -141Q-13 -156 0 -158Q13 -156 12 -141Q0 -137-12 -141Z" fill="#f3c664"/>' +
+        '<path d="M-12.3 -145.5Q0 -141.5 12.3 -145.5L12 -141Q0 -137-12 -141Z" fill="#bd852d"/>' +
+        '<path d="M0 -157V-147" stroke="#d7aa50" stroke-width="1.6" stroke-linecap="round"/>' +
+        '</g></svg>';
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let shotTimers = [];
+    const later = (ms, f) => shotTimers.push(setTimeout(f, ms));
+    const clearShot = () => {
+        shotTimers.forEach(clearTimeout);
+        shotTimers = [];
+    };
+
+    // 過關第一次拿到明信片：主角背對畫面、面對這一關的風景舉起相機 → 對焦框縮起來（嗶嗶）→ 喀嚓（閃光 + 快門聲）→
+    // 照片縮成明信片飛下去 → 接著出現明信片收藏的對話框。點一下畫面可以跳過
+    function photo(c, done) {
+        const m = root.querySelector('.mg-modal');
+        m.className = 'mg-modal shot';
+        m.innerHTML =
+            `<div class="mg-shot" data-mg="skip"><div class="sc"><img src="${esc(c.img)}" alt=""></div>` +
+            '<div class="vf" aria-hidden="true"><i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i><i class="fc"></i>' +
+            `<span class="rec">● ${esc(c.name)}</span></div>` +
+            `${HERO_BACK}<div class="fl"></div><p class="skip">${esc($t('點一下跳過'))}</p></div>`;
+        m.hidden = false;
+        const s = m.querySelector('.mg-shot');
+        let fin = false;
+        const finish = () => {
+            if (fin) return;
+            fin = true;
+            clearShot();
+            done();
+        };
+        s._skip = finish;
+        requestAnimationFrame(() => s.classList.add('in'));
+        later(900, () => {
+            s.classList.add('aim');
+            sfx('focus');
+        });
+        later(1750, () => {
+            s.classList.add('snap');
+            sfx('shutter');
+        });
+        later(2250, () => {
+            // 照片縮成明信片大小（3:2，放在對話框裡明信片大約的位置），主角和觀景窗退場
+            const W = s.clientWidth,
+                H = s.clientHeight,
+                w = Math.min(W * 0.84, 330),
+                h = w / 1.5;
+            Object.assign(s.querySelector('.sc').style, { left: `${(W - w) / 2}px`, top: `${H * 0.36 - h / 2}px`, width: `${w}px`, height: `${h}px` });
+            s.classList.add('print');
+        });
+        later(3150, finish);
+    }
+
+    // 過關：第一次過這關 → 拍照動畫 + 明信片對話框（照片、景點名稱、介紹文字的位置、收集進度）；重玩已過的關卡就只有村幣。
+    // 按鈕：繼續挑戰本國下一關（本國還有下一關才有）、飛往下一國（另選國家）、看收藏、回到地圖
     function win() {
         if (!G) return;
         const o = G.opts;
         o.onWin && o.onWin();
         sfx('win');
-        // 按鈕：挑戰下一關（主要）、看明信片收藏 / 回到地圖（並排）
-        const next = o.onNext ? `<button class="mg-btn" data-mg="next">✈️ ${esc($t('挑戰下一關'))}</button>` : '';
-        const coin = `<p class="mg-coin"><i class="coin"></i>+${o.coins.toLocaleString(I18n.intl)} <span>${esc($t('村幣'))}</span></p>`;
-        if (!o.card) {
+        if (o.card && o.card.img && !reduceMotion.matches) photo(o.card, () => G && winCard());
+        else winCard();
+    }
+    function winCard() {
+        const o = G.opts,
+            c = o.card,
+            m = root.querySelector('.mg-modal');
+        m.className = 'mg-modal';
+        const coin = `<p class="mg-coin"><i class="coin"></i><b>+${o.coins.toLocaleString(I18n.intl)}</b> <span>${esc($t('村幣'))}</span></p>`;
+        const lv = o.stay ? level(o.stay.n) : null;
+        const stay = o.stay
+            ? `<button class="mg-btn mg-stay" data-mg="stay">🧩 ${esc($t('繼續挑戰 第 {n} 關', { n: o.stay.n }))}<small>${esc(o.name)}・${esc($t(lv.name))}</small></button>`
+            : '';
+        const fly = o.onNext ? `<button class="mg-btn${stay ? ' alt' : ''}" data-mg="next">✈️ ${esc($t('飛往下一國'))}</button>` : '';
+        const row =
+            `<div class="mg-row">${c ? `<button class="mg-btn alt" data-mg="album">🎴 ${esc($t('看收藏'))}</button>` : ''}` +
+            `<button class="mg-btn alt" data-mg="close">🗺️ ${esc($t('回到地圖'))}</button></div>`;
+        if (!c) {
             setTimeout(() => sfx('coin'), 900);
-            modal(
-                '<div class="mg-burst" aria-hidden="true"></div>' +
-                    `<h2>${esc($t('過關！'))}</h2>` +
-                    coin +
-                    next +
-                    `<button class="mg-btn${next ? ' alt' : ''}" data-mg="close">${esc($t('回到地圖'))}</button>`,
-            );
+            modal('<div class="mg-burst" aria-hidden="true"></div>' + `<h2>${esc($t('過關！'))}</h2>` + coin + stay + fly + row);
             return;
         }
-        const c = o.card,
-            front = c.img ? `<img src="${esc(c.img)}" alt="">` : `<span class="mg-pc-wip">✏️ ${esc($t('明信片繪製中'))}</span>`,
+        // 明信片：上半是照片，下半是明信片背面的書寫區（景點名稱 + 介紹文字 + 郵票）；介紹文字還沒寫的先畫出空白的書寫線
+        const front = c.img ? `<img src="${esc(c.img)}" alt="">` : `<span class="mg-pc-wip">✏️ ${esc($t('明信片繪製中'))}</span>`,
+            desc = c.desc
+                ? `<p class="ds">${esc(c.desc)}</p>`
+                : `<p class="ds empty" aria-label="${esc($t('景點介紹'))}"><i></i><i></i><i></i></p>`,
             stars = Array.from({ length: 10 }, (_, i) => `<i style="--a:${i * 36}deg;--d:${(i % 3) * 0.12}s"></i>`).join('');
         modal(
             '<div class="mg-rays" aria-hidden="true"></div>' +
                 `<h2 class="mg-rv-t">${esc($t('過關！獲得新明信片'))}</h2>` +
-                `<div class="mg-flip"><div class="mg-flip-in">` +
-                `<div class="mg-face mg-pcback"><span class="air">AIR MAIL</span><span class="stamp"><img src="${esc(o.flag)}" alt=""></span><i class="mark"></i><i class="ln"></i><i class="ln"></i><i class="ln"></i></div>` +
-                `<div class="mg-face mg-front">${front}<b class="mg-new">NEW!</b></div>` +
-                `</div><div class="mg-stars" aria-hidden="true">${stars}</div></div>` +
-                `<p class="mg-got">🎴 ${esc(c.name)}</p>` +
-                `<div class="mg-prog"><span>${esc($t('{name} 明信片', { name: o.name }))}</span><b>${c.got} / ${c.total}</b></div>` +
+                `<div class="mg-pc2"><div class="ph">${front}<b class="mg-new">NEW!</b></div>` +
+                `<div class="tx"><div class="nm"><b>${esc(c.name)}</b>${c.en && c.en !== c.name ? `<span>${esc(c.en)}</span>` : ''}</div>${desc}` +
+                `<span class="stamp" aria-hidden="true"><img src="${esc(o.flag)}" alt=""></span><i class="mark" aria-hidden="true"></i></div>` +
+                `<div class="mg-stars" aria-hidden="true">${stars}</div></div>` +
+                `<div class="mg-prog"><span>🎴 ${esc($t('{name} 明信片', { name: o.name }))}</span><b>${c.got} / ${c.total}</b></div>` +
                 `<div class="mg-bar"><i style="width:${(100 * (c.got - 1)) / c.total}%"></i></div>` +
                 coin +
-                next +
-                `<div class="mg-row"><button class="mg-btn alt" data-mg="album">🎴 ${esc($t('看收藏'))}</button>` +
-                `<button class="mg-btn alt" data-mg="close">${esc($t('回到地圖'))}</button></div>`,
+                stay +
+                fly +
+                row,
             'reveal',
         );
-        const m = root.querySelector('.mg-modal');
-        // 0.75 秒後翻面、星星噴出、進度條往前跑一格
+        // 明信片落定後：NEW! 蓋章、星星噴出、收集進度條往前跑一格
         setTimeout(() => {
-            if (!m.querySelector('.mg-flip')) return;
-            m.querySelector('.mg-flip').classList.add('open');
+            const pc = m.querySelector('.mg-pc2');
+            if (!pc) return;
+            pc.classList.add('open');
             sfx('pick');
             const bar = m.querySelector('.mg-bar i');
             if (bar) setTimeout(() => (bar.style.width = `${(100 * c.got) / c.total}%`), 450);
-        }, 750);
-        setTimeout(() => sfx('coin'), 1600);
+        }, 650);
+        setTimeout(() => sfx('coin'), 1500);
     }
     function lose() {
         if (!G) return;
@@ -544,50 +681,49 @@
                 `<button class="mg-btn" data-mg="resume">${esc($t('繼續玩'))}</button><button class="mg-btn alt" data-mg="close">${esc($t('放棄'))}</button>`,
         );
     }
-    function close() {
+    // then：關掉之後要做的事（下一國、本國下一關、看收藏）。過關時 onClose 會讓村幣從對話框飛到主頁的村幣，回傳飛行要多久，
+    // 等村幣飛到、數字加上去之後才做下一件事
+    function close(then) {
         if (!G) return;
         const { opts, won } = G;
+        const ce = won && root.querySelector('.mg-modal:not([hidden]) .mg-coin .coin'),
+            from = ce ? ce.getBoundingClientRect() : null;
+        clearShot();
         G = null;
         root.classList.remove('show');
         document.documentElement.classList.remove('mg-on');
         setTimeout(() => {
             if (!G) root.hidden = true;
         }, 260);
-        opts.onClose && opts.onClose(won);
+        const wait = (opts.onClose && opts.onClose(won, from)) || 0;
+        if (then) setTimeout(then, Math.max(320, wait)); // 至少等遊戲視窗收起來、回到地圖
     }
 
     function onClick(e) {
         if (!G) return;
         const a = e.target.closest('[data-mg]');
         if (a) {
-            const k = a.dataset.mg;
-            if (k === 'quit' || k === 'close' || k === 'resume' || k === 'retry' || k === 'album') sfx('ui');
+            const k = a.dataset.mg,
+                o = G.opts;
+            if (k === 'skip') return a._skip && a._skip();
+            if (k !== 'out' && k !== 'undo' && k !== 'shuffle') sfx('ui');
             if (k === 'quit') askQuit();
             else if (k === 'close') close();
-            else if (k === 'next') {
-                const o = G.opts;
-                close();
-                if (o.onNext) setTimeout(o.onNext, 320); // 等遊戲視窗收起來、回到地圖再開始選國家
-            } else if (k === 'album') {
-                const o = G.opts;
-                close();
-                if (o.onAlbum) setTimeout(o.onAlbum, 280);
-            }
+            else if (k === 'next') close(o.onNext);
+            else if (k === 'stay') close(o.onStay);
+            else if (k === 'album') close(o.onAlbum);
             else if (k === 'resume') root.querySelector('.mg-modal').hidden = true;
             else if (k === 'retry') {
                 // 再試一次也要用 1 顆愛心（由 adventure.js 的 play 扣，沒愛心會跳出補愛心的視窗）
-                const o = G.opts;
                 close();
                 if (o.onRetry) o.onRetry();
                 else start(o);
-            }
-            else useTool(k);
+            } else useTool(k);
             return;
         }
         const b = e.target.closest('.mg-t');
         if (b) pick(G.tiles[+b.dataset.id]);
     }
-
     // _gen：產生關卡（模擬玩家估難度用）；_testWin：直接過關（自動測試過關畫面用）
     function testWin() {
         if (!G) return;
@@ -599,5 +735,5 @@
         G.out = [];
         check();
     }
-    window.AdvMatch = { start, active: () => !!G, _gen: genLevel, _testWin: testWin };
+    window.AdvMatch = { start, active: () => !!G, level, _gen: genLevel, _testWin: testWin };
 })();

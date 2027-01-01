@@ -787,6 +787,24 @@ body.noanim .corps .bk,body.noanim .corps .flame{animation:none}
 .gbtn.adv-go:hover{border-color:#fff3c8;filter:brightness(1.07)}
 .adv-go .adv-rw{display:inline-flex;align-items:center;gap:4px;padding:2px 10px 2px 3px;border-radius:999px;background:rgba(120,70,0,.2);box-shadow:inset 0 1px 2px rgba(90,50,0,.35);font-family:var(--num);font-weight:800;font-size:15px;line-height:1.2}
 .adv-go .coin{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6cf 0%,#f0c75e 45%,#b07c22 100%);box-shadow:0 0 0 1px #6e5120,inset 0 0 0 3px rgba(255,240,190,.5)}
+/* 關卡按鈕：關卡號碼 + 難度名稱 + 星星；已過（右上綠勾，可以重玩）、下一關（金框發亮）、還沒解鎖（鎖住）；選中的變成金色 */
+.adv-stages{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:8px}
+.adv-st{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;padding:6px 2px 5px;border-radius:10px;border:1.5px solid var(--rim);
+  background:linear-gradient(#22375e,#14233f);color:var(--cream);font:inherit;line-height:1.1;cursor:pointer;box-shadow:0 2px 4px rgba(0,0,0,.4);transition:transform .1s,filter .15s}
+.adv-st b{font:800 19px var(--num);color:var(--gold-l)}
+.adv-st .lv{font-size:11px;font-weight:700;white-space:nowrap}
+.adv-st .sr{font-size:9px;letter-spacing:-1px;color:#ffd24a}
+.adv-st .ok{position:absolute;right:-5px;top:-6px;width:18px;height:18px;border-radius:50%;background:#4fb548;color:#fff;font:800 12px/18px var(--num);font-style:normal;box-shadow:0 0 0 1.5px #0c1628}
+.adv-st .lk{position:absolute;inset:0;display:grid;place-items:center;border-radius:inherit;background:rgba(6,11,21,.6)}
+.adv-st .lk svg{display:block;width:24px;height:24px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.55))}
+.adv-st.cur{border-color:#ffd24a;box-shadow:0 0 0 1px rgba(255,210,74,.5),0 0 10px rgba(255,210,74,.45)}
+.adv-st:not(:disabled):hover{filter:brightness(1.12)}
+.adv-st:not(:disabled):active{transform:translateY(1px)}
+.adv-st:disabled{cursor:default}
+.adv-st.sel{background:linear-gradient(#fff0bf,#f6d36e 45%,#e0a93a);border-color:#fff3c8;color:#4a2c06;box-shadow:0 0 0 2px #8a6526,0 0 12px rgba(255,210,100,.6)}
+.adv-st.sel b{color:#6b3a06}
+.adv-st.sel .sr{color:#b0500a}
+.adv-st:focus-visible{outline:2px solid var(--gold-l);outline-offset:2px}
 
 /* HTML 裡的國旗圖（詳情卡標題、其它指數面板） */
 .flg{display:inline-block;height:.9em;width:auto;vertical-align:-.08em;border-radius:2px;box-shadow:0 0 0 1px rgba(255,231,163,.7),0 1px 2px rgba(0,0,0,.5)}

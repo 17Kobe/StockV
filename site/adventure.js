@@ -7,10 +7,12 @@
  * 卡片很大（插畫要看得清楚），放不下的國家只留一顆圓形國旗圖釘，放大地圖或拖過去就會變成卡片。
  *
  * 點卡片開國家對話框：拼拼看小遊戲的關卡，每過一關得到村幣與一張該國的景點明信片
- * （assets/postcards/<國家>/<景點>.webp）。還沒畫的插畫 / 明信片顯示「明信片背面」（郵票 + 郵戳 + 繪製中），
- * 之後補圖只要在 COUNTRIES 填檔名（國家插畫是第六欄，景點明信片是景點的第三欄）。
+ * （assets/postcards/<國家>/<景點>.webp）。關卡按鈕可以選已過的關卡回頭重玩（每一關難度不同，越後面越難、村幣越多）。
+ * 還沒畫的插畫 / 明信片顯示「明信片背面」（郵票 + 郵戳 + 繪製中），
+ * 之後補圖只要在 COUNTRIES 填檔名（國家插畫是第六欄，景點明信片是景點的第三欄；景點介紹文字是第四欄，顯示在過關的明信片上）。
  * 進度（村幣、過關數、收集到的明信片、主角所在國家）存在 localStorage 的 PROGRESS_KEY。
- * 「開始挑戰」與右下角 GO：主角搭飛機飛過去（adv-trip.js），抵達後玩拼拼樂（adv-match.js），過關由 grantStage 發獎勵。
+ * 「開始挑戰」與右下角 GO：主角搭飛機飛過去（adv-trip.js），抵達後玩拼拼樂（adv-match.js），過關由 grantStage 發獎勵，
+ * 關掉過關畫面時村幣從畫面飛進主頁的村幣計數器（flyCoins）。
  */
 (function () {
     'use strict';
@@ -23,7 +25,7 @@
     // 色帶顏色依地區分，明度和全球市場的漲跌色帶相近；避開紅綠，免得和漲跌混淆
     const BAND = { asia: 'hsl(265,42%,40%)', oce: 'hsl(190,58%,30%)', eu: '#34568a', am: 'hsl(28,58%,34%)', mea: 'hsl(45,55%,30%)' };
 
-    // [代碼, 名稱, 經度, 緯度, 地區, 國家插畫?, 景點[[中文, English, 明信片?]]]；順序就是地圖上排卡片的優先順序
+    // [代碼, 名稱, 經度, 緯度, 地區, 國家插畫?, 景點[[中文, English, 明信片?, 景點介紹?]]]；順序就是地圖上排卡片的優先順序
     const COUNTRIES = [
         ['tw', '台灣', 120.96, 23.7, 'asia', 'tw/country', [
             ['日月潭', 'Sun Moon Lake', 'tw/sunmoonlake'],
@@ -92,7 +94,7 @@
             lat,
             band: BAND[rg],
             art,
-            spots: spots.map(([sz, en, img]) => ({ zh: sz, en, img: img || null })),
+            spots: spots.map(([sz, en, img, desc]) => ({ zh: sz, en, img: img || null, desc: desc || null })), // desc：景點介紹（明信片上的文字，之後補）
             off: null, // 上次排版的位置（相對預設位置的偏移），拖曳時優先沿用，卡片才不會跳來跳去
             el: null,
             pin: null,
@@ -315,8 +317,9 @@
     }
 
     const clearedOf = (p, c) => Math.max(0, Math.min(c.spots.length, +p.stage[c.id] || 0));
-    // 過了第 n 關：加村幣；第一次過的關卡再加該關的明信片（第 n 關 = 第 n-1 個景點）。回傳更新後的進度
-    function grantStage(id, n) {
+    // 過了第 n 關：加村幣；第一次過的關卡再加該關的明信片（第 n 關 = 第 n-1 個景點）。回傳更新後的進度。
+    // quiet：先不更新主頁的村幣（等過關畫面關掉、村幣飛過去再加，見 flyCoins）
+    function grantStage(id, n, quiet) {
         const c = byId[id],
             p = progress();
         p.coins += stageReward(n);
@@ -331,9 +334,57 @@
             p.cards[id] = got;
         }
         saveProgress(p);
-        if (host && host.coins) host.coins(p.coins);
+        if (!quiet && host && host.coins) host.coins(p.coins);
         renderLives();
         return p;
+    }
+    // 村幣飛回主頁：過關畫面的村幣（from：畫面上的位置）變成一把金幣，沿弧線飛進主頁左上角的村幣計數器，
+    // 第一枚碰到時計數器的數字往上滾（app.js 的 renderAdv）。看不到計數器（或不要動畫）就直接更新數字。回傳整段要多久（毫秒）
+    function flyCoins(from, total) {
+        const done = () => host && host.coins && host.coins(total);
+        const to = document.getElementById('advText'),
+            r = to && to.getBoundingClientRect();
+        if (!from || !r || !r.width || !r.height || matchMedia('(prefers-reduced-motion: reduce)').matches || !document.body.animate) {
+            done();
+            return 0;
+        }
+        const N = 10,
+            fx = from.left + from.width / 2,
+            fy = from.top + from.height / 2,
+            tx = r.left + 19, // 計數器左邊那枚金幣的中心
+            ty = r.top + r.height / 2;
+        let landed = 0,
+            end = 0;
+        for (let i = 0; i < N; i++) {
+            const c = document.createElement('i'),
+                delay = 260 + i * 55,
+                dur = 620 + Math.random() * 160,
+                // 先往四周噴開一點，再沿弧線收進計數器
+                sx = fx + (Math.random() - 0.5) * 90,
+                sy = fy + (Math.random() - 0.5) * 60 - 20,
+                mx = (sx + tx) / 2 + (Math.random() - 0.5) * 80,
+                my = Math.max(14, Math.min(sy, ty) - 40 - Math.random() * 60);
+            c.className = 'adv-flycoin';
+            document.body.appendChild(c);
+            const a = c.animate(
+                [
+                    { transform: `translate(${fx}px,${fy}px) scale(.4)`, opacity: 0 },
+                    { transform: `translate(${sx}px,${sy}px) scale(1.1)`, opacity: 1, offset: 0.2 },
+                    { transform: `translate(${mx}px,${my}px) scale(.9)`, opacity: 1, offset: 0.6 },
+                    { transform: `translate(${tx}px,${ty}px) scale(.55)`, opacity: 0.9 },
+                ],
+                { duration: dur, delay, easing: 'cubic-bezier(.45,0,.55,1)', fill: 'both' },
+            );
+            end = Math.max(end, delay + dur);
+            a.onfinish = () => {
+                c.remove();
+                if (window.Sfx) Sfx.play('coinTick');
+                if (landed++ === 0) done();
+            };
+        }
+        // 保險：動畫被瀏覽器丟掉（分頁切到背景）也要把數字加上去
+        setTimeout(() => landed || done(), end + 200);
+        return end + 150;
     }
     const collected = (p, c) => (Array.isArray(p.cards[c.id]) ? p.cards[c.id] : []);
     const stageReward = (n) => 50 * n;
@@ -789,11 +840,31 @@
             `<div class="r"><span class="stamp"><img src="${flagSrc(c.id)}" alt=""></span><i class="mark"></i><i class="ln"></i><i class="ln"></i><i class="ln"></i></div></div>`
         );
     }
+    // 關卡按鈕：已過的（打勾，可以回頭重玩）、下一關（發亮）、還沒解鎖的（鎖住）；每一關難度不同，按鈕上寫難度名稱
+    const lvOf = (n) => (window.AdvMatch ? AdvMatch.level(n) : { name: '', stars: 1 });
+    function stagesHtml(c, cleared) {
+        return c.spots
+            .map((s, i) => {
+                const k = i + 1,
+                    st = k <= cleared ? 'done' : k === cleared + 1 ? 'cur' : 'lock',
+                    lv = lvOf(k);
+                return (
+                    `<button class="adv-st ${st}${k === cur.n ? ' sel' : ''}" data-adv-act="stage" data-n="${k}"${st === 'lock' ? ' disabled' : ''} aria-pressed="${k === cur.n}">` +
+                    `<b>${k}</b><span class="lv">${esc($t(lv.name))}</span><span class="sr">${'★'.repeat(lv.stars)}</span>` +
+                    (st === 'done' ? '<i class="ok">✓</i>' : st === 'lock' ? `<i class="lk">${LOCK_SVG}</i>` : '') +
+                    '</button>'
+                );
+            })
+            .join('');
+    }
+    function goHtml(n, cleared) {
+        const t = n <= cleared ? '重玩 第 {n} 關' : '開始挑戰 第 {n} 關';
+        return `<button class="gbtn big-btn adv-go" data-adv-act="go">🧩 ${esc($t(t, { n }))}<span class="adv-rw"><i class="coin"></i>+${stageReward(n).toLocaleString(I18n.intl)}</span></button>`;
+    }
     function dialogHtml(c) {
         const p = progress(),
             got = collected(p, c),
-            cleared = Math.max(0, Math.min(c.spots.length, +p.stage[c.id] || 0)),
-            next = Math.min(cleared + 1, c.spots.length);
+            cleared = Math.max(0, Math.min(c.spots.length, +p.stage[c.id] || 0));
         const album = c.spots
             .map((s, i) => {
                 const have = got.includes(i);
@@ -812,18 +883,20 @@
             `<div class="adv-coins" title="${esc($t('村幣'))}"><i class="coin"></i><span>${esc($t('村幣'))}</span><b>${p.coins.toLocaleString(I18n.intl)}</b></div></div>` +
             `<div class="adv-hero">${heroHtml(c, cur.i)}</div>` +
             `<div class="adv-sec"><span>🧩 ${esc($t('拼拼看關卡'))}</span><em>${esc($t('已過 {n} 關', { n: cleared }))}</em></div>` +
-            `<button class="gbtn big-btn adv-go" data-adv-act="go">🧩 ${esc($t('開始挑戰 第 {n} 關', { n: next }))}<span class="adv-rw"><i class="coin"></i>+${stageReward(next).toLocaleString(I18n.intl)}</span></button>` +
+            `<div class="adv-stages">${stagesHtml(c, cleared)}</div>` +
+            goHtml(cur.n, cleared) +
             `<div class="adv-sec"><span>🎴 ${esc($t('過關獎勵：明信片收集'))}</span><em>${got.length} / ${c.spots.length}</em></div>` +
             `<div class="adv-album">${album}</div>` +
             `<p class="small">${esc($t('每次挑戰用 1 顆愛心，過關會還給你。'))}</p>` +
-            `<p class="small">${esc($t('每過一關可得村幣與一張該國的景點明信片，已過的關卡可以重複挑戰賺村幣；村幣之後可以在全球市場與個股買股票。'))}</p>` +
+            `<p class="small">${esc($t('每過一關可得村幣與一張該國的景點明信片；點上面的關卡可以回頭重玩已過的關卡賺村幣，越後面的關卡越難、村幣越多。村幣之後可以在全球市場與個股買股票。'))}</p>` +
             `</div>`
         );
     }
     function open(id) {
         const c = byId[id];
         if (!c || !host) return;
-        cur = { c, i: -1 };
+        const cl = clearedOf(progress(), c);
+        cur = { c, i: -1, n: Math.min(cl + 1, c.spots.length) }; // n：選中的關卡（預設下一關，全破了就最後一關）
         if (window.Sfx) Sfx.play('open');
         host.showSheet(dialogHtml(c), 'adv');
         const box = document.querySelector('#sheet .box');
@@ -843,62 +916,101 @@
             b.setAttribute('aria-pressed', on);
         });
     }
+    // 選關卡：開始按鈕改成那一關（已過的寫「重玩」），大圖換成那一關的獎勵明信片
+    function setStage(n) {
+        const c = cur.c,
+            cleared = clearedOf(progress(), c);
+        if (n < 1 || n > Math.min(cleared + 1, c.spots.length)) return;
+        cur.n = n;
+        const box = document.querySelector('#sheet .adv-dlg');
+        if (!box) return;
+        box.querySelectorAll('.adv-st').forEach((b) => {
+            const on = +b.dataset.n === n;
+            b.classList.toggle('sel', on);
+            b.setAttribute('aria-pressed', on);
+        });
+        box.querySelector('.adv-go').outerHTML = goHtml(n, cleared);
+        cur.i = -2; // 不管目前在預覽哪一張，都切到這一關的明信片
+        showSpot(n - 1);
+    }
     function onDialogClick(e) {
         const a = e.target.closest('[data-adv-act]');
         if (!a || !cur) return;
         const act = a.dataset.advAct;
         if (act === 'spot') showSpot(+a.dataset.i);
         else if (act === 'back') showSpot(cur.i);
+        else if (act === 'stage') setStage(+a.dataset.n);
         else if (act === 'lives') lifeBox(); // 目前預覽的那張再切一次 = 回到國家插畫
         else if (act === 'go') {
             if (!needLife(() => onDialogClick(e))) return;
-            // 關掉對話框，主角搭飛機飛過去（已經在這一國就直接開始），抵達後自動開始拼拼樂
-            const id = cur.c.id;
+            // 關掉對話框，主角搭飛機飛過去（已經在這一國就直接開始），抵達後自動開始拼拼樂（選中的那一關）
+            const id = cur.c.id,
+                n = cur.n;
             const sh = document.getElementById('sheet');
             if (sh) sh.hidden = true;
-            if (window.AdvTrip) AdvTrip.travelTo(id);
-            else play(id);
+            if (window.AdvTrip) AdvTrip.travelTo(id, n);
+            else play(id, null, n);
         }
     }
 
     /* ---------- 拼拼樂小遊戲（adv-match.js）：第幾關、獎勵在這裡決定，過關後寫進度 ---------- */
-    function play(id, onDone) {
+    // stage：要玩第幾關（國家對話框選的，可以是已過的關卡）；沒給就玩下一關。還沒解鎖的關卡不能玩
+    function play(id, onDone, stage) {
         const c = byId[id];
         if (!c || !window.AdvMatch) return;
         // 開始就扣 1 顆愛心（過關還回來）；沒有愛心就先開補愛心的視窗
         if (!useLife()) {
-            lifeBox(() => play(id, onDone));
+            lifeBox(() => play(id, onDone, stage));
             return;
         }
         const p = progress(),
             cleared = clearedOf(p, c),
-            n = Math.min(cleared + 1, c.spots.length),
+            top = Math.min(cleared + 1, c.spots.length),
+            n = stage >= 1 ? Math.min(Math.floor(stage), top) : top,
             first = n > cleared,
             s = c.spots[n - 1];
+        let won = null; // 過關後的進度（onWin 存好，關掉時拿來讓村幣飛回主頁）
         AdvMatch.start({
             id: c.id,
             name: $t(c.zh),
             flag: flagSrc(c.id),
             stage: n,
             coins: stageReward(n),
-            // 第一次過這關才拿得到明信片：過關畫面會播「明信片翻開」的動畫，並顯示這一國收集到第幾張
+            // 第一次過這關才拿得到明信片：過關畫面會播「主角拍照 → 明信片」的動畫，並顯示這一國收集到第幾張
             card: first
-                ? { name: spotName(s), img: s.img ? `${PC_DIR}${s.img}.webp` : null, got: collected(p, c).length + 1, total: c.spots.length }
+                ? {
+                      name: spotName(s),
+                      en: s.en,
+                      desc: s.desc ? $t(s.desc) : null,
+                      img: s.img ? `${PC_DIR}${s.img}.webp` : null,
+                      got: collected(p, c).length + 1,
+                      total: c.spots.length,
+                  }
                 : null,
-            // 過關畫面按「挑戰下一關」：和按 GO 一樣，準星隨機選一個還沒全破的國家、主角搭飛機過去再開始
+            // 本國還有下一關：過關畫面的主要按鈕「繼續挑戰 第 n+1 關」，不用飛，直接在這一國開下一關
+            stay: n < c.spots.length ? { n: n + 1 } : null,
+            onStay: () => play(c.id, onDone, n + 1),
+            // 過關畫面按「飛往下一國」：和按 GO 一樣，準星隨機選一個還沒全破的國家、主角搭飛機過去再開始
             onNext: window.AdvTrip ? () => AdvTrip.go() : null,
             // 過關畫面按「看明信片收藏」：打開這一國的對話框，大圖直接顯示剛拿到的那張
             onAlbum: () => {
                 open(c.id);
                 showSpot(n - 1);
             },
-            onWin: () => grantStage(c.id, n),
-            onRetry: () => play(id, onDone),
+            // 過關：進度先存好，主頁的村幣等過關畫面關掉、金幣飛過去再加
+            onWin: () => {
+                won = grantStage(c.id, n, true);
+            },
+            onRetry: () => play(id, onDone, n),
             lives: () => lives().n,
-            onClose: (won) => onDone && onDone(won),
+            onClose: (ok, from) => {
+                const ms = ok && won ? flyCoins(from, won.coins) : 0;
+                won = null;
+                if (onDone) onDone(ok);
+                return ms;
+            },
         });
     }
-
     window.Adventure = {
         init,
         layout,

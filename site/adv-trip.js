@@ -353,17 +353,17 @@
         }
         await trip(to, true);
     }
-    // 從國家對話框按「開始挑戰」：飛過去（已經在那一國就直接開始）
-    async function travelTo(id) {
+    // 從國家對話框按「開始挑戰」：飛過去（已經在那一國就直接開始）；stage：選的是第幾關（可以是已過的關卡）
+    async function travelTo(id, stage) {
         if (busy) return;
         if (id === at() || !visible) {
-            A.play(id);
+            A.play(id, null, stage);
             return;
         }
-        await trip(id, false);
+        await trip(id, false, stage);
     }
 
-    async function trip(to, roulette) {
+    async function trip(to, roulette, stage) {
         lock(true);
         try {
             const from = at(),
@@ -390,7 +390,7 @@
             gTrail.style.display = 'none';
             lock(false);
         }
-        if (visible) A.play(to);
+        if (visible) A.play(to, null, stage);
     }
 
     // 準星輪盤：在畫面內還沒全破的國家之間跳，越跳越慢，最後停在 to

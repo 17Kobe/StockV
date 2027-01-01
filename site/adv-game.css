@@ -70,12 +70,13 @@
   background:linear-gradient(#c98a4b,#9a5a26);box-shadow:0 0 0 3px #6b3a12,inset 0 2px 0 rgba(255,220,170,.5),0 4px 0 #5a2f0c}
 .mg-plate::before,.mg-plate::after{content:'';position:absolute;top:50%;width:7px;height:7px;margin-top:-3px;border-radius:50%;background:#e6c9a0;box-shadow:inset 0 -1px 0 #7a4a20}
 .mg-plate::before{left:8px}.mg-plate::after{right:8px}
-.mg-dots{display:flex;gap:4px;margin-bottom:2px}
 /* 招牌兩條繩子（往上拉到畫面頂端） */
 .mg-plate>.mg-rope{position:absolute;bottom:100%;width:4px;height:14px;background:repeating-linear-gradient(160deg,#c9a46a 0 3px,#8a6234 3px 6px);border-radius:2px}
 .mg-plate>.mg-rope.l{left:26px}.mg-plate>.mg-rope.r{right:26px}
-.mg-dots b{width:6px;height:6px;border-radius:50%;background:#7a4318}
-.mg-dots b:last-child{background:#ffd24a}
+/* 招牌上方的難度：星星 + 難度名稱 */
+.mg-lvl{display:flex;align-items:center;gap:5px;margin-bottom:1px;font-size:11px;font-weight:700;font-style:normal;line-height:1;color:#ffe9b8;text-shadow:0 1px 0 #6b3a12}
+.mg-lvl b{font-size:10px;letter-spacing:-.5px;color:#ffd24a}
+.mg-lvl s{text-decoration:none;color:rgba(70,30,5,.45);text-shadow:none}
 .mg-title{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff6e0;font-size:18px;font-weight:700;text-shadow:0 2px 0 #6b3a12}
 .mg-side{position:absolute;right:0;top:4px;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
 .mg-left{display:inline-flex;align-items:center;gap:6px;padding:3px 12px 3px 8px;border-radius:999px;background:rgba(255,255,255,.7);font-size:15px;font-weight:700;box-shadow:0 0 0 1px rgba(120,60,20,.25)}
@@ -107,15 +108,17 @@
 .mg-tool:disabled .ic{filter:grayscale(.85) brightness(1.05);opacity:.6}
 .mg-tool:disabled span{opacity:.55}
 .mg-tool:disabled i{background:#b9a58a}
-/* 方塊（仿蝦皮拼拼樂）：奶油白的面、粗深咖啡色外框、底下一截淺咖啡色厚度；圖示的外框已經畫在圖裡 */
-.mg-t{position:absolute;left:0;top:0;width:var(--tw);height:var(--th);padding:0;border:0;border-radius:calc(var(--tw)*.16);
-  display:flex;align-items:center;justify-content:center;background:#fffaf0;
-  box-shadow:inset 0 0 0 calc(var(--tw)*.035) #5a3a1c,inset 0 calc(var(--tw)*-.13) 0 #5a3a1c,inset 0 calc(var(--tw)*-.165) 0 #e6d3b0,inset 0 calc(var(--tw)*.06) 0 #fff,0 calc(var(--tw)*.04) calc(var(--tw)*.06) rgba(70,30,0,.3);
+/* 方塊（仿蝦皮拼拼樂）：接近正方形、奶油白的面、細深咖啡外框，底下只有薄薄一截厚度（方塊薄才疊得高，每高一層往上抬一點看得出層次）；圖示的外框已經畫在圖裡 */
+.mg-t{position:absolute;left:0;top:0;width:var(--tw);height:var(--th);padding:0;border:0;border-radius:calc(var(--tw)*.15);
+  display:flex;align-items:center;justify-content:center;background:#fffdf6;
+  box-shadow:inset 0 0 0 calc(var(--tw)*.03) #4a3322,inset 0 calc(var(--tw)*-.075) 0 #4a3322,inset 0 calc(var(--tw)*-.1) 0 #eadcc2,inset 0 calc(var(--tw)*.05) 0 #fff,0 calc(var(--tw)*.03) calc(var(--tw)*.05) rgba(70,30,0,.3);
   transition:transform .24s cubic-bezier(.3,1.2,.5,1),filter .2s;will-change:transform}
-.mg-t img{pointer-events:none;-webkit-user-drag:none}
-.mg-t img.ic{width:84%;height:80%;object-fit:contain;margin-top:calc(var(--tw)*-.1)}
-.mg-t img.fl{width:64%;height:auto;margin-top:calc(var(--tw)*-.1);border-radius:3px;box-shadow:0 0 0 1.5px #4a2a12}
-.mg-t.dim{filter:brightness(.5) sepia(.25) saturate(.7);cursor:default}
+.mg-t img{pointer-events:none;-webkit-user-drag:none;transition:opacity .25s}
+.mg-t img.ic{width:84%;height:80%;object-fit:contain;margin-top:calc(var(--tw)*-.06)}
+.mg-t img.fl{width:64%;height:auto;margin-top:calc(var(--tw)*-.06);border-radius:3px;box-shadow:0 0 0 1.5px #4a2a12}
+/* 被壓住：像蝦皮一樣整塊變成深灰，圖案還看得出來；「看不清楚」的（fog）圖案幾乎全黑，要等上面的拿開才知道是什麼 */
+.mg-t.dim{filter:brightness(.48) saturate(.45);cursor:default}
+.mg-t.fog img{opacity:.07}
 .mg-t:disabled{cursor:default}
 .mg-t:not(:disabled):hover{filter:brightness(1.06)}
 .mg-t.fly{transition:transform .22s cubic-bezier(.4,0,.2,1)}
@@ -242,46 +245,109 @@
 #goBtn:focus-visible .go-face{box-shadow:0 0 0 2px #ffe7a3,0 0 0 6px #fff,0 7px 12px rgba(0,0,0,.55),inset 0 0 0 2px rgba(255,250,220,.75)}
 @media (prefers-reduced-motion:reduce){#goBtn::after{animation:none}}
 
-/* ---------- 過關：明信片翻開 ---------- */
-.mg-card.reveal{width:min(360px,100%);overflow:visible;padding-top:18px}
+/* ---------- 過關：主角背對畫面拍照 → 明信片 ---------- */
+.mg-modal.shot{padding:0;background:#1a0f08;animation:none}
+.mg-shot{position:absolute;inset:0;overflow:hidden;border-radius:inherit;transition:background .5s}
+.mg-shot.print{background:rgba(60,25,5,.55)}
+/* 風景：先放大一點再慢慢拉近（像眼睛適應），拍完縮成一張明信片大小的照片（位置由 adv-match.js 的 photo 算好） */
+.mg-shot .sc{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;opacity:0;
+  transition:opacity .5s,left .6s cubic-bezier(.3,1.15,.5,1),top .6s cubic-bezier(.3,1.15,.5,1),width .6s cubic-bezier(.3,1.15,.5,1),height .6s cubic-bezier(.3,1.15,.5,1),box-shadow .3s,transform .6s}
+.mg-shot .sc img{display:block;width:100%;height:100%;object-fit:cover;transform:scale(1.2);transition:transform 2.6s cubic-bezier(.2,.6,.3,1)}
+.mg-shot.in .sc{opacity:1}
+.mg-shot.in .sc img{transform:scale(1.04)}
+.mg-shot.print .sc{border-radius:4px;box-shadow:0 0 0 7px #fffdf6,0 0 0 8px #d8c6a2,0 18px 36px rgba(0,0,0,.5);transform:rotate(-2deg)}
+.mg-shot.print .sc img{transform:none;transition:transform .6s}
+/* 主角背影：從下方走進畫面，站在風景前面；按快門時身體縮一下 */
+.mg-hero{position:absolute;left:50%;bottom:-1%;height:44%;max-height:330px;aspect-ratio:92/168;transform:translate(-50%,45%);opacity:0;
+  transition:transform .7s cubic-bezier(.3,1.25,.5,1) .15s,opacity .4s .15s;filter:drop-shadow(0 8px 12px rgba(0,0,0,.45))}
+.mg-shot.in .mg-hero{transform:translate(-50%,0);opacity:1}
+.mg-hero .hb-body{transform-box:fill-box;transform-origin:50% 100%;animation:hbBreath 1.7s ease-in-out infinite}
+.mg-shot.snap .mg-hero .hb-body{animation:hbSnap .3s ease-out}
+.mg-shot.print .mg-hero{transform:translate(-50%,60%);opacity:0;transition:transform .5s ease-in,opacity .4s}
+@keyframes hbBreath{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.985)}}
+@keyframes hbSnap{40%{transform:translateY(2%) scaleY(.97)}}
+/* 觀景窗：四個角框 + 中間的對焦框（縮起來變綠 = 對到焦）+ 上面的景點名稱 */
+.mg-shot .vf{position:absolute;left:8%;right:8%;top:8%;bottom:40%;opacity:0;transform:scale(1.12);transition:opacity .35s,transform .45s cubic-bezier(.3,1.3,.5,1)}
+.mg-shot.aim .vf{opacity:1;transform:none}
+.mg-shot.print .vf{opacity:0;transition:opacity .2s}
+.mg-shot .vf .c{position:absolute;width:26px;height:26px;border:3px solid #fff;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
+.mg-shot .vf .tl{left:0;top:0;border-right:0;border-bottom:0;border-radius:6px 0 0 0}
+.mg-shot .vf .tr{right:0;top:0;border-left:0;border-bottom:0;border-radius:0 6px 0 0}
+.mg-shot .vf .bl{left:0;bottom:0;border-right:0;border-top:0;border-radius:0 0 0 6px}
+.mg-shot .vf .br{right:0;bottom:0;border-left:0;border-top:0;border-radius:0 0 6px 0}
+.mg-shot .vf .fc{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;border:2px solid rgba(255,255,255,.9);border-radius:6px;
+  box-shadow:0 0 0 1px rgba(0,0,0,.35);transition:transform .45s cubic-bezier(.3,1.4,.5,1) .15s,border-color .2s .5s}
+.mg-shot.aim .vf .fc{transform:scale(.6);border-color:#7dff8a}
+.mg-shot .vf .rec{position:absolute;left:10px;top:8px;max-width:calc(100% - 20px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font:700 13px var(--font);color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+.mg-shot .vf .rec::first-letter{color:#ff4d4d}
+/* 快門閃光 */
+.mg-shot .fl{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.mg-shot.snap .fl{animation:mgFlash .5s ease-out}
+@keyframes mgFlash{0%{opacity:0}12%{opacity:.95}100%{opacity:0}}
+.mg-shot .skip{position:absolute;right:12px;bottom:calc(env(safe-area-inset-bottom) + 10px);margin:0;padding:3px 10px;border-radius:999px;background:rgba(0,0,0,.35);color:rgba(255,255,255,.85);font-size:12px;font-weight:700}
+.mg-shot.print .skip{opacity:0}
+
+/* 明信片對話框：高度跟著遊戲視窗（container query），照片寬度依剩下的高度縮放，手機矮螢幕也放得下全部按鈕 */
+.mg-modal{container-type:size}
+.mg-card.reveal{width:min(360px,100%);overflow:visible;padding-top:16px;padding-bottom:16px}
 .mg-rays{position:absolute;left:50%;top:150px;width:520px;height:520px;margin:-260px 0 0 -260px;pointer-events:none;z-index:-1;border-radius:50%;
   background:repeating-conic-gradient(rgba(255,214,90,.55) 0 9deg,transparent 9deg 24deg);
   -webkit-mask:radial-gradient(circle,#000 18%,transparent 68%);mask:radial-gradient(circle,#000 18%,transparent 68%);animation:mgRays 14s linear infinite}
-.mg-rv-t{font-size:23px!important}
-.mg-flip{position:relative;width:88%;margin:4px auto 6px;aspect-ratio:3/2;perspective:900px;animation:mgDrop .7s cubic-bezier(.3,1.5,.5,1) backwards}
-.mg-flip-in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,1.3,.5,1)}
-.mg-flip.open .mg-flip-in{transform:rotateY(180deg) rotate(-2deg)}
-.mg-face{position:absolute;inset:0;border:6px solid #fff;border-radius:7px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#f6ecd5;
-  box-shadow:0 0 0 1px #c9b48c,0 10px 22px rgba(60,30,0,.35)}
-.mg-front{transform:rotateY(180deg)}
-.mg-front img{display:block;width:100%;height:100%;object-fit:cover}
-/* 背面：航空郵件紅藍斜紋框 + 郵票（國旗）+ 郵戳 + 地址線 */
-.mg-pcback{border:0;padding:7px;background:repeating-linear-gradient(135deg,#e2453c 0 10px,#fff 10px 16px,#2f6fd6 16px 26px,#fff 26px 32px)}
-.mg-pcback::before{content:'';position:absolute;inset:7px;background:#fbf3df;border-radius:3px}
-.mg-pcback .air{position:absolute;left:18px;top:16px;font:800 13px var(--num);letter-spacing:2px;color:#2f6fd6}
-.mg-pcback .stamp{position:absolute;right:18px;top:16px;width:22%;aspect-ratio:5/4;padding:3px;background:#fff;outline:2px dashed #c9b48c;outline-offset:-1px}
-.mg-pcback .stamp img{display:block;width:100%;height:100%;object-fit:cover}
-.mg-pcback .mark{position:absolute;right:30%;top:14%;width:22%;aspect-ratio:1;border-radius:50%;border:2px solid rgba(176,72,58,.55)}
-.mg-pcback .ln{position:absolute;left:46%;right:9%;border-top:2px dashed #cfb68c}
-.mg-pcback .ln:nth-of-type(2){top:56%}.mg-pcback .ln:nth-of-type(3){top:68%}.mg-pcback .ln:nth-of-type(4){top:80%}
+.mg-rv-t{font-size:23px!important;margin-bottom:8px!important}
+/* 明信片：上半照片、下半書寫區（景點名稱、介紹文字、郵票 + 郵戳），剛拍好的照片「印」出來落在對話框裡 */
+.mg-pc2{position:relative;width:100%;width:min(100%,max(210px,calc((100cqh - 440px) * 1.5)));margin:0 auto 8px;padding:6px 6px 0;border-radius:6px;background:#fffdf6;text-align:left;
+  box-shadow:0 0 0 1px #d8c6a2,0 10px 22px rgba(60,30,0,.3);transform:rotate(-1.5deg);animation:mgPrint .6s cubic-bezier(.3,1.3,.5,1) backwards}
+.mg-pc2 .ph{position:relative;aspect-ratio:3/2;border-radius:3px;overflow:hidden;background:#f6ecd5}
+.mg-pc2 .ph img{display:block;width:100%;height:100%;object-fit:cover}
+.mg-pc2 .ph .mg-pc-wip{display:flex;height:100%;align-items:center;justify-content:center;font-weight:700;color:#7a5a30}
+.mg-pc2 .tx{position:relative;min-height:62px;padding:6px 58px 8px 4px}
+.mg-pc2 .nm{display:flex;align-items:baseline;gap:6px;min-width:0}
+.mg-pc2 .nm b{flex:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px;color:#5a2f12}
+.mg-pc2 .nm span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 11px var(--num);letter-spacing:.3px;color:#a08056}
+/* 介紹文字（最多三行）；還沒寫的先畫三條書寫虛線佔位 */
+.mg-pc2 .ds{margin:3px 0 0;font-size:12.5px;line-height:1.45;color:#6b4a2a;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.mg-pc2 .ds.empty{margin-top:2px}
+.mg-pc2 .ds.empty i{display:block;height:0;margin-top:11px;border-top:1.5px dashed #dcc9a4}
+.mg-pc2 .ds.empty i:nth-child(2){width:88%}
+.mg-pc2 .ds.empty i:nth-child(3){width:62%}
+.mg-pc2 .stamp{position:absolute;right:6px;top:7px;width:44px;height:36px;padding:3px;background:#fff;outline:2px dashed #c9b48c;outline-offset:-1px;transform:rotate(3deg)}
+.mg-pc2 .stamp img{display:block;width:100%;height:100%;object-fit:cover}
+.mg-pc2 .mark{position:absolute;right:30px;top:24px;width:30px;height:30px;border-radius:50%;border:2px solid rgba(176,72,58,.5);pointer-events:none}
 .mg-new{position:absolute;right:-6px;top:10px;padding:3px 12px 3px 10px;background:#ff4d6a;color:#fff;font:800 14px var(--num);letter-spacing:1px;
-  border-radius:4px 0 0 4px;box-shadow:0 2px 4px rgba(0,0,0,.3);transform:scale(0);transition:transform .35s cubic-bezier(.3,1.8,.5,1) .7s}
-.mg-flip.open .mg-new{transform:scale(1)}
-/* 翻面時噴出的星星 */
-.mg-stars{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none}
+  border-radius:4px 0 0 4px;box-shadow:0 2px 4px rgba(0,0,0,.3);transform:scale(0);transition:transform .35s cubic-bezier(.3,1.8,.5,1) .2s}
+.mg-pc2.open .mg-new{transform:scale(1)}
+@keyframes mgPrint{0%{transform:scale(1.35) rotate(-4deg);opacity:0;filter:brightness(2.2)}40%{opacity:1}100%{filter:none}}
+/* 明信片落定時噴出的星星 */
+.mg-stars{position:absolute;left:50%;top:40%;width:0;height:0;pointer-events:none}
 .mg-stars i{position:absolute;left:-8px;top:-8px;width:16px;height:16px;background:#ffd24a;opacity:0;
   clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
-.mg-flip.open .mg-stars i{animation:mgStar .9s ease-out var(--d) forwards}
+.mg-pc2.open .mg-stars i{animation:mgStar .9s ease-out var(--d) forwards}
 @keyframes mgStar{0%{opacity:1;transform:rotate(var(--a)) translateY(0) scale(.4)}100%{opacity:0;transform:rotate(var(--a)) translateY(-150px) scale(1.2)}}
-@keyframes mgDrop{from{transform:translateY(-120px) rotate(-14deg);opacity:0}}
-.mg-prog{display:flex;justify-content:space-between;margin:6px 4px 4px;font-size:13px;font-weight:700;color:#6b3a12}
+.mg-prog{display:flex;justify-content:space-between;margin:4px 4px 4px;font-size:13px;font-weight:700;color:#6b3a12}
 .mg-prog b{font:800 15px var(--num);color:#e8671a}
-.mg-bar{height:10px;margin:0 4px 6px;border-radius:99px;background:#ead9bb;box-shadow:inset 0 1px 2px rgba(80,40,5,.3);overflow:hidden}
+.mg-bar{height:10px;margin:0 4px 4px;border-radius:99px;background:#ead9bb;box-shadow:inset 0 1px 2px rgba(80,40,5,.3);overflow:hidden}
 .mg-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ffd24a,#ff8a2a);transition:width .7s cubic-bezier(.3,1.2,.5,1)}
-.mg-card.reveal .mg-coin{margin:6px 0 4px}
-@media (prefers-reduced-motion:reduce){.mg-rays,.mg-flip{animation:none}.mg-flip-in,.mg-new{transition:none}}
+.mg-card.reveal .mg-coin{margin:4px 0 2px;font-size:22px}
+.mg-card.reveal .mg-coin .coin{width:24px;height:24px}
+.mg-coin b{font:inherit}
+/* 過關按鈕：繼續挑戰本國下一關（主要，下面一行小字寫國家與難度）、飛往下一國、看收藏 / 回到地圖 */
+.mg-stay small{display:block;margin-top:1px;font-size:12px;font-weight:700;opacity:.7}
+@media (prefers-reduced-motion:reduce){.mg-rays,.mg-pc2{animation:none}.mg-new{transition:none}}
 .mg-row{display:flex;gap:8px}
 .mg-row .mg-btn{flex:1;font-size:15px;padding:10px 6px}
+/* 矮螢幕：對話框放不下就捲動（光芒不畫，免得捲動區出現捲軸） */
+@media (max-height:640px){
+  .mg-modal{padding:10px}
+  .mg-card.reveal{max-height:100%;overflow-y:auto;padding-top:12px;padding-bottom:12px}
+  .mg-card.reveal .mg-rays{display:none}
+  .mg-rv-t{font-size:20px!important;margin-bottom:6px!important}
+  .mg-btn{padding:9px}
+}
+/* 村幣飛回主頁的金幣（adventure.js 的 flyCoins） */
+.adv-flycoin{position:fixed;left:-12px;top:-12px;z-index:80;width:24px;height:24px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle at 35% 30%,#fffbe0 0 12%,#ffd84d 30%,#f5a91c 70%,#c87a0c 100%);
+  box-shadow:0 0 0 1.5px #6e4206,inset 0 0 0 3px rgba(255,240,170,.55),0 0 10px rgba(255,200,60,.75)}
 
 /* ---------- 遊戲游標：奶油色箭頭（一般）＋卡通手指（可以點的地方），深咖啡外框配合方塊風格 ----------
    熱點：箭頭在尖端 (4,3)、手指在指尖 (12,2)；瀏覽器不支援 SVG 游標時退回一般的 default / pointer */
