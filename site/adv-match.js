@@ -607,13 +607,14 @@
         shotTimers = [];
     };
 
-    // 過關第一次拿到明信片：主角背對畫面、面對這一關的風景舉起相機 → 對焦框縮起來（嗶嗶）→ 喀嚓（閃光 + 快門聲）→
-    // 照片縮成明信片飛下去 → 接著出現明信片收藏的對話框。點一下畫面可以跳過
+    // 過關第一次拿到明信片：主角背對畫面、看著這一關的風景（整個畫面）→ 舉起相機：取景框是和明信片一樣的 3:2 橫框，
+    // 框外的風景變暗變糊（像相機螢幕），框內拉遠成廣角、剛好裝下整張明信片的構圖；中間的對焦框縮起來變綠（嗶嗶）→
+    // 喀嚓（閃光 + 快門聲）→ 框裡拍到的那張就是明信片：加上白邊浮起來 → 接著出現明信片收藏的對話框。點一下畫面可以跳過
     function photo(c, done) {
         const m = root.querySelector('.mg-modal');
         m.className = 'mg-modal shot';
         m.innerHTML =
-            `<div class="mg-shot" data-mg="skip"><div class="sc"><img src="${esc(c.img)}" alt=""></div>` +
+            `<div class="mg-shot" data-mg="skip"><div class="bg"><img src="${esc(c.img)}" alt=""></div><div class="sc"><img src="${esc(c.img)}" alt=""></div>` +
             '<div class="vf" aria-hidden="true"><i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i><i class="fc"></i>' +
             `<span class="rec">● ${esc(c.name)}</span></div>` +
             `${HERO_BACK}<div class="fl"></div><p class="skip">${esc($t('點一下跳過'))}</p></div>`;
@@ -629,23 +630,25 @@
         s._skip = finish;
         requestAnimationFrame(() => s.classList.add('in'));
         later(900, () => {
+            // 取景框：3:2 橫框，放在主角頭上方的風景裡（手機直式畫面也一樣是橫的，和明信片同比例）
+            const W = s.clientWidth,
+                H = s.clientHeight,
+                w = Math.min(W * 0.9, H * 0.36 * 1.5, 560),
+                h = w / 1.5,
+                t = Math.max(40, H * 0.29 - h / 2),
+                l = (W - w) / 2;
+            const at = (el, p) => Object.assign(el.style, { left: `${l - p}px`, top: `${t - p}px`, width: `${w + 2 * p}px`, height: `${h + 2 * p}px` });
+            at(s.querySelector('.sc'), 0);
+            at(s.querySelector('.vf'), 8);
             s.classList.add('aim');
             sfx('focus');
         });
-        later(1750, () => {
+        later(1950, () => {
             s.classList.add('snap');
             sfx('shutter');
         });
-        later(2250, () => {
-            // 照片縮成明信片大小（3:2，放在對話框裡明信片大約的位置），主角和觀景窗退場
-            const W = s.clientWidth,
-                H = s.clientHeight,
-                w = Math.min(W * 0.84, 330),
-                h = w / 1.5;
-            Object.assign(s.querySelector('.sc').style, { left: `${(W - w) / 2}px`, top: `${H * 0.36 - h / 2}px`, width: `${w}px`, height: `${h}px` });
-            s.classList.add('print');
-        });
-        later(3150, finish);
+        later(2450, () => s.classList.add('print'));
+        later(3300, finish);
     }
 
     // 過關：第一次過這關 → 拍照動畫 + 明信片對話框（照片、景點名稱、介紹文字的位置、收集進度）；重玩已過的關卡就只有村幣。

@@ -248,20 +248,26 @@
 .mg-modal.shot{padding:0;background:#1a0f08;animation:none}
 .mg-shot{position:absolute;inset:0;overflow:hidden;border-radius:inherit;transition:background .5s}
 .mg-shot.print{background:rgba(60,25,5,.55)}
-/* 風景：先放大一點再慢慢拉近（像眼睛適應），拍完縮成一張明信片大小的照片（位置由 adv-match.js 的 photo 算好） */
-.mg-shot .sc{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;opacity:0;
-  transition:opacity .5s,left .6s cubic-bezier(.3,1.15,.5,1),top .6s cubic-bezier(.3,1.15,.5,1),width .6s cubic-bezier(.3,1.15,.5,1),height .6s cubic-bezier(.3,1.15,.5,1),box-shadow .3s,transform .6s}
+/* 風景兩層，都用同一張明信片圖：
+   .bg 是主角眼前的整個風景（蓋滿畫面、慢慢拉近）；.sc 是相機拍到的那一格，一開始和 .bg 完全重疊，
+   舉起相機時縮成 3:2 的取景框（位置由 adv-match.js 的 photo 算好），框內拉遠成整張明信片的廣角構圖，框外的 .bg 變暗變糊；
+   拍完 .sc 加上白邊就是那張明信片 */
+.mg-shot :is(.bg,.sc){position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;opacity:0;container-type:size}
+.mg-shot .bg{transition:opacity .5s,filter .6s}
+.mg-shot .sc{transition:opacity .5s,left .6s cubic-bezier(.3,1.15,.5,1),top .6s cubic-bezier(.3,1.15,.5,1),width .6s cubic-bezier(.3,1.15,.5,1),height .6s cubic-bezier(.3,1.15,.5,1),box-shadow .3s,transform .6s}
 /* 拍的是風景：明信片圖四周有米色邊框、底下有一條景點名稱字帶，只取中間的畫（上 5.5%、下到 88%、左右各 3.5%），
-   用同一張圖，放大到這塊畫剛好蓋滿取景框再置中（container query 單位，取景框縮成明信片時也跟著算） */
-.mg-shot .sc{container-type:size}
-.mg-shot .sc img{--iw:max(calc(100cqw / .93),calc(100cqh * 1.5 / .825));position:absolute;display:block;max-width:none;
+   用同一張圖，放大到這塊畫剛好蓋滿容器再置中（container query 單位，取景框縮小時也跟著算） */
+.mg-shot :is(.bg,.sc) img{--iw:max(calc(100cqw / .93),calc(100cqh * 1.5 / .825));position:absolute;display:block;max-width:none;
   width:var(--iw);height:calc(var(--iw) / 1.5);
   left:calc((100cqw - var(--iw) * .93) / 2 - var(--iw) * .035);top:calc((100cqh - var(--iw) / 1.5 * .825) / 2 - var(--iw) / 1.5 * .055);
   transform:scale(1.2);transition:transform 2.6s cubic-bezier(.2,.6,.3,1)}
-.mg-shot.in .sc{opacity:1}
-.mg-shot.in .sc img{transform:scale(1.04)}
+.mg-shot.in :is(.bg,.sc){opacity:1}
+.mg-shot.in :is(.bg,.sc) img{transform:scale(1.04)}
+.mg-shot.aim .bg{filter:brightness(.4) saturate(.75) blur(2px)}
+.mg-shot.aim .sc{border-radius:3px;box-shadow:0 0 0 1px rgba(255,255,255,.55),0 12px 30px rgba(0,0,0,.55)}
+.mg-shot.aim .sc img{transform:none;transition:transform .6s cubic-bezier(.3,1.15,.5,1)}
+.mg-shot.print .bg{opacity:0}
 .mg-shot.print .sc{border-radius:4px;box-shadow:0 0 0 7px #fffdf6,0 0 0 8px #d8c6a2,0 18px 36px rgba(0,0,0,.5);transform:rotate(-2deg)}
-.mg-shot.print .sc img{transform:none;transition:transform .6s}
 /* 主角背影：從下方走進畫面，站在風景前面；按快門時身體縮一下 */
 .mg-hero{position:absolute;left:50%;bottom:0;height:42%;max-height:310px;aspect-ratio:160/180;transform:translate(-50%,45%);opacity:0;
   transition:transform .7s cubic-bezier(.3,1.25,.5,1) .15s,opacity .4s .15s;filter:drop-shadow(0 8px 12px rgba(0,0,0,.45))}
@@ -274,7 +280,7 @@
 @keyframes hbBreath{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.985)}}
 @keyframes hbSnap{40%{transform:translateY(2%) scaleY(.97)}}
 /* 觀景窗：四個角框 + 中間的對焦框（縮起來變綠 = 對到焦）+ 上面的景點名稱 */
-.mg-shot .vf{position:absolute;left:8%;right:8%;top:8%;bottom:40%;opacity:0;transform:scale(1.12);transition:opacity .35s,transform .45s cubic-bezier(.3,1.3,.5,1)}
+.mg-shot .vf{position:absolute;left:5%;top:12%;width:90%;height:32%;opacity:0;transform:scale(1.12);transition:opacity .35s,transform .45s cubic-bezier(.3,1.3,.5,1)}
 .mg-shot.aim .vf{opacity:1;transform:none}
 .mg-shot.print .vf{opacity:0;transition:opacity .2s}
 .mg-shot .vf .c{position:absolute;width:26px;height:26px;border:3px solid #fff;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
