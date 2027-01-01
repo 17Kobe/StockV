@@ -506,54 +506,107 @@
         m.innerHTML = `<div class="mg-card${cls ? ' ' + cls : ''}">${html}</div>`;
         m.hidden = false;
     }
-    // 主角背影（拍照用）：和地圖上的小童軍同一套配色（卡其上衣、綠背包、藍睡墊、橘領巾、童軍帽），
-    // 背對畫面、雙手舉相機對著風景；腳底中央為原點
-    const HERO_BACK =
-        '<svg class="mg-hero" viewBox="-46 -162 92 168" aria-hidden="true">' +
-        '<ellipse cx="0" cy="0" rx="26" ry="4.5" fill="#000" opacity=".22"/>' +
-        '<g class="hb-body">' +
-        // 腿、襪子、鞋子
-        '<rect x="-13" y="-42" width="9" height="32" rx="3" fill="#f1ba88"/><rect x="4" y="-42" width="9" height="32" rx="3" fill="#e9ab7f"/>' +
-        '<rect x="-13.5" y="-22" width="10" height="13" fill="#fff"/><rect x="3.5" y="-22" width="10" height="13" fill="#e3ddd2"/>' +
-        '<rect x="-13.5" y="-22" width="10" height="2.6" fill="#e2603a"/><rect x="3.5" y="-22" width="10" height="2.6" fill="#b84a2a"/>' +
-        '<rect x="-15" y="-11" width="13" height="11" rx="4.5" fill="#4a2a14"/><rect x="2" y="-11" width="13" height="11" rx="4.5" fill="#4a2a14"/>' +
-        '<rect x="-15" y="-3" width="13" height="3" rx="1.5" fill="#331c0c"/><rect x="2" y="-3" width="13" height="3" rx="1.5" fill="#331c0c"/>' +
-        // 短褲
-        '<path d="M-21 -64H21L23 -38Q14 -35 3 -38L0 -48-3 -38Q-14 -35-23 -38Z" fill="#766040"/>' +
-        '<path d="M-21 -64H-8L-10 -37Q-17 -35.5-23 -38Z" fill="#927a51"/>' +
-        // 相機（在頭後面，只看得到兩側和快門鈕）+ 背帶
-        '<rect x="-29" y="-135" width="58" height="18" rx="4.5" fill="#2f3036"/><rect x="-29" y="-135" width="58" height="4.5" rx="2.2" fill="#4a4c55"/>' +
-        '<rect x="15" y="-139.5" width="8" height="5" rx="1.6" fill="#e2603a"/>' +
-        '<path d="M-27 -119Q-31 -108-20 -103M27 -119Q31 -108 20 -103" fill="none" stroke="#6b3f1d" stroke-width="2"/>' +
-        // 上衣
-        '<path d="M-23 -100Q-27 -80-22 -60H22Q27 -80 23 -100Q14 -107 0 -107Q-14 -107-23 -100Z" fill="#e2c88c"/>' +
-        '<path d="M23 -100Q27 -80 22 -60H15Q19 -80 16 -103Z" fill="#c4a464"/>' +
-        '<rect x="-22" y="-64" width="44" height="5" fill="#6b3f17"/>' +
-        // 舉起的雙手：上臂往外、前臂往內扶著相機兩側
-        '<g class="hb-arms" fill="none" stroke-linecap="round">' +
-        '<path d="M-20 -100L-34 -112L-27 -125M20 -100L34 -112L27 -125" stroke="#f1ba88" stroke-width="8.5" stroke-linejoin="round"/>' +
-        '<path d="M-19 -99L-26 -105M19 -99L26 -105" stroke="#e2c88c" stroke-width="12"/>' +
-        '<circle cx="-27" cy="-126" r="5.2" fill="#f3c08e"/><circle cx="27" cy="-126" r="5.2" fill="#f3c08e"/></g>' +
-        // 背包 + 頂上的藍色睡墊
-        '<rect x="-15" y="-104" width="5" height="10" fill="#788a30"/><rect x="10" y="-104" width="5" height="10" fill="#788a30"/>' +
-        '<rect x="-18" y="-98" width="36" height="40" rx="9" fill="#a2a253"/><rect x="11" y="-95" width="6" height="34" rx="3" fill="#788a30" opacity=".75"/>' +
-        '<path d="M-18 -89Q-18 -98-9 -98H9Q18 -98 18 -89V-80Q0 -74-18 -80Z" fill="#c6d36a" stroke="#788a30" stroke-width="1.2"/>' +
-        '<rect x="-3" y="-81" width="6" height="6" rx="1.2" fill="#ffd24a" stroke="#a8650a" stroke-width=".8"/>' +
-        '<rect x="-11" y="-71" width="22" height="11" rx="4" fill="#8a9c3a"/><rect x="-11" y="-71" width="22" height="2.6" rx="1.3" fill="#b2c25a"/>' +
-        '<rect x="-21" y="-107" width="42" height="9" rx="4.5" fill="#6fb3dc"/><path d="M-9 -107V-98M9 -107V-98" stroke="#3f86b8" stroke-width="1.6"/>' +
-        '<ellipse cx="-20" cy="-102.5" rx="2.4" ry="4.5" fill="#a9d6f0"/><ellipse cx="20" cy="-102.5" rx="2.4" ry="4.5" fill="#3f86b8"/>' +
-        // 脖子、領巾、耳朵、後腦勺
-        '<rect x="-5" y="-117" width="10" height="9" fill="#e9ab7f"/>' +
-        '<path d="M-9 -111Q0 -106 9 -111L8 -106.5Q0 -102-8 -106.5Z" fill="#ed6819"/>' +
-        '<ellipse cx="-16.2" cy="-125" rx="3.6" ry="5.2" fill="#f1ba88"/><ellipse cx="16.2" cy="-125" rx="3.6" ry="5.2" fill="#e9ab7f"/>' +
-        '<ellipse cx="0" cy="-128" rx="16.5" ry="15.5" fill="#29211c"/>' +
-        '<path d="M-9 -139Q0 -143 9 -139Q0 -140.5-9 -136.5Z" fill="#403027"/>' +
-        // 童軍帽
-        '<ellipse cx="0" cy="-138" rx="25.5" ry="6.6" fill="#bd852d"/><ellipse cx="0" cy="-139.6" rx="24.5" ry="6" fill="#e6b955"/>' +
-        '<path d="M-12 -141Q-13 -156 0 -158Q13 -156 12 -141Q0 -137-12 -141Z" fill="#f3c664"/>' +
-        '<path d="M-12.3 -145.5Q0 -141.5 12.3 -145.5L12 -141Q0 -137-12 -141Z" fill="#bd852d"/>' +
-        '<path d="M0 -157V-147" stroke="#d7aa50" stroke-width="1.6" stroke-linecap="round"/>' +
-        '</g></svg>';
+    // 頭向左微傾，露出貼在右眼前的觀景器、相機背屏和快門。
+    const HERO_BACK = `
+      <svg class="mg-hero" viewBox="0 0 160 180" aria-hidden="true">
+        <defs>
+          <radialGradient id="hb-skin" cx=".35" cy=".25" r=".8">
+            <stop stop-color="#ffdbac"/><stop offset=".64" stop-color="#f9a878"/><stop offset="1" stop-color="#be6143"/>
+          </radialGradient>
+          <radialGradient id="hb-pack" cx=".36" cy=".18" r=".85">
+            <stop stop-color="#e1a67d"/><stop offset=".6" stop-color="#b76f4d"/><stop offset="1" stop-color="#724132"/>
+          </radialGradient>
+          <radialGradient id="hb-cap" cx=".28" cy=".2" r=".8">
+            <stop stop-color="#fff9e6"/><stop offset=".65" stop-color="#e1cda6"/><stop offset="1" stop-color="#ab8e68"/>
+          </radialGradient>
+          <linearGradient id="hb-metal">
+            <stop stop-color="#47505b"/><stop offset=".36" stop-color="#d3d8ce"/><stop offset=".7" stop-color="#808795"/><stop offset="1" stop-color="#36333a"/>
+          </linearGradient>
+          <g id="hb-boot">
+            <path fill="url(#hb-skin)" d="M55 140h21l-3 18H58Z"/>
+            <path fill="#e6dbce" d="M55 154h21l-4 16H59Z"/>
+            <path stroke="#b9a899" d="M59 156l2 11m3-11 1 11m4-11-1 11m5-11-2 11"/>
+            <rect x="54" y="151" width="23" height="6" rx="2" fill="#fff7e7"/>
+            <path fill="#563324" d="M58 166q9-4 15 0l2 9H52q-1-6 6-9"/>
+            <path fill="#9d6740" d="M54 171q1-5 11-5l-7 5Z"/>
+            <rect x="51" y="173" width="24" height="3" rx="1.5" fill="#291f1e"/>
+          </g>
+        </defs>
+        <ellipse cx="80" cy="175" rx="37" ry="4" fill="#221612" opacity=".3"/>
+        <g class="hb-body">
+          <use href="#hb-boot"/><use href="#hb-boot" transform="translate(160 0) scale(-1 1)"/>
+          <path fill="#634535" d="M36 112h88l-8 34-33 3-3-6-4 6-32-3Z"/>
+          <path fill="#9d642c" d="M133 5h3l-15 100-3-1Z"/>
+          <path fill="#ff832b" d="M135 6Q148 7 159 2q-12 10-13 21l-14 6Z"/>
+          <path fill="#db4c17" d="M132 29l14-6 2-6-10 7Z"/>
+          <path fill="#ffdf69" d="M136 19l5-9 3 8Z"/>
+          <!-- 彎肘托機，手掌繞到機身正面，拇指留在背面。 -->
+          <path fill="url(#hb-skin)" d="M45 97Q3 87 10 70q4-11 24-24l10 8-14 17 24 6ZM110 78l24-9-12-20 9-6q38 34 7 45l-25 10Z"/>
+          <path fill="#ffbe82" d="M13 72q1-8 18-20L17 74Zm128-9-10-16q13 9 15 24Z"/>
+          <path fill="#463634" d="M36 53q-6 29 36 32 48 3 53-32" stroke="#49372e" stroke-width="3" fill-opacity="0"/>
+          <g transform="rotate(-4 90 47)">
+            <rect x="32" y="31" width="100" height="28" rx="5" fill="#1d2028"/>
+            <path fill="#525966" d="M33 38v-4q0-4 4-4h40l4-6h14l4 6h27q5 0 5 8Z"/>
+            <rect x="99" y="26" width="9" height="5" rx="1" fill="url(#hb-metal)"/>
+            <rect x="93" y="39" width="23" height="16" rx="2" fill="#99d9ef"/>
+            <path fill="#417f71" d="M93 52l9-10 7 8 3-3 4 5v3H93Z"/>
+            <path fill="white" d="M98 46l4-4 4 5-4-1Z"/>
+            <circle cx="121" cy="42" r="2" fill="#ff6136"/>
+            <circle cx="121" cy="50" r="3" fill="#909aa2"/>
+            <g class="hb-shutter">
+              <rect x="115" y="27" width="10" height="4" rx="2" fill="#dc4c26"/>
+              <path fill="url(#hb-skin)" d="M129 43q1-14-11-14-6 0-4-5 1-4 10-2 13 2 12 20Z"/>
+            </g>
+            <path fill="url(#hb-skin)" d="M28 53q-4-8 0-17 2-4 6-2v9q9-6 11-2 2 3-3 6l-4 8ZM131 57q-2-8-7-11-4-3-1-6 2-3 8 1 0-8 5-6 7 3 1 19Z"/>
+          </g>
+          <path fill="#b77320" d="M46 68 31 62Q17 65 16 85l23 14Q24 131 78 138q54-1 46-40l20-13q1-15-15-23l-20 7Z"/>
+          <path fill="#f7bb44" d="M19 82q0-12 12-18l14 6Q31 80 34 94Zm98-11 12-7q12 6 12 18l-16 10Z"/>
+          <path fill="#ffd45c" d="M33 98Q29 58 78 59q50 1 49 43l-13 22-65 4Z"/>
+          <g transform="rotate(-8 72 47)">
+            <ellipse cx="71" cy="48" rx="33" ry="26" fill="url(#hb-skin)"/>
+            <path fill="#241e23" d="M42 54Q29 13 71 11q35 0 29 48l-5-5-2 7-6-3-2 4-17-3-2 3-14-6-1 3Z"/>
+            <ellipse cx="41" cy="49" rx="5" ry="9" fill="url(#hb-skin)"/>
+            <ellipse cx="99" cy="49" rx="4" ry="8" fill="url(#hb-skin)"/>
+            <path fill="#c4bbaa" d="M42 27Q34 1 70 4L86 17Z"/>
+            <path fill="url(#hb-cap)" d="M43 39Q42 8 71 8q24 0 27 31-8 4-18 4-1-16-15-10-4 3-4 10Z"/>
+            <path fill="none" stroke="#ae9571" stroke-dasharray="1 1" d="M49 39Q50 15 71 9 86 14 92 39M71 10v18M44 37l15 3q1-11 11-11t12 11l15-3"/>
+            <ellipse cx="71" cy="9" rx="4" ry="2.5" fill="#f3772b"/>
+            <path fill="#947956" d="M60 40h21v4H60Z"/>
+          </g>
+          <path fill="#f67121" d="M45 66q25-10 59-3l10 11-67 9Z"/>
+          <path stroke="#402d25" stroke-width="4" d="M54 57v22m47-21v21"/>
+          <!-- 帆布包、捲墊、營繩、水壺和餐具。 -->
+          <rect x="46" y="120" width="69" height="29" rx="9" fill="#372e2b"/>
+          <rect x="47" y="128" width="67" height="9" rx="4" fill="#524540"/>
+          <path stroke="#ae653c" stroke-width="6" d="M66 123v26m28-26v26"/>
+          <path fill="url(#hb-pack)" d="M44 90Q45 62 79 62t36 31l-2 25q-1 13-14 13H61q-16 0-16-15Z"/>
+          <path fill="#784131" d="M46 83q35 11 68 0v7q-39 9-68 0Z"/>
+          <path fill="#d89564" d="M48 80q30 7 63 0v2q-30 8-63 0Z"/>
+          <g fill="none" stroke="#a65821" stroke-width="3">
+            <ellipse cx="42" cy="105" rx="7" ry="31"/><ellipse cx="43" cy="105" rx="4" ry="29"/>
+            <path stroke="#ed9e38" d="M35 91q-2-20 7-18t7 16M34 96h14m-14 4h14"/>
+          </g>
+          <g transform="rotate(15 52 108)">
+            <rect x="45" y="88" width="16" height="37" rx="7" fill="#f1d2ac"/>
+            <rect x="48" y="84" width="10" height="6" rx="2" fill="#245153"/>
+            <rect x="44" y="95" width="18" height="20" rx="5" fill="#356763"/>
+            <path stroke="#76aaa0" stroke-width="2" d="M48 98v12"/>
+          </g>
+          <circle cx="70" cy="112" r="10" fill="url(#hb-metal)"/>
+          <circle cx="88" cy="102" r="16" fill="url(#hb-metal)"/>
+          <path fill="none" stroke="#41404a" d="M70 103v18m18-32a13 13 0 1 0 .1 0m0 3a10 10 0 1 0 .1 0m0 3a7 7 0 1 0 .1 0"/>
+          <path stroke="#824733" stroke-width="5" d="M78 84l20 34"/>
+          <rect x="73" y="81" width="9" height="6" rx="1" fill="none" stroke="#e5b15e" stroke-width="2"/>
+          <g transform="rotate(-14 108 86)">
+            <rect x="100" y="74" width="17" height="22" rx="2" fill="#fff4df"/>
+            <path fill="#76a9b3" d="M102 78h13v11h-13Z"/>
+            <path fill="#597450" d="M102 89l6-8 7 8Z"/>
+            <circle cx="112" cy="81" r="2" fill="#ffce47"/>
+          </g>
+          <path fill="#916022" d="M114 80q7 34 18 44l-14 4q3-8-7-46Z"/>
+          <path fill="#edb94d" d="M114 82l12 41-4 1Zm2 46 17-6 2 3-19 5Z"/>
+        </g>
+      </svg>`;
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     let shotTimers = [];
     const later = (ms, f) => shotTimers.push(setTimeout(f, ms));

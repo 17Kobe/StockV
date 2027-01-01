@@ -264,11 +264,13 @@
 .mg-shot.print .sc{border-radius:4px;box-shadow:0 0 0 7px #fffdf6,0 0 0 8px #d8c6a2,0 18px 36px rgba(0,0,0,.5);transform:rotate(-2deg)}
 .mg-shot.print .sc img{transform:none;transition:transform .6s}
 /* 主角背影：從下方走進畫面，站在風景前面；按快門時身體縮一下 */
-.mg-hero{position:absolute;left:50%;bottom:-1%;height:44%;max-height:330px;aspect-ratio:92/168;transform:translate(-50%,45%);opacity:0;
+.mg-hero{position:absolute;left:50%;bottom:0;height:42%;max-height:310px;aspect-ratio:160/180;transform:translate(-50%,45%);opacity:0;
   transition:transform .7s cubic-bezier(.3,1.25,.5,1) .15s,opacity .4s .15s;filter:drop-shadow(0 8px 12px rgba(0,0,0,.45))}
 .mg-shot.in .mg-hero{transform:translate(-50%,0);opacity:1}
 .mg-hero .hb-body{transform-box:fill-box;transform-origin:50% 100%;animation:hbBreath 1.7s ease-in-out infinite}
 .mg-shot.snap .mg-hero .hb-body{animation:hbSnap .3s ease-out}
+.mg-shot.snap .hb-shutter{animation:hbPress .18s ease-out}
+@keyframes hbPress{35%{transform:translateY(2px)}}
 .mg-shot.print .mg-hero{transform:translate(-50%,60%);opacity:0;transition:transform .5s ease-in,opacity .4s}
 @keyframes hbBreath{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.985)}}
 @keyframes hbSnap{40%{transform:translateY(2%) scaleY(.97)}}
