@@ -840,23 +840,10 @@
             `<div class="r"><span class="stamp"><img src="${flagSrc(c.id)}" alt=""></span><i class="mark"></i><i class="ln"></i><i class="ln"></i><i class="ln"></i></div></div>`
         );
     }
-    // 關卡按鈕：已過的（打勾，可以回頭重玩）、下一關（發亮）、還沒解鎖的（鎖住）；每一關難度不同，按鈕上寫難度名稱
+    // 明信片縮圖就是關卡：第 i 張 = 第 i+1 關。已過的（拿到明信片）點了可以重玩、下一關點了可以挑戰，
+    // 還沒解鎖的只能預覽；縮圖下面寫難度（星星 + 名稱），每一關難度不同
     const lvOf = (n) => (window.AdvMatch ? AdvMatch.level(n) : { name: '', stars: 1 });
-    function stagesHtml(c, cleared) {
-        return c.spots
-            .map((s, i) => {
-                const k = i + 1,
-                    st = k <= cleared ? 'done' : k === cleared + 1 ? 'cur' : 'lock',
-                    lv = lvOf(k);
-                return (
-                    `<button class="adv-st ${st}${k === cur.n ? ' sel' : ''}" data-adv-act="stage" data-n="${k}"${st === 'lock' ? ' disabled' : ''} aria-pressed="${k === cur.n}">` +
-                    `<b>${k}</b><span class="lv">${esc($t(lv.name))}</span><span class="sr">${'★'.repeat(lv.stars)}</span>` +
-                    (st === 'done' ? '<i class="ok">✓</i>' : st === 'lock' ? `<i class="lk">${LOCK_SVG}</i>` : '') +
-                    '</button>'
-                );
-            })
-            .join('');
-    }
+    const topOf = (c, cleared) => Math.min(cleared + 1, c.spots.length); // 現在能玩到第幾關
     function goHtml(n, cleared) {
         const t = n <= cleared ? '重玩 第 {n} 關' : '開始挑戰 第 {n} 關';
         return `<button class="gbtn big-btn adv-go" data-adv-act="go">🧩 ${esc($t(t, { n }))}<span class="adv-rw"><i class="coin"></i>+${stageReward(n).toLocaleString(I18n.intl)}</span></button>`;
@@ -864,14 +851,18 @@
     function dialogHtml(c) {
         const p = progress(),
             got = collected(p, c),
-            cleared = Math.max(0, Math.min(c.spots.length, +p.stage[c.id] || 0));
+            cleared = clearedOf(p, c);
         const album = c.spots
             .map((s, i) => {
-                const have = got.includes(i);
+                const have = got.includes(i),
+                    next = !have && i + 1 === cleared + 1,
+                    lv = lvOf(i + 1);
                 const thumb = s.img ? `<img src="${PC_DIR}${s.img}-s.webp" alt="" loading="lazy">` : backHtml(c, 'mini', '明信片繪製中');
+                const mark = have ? '' : next ? `<i class="nx">🧩 ${esc($t('挑戰'))}</i>` : `<i class="lock">${LOCK_SVG}</i>`;
                 return (
-                    `<button class="adv-slot${have ? ' got' : ''}" data-adv-act="spot" data-i="${i}" aria-pressed="false">` +
-                    `<span class="th">${thumb}${have ? '' : `<i class="lock">${LOCK_SVG}</i>`}</span><span class="sn">${esc(spotName(s))}</span></button>`
+                    `<button class="adv-slot${have ? ' got' : ''}${next ? ' next' : ''}${i + 1 === cur.n ? ' sel' : ''}" data-adv-act="spot" data-i="${i}" aria-pressed="false">` +
+                    `<span class="th">${thumb}${mark}</span><span class="sn">${esc(spotName(s))}</span>` +
+                    `<span class="lv"><b>${'★'.repeat(lv.stars)}</b>${esc($t(lv.name))}</span></button>`
                 );
             })
             .join('');
@@ -882,56 +873,45 @@
             `<button class="adv-lives" data-adv-act="lives" data-adv-lives></button>` +
             `<div class="adv-coins" title="${esc($t('村幣'))}"><i class="coin"></i><span>${esc($t('村幣'))}</span><b>${p.coins.toLocaleString(I18n.intl)}</b></div></div>` +
             `<div class="adv-hero">${heroHtml(c, cur.i)}</div>` +
-            `<div class="adv-sec"><span>🧩 ${esc($t('拼拼看關卡'))}</span><em>${esc($t('已過 {n} 關', { n: cleared }))}</em></div>` +
-            `<div class="adv-stages">${stagesHtml(c, cleared)}</div>` +
             goHtml(cur.n, cleared) +
             `<div class="adv-sec"><span>🎴 ${esc($t('過關獎勵：明信片收集'))}</span><em>${got.length} / ${c.spots.length}</em></div>` +
             `<div class="adv-album">${album}</div>` +
             `<p class="small">${esc($t('每次挑戰用 1 顆愛心，過關會還給你。'))}</p>` +
-            `<p class="small">${esc($t('每過一關可得村幣與一張該國的景點明信片；點上面的關卡可以回頭重玩已過的關卡賺村幣，越後面的關卡越難、村幣越多。村幣之後可以在全球市場與個股買股票。'))}</p>` +
+            `<p class="small">${esc($t('每過一關可得村幣與一張該國的景點明信片；點已收集的明信片可以重玩那一關賺村幣，越後面的關卡越難、村幣越多。村幣之後可以在全球市場與個股買股票。'))}</p>` +
             `</div>`
         );
     }
     function open(id) {
         const c = byId[id];
         if (!c || !host) return;
-        const cl = clearedOf(progress(), c);
-        cur = { c, i: -1, n: Math.min(cl + 1, c.spots.length) }; // n：選中的關卡（預設下一關，全破了就最後一關）
+        cur = { c, i: -1, n: topOf(c, clearedOf(progress(), c)) }; // n：開始按鈕要玩的關卡（預設下一關，全破了就最後一關）
         if (window.Sfx) Sfx.play('open');
         host.showSheet(dialogHtml(c), 'adv');
         const box = document.querySelector('#sheet .box');
         if (box) box.addEventListener('click', onDialogClick);
         renderLives();
     }
-    // 點明信片：大圖換成那張明信片的預覽；再點一次回到國家插畫
+    // 點明信片：大圖換成那張明信片的預覽（再點一次回到國家插畫）；已過 / 下一關的明信片同時把開始按鈕切到那一關（已過的寫「重玩」），
+    // 預覽還沒解鎖的、或回到國家插畫時，開始按鈕回到下一關
     function showSpot(i) {
-        const c = cur.c;
+        const c = cur.c,
+            cleared = clearedOf(progress(), c),
+            top = topOf(c, cleared);
         cur.i = cur.i === i ? -1 : i;
+        const n = cur.i >= 0 && cur.i + 1 <= top ? cur.i + 1 : top;
         const box = document.querySelector('#sheet .adv-dlg');
         if (!box) return;
         box.querySelector('.adv-hero').innerHTML = heroHtml(c, cur.i);
         box.querySelectorAll('.adv-slot').forEach((b) => {
             const on = +b.dataset.i === cur.i;
             b.classList.toggle('on', on);
+            b.classList.toggle('sel', +b.dataset.i + 1 === n);
             b.setAttribute('aria-pressed', on);
         });
-    }
-    // 選關卡：開始按鈕改成那一關（已過的寫「重玩」），大圖換成那一關的獎勵明信片
-    function setStage(n) {
-        const c = cur.c,
-            cleared = clearedOf(progress(), c);
-        if (n < 1 || n > Math.min(cleared + 1, c.spots.length)) return;
-        cur.n = n;
-        const box = document.querySelector('#sheet .adv-dlg');
-        if (!box) return;
-        box.querySelectorAll('.adv-st').forEach((b) => {
-            const on = +b.dataset.n === n;
-            b.classList.toggle('sel', on);
-            b.setAttribute('aria-pressed', on);
-        });
-        box.querySelector('.adv-go').outerHTML = goHtml(n, cleared);
-        cur.i = -2; // 不管目前在預覽哪一張，都切到這一關的明信片
-        showSpot(n - 1);
+        if (n !== cur.n) {
+            cur.n = n;
+            box.querySelector('.adv-go').outerHTML = goHtml(n, cleared);
+        }
     }
     function onDialogClick(e) {
         const a = e.target.closest('[data-adv-act]');
@@ -939,7 +919,6 @@
         const act = a.dataset.advAct;
         if (act === 'spot') showSpot(+a.dataset.i);
         else if (act === 'back') showSpot(cur.i);
-        else if (act === 'stage') setStage(+a.dataset.n);
         else if (act === 'lives') lifeBox(); // 目前預覽的那張再切一次 = 回到國家插畫
         else if (act === 'go') {
             if (!needLife(() => onDialogClick(e))) return;

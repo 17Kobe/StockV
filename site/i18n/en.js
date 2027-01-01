@@ -1973,5 +1973,6 @@ I18n.add('en', {
   "超難": "Super hard",
   "地獄": "Hellish",
   "傳說": "Legendary",
-  "每過一關可得村幣與一張該國的景點明信片；點上面的關卡可以回頭重玩已過的關卡賺村幣，越後面的關卡越難、村幣越多。村幣之後可以在全球市場與個股買股票。": "Each stage you clear earns Village Coins and a postcard of one of this country's sights. Tap a cleared stage above to replay it for more coins; later stages are harder and pay more. Coins will later buy stocks in Global Markets and Stocks."
+  "每過一關可得村幣與一張該國的景點明信片；點已收集的明信片可以重玩那一關賺村幣，越後面的關卡越難、村幣越多。村幣之後可以在全球市場與個股買股票。": "Each stage you clear earns Village Coins and a postcard of one of this country's sights. Tap a collected postcard to replay that stage for more coins; later stages are harder and pay more. Coins will later buy stocks in Global Markets and Stocks.",
+  "挑戰": "Play"
 });
