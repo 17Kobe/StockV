@@ -27,7 +27,7 @@
         STACK_GAP = 0.16, // 牌疊每張往下錯開幾個半格（薄薄一片一片疊上去）
         STACK_Z = 50, // 兩疊牌的層級從這裡起算，一定蓋在桌面方塊上（兩者不重疊，只是排序用）
         TOOL_MAX = 3, // 每個道具每關最多用幾次：開局送 1 次，其餘看廣告拿
-        OUT_S = 0.84; // 「移出」暫放區的方塊縮小一點，貼在格子上方、不多佔高度
+        OUT_S = 1; // 「移出」暫放區的方塊大小（和桌面一樣大）
     // 方塊圖案：仿蝦皮拼拼樂的卡通圖示。圖是 Microsoft Fluent Emoji 的 Color 版（MIT 授權，網站「關於」已標註），
     // 事先畫成 144px 的 webp、外圍加一圈深咖啡色粗外框與淡淡的影子（不用 CSS filter 描邊：方塊多時手機會卡），存在 assets/tiles/<名稱>.webp。
     // 每一局：國旗 → 該國特色（食物、動物、代表物）→ 不夠再用通用小物補
@@ -301,7 +301,7 @@
         k.flag ? `<img class="fl" src="${esc(G.opts.flag)}" alt="">` : `<img class="ic" src="${esc(k.img)}" alt="" draggable="false">`;
     // 方塊單位大小（半個方塊寬）：寬度受格子 7 格限制，高度受桌面列數 + 暫放區 + 格子限制。
     // 牌疊放在桌面裡、暫放區是貼在格子上方的一小條（方塊縮小），都不另外多佔列。手機（窄螢幕）再縮小一點，方塊大小接近蝦皮拼拼樂
-    const BOT_ROWS = 5.2; // 格子 + 暫放區大約佔幾個「半格寬」的高度（見 layout）
+    const BOT_ROWS = 5.7; // 格子 + 暫放區大約佔幾個「半格寬」的高度（見 layout）
     function unitFor(pw, ph, rowsH) {
         const uw = Math.min((pw - 18) / (COLS * 2 + 1), pw < 520 ? pw / 17.5 : Infinity),
             uh = (ph - 40) / (rowsH * RATIO + BOT_ROWS);
@@ -862,7 +862,7 @@
             : '';
         const fly = o.onNext ? `<button class="mg-btn${stay ? ' alt' : ''}" data-mg="next">✈️ ${esc($t('飛往下一國'))}</button>` : '';
         const row =
-            `<div class="mg-row">${c ? `<button class="mg-btn alt" data-mg="album">🎴 ${esc($t('看收藏'))}</button>` : ''}` +
+            `<div class="mg-row">${c ? `<button class="mg-btn alt" data-mg="album">🎴 ${esc($t('回到{name}', { name: o.name }))}</button>` : ''}` +
             `<button class="mg-btn alt" data-mg="close">🗺️ ${esc($t('回到地圖'))}</button></div>`;
         if (!c) {
             setTimeout(() => sfx('coin'), 900);
@@ -901,12 +901,16 @@
         }, 650);
         setTimeout(() => sfx('coin'), 1500);
     }
+    // 愛心圖示：亮的是還剩的，灰的是用掉的（最多 5 顆，同 adventure.js 的 MAX_LIVES）
+    const HEART = '<svg class="lv-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21L3.2 12.6A5.2 5.2 0 0 1 12 5.6a5.2 5.2 0 0 1 8.8 7z" fill="#ff4d6a"/><path d="M12 21L3.2 12.6A5.2 5.2 0 0 1 7.6 3.9L12 12z" fill="#ff7a8f"/><path d="M12 21l8.8-8.4a5.2 5.2 0 0 0-1.2-6.4L12 12z" fill="#d93250"/></svg>';
     function lose() {
         if (!G) return;
+        const n = G.opts.lives ? G.opts.lives() : 0,
+            hearts = Array.from({ length: 5 }, (_, i) => `<i class="${i < n ? 'on' : ''}">${HEART}</i>`).join('');
         sfx('lose');
         modal(
             `<h2 class="sad">${esc($t('格子滿了！'))}</h2><p>${esc($t('再想想看哪些方塊先拿，或用下面的道具幫忙。'))}</p>` +
-                `<p class="mg-lv">${esc($t('剩 {n} 顆愛心', { n: G.opts.lives ? G.opts.lives() : 0 }))}</p>` +
+                `<div class="lv-hearts">${hearts}</div><p class="mg-lv">${esc($t('剩 {n} 顆愛心', { n }))}</p>` +
                 `<button class="mg-btn" data-mg="retry">${esc($t('再試一次'))}</button><button class="mg-btn alt" data-mg="close">${esc($t('回到地圖'))}</button>`,
         );
     }

@@ -1967,6 +1967,7 @@ I18n.add('en', {
   "Binance klines 回傳格式不對": "Unexpected response from Binance klines",
   "挑戰下一關": "Next challenge",
   "看收藏": "Album",
+  "回到{name}": "Back to {name}",
   "歷史紀錄": "History",
   "愛心已滿": "Hearts are full",
   "重玩 第 {n} 關": "Replay stage {n}",
