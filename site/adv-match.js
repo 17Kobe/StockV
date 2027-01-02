@@ -3,7 +3,9 @@
  *
  * 桌上有好幾層方塊互相疊著，只有沒被上層壓住的方塊能點。點了會飛進下方的格子（7 格），
  * 同一種湊滿 3 個就消掉；桌上全部消完過關，格子塞滿 7 個還湊不出 3 個就失敗。
- * 道具各一次：移出（格子最前面 3 個移到上方暫放區，之後還能點回來）、復原（最後放進格子的那個放回原位）、洗牌（桌上方塊重新分配圖案）。
+ * 道具：移出（格子最前面 3 個移到格子上方的暫放區，再用一次就疊上去，之後還能點回來）、復原（最後放進格子的那個放回原位）、
+ * 洗牌（桌上方塊重新分配圖案）。每關開局各送 1 次，用完可以看廣告再拿，每個最多 3 次；格子塞滿時「移出」還能用（或還能看廣告拿）就先問要不要救回來。
+ * 桌面每一局隨機挑一種排列方式（整片、菱形、方框、十字、金字塔…），第 2 關起有兩疊牌，隨機放在左下右下 / 中下 / 左中右中 / 左上右上 / 中上。
  * 方塊做得薄（像蝦皮），可以疊很多層；被壓住的方塊變暗，圖案照常顯示（只有實際被蓋住的部分看不到）。
  *
  * 一定解得開：先依「隨機挑一個沒被壓住的方塊拿走」排出一個拿取順序，再沿著這個順序分配圖案，
@@ -22,8 +24,10 @@
         TRAY = 7,
         RATIO = 1.1, // 方塊高 / 寬（蝦皮拼拼樂的方塊接近正方形）
         LIFT = 0.05, // 每高一層往上抬幾個方塊寬：方塊做得薄，疊很多層時看得出一層一層的厚度
-        STACK_GAP = 0.16, // 下方牌疊每張往下錯開幾個半格（薄薄一片一片疊上去）
-        STACK_Z = 50; // 下方兩疊牌的層級從這裡起算，一定蓋在桌面方塊上（兩者不重疊，只是排序用）
+        STACK_GAP = 0.16, // 牌疊每張往下錯開幾個半格（薄薄一片一片疊上去）
+        STACK_Z = 50, // 兩疊牌的層級從這裡起算，一定蓋在桌面方塊上（兩者不重疊，只是排序用）
+        TOOL_MAX = 3, // 每個道具每關最多用幾次：開局送 1 次，其餘看廣告拿
+        OUT_S = 0.84; // 「移出」暫放區的方塊縮小一點，貼在格子上方、不多佔高度
     // 方塊圖案：仿蝦皮拼拼樂的卡通圖示。圖是 Microsoft Fluent Emoji 的 Color 版（MIT 授權，網站「關於」已標註），
     // 事先畫成 144px 的 webp、外圍加一圈深咖啡色粗外框與淡淡的影子（不用 CSS filter 描邊：方塊多時手機會卡），存在 assets/tiles/<名稱>.webp。
     // 每一局：國旗 → 該國特色（食物、動物、代表物）→ 不夠再用通用小物補
@@ -94,16 +98,16 @@
     // b 壓住 a：b 比較高層，而且兩塊有重疊（座標單位是半個方塊）
     const covers = (b, a) => b.z > a.z && Math.abs(b.x - a.x) < 1.9 && Math.abs(b.y - a.y) < 1.9;
 
-    /* ---------- 產生關卡 ---------- */
-    // 難度（第 n 關）：每一關的每個參數都比前一關高（一直到第 10 關都不會撞到上限），同一國重玩以前的關卡也分得出難易。
+    // 難度（第 n 關）：每一關的每個參數都比前一關高，同一國重玩以前的關卡也分得出難易。
+    // 道具每關最多各 3 次（看廣告加）、格子滿了還能用「移出」救一次，所以方塊數與層數比以前多、疊得更高。
     // layers 層數、nTypes 圖案種類、target 方塊數、pOpen 拿取順序裡「另開新圖案」的機率（越高越容易塞滿格子）、
-    // stack 下方左右兩疊各幾張
+    // stack 兩疊牌各幾張（第 2 關起）
     const DIFF = (n) => ({
-        layers: Math.min(14, 4 + n),
+        layers: Math.min(16, 5 + n),
         nTypes: Math.min(18, 9 + n),
-        target: Math.min(186, 66 + 12 * n),
-        pOpen: Math.min(0.95, 0.77 + 0.02 * n),
-        stack: n >= 2 ? Math.min(14, n + 4) : 0,
+        target: Math.min(240, 72 + 21 * n),
+        pOpen: Math.min(0.95, 0.8 + 0.02 * n),
+        stack: n >= 2 ? Math.min(18, n + 6) : 0,
     });
     // 難度名稱（國家對話框的關卡按鈕、遊戲招牌上顯示）；超過的關卡都算最後一級
     const LEVELS = ['簡單', '普通', '進階', '困難', '很難', '超難', '地獄', '傳說'];
@@ -112,12 +116,50 @@
         const l = level(n);
         return `<b>${'★'.repeat(l.stars)}<s>${'★'.repeat(5 - l.stars)}</s></b>${esc($t(l.name))}`;
     };
+    // 兩疊牌放哪裡（每一局隨機）：[x 座標（半格）, 'top' | 'mid' | 'bot']。牌疊放在桌面裡，桌面方塊會繞開它，不另外佔一列
+    const STACK_AT = [
+        [[0, 'bot'], [12, 'bot']], // 左下 + 右下
+        [[5, 'bot'], [7, 'bot']], // 中下（兩疊並排）
+        [[0, 'mid'], [12, 'mid']], // 左中 + 右中
+        [[0, 'top'], [12, 'top']], // 左上 + 右上
+        [[5, 'top'], [7, 'top']], // 中上（兩疊並排）
+    ];
+    // 桌面排列方式（每一局隨機）：u、v 是方塊中心在桌面上的位置（-1～1），l 是第幾層；回傳 false 的位置不放方塊
+    const SHAPES = {
+        full: () => true, // 整片
+        diamond: (u, v) => Math.abs(u) + Math.abs(v) <= 1.2, // 菱形
+        ring: (u, v) => Math.abs(u) > 0.3 || Math.abs(v) > 0.3, // 中間空一塊的方框
+        cross: (u, v) => Math.abs(u) < 0.45 || Math.abs(v) < 0.4, // 十字
+        pyramid: (u, v, l) => Math.max(Math.abs(u), Math.abs(v)) <= Math.max(0.35, 1.05 - l * 0.07), // 金字塔：越上層越小
+        twin: (u) => Math.abs(u) > 0.18, // 左右兩座
+        arch: (u, v) => v < -0.25 || Math.abs(u) > 0.3, // 拱門（像蝦皮的 U 形）
+        x: (u, v) => Math.abs(Math.abs(u) - Math.abs(v)) < 0.5, // X 形
+        bands: (u, v) => Math.round((v + 1) * 2.4) % 3 !== 2, // 一條一條的橫排
+    };
+    const SHAPE_KEYS = Object.keys(SHAPES);
     // rows：桌面高幾個方塊。手機畫面矮（瀏覽器上下工具列吃掉高度）時少排幾列、改多疊幾層，方塊總數不變，方塊才放得大
     function genLevel(n, cid, ROWS = ROWS_MAX) {
         const d = DIFF(n),
             { nTypes, target, pOpen } = d,
-            layers = Math.min(16, Math.round((d.layers * ROWS_MAX) / ROWS)),
+            layers = Math.min(18, Math.round((d.layers * ROWS_MAX) / ROWS)),
             maxOpen = 3; // 照拿取順序玩時格子最多 6 個，保證解得開
+        // 第 1 關整片排好上手；之後隨機挑一種排列方式
+        const shapeKey = n <= 1 ? 'full' : SHAPE_KEYS[rnd(SHAPE_KEYS.length)],
+            shape = SHAPES[shapeKey];
+        const h = d.stack; // 每疊幾張
+        // 兩疊牌：一次只看得到最上面那張，底下的一張一張往下錯開（薄薄一片一片）
+        const pileH = 2 + STACK_GAP * Math.max(0, h - 1),
+            H = ROWS * 2,
+            stackAt = h ? STACK_AT[rnd(STACK_AT.length)] : [],
+            stacks = [],
+            piles = [];
+        for (const [x, at] of stackAt) {
+            const y0 = at === 'top' ? 0 : at === 'bot' ? H - pileH : Math.round((H - pileH) / 2);
+            piles.push({ x, y: y0 });
+            for (let i = 0; i < h; i++) stacks.push({ x, y: y0 + (h - 1 - i) * STACK_GAP, z: STACK_Z + i, stack: true });
+        }
+        // 桌面方塊不能和牌疊重疊（牌疊旁邊留給桌面方塊繞過去）；牌疊正下方多留一點，高層方塊往上抬時才不會鑽到牌疊底下
+        const blocked = (t) => piles.some((p) => Math.abs(t.x - p.x) < 2 && t.y < p.y + pileH + 0.6 && t.y + 2 > p.y + 0.05);
         let tiles = [],
             lastOff = null;
         const OFFS = [
@@ -126,14 +168,13 @@
             [1, 0],
             [0, 1],
         ];
-        const h = d.stack; // 下方每疊幾張
-        // 疊到預定層數；方塊還不夠（列數少的時候）就再多疊幾層，難度才不會掉
-        for (let l = 0; l < layers || (tiles.length + 2 * h < target && l < 18); l++) {
+        // 疊到預定層數；方塊還不夠（列數少、排列方式空比較多）就再多疊幾層，難度才不會掉
+        for (let l = 0; l < layers || (tiles.length + stacks.length < target && l < 22); l++) {
             const choices = OFFS.filter((o) => o !== lastOff);
             const off = l === 0 ? OFFS[0] : choices[rnd(choices.length)];
             const cols = COLS - off[0],
                 rows = ROWS - off[1];
-            const dens = l === 0 ? 0.7 : Math.max(0.4, 0.7 - l * 0.05);
+            const dens = l === 0 ? 0.78 : Math.max(0.45, 0.78 - l * 0.045);
             const cur = [];
             for (let r = 0; r < rows; r++)
                 for (let c = 0; c < Math.ceil(cols / 2); c++) {
@@ -141,6 +182,7 @@
                     // 左右對稱：看起來比較像排好的關卡
                     for (const cc of new Set([c, cols - 1 - c])) {
                         const t = { x: off[0] + cc * 2, y: off[1] + r * 2, z: l };
+                        if (!shape((t.x + 1 - COLS) / (COLS - 1), (t.y + 1 - ROWS) / (ROWS - 1), l) || blocked(t)) continue;
                         if (l > 0 && !tiles.some((q) => Math.abs(q.x - t.x) < 2 && Math.abs(q.y - t.y) < 2)) continue; // 下面（任一層）要有東西撐著
                         cur.push(t);
                     }
@@ -148,9 +190,6 @@
             tiles.push(...cur);
             lastOff = off;
         }
-        // 第 2 關起，桌面下方左右兩邊各一疊牌（一次只看得到最上面那張）；兩疊中間空出來放「移出」的暫放區，不另佔一列
-        const stacks = [];
-        if (h) for (const x of [0, COLS * 2 - 2]) for (let i = 0; i < h; i++) stacks.push({ x, y: (h - 1 - i) * STACK_GAP, z: STACK_Z + i, stack: true });
         // 太多就隨機拿掉「上面沒壓東西」的方塊（哪一層都可以），層次才保得住；再湊成 3 的倍數
         const trim = (want) => {
             while (tiles.length + stacks.length > want && tiles.length) {
@@ -160,12 +199,12 @@
         };
         trim(target);
         trim(tiles.length + stacks.length - ((tiles.length + stacks.length) % 3));
-        // 桌面只算實際有方塊的列：上面空的列往上收、牌疊接在最後一列下面，畫面高度省下來給方塊放大（手機最有感）
-        const minY = tiles.length ? Math.min(...tiles.map((t) => t.y)) : 0,
-            maxY = tiles.length ? Math.max(...tiles.map((t) => t.y)) - minY + 2 : 0;
-        tiles.forEach((t) => (t.y -= minY));
-        stacks.forEach((t) => (t.y += maxY + 0.7));
-        tiles = tiles.concat(stacks);
+        // 桌面只算實際有方塊（或牌疊）的列：上下空的列收掉，畫面高度省下來給方塊放大（手機最有感）
+        const all = tiles.concat(stacks),
+            minY = all.length ? Math.min(...all.map((t) => t.y)) : 0,
+            maxY = all.length ? Math.max(...all.map((t) => t.y + 2)) : 0;
+        all.forEach((t) => (t.y -= minY));
+        tiles = all;
         // 拿取順序：每次隨機拿一個沒被壓住的
         const rem = tiles.slice(),
             order = [];
@@ -175,7 +214,6 @@
             order.push(t);
             rem.splice(rem.indexOf(t), 1);
         }
-        // 圖案：國旗 + 各國特色 + 通用小物，取 nTypes 種
         // 圖案：國旗 → 該國特色 → 通用小物，取 nTypes 種
         const local = [...new Set(LOCAL[cid] || [])];
         const kinds = [
@@ -202,7 +240,7 @@
             t.at = 'board';
         });
         const maxZ = tiles.reduce((m, t) => (t.stack ? m : Math.max(m, t.z)), 0);
-        return { tiles, kinds, maxZ, rowsH: h ? maxY + 0.7 + 2 + STACK_GAP * (h - 1) : maxY, stackY: h ? maxY + 0.7 : 0 };
+        return { tiles, kinds, maxZ, shape: shapeKey, rowsH: maxY - minY };
     }
 
     /* ---------- 畫面 ---------- */
@@ -262,10 +300,11 @@
     const face = (k) =>
         k.flag ? `<img class="fl" src="${esc(G.opts.flag)}" alt="">` : `<img class="ic" src="${esc(k.img)}" alt="" draggable="false">`;
     // 方塊單位大小（半個方塊寬）：寬度受格子 7 格限制，高度受桌面列數 + 暫放區 + 格子限制。
-    // 有牌疊時暫放區和牌疊同一列，不用另外留一列。手機（窄螢幕）再縮小一點，方塊大小接近蝦皮拼拼樂
-    function unitFor(pw, ph, rowsH, stack) {
+    // 牌疊放在桌面裡、暫放區是貼在格子上方的一小條（方塊縮小），都不另外多佔列。手機（窄螢幕）再縮小一點，方塊大小接近蝦皮拼拼樂
+    const BOT_ROWS = 5.2; // 格子 + 暫放區大約佔幾個「半格寬」的高度（見 layout）
+    function unitFor(pw, ph, rowsH) {
         const uw = Math.min((pw - 18) / (COLS * 2 + 1), pw < 520 ? pw / 17.5 : Infinity),
-            uh = (ph - 30) / (rowsH * RATIO + (stack ? 3.16 : 5.88));
+            uh = (ph - 40) / (rowsH * RATIO + BOT_ROWS);
         return { uw, uh, u: Math.max(8, Math.min(uw, uh)) };
     }
     // 疊越多層、每層往上抬得越多，桌面要多留的高度（以列高為單位）
@@ -275,28 +314,28 @@
         const play = root.querySelector('.mg-play'),
             pw = play.clientWidth,
             ph = play.clientHeight,
-            d = DIFF(n),
-            stack = !!d.stack,
-            extra = stack ? 0.7 + 2 + STACK_GAP * (d.stack - 1) : 0;
+            d = DIFF(n);
         if (!pw || !ph) return ROWS_MAX;
         for (let r = ROWS_MAX; r > ROWS_MIN; r--) {
-            const z = Math.min(16, Math.round((d.layers * ROWS_MAX) / r)) - 1;
-            const { uw, uh } = unitFor(pw, ph, r * 2 + extra + liftRows(z), stack);
+            const z = Math.min(18, Math.round((d.layers * ROWS_MAX) / r)) - 1;
+            const { uw, uh } = unitFor(pw, ph, r * 2 + liftRows(z));
             if (uh >= uw * 0.97) return r;
         }
         return ROWS_MIN;
     }
     function start(opts) {
         if (!root) build();
+        stopAd();
         root.querySelector('.mg-modal').hidden = true;
         root.hidden = false; // 先顯示才量得到遊戲區大小（決定桌面排幾列）
         G = {
             opts,
             ...genLevel(opts.stage, opts.id, fitRows(opts.stage)),
             tray: [], // 格子裡的方塊（依序）
-            out: [], // 移出暫放區
+            out: [[], [], []], // 移出暫放區：3 欄，每欄可以疊好幾層（再用一次「移出」就疊上去），只有最上面那塊能點
             last: null, // 最後一次放進格子的方塊（復原用）
-            tools: { out: 1, undo: 1, shuffle: 1 },
+            tools: { out: 1, undo: 1, shuffle: 1 }, // 還能用幾次
+            got: { out: 1, undo: 1, shuffle: 1 }, // 這一關總共拿到幾次（開局 1 次 + 看廣告，最多 TOOL_MAX）
             over: false,
             won: false,
         };
@@ -307,7 +346,7 @@
             b.className = 'mg-t in';
             b.dataset.id = t.id;
             b.innerHTML = face(G.kinds[t.type]);
-            b.style.animationDelay = `${Math.round(t.z * 70 + Math.random() * 160)}ms`;
+            b.style.animationDelay = `${Math.round(Math.min(t.z, 20) * 60 + Math.random() * 160)}ms`;
             t.el = b;
             play.appendChild(b);
         }
@@ -317,7 +356,7 @@
         document.documentElement.classList.add('mg-on');
         requestAnimationFrame(() => root.classList.add('show'));
         layout();
-        setTimeout(() => G && G.tiles.forEach((t) => t.el.classList.remove('in')), 1300);
+        setTimeout(() => G && G.tiles.forEach((t) => t.el.classList.remove('in')), 1500);
     }
 
     // 依畫面大小算方塊尺寸，把每一塊放到該在的位置（桌面 / 暫放區 / 格子）
@@ -325,27 +364,35 @@
         const play = root.querySelector('.mg-play'),
             pw = play.clientWidth,
             ph = play.clientHeight;
-        // 寬：桌面 7 塊、格子 7 塊加邊框（格子約 7.5 塊寬 + 兩側木框 8px，剛好塞滿）；高：桌面 + 暫放區（1 塊高，有牌疊時和牌疊同列）+ 格子（1.3 塊高）
-        const stack = !!G.stackY,
-            lr = liftRows(G.maxZ),
-            { u } = unitFor(pw, ph, G.rowsH + lr, stack);
+        const lr = liftRows(G.maxZ),
+            { u } = unitFor(pw, ph, G.rowsH + lr);
         const tw = 2 * u,
             th = tw * RATIO,
             uh = u * RATIO,
             lift = tw * LIFT;
         play.style.setProperty('--tw', `${tw}px`);
         play.style.setProperty('--th', `${th}px`);
+        G.tw = tw;
+        G.th = th;
+        // 格子：7 塊加邊框（約 7.5 塊寬 + 兩側木框 8px），貼著遊戲區底部
         const bw = COLS * tw,
             bx = (pw - bw) / 2,
             gap = Math.max(2, tw * 0.06),
             trayW = TRAY * tw + (TRAY + 1) * gap,
             trayH = th + gap * 2 + tw * 0.12,
             trayX = (pw - trayW) / 2,
-            trayY = ph - trayH - 12, // 格子木框往外凸 8px：底下留空間
+            trayY = ph - trayH - 12; // 格子木框往外凸 8px：底下留空間
+        // 暫放區：格子正上方一小條（方塊縮小成 OUT_S），自己一塊、和桌面分開；疊上去的每一層往上抬 olift
+        const otw = tw * OUT_S,
+            oth = th * OUT_S,
+            ogap = gap * OUT_S,
+            olift = tw * 0.16,
+            outW = 3 * otw + 4 * ogap,
+            outX = (pw - outW) / 2,
+            outY = trayY - 8 - 7 - oth - ogap, // 最底層方塊的上緣（木框 8px + 間隔 7px）
+            boardMax = outY - ogap - olift * (TOOL_MAX - 1) - 8, // 桌面最下面只能到這裡
             boardH = (G.rowsH + lr) * uh,
-            // 暫放區（虛線框）和格子之間留明顯的距離；有牌疊時暫放區放在兩疊中間（和最上面那張對齊）
-            by = Math.max(4, (trayY - 14 - tw * 0.22 - (stack ? 0 : th + gap * 4) - boardH) / 2) + lr * uh,
-            outY = stack ? by + G.stackY * uh : trayY - 14 - th - gap * 2 - tw * 0.22;
+            by = Math.max(4, (boardMax - boardH) / 2) + lr * uh;
         const tray = root.querySelector('.mg-tray');
         Object.assign(tray.style, { left: `${trayX}px`, top: `${trayY}px`, width: `${trayW}px`, height: `${trayH}px` });
         // 7 個格位：每一格一個凹槽，看得出總共幾格、還剩幾格
@@ -354,21 +401,28 @@
             Object.assign(e.style, { left: `${gap + i * (tw + gap) - 1}px`, top: `${gap - 1}px`, width: `${tw + 2}px`, height: `${th + 2}px` }),
         );
         const out = root.querySelector('.mg-out');
-        Object.assign(out.style, { left: `${(pw - 3 * tw - 4 * gap) / 2}px`, top: `${outY - gap}px`, width: `${3 * tw + 4 * gap}px`, height: `${th + gap * 2}px` });
+        Object.assign(out.style, { left: `${outX}px`, top: `${outY - ogap}px`, width: `${outW}px`, height: `${oth + ogap * 2}px` });
         G.slot = (i) => [trayX + gap + i * (tw + gap), trayY + gap];
-        G.outSlot = (i) => [(pw - 3 * tw - 4 * gap) / 2 + gap + i * (tw + gap), outY];
+        G.outSlot = (i, j) => [outX + ogap + i * (otw + ogap), outY - j * olift];
         G.boardXY = (t) => [bx + t.x * u, by + t.y * uh - (t.stack ? 0 : t.z * lift)];
         render();
     }
 
     const boardTiles = () => G.tiles.filter((t) => t.at === 'board');
+    const outCol = (t) => G.out.findIndex((c) => c.includes(t));
     function isFree(t) {
-        if (t.at === 'out') return true;
+        if (t.at === 'out') {
+            const c = G.out[outCol(t)];
+            return !!c && c[c.length - 1] === t;
+        }
         if (t.at !== 'board') return false;
         return !G.tiles.some((o) => o.at === 'board' && covers(o, t));
     }
-    function place(t, x, y, z) {
-        t.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+    // s：縮放（暫放區的方塊縮小）。transform 的原點在方塊中心，所以要把縮掉的一半補回來，(x, y) 才是縮小後的左上角
+    function place(t, x, y, z, s = 1) {
+        const dx = (G.tw * (1 - s)) / 2,
+            dy = (G.th * (1 - s)) / 2;
+        t.el.style.transform = `translate(${(x - dx).toFixed(1)}px,${(y - dy).toFixed(1)}px) scale(${s})`;
         t.el.style.zIndex = z;
     }
     function render() {
@@ -382,15 +436,19 @@
                 t.el.disabled = !free;
             }
         }
-        G.out.forEach((t, i) => {
-            const [x, y] = G.outSlot(i);
-            place(t, x, y, 900);
-            t.el.classList.remove('dim');
-            t.el.disabled = false;
-        });
+        // 暫放區、格子的層級一定高過桌面（牌疊層級從 STACK_Z×20 起算），飛過去的路上也不會鑽到牌疊底下
+        G.out.forEach((col, i) =>
+            col.forEach((t, j) => {
+                const [x, y] = G.outSlot(i, j),
+                    top = j === col.length - 1;
+                place(t, x, y, 4000 + j * 4 + i, OUT_S);
+                t.el.classList.toggle('dim', !top);
+                t.el.disabled = !top;
+            }),
+        );
         G.tray.forEach((t, i) => {
             const [x, y] = G.slot(i);
-            place(t, x, y, 1000 + i);
+            place(t, x, y, 5000 + i);
             t.el.classList.remove('dim');
             t.el.disabled = true;
         });
@@ -402,20 +460,27 @@
             lf._t = lt;
             lf.innerHTML = `<i class="mg-left-ic" aria-hidden="true"></i>${esc(lt)}`;
         }
+        // 道具：還有次數 → 角標寫次數；用完但這關還沒拿滿 TOOL_MAX 次 → 角標變「+」，點了看廣告再拿 1 次
         for (const b of root.querySelectorAll('.mg-tool')) {
             const k = b.dataset.mg,
-                n = G.tools[k];
-            const usable = n > 0 && !G.over && (k === 'out' ? G.tray.length > 0 && !G.out.length : k === 'undo' ? !!G.last && G.last.t.at === 'tray' : boardTiles().length > 1);
-            b.disabled = !usable;
-            b.querySelector('i').textContent = n;
+                n = G.tools[k],
+                more = n <= 0 && G.got[k] < TOOL_MAX;
+            const usable = n > 0 && !G.over && (k === 'out' ? G.tray.length > 0 : k === 'undo' ? !!G.last && G.last.t.at === 'tray' : boardTiles().length > 1);
+            b.disabled = !usable && !(more && !G.over);
+            b.classList.toggle('more', more);
+            b.querySelector('i').textContent = more ? '+' : n;
         }
     }
 
     // 點方塊：放進格子，插在同圖案的旁邊；湊滿 3 個就消掉
     function pick(t) {
         if (G.over || !isFree(t)) return;
-        if (t.at === 'out') G.out.splice(G.out.indexOf(t), 1);
-        G.last = { t, from: t.at };
+        let col = -1;
+        if (t.at === 'out') {
+            col = outCol(t);
+            G.out[col].pop();
+        }
+        G.last = { t, from: t.at, col };
         t.at = 'tray';
         let at = G.tray.length;
         for (let i = G.tray.length - 1; i >= 0; i--)
@@ -448,6 +513,7 @@
         check();
     }
 
+    // 格子塞滿：「移出」還有次數（或這關還能看廣告多拿）就先問要不要用它救回來，不然才算失敗
     function check() {
         if (G.tiles.every((t) => t.at === 'gone')) {
             G.over = true;
@@ -455,24 +521,32 @@
             setTimeout(win, 650);
         } else if (G.tray.length >= TRAY) {
             G.over = true;
-            setTimeout(lose, 450);
+            render();
+            setTimeout(() => G && (G.tools.out > 0 || G.got.out < TOOL_MAX ? askRevive() : lose()), 450);
         }
     }
 
     /* ---------- 道具 ---------- */
     function useTool(k) {
-        if (G.over || !(G.tools[k] > 0)) return;
+        if (G.over) return;
+        if (!(G.tools[k] > 0)) {
+            if (G.got[k] < TOOL_MAX) askAd(k);
+            return;
+        }
         if (k === 'out') {
-            if (!G.tray.length || G.out.length) return;
-            G.out = G.tray.splice(0, 3);
-            G.out.forEach((t) => (t.at = 'out'));
+            if (!G.tray.length) return;
+            // 格子最前面 3 個移到暫放區，各自疊在那一欄最上面
+            G.tray.splice(0, 3).forEach((t, i) => {
+                t.at = 'out';
+                G.out[i].push(t);
+            });
             G.last = null;
         } else if (k === 'undo') {
             const l = G.last;
             if (!l || l.t.at !== 'tray') return;
             G.tray.splice(G.tray.indexOf(l.t), 1);
             l.t.at = l.from;
-            if (l.from === 'out') G.out.push(l.t);
+            if (l.from === 'out') G.out[l.col].push(l.t);
             G.last = null;
         } else if (k === 'shuffle') {
             const bt = boardTiles();
@@ -489,6 +563,121 @@
         G.tools[k]--;
         sfx(k === 'undo' ? 'undo' : k === 'shuffle' ? 'shuffle' : 'tool');
         render();
+    }
+    const toolName = (k) => $t(TOOLS.find((x) => x[0] === k)[1]);
+
+    // 格子滿了：問要不要用「移出」救回來（沒次數了就先看廣告拿 1 次再用），或放棄
+    function askRevive() {
+        if (!G) return;
+        if (root.querySelector('.mg-modal').hidden) sfx('lose');
+        const n = G.tools.out,
+            name = toolName('out');
+        modal(
+            `<h2 class="sad">${esc($t('格子滿了！'))}</h2>` +
+                `<p>${esc($t('可以用「{tool}」把格子最前面 3 個方塊移到上方暫放區，繼續挑戰。', { tool: name }))}</p>` +
+                `<p class="mg-lv">${esc($t('「{tool}」這關還能用 {n} 次', { tool: name, n: n + (TOOL_MAX - G.got.out) }))}</p>` +
+                `<button class="mg-btn" data-mg="revive">${n > 0 ? esc($t('使用「{tool}」（剩 {n} 次）', { tool: name, n })) : `▶ ${esc($t('看廣告拿「{tool}」並使用', { tool: name }))}`}</button>` +
+                `<button class="mg-btn alt" data-mg="giveup">${esc($t('放棄'))}</button>`,
+        );
+    }
+    function revive() {
+        const go = () => {
+            root.querySelector('.mg-modal').hidden = true;
+            G.over = false;
+            useTool('out');
+        };
+        if (G.tools.out > 0) go();
+        else askAd('out', go, askRevive);
+    }
+
+    /* ---------- 看廣告多拿 1 次道具 ----------
+     * 網站接上 Google 的 H5 遊戲廣告（Ad Placement API，頁面上有 adBreak）時播真的獎勵廣告；還沒接上就播 15 秒示範廣告（倒數完才能領）。
+     * then：拿到之後接著做的事（格子滿了救回來）；back：按取消時回到哪個畫面（沒給就關掉對話框、回到遊戲） */
+    let adTimer = 0;
+    const AD_MS = 15000;
+    function stopAd() {
+        clearInterval(adTimer);
+        adTimer = 0;
+        if (G) G.ad = null;
+    }
+    function askAd(k, then, back) {
+        if (!G || G.got[k] >= TOOL_MAX) return;
+        stopAd();
+        G.ad = { k, then, back, end: 0 };
+        const name = toolName(k);
+        sfx('open');
+        modal(
+            `<h2>${esc($t('再拿 1 次「{tool}」', { tool: name }))}</h2>` +
+                `<p>${esc($t('看一支影片廣告，「{tool}」+1 次（每關最多 {n} 次，已拿 {got} 次）。', { tool: name, n: TOOL_MAX, got: G.got[k] }))}</p>` +
+                `<button class="mg-btn" data-mg="adgo">▶ ${esc($t('看影片廣告'))}</button><button class="mg-btn alt" data-mg="adno">${esc($t('取消'))}</button>`,
+        );
+    }
+    function playAd() {
+        const a = G && G.ad;
+        if (!a || a.end) return;
+        if (typeof window.adBreak === 'function') {
+            let got = false;
+            a.end = 1;
+            window.adBreak({
+                type: 'reward',
+                name: `adv-tool-${a.k}`,
+                beforeReward: (showAdFn) => showAdFn(),
+                adViewed: () => (got = true),
+                adDismissed: () => {},
+                adBreakDone: () => {
+                    if (!G || G.ad !== a) return;
+                    if (got) claimAd();
+                    else {
+                        a.end = 0;
+                        askAd(a.k, a.then, a.back);
+                    }
+                },
+            });
+            return;
+        }
+        a.end = Date.now() + AD_MS;
+        modal(
+            `<div class="lv-ad"><span class="lv-tag">${esc($t('廣告'))}</span><div class="lv-ad-art">🎬</div>` +
+                `<p>${esc($t('影片廣告播放中…'))}</p><p class="small">${esc($t('（示範：還沒接上廣告平台，接上後這裡會播放真正的影片廣告）'))}</p>` +
+                '<div class="lv-bar"><i data-ad-bar></i></div></div><button class="mg-btn alt" disabled data-ad-t></button>',
+        );
+        const tick = () => {
+            if (!G || G.ad !== a) return stopAd();
+            const left = Math.max(0, a.end - Date.now()),
+                m = root.querySelector('.mg-modal'),
+                bar = m.querySelector('[data-ad-bar]'),
+                b = m.querySelector('[data-ad-t]');
+            if (bar) bar.style.width = `${(100 * (1 - left / AD_MS)).toFixed(1)}%`;
+            if (!b) return;
+            if (left > 0) b.textContent = $t('{n} 秒後可以領取', { n: Math.ceil(left / 1000) });
+            else {
+                clearInterval(adTimer);
+                adTimer = 0;
+                b.disabled = false;
+                b.className = 'mg-btn';
+                b.dataset.mg = 'adok';
+                b.textContent = `🎁 ${$t('領取「{tool}」+1 次', { tool: toolName(a.k) })}`;
+            }
+        };
+        tick();
+        adTimer = setInterval(tick, 250);
+    }
+    function claimAd() {
+        const a = G && G.ad;
+        if (!a) return;
+        stopAd();
+        G.tools[a.k]++;
+        G.got[a.k]++;
+        sfx('coin');
+        root.querySelector('.mg-modal').hidden = true;
+        render();
+        if (a.then) a.then();
+    }
+    function cancelAd() {
+        const a = G && G.ad;
+        stopAd();
+        if (a && a.back) a.back();
+        else root.querySelector('.mg-modal').hidden = true;
     }
 
     /* ---------- 結果 / 離開 ---------- */
@@ -737,6 +926,7 @@
         const ce = won && root.querySelector('.mg-modal:not([hidden]) .mg-coin .coin'),
             from = ce ? ce.getBoundingClientRect() : null;
         clearShot();
+        stopAd();
         G = null;
         root.classList.remove('show');
         document.documentElement.classList.remove('mg-on');
@@ -761,6 +951,11 @@
             else if (k === 'stay') close(o.onStay);
             else if (k === 'album') close(o.onAlbum);
             else if (k === 'resume') root.querySelector('.mg-modal').hidden = true;
+            else if (k === 'revive') revive();
+            else if (k === 'giveup') lose();
+            else if (k === 'adgo') playAd();
+            else if (k === 'adok') claimAd();
+            else if (k === 'adno') cancelAd();
             else if (k === 'retry') {
                 // 再試一次也要用 1 顆愛心（由 adventure.js 的 play 扣，沒愛心會跳出補愛心的視窗）
                 close();
@@ -780,7 +975,7 @@
             t.el.remove();
         });
         G.tray = [];
-        G.out = [];
+        G.out = [[], [], []];
         check();
     }
     window.AdvMatch = { start, active: () => !!G, level, _gen: genLevel, _testWin: testWin };

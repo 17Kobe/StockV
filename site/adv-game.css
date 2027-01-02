@@ -80,13 +80,14 @@
 .mg-title{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff6e0;font-size:18px;font-weight:700;text-shadow:0 2px 0 #6b3a12}
 .mg-side{position:absolute;right:0;top:4px;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
 .mg-left{display:inline-flex;align-items:center;gap:6px;padding:3px 12px 3px 8px;border-radius:999px;background:rgba(255,255,255,.7);font-size:15px;font-weight:700;box-shadow:0 0 0 1px rgba(120,60,20,.25)}
-/* 迷你方塊：和桌上方塊同樣的奶油色面、深咖啡外框與底部厚度 */
-.mg-left-ic{flex:none;width:14px;height:16px;border-radius:3px;background:#fffaf0;box-shadow:inset 0 0 0 1.5px #5a3a1c,inset 0 -4px 0 #5a3a1c,inset 0 -5px 0 #e6d3b0}
+/* 迷你方塊：和桌上方塊同樣的奶油色面、深色外框與米灰色前側面 */
+.mg-left-ic{flex:none;width:14px;height:16px;border-radius:3px;background:#fffcf1;box-shadow:inset 0 0 0 1.5px #3d3329,inset 0 -2px 0 #3d3329,inset 0 -4px 0 #e3d8bd,inset 0 -5px 0 #b8a77f}
 .mg-play{position:relative;z-index:0;isolation:isolate;flex:1;min-height:0;width:min(560px,100%);margin-top:6px}
 .mg-tray{position:absolute;border-radius:14px;
   background:repeating-linear-gradient(45deg,rgba(150,95,45,.18) 0 4px,transparent 4px 8px),repeating-linear-gradient(-45deg,rgba(150,95,45,.18) 0 4px,transparent 4px 8px),#e9c896;
   box-shadow:0 0 0 5px #c98a4b,0 0 0 8px #6b3a12,inset 0 4px 8px rgba(90,50,10,.35),0 6px 0 #5a2f0c}
-.mg-out{position:absolute;border-radius:10px;border:2px dashed rgba(120,60,20,.35)}
+/* 移出暫放區：貼在格子正上方的一小條，自己一塊（和桌面分開） */
+.mg-out{position:absolute;border-radius:10px;border:2px dashed rgba(120,60,20,.32);background:rgba(255,255,255,.14)}
 /* 格子裡的 7 個格位凹槽 */
 .mg-slot{position:absolute;border-radius:calc(var(--tw)*.16);background:rgba(110,62,20,.2);box-shadow:inset 0 3px 5px rgba(80,40,5,.35),0 1px 0 rgba(255,240,210,.7)}
 .mg-tools{position:relative;z-index:1;flex:none;display:flex;gap:22px;justify-content:center;margin-top:12px}
@@ -108,16 +109,21 @@
 .mg-tool:disabled .ic{filter:grayscale(.85) brightness(1.05);opacity:.6}
 .mg-tool:disabled span{opacity:.55}
 .mg-tool:disabled i{background:#b9a58a}
-/* 方塊（仿蝦皮拼拼樂）：接近正方形、奶油白的面、細深咖啡外框，底下只有薄薄一截厚度（方塊薄才疊得高，每高一層往上抬一點看得出層次）；圖示的外框已經畫在圖裡 */
+/* 次數用完、還能看廣告再拿：角標變成「+」 */
+.mg-tool.more i{padding:0;min-width:24px;font-size:21px;line-height:23px;background:linear-gradient(#ff8a5a,#f0491e)}
+.mg-tool.more .ic{filter:saturate(.75)}
+/* 方塊（仿蝦皮拼拼樂）：接近正方形、奶油白的面、深色細外框；下緣是一截米灰色的前側面（和蝦皮一樣，面和前側面之間有一條較深的分界線），
+   方塊薄才疊得高，每高一層往上抬一點看得出層次；圖示的外框已經畫在圖裡 */
 .mg-t{position:absolute;left:0;top:0;width:var(--tw);height:var(--th);padding:0;border:0;border-radius:calc(var(--tw)*.15);
-  display:flex;align-items:center;justify-content:center;background:#fffdf6;
-  box-shadow:inset 0 0 0 calc(var(--tw)*.03) #4a3322,inset 0 calc(var(--tw)*-.075) 0 #4a3322,inset 0 calc(var(--tw)*-.1) 0 #eadcc2,inset 0 calc(var(--tw)*.05) 0 #fff,0 calc(var(--tw)*.03) calc(var(--tw)*.05) rgba(70,30,0,.3);
+  display:flex;align-items:center;justify-content:center;background:#fffcf1;
+  box-shadow:inset 0 0 0 calc(var(--tw)*.03) #3d3329,inset 0 calc(var(--tw)*-.05) 0 #3d3329,inset 0 calc(var(--tw)*-.15) 0 #e3d8bd,inset 0 calc(var(--tw)*-.168) 0 #b8a77f,
+    inset 0 calc(var(--tw)*.05) 0 #fff,0 calc(var(--tw)*.03) calc(var(--tw)*.05) rgba(70,30,0,.3);
   transition:transform .24s cubic-bezier(.3,1.2,.5,1),filter .2s;will-change:transform}
 .mg-t img{pointer-events:none;-webkit-user-drag:none}
-.mg-t img.ic{width:84%;height:80%;object-fit:contain;margin-top:calc(var(--tw)*-.06)}
-.mg-t img.fl{width:64%;height:auto;margin-top:calc(var(--tw)*-.06);border-radius:3px;box-shadow:0 0 0 1.5px #4a2a12}
-/* 被壓住：整塊變暗，圖案仍看得清楚是什麼 */
-.mg-t.dim{filter:brightness(.6) saturate(.75);cursor:default}
+.mg-t img.ic{width:82%;height:76%;object-fit:contain;margin-top:calc(var(--tw)*-.1)}
+.mg-t img.fl{width:64%;height:auto;margin-top:calc(var(--tw)*-.1);border-radius:3px;box-shadow:0 0 0 1.5px #4a2a12}
+/* 被壓住：像蝦皮一樣整塊變成暗灰色，圖案仍看得出是什麼 */
+.mg-t.dim{filter:brightness(.55) saturate(.5);cursor:default}
 .mg-t:disabled{cursor:default}
 .mg-t:not(:disabled):hover{filter:brightness(1.06)}
 .mg-t.fly{transition:transform .22s cubic-bezier(.4,0,.2,1)}
